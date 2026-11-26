@@ -220,6 +220,57 @@ body {
     margin-top: 4px;
 }
 
+/* Dashboard Carousel Horizontal (Swipe / Scroll Sesuai Dokumen MD Poin 2) */
+.mentor-carousel-wrap {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(59, 130, 246, 0.4) transparent;
+}
+
+.mentor-carousel-wrap::-webkit-scrollbar {
+    height: 6px;
+}
+.mentor-carousel-wrap::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+}
+.mentor-carousel-wrap::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.4);
+    border-radius: 10px;
+}
+
+.mentor-carousel-card {
+    flex: 0 0 calc(25% - 12px);
+    min-width: 250px;
+    scroll-snap-align: start;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-color);
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+}
+
+.mentor-carousel-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.12);
+}
+
+.mentor-carousel-card:active {
+    transform: scale(0.98);
+}
+
 /* Grid Statistik */
 .mentor-stats-grid {
     display: grid;
