@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Preview Video Microlearning - Hilal Institute</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="preview.css">
+    <script src="cloudService.js"></script>
+    <script src="authGuard.js"></script>
+</head>
+<body class="preview-page-body">
+
+    <!-- ================= 1. TOP HEADER NAVIGASI HALAMAN (TETAP TERLIHAT, BUKAN POP-UP) ================= -->
+    <header class="preview-top-nav">
+        <div class="nav-left">
+            <button type="button" id="btnBackToDashboard" class="btn-nav-back" onclick="goBackToOrigin()" title="Kembali ke Halaman Sebelumnya">
+                <span class="back-arrow">←</span>
+                <span class="back-text">Kembali</span>
+            </button>
+            <div class="brand-divider"></div>
+            <div class="brand-info">
+                <img src="logo_hilal_yellow.png" alt="Hilal Institute" class="nav-logo">
+                <div class="nav-title-group">
+                    <span class="brand-title">HILAL ACADEMY</span>
+                    <span class="brand-sub">Preview Video Microlearning</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <!-- Indikator Mode & Status Cloud Realtime -->
+            <div class="status-indicator-pill" id="cloudStatusPill">
+                <span class="status-dot"></span>
+                <span id="cloudStatusLabel">Cloudinary CDN & Supabase Terhubung</span>
+            </div>
+            
+            <!-- User Profile Avatar/Badge (Jikalau Login) -->
+            <div class="nav-user-pill" id="navUserPill">
+                <span class="user-avatar" id="navUserAvatar">👤</span>
+                <span class="user-role-badge" id="navUserRole">Admin / Mentor</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= 2. MAIN PLAYER STAGE (2 KOLOM RESPONSIVE MATCHING GAMBAR MOCKUP) ================= -->
+    <main class="preview-main-shell">
+        
+        <!-- SISI KIRI: PANGGUNG PEMUTAR VIDEO 9:16 DENGAN KONTROL MANUAL & SCROLL FEED -->
+        <section class="preview-stage-col" id="previewStageCol">
+            
+            <!-- Frame Video 9:16 Responsif Terpusat -->
+            <div class="video-container" id="videoContainer">
+                <video id="previewVideoEl" src="" loop playsinline class="preview-video-el" onclick="togglePlayPause()"></video>
+
+                <!-- Animasi Pop Play / Pause di Tengah Layar -->
+                <div id="centerPlayIcon" class="center-pop-icon" style="display:none;">
+                    <span id="centerPlayGlyph">▶</span>
+                </div>
+
+                <!-- Feed Indicator Badge (Atas Kiri Video) -->
+                <div class="feed-indicator-badge">
+                    <span id="feedIndexLabel">Reels 1 / 3</span>
+                    <span class="feed-hint">(Scroll ↑ ↓ atau panah)</span>
+                </div>
+
+                <!-- Tombol Navigasi Reels Melayang (Atas / Bawah) -->
+                <div class="floating-nav-arrows">
+                    <button type="button" class="btn-reel-nav" onclick="prevReel()" title="Video Sebelumnya (Panah Atas / Scroll Up)">
+                        ▲
+                    </button>
+                    <button type="button" class="btn-reel-nav" onclick="nextReel()" title="Video Selanjutnya (Panah Bawah / Scroll Down)">
+                        ▼
+                    </button>
+                </div>
+
+                <!-- Custom Video Controls Bar: Scrubber Timeline, Play/Pause, Speed, Volume, Fullscreen -->
+                <div class="custom-video-controls" id="customVideoControls">
+                    
+                    <!-- Progress / Seek Scrubber Bar (Bisa digeser maju/mundur sesuka hati pengguna) -->
+                    <div class="progress-seek-track" id="progressTrack">
+                        <div class="progress-buffer-fill" id="bufferFill" style="width: 0%;"></div>
+                        <div class="progress-played-fill" id="playedFill" style="width: 0%;"></div>
+                        <input type="range" id="seekRange" min="0" max="100" value="0" step="0.1" class="seek-range-input" title="Geser durasi video sesuka hati">
+                    </div>
+
+                    <!-- Row Tombol Kontrol Bawah -->
+                    <div class="controls-action-row">
+                        <!-- Play/Pause & Live Waktu -->
+                        <div class="ctrl-group-left">
+                            <button type="button" class="btn-ctrl-action" id="btnPlayPause" onclick="togglePlayPause()" title="Putar / Jeda (Spasi)">
+                                <span id="ctrlPlayGlyph">⏸</span>
+                            </button>
+                            <div class="time-readout">
+                                <span id="currentTimeLabel">0:00</span> / <span id="totalTimeLabel">0:00</span>
+                            </div>
+                        </div>
+
+                        <!-- Speed, Volume & Fullscreen -->
+                        <div class="ctrl-group-right">
+                            <!-- Kecepatan Putar -->
+                            <button type="button" class="btn-ctrl-speed" id="btnSpeedCycle" onclick="cycleSpeed()" title="Ubah Kecepatan Putar">
+                                1x
+                            </button>
+
+                            <!-- Volume Slider & Mute -->
+                            <div class="vol-control-wrap">
+                                <button type="button" class="btn-ctrl-action" id="btnMuteToggle" onclick="toggleMute()" title="Mute / Unmute (M)">
+                                    <span id="ctrlVolGlyph">🔊</span>
+                                </button>
+                                <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="1" class="vol-slider" title="Volume Suara">
+                            </div>
+
+                            <!-- Fullscreen Toggle -->
+                            <button type="button" class="btn-ctrl-action" onclick="toggleFullscreen()" title="Layar Penuh (F)">
+                                ⛶
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SISI KANAN: PANEL DETAIL, STATISTIK & KOMENTAR -->
+        <aside class="preview-info-col">
+            
+            <!-- Header Profil Mentor / Kreator -->
+            <div class="mentor-profile-header">
+                <div class="mentor-id-group">
+                    <div class="mentor-avatar-badge" id="mentorAvatarBox">👑</div>
+                    <div class="mentor-meta">
+                        <div class="mentor-name-row">
+                            <b class="mentor-name-text" id="mentorNameText">Hilal Institute</b>
+                            <span class="verified-icon" title="Kreator Terverifikasi">✔</span>
+                        </div>
+                        <div class="mentor-handle-text" id="mentorHandleText">@mentor.hhi</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-follow-creator" id="btnFollowCreator" onclick="toggleFollowCreator()">Ikuti</button>
+            </div>
+
+            <!-- Detail Konten: Judul, Deskripsi & Audio -->
+            <div class="video-meta-box">
+                <h2 class="video-title-heading" id="videoTitleHeading">Tips Animasi Like & Komentar</h2>
+                <p class="video-desc-paragraph" id="videoDescParagraph">
+                    Eksplorasi ikon SVG modern, bottom sheet komentar, dan integrasi autoplay video di HTML.
+                </p>
+                <div class="audio-pill">
+                    <span class="audio-note-icon">🎵</span>
+                    <span class="audio-title-text" id="audioTitleText">Audio Asli - Tips Animasi Like & Komentar</span>
+                </div>
+
+                <!-- Action Bar: Like, Comments, Simpan, Salin Tautan -->
+                <div class="engagement-action-bar">
+                    <button type="button" class="stat-pill-btn" id="btnLikeAction" onclick="toggleLikeCurrentVideo()">
+                        <span class="stat-icon" id="heartIcon">❤️</span>
+                        <span id="likesCountLabel">856</span>
+                    </button>
+                    <div class="stat-pill-btn static">
+                        <span class="stat-icon">💬</span>
+                        <span id="commentsCountLabel">1</span>
+                    </div>
+                    <button type="button" class="stat-pill-btn" id="btnBookmarkAction" onclick="toggleBookmarkCurrentVideo()">
+                        <span class="stat-icon" id="bookmarkIcon">📌</span>
+                        <span id="bookmarkLabel">Simpan</span>
+                    </button>
+                    <button type="button" class="btn-copy-share" onclick="copyCurrentVideoShareLink()">
+                        Salin Tautan 🔗
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabs: Komentar | Materi Terkait -->
+            <div class="details-tab-nav">
+                <button type="button" class="tab-btn active" id="tabBtnComments" onclick="switchTab('comments')">Komentar</button>
+                <button type="button" class="tab-btn" id="tabBtnRelated" onclick="switchTab('related')">Materi Terkait</button>
+            </div>
+
+            <!-- Tab Content 1: Komentar Real-Time -->
+            <div class="tab-content-pane" id="paneComments">
+                <div class="comments-scroll-list" id="commentsListContainer">
+                    <!-- Komentar dinamis -->
+                </div>
+
+                <!-- Input Footer Komentar -->
+                <div class="comment-input-bar">
+                    <input type="text" id="inputCommentText" placeholder="Tambahkan komentar pemahaman..." onkeydown="handleCommentKeyDown(event)">
+                    <button type="button" id="btnSubmitComment" onclick="submitNewComment()">Kirim</button>
+                </div>
+            </div>
+
+            <!-- Tab Content 2: Materi Terkait / Rangkuman Bab -->
+            <div class="tab-content-pane" id="paneRelated" style="display:none;">
+                <div class="related-content-box" id="relatedContentBox">
+                    <!-- Terisi materi terkait -->
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- FLOATING TOAST FEEDBACK -->
+    <div id="previewToast" class="preview-toast" style="display:none;">
+        <span class="toast-glyph" id="toastGlyph">✔</span>
+        <span class="toast-msg" id="toastMsg">Tautan video berhasil disalin!</span>
+    </div>
+
+    <!-- SCRIPT UTAMA PLAYER -->
+    <script src="preview.js"></script>
+</body>
+</html>

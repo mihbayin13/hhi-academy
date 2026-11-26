@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reels Kurikulum Pembelajaran - HHI Academy</title>
+    <link rel="stylesheet" href="reels_kurikulum.css">
+</head>
+<body>
+
+    <!-- BINGKAI HP MOBILE PORTRAIT (9:16) -->
+    <div class="phone">
+
+        <!-- ================= 1. HEADER MENGAMBANG KURIKULUM REELS ================= -->
+        <div class="course-reels-header">
+            <!-- Progress Bar Atas (Menunjukkan progres bab di kelas) -->
+            <div class="course-top-progress">
+                <div id="topProgressBar" class="course-progress-fill" style="width: 33%;"></div>
+            </div>
+
+            <div class="header-nav-row">
+                <button id="btnBackToKurikulum" class="btn-round-glass" title="Kembali ke Kurikulum" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+
+                <div class="course-header-meta">
+                    <div id="courseHeaderClassName" class="header-class-name">Kelas Advokasi Publik</div>
+                    <div id="courseHeaderBabCount" class="header-bab-indicator">Bab 1 dari 3</div>
+                </div>
+
+                <div class="header-right-tools">
+                    <button id="btnToggleCourseSound" class="btn-round-glass" title="Bisu / Suara">
+                        <span id="courseSoundIcon">🔇</span>
+                    </button>
+                    <button id="btnOpenPlaylistSheet" class="btn-round-glass" title="Daftar Playlist Materi">
+                        📑
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 2. VERTICAL SNAP-SCROLL REELS FEED ================= -->
+        <div id="reelsCourseFeed" class="reels-course-feed">
+            <!-- Video slides dirender secara dinamis oleh reels_kurikulum.js -->
+        </div>
+
+        <!-- ================= 3. BOTTOM SHEET: PLAYLIST MATERI KELAS (Foto Playlist) ================= -->
+        <div id="modalCoursePlaylist" class="modal-backdrop hide">
+            <div class="modal-sheet-bottom">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header-row">
+                    <div class="sheet-title" style="margin-bottom:0;">📑 Playlist Materi Kelas</div>
+                    <button id="btnClosePlaylistSheet" class="modal-close-x" type="button">&times;</button>
+                </div>
+                <p id="playlistSheetClassDesc" style="font-size:11px; color:#94a3b8; margin: 4px 0 12px 0;">Pilih bab pembelajaran untuk melompat langsung ke video terkait:</p>
+
+                <div id="playlistItemsList" class="playlist-items-scroll">
+                    <!-- Daftar part video playlist -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 4. BOTTOM SHEET: DISKUSI & PERTANYAAN KELAS ================= -->
+        <div id="modalCourseDiscussion" class="modal-backdrop hide">
+            <div class="modal-sheet-bottom" style="height: 60%; display:flex; flex-direction:column;">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header-row">
+                    <div class="sheet-title" id="discussionBabTitle" style="margin-bottom:0;">💬 Diskusi Bab 1</div>
+                    <button id="btnCloseDiscussionSheet" class="modal-close-x" type="button">&times;</button>
+                </div>
+
+                <div id="courseCommentsContainer" class="discussion-comments-list">
+                    <!-- Komentar diskusi -->
+                </div>
+
+                <div class="discussion-input-bar">
+                    <input type="text" id="inputDiscussionText" placeholder="Tanyakan atau diskusikan materi bab ini...">
+                    <button id="btnSendDiscussion" type="button">Kirim</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 5. MODAL SELESAI SELURUH MATERI KELAS ================= -->
+        <div id="modalCourseCompleted" class="modal-backdrop hide">
+            <div class="modal-box-center">
+                <div class="modal-finish-icon">🎓</div>
+                <h3>Selamat! Materi Selesai</h3>
+                <p id="completedCourseMessage">Kamu telah menyelesaikan seluruh video pembelajaran di kelas ini!</p>
+                <div class="finish-btn-group">
+                    <button id="btnRepeatCourse" class="btn-primary-action">Ulangi Materi dari Bab 1 🔁</button>
+                    <button id="btnExitToDashboard" class="btn-secondary-action">Kembali ke Kelola Kurikulum</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="cloudService.js"></script>
+    <script src="reels_kurikulum.js"></script>
+</body>
+</html>
+

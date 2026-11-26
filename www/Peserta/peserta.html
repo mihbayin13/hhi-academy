@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" class="theme-light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HHI Academy - Portal Peserta Belajar</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#090d16',
+                        darkCard: '#111827',
+                        darkBorder: 'rgba(255, 255, 255, 0.08)',
+                        brandBlue: '#2563eb',
+                        brandAccent: '#3b82f6',
+                        brandGreen: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="peserta.css">
+    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="../hiburanEngine.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../cloudService.js"></script>
+    <script src="../authGuard.js"></script>
+    <script>
+        // Sistem Satpam: Pastikan hanya pengguna terautentikasi yang bisa masuk
+        AuthGuard.protectPesertaPage();
+    </script>
+</head>
+<body class="bg-[#050811] text-slate-100 min-h-screen font-['Plus_Jakarta_Sans',sans-serif] antialiased select-none flex justify-center items-center p-0 md:p-3 transition-all duration-300">
+
+    <!-- APP SHELL / CONTAINER RESPONSIF (MODE HP VS MODE WEB) -->
+    <div id="pesertaAppContainer" class="phone-frame mode-hp w-full bg-darkBg border-x border-darkBorder flex flex-col relative shadow-2xl transition-all duration-300">
+        
+        <!-- ================= TOP HEADER PESERTA ================= -->
+        <header id="pesertaMainHeader" class="sticky top-0 z-40 bg-darkBg/95 backdrop-blur-md border-b border-darkBorder px-4 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <!-- Logo Resmi Hilal Hilmawan Institute dengan Motion Interaktif -->
+                <img src="../logo_hilal_yellow.png" alt="Logo Hilal Institute" class="h-10 w-auto logo-hilal-motion object-contain">
+                <div id="headerAvatarBtn" class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-black text-white text-base shadow-md shadow-blue-500/20 cursor-pointer hover:scale-105 transition" title="Ganti Avatar">
+                    <span id="headerAvatarText">👨‍🎓</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-black tracking-wide text-white">HHI ACADEMY</span>
+                        <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">PESERTA</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400 font-medium" id="studentGreeting">Hilal Hilmawan (Siswa)</div>
+                </div>
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <!-- Tombol Switch Tema: Clean Minimalist vs Classic Dark -->
+                <button type="button" id="btnTopThemeSwitch" class="btn-toggle-theme flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-[10px] font-bold border border-white/5 transition" title="Ubah Tema Tampilan">
+                    <span class="theme-icon">✨</span>
+                </button>
+                <button type="button" id="btnTopDeviceSwitch" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-[10px] font-bold border border-white/5 transition" title="Beralih Mode Tampilan">
+                    <span id="topDeviceIcon">📱</span>
+                </button>
+                <a href="../preview.html" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 text-blue-200 text-[10px] font-bold border border-blue-500/30 transition" title="Preview Video Microlearning">
+                    <span>🎬</span>
+                    <span class="hidden sm:inline">Preview Video</span>
+                </a>
+                <!-- Tombol Logout Satpam Header -->
+                <button type="button" id="btnPesertaLogout" class="btn-action-logout flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 text-[10px] font-bold border border-rose-500/40 transition active:scale-95 shadow-sm cursor-pointer" title="Keluar Akun" onclick="AuthGuard.logout(true)">
+                    <span>🚪</span>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= MAIN VIEWPORT AREA ================= -->
+        <main class="flex-1 overflow-y-auto flex flex-col relative pb-16" id="mainContentContainer">
+
+            <!-- ================= 1. TAB MATERI (WELCOME DASHBOARD & SPOTIFY KURIKULUM) ================= -->
+            <section id="screenMateri" class="app-screen p-4 flex flex-col gap-4">
+                <!-- Welcome Banner Mini Course Card -->
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-950/60 via-slate-900 to-indigo-950/40 border border-blue-500/30 shadow-xl flex flex-col gap-3">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-[9px] font-black uppercase tracking-wider text-blue-400 px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20">PORTAL BELAJAR PESERTA</span>
+                            <h2 class="text-sm font-extrabold text-white mt-1 leading-snug">Selamat Datang, <span id="welcomeStudentName">Hilal</span>! 👋</h2>
+                            <p class="text-[11px] text-slate-300 mt-0.5">Siap melanjutkan materi & microlearning hari ini?</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-xl">
+                            🎓
+                        </div>
+                    </div>
+
+                    <!-- Mini Course Statistics Summary (4 Kotak Metrik) -->
+                    <div class="grid grid-cols-4 gap-1.5 bg-black/40 p-2.5 rounded-xl border border-white/5 text-center">
+                        <div class="flex flex-col">
+                            <span class="text-[9px] text-slate-400 font-bold">Kelas</span>
+                            <span class="text-xs font-black text-white mt-0.5" id="metricClassCount">3</span>
+                        </div>
+                        <div class="flex flex-col border-l border-white/10">
+                            <span class="text-[9px] text-slate-400 font-bold">Video</span>
+                            <span class="text-xs font-black text-blue-400 mt-0.5" id="metricVideoCount">5</span>
+                        </div>
+                        <div class="flex flex-col border-l border-white/10">
+                            <span class="text-[9px] text-slate-400 font-bold">Tuntas</span>
+                            <span class="text-xs font-black text-emerald-400 mt-0.5" id="metricTuntasCount">67%</span>
+                        </div>
+                        <div class="flex flex-col border-l border-white/10">
+                            <span class="text-[9px] text-slate-400 font-bold">IPK</span>
+                            <span class="text-xs font-black text-amber-400 mt-0.5" id="metricIpkValue">3.85</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kurikulum Kelas yang Diikuti (Sesuai Fitur Kelola Kurikulum tapi Khusus Role Peserta) -->
+                <div class="flex items-center justify-between mt-1">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-xs font-extrabold text-white">Daftar Kelas & Kurikulum Anda</h2>
+                        <span id="classCountBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">3 Kelas</span>
+                    </div>
+                    <button type="button" id="btnMateriJoinClass" class="text-[10px] text-blue-400 font-bold hover:underline flex items-center gap-1">
+                        <span>+ Gabung Kelas Baru</span>
+                    </button>
+                </div>
+
+                <!-- Container Kelas Peserta -->
+                <div id="enrolledClassesContainer" class="flex flex-col gap-3">
+                    <!-- Injected via JS -->
+                </div>
+            </section>
+
+            <!-- ================= DETAIL KELAS MATERI (SPOTIFY TRACKLIST SYLLABUS) ================= -->
+            <section id="screenClassDetailStudent" class="app-screen p-4 flex flex-col gap-4 hidden">
+                <button type="button" id="btnBackToMateri" class="self-start flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:text-blue-300 py-1 transition">
+                    <span>←</span>
+                    <span>Kembali ke Daftar Materi</span>
+                </button>
+
+                <!-- Hero Card Kelas -->
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950/40 to-slate-900 border border-blue-500/25 shadow-xl flex flex-col gap-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <span class="text-[9px] font-black uppercase tracking-widest text-blue-400 px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20" id="detailClassCode">KLS-2026</span>
+                            <h2 class="text-base font-extrabold text-white mt-1 leading-snug break-words" id="detailClassName">Nama Kelas Pembelajaran</h2>
+                            <p class="text-[11px] text-slate-300 line-clamp-2 mt-1" id="detailClassDesc">Deskripsi kurikulum kelas pembelajaran.</p>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Belajar Siswa -->
+                    <div class="bg-black/30 p-2.5 rounded-xl border border-white/5 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold">
+                            <span>Ketuntasan Belajar Anda</span>
+                            <span id="detailStudentProgressText" class="text-blue-400 font-extrabold">0/0 Video (0%)</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                            <div id="detailStudentProgressBar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Single Primary CTA (Reels) -->
+                    <button type="button" id="btnStudentStartReels" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 active:scale-95 transition">
+                        <span class="text-base">▶</span>
+                        <span>Mulai Belajar Materi (Reels)</span>
+                    </button>
+                </div>
+
+                <!-- Sub-tabs Detail Kelas (Playlist Bab vs Diskusi) -->
+                <div class="flex items-center gap-1.5 p-1 bg-slate-900/80 rounded-xl border border-darkBorder">
+                    <button type="button" class="class-subtab-btn flex-1 py-1.5 text-[11px] font-bold rounded-lg text-center transition active" data-subtab="paneModules">
+                        📑 Playlist Bab
+                    </button>
+                    <button type="button" class="class-subtab-btn flex-1 py-1.5 text-[11px] font-bold rounded-lg text-center transition text-slate-400" data-subtab="paneMentoring">
+                        💬 Tanya Mentor
+                    </button>
+                </div>
+
+                <!-- PANE 1: PLAYLIST BAB SPOTIFY -->
+                <div id="paneModules" class="class-tab-pane flex flex-col gap-3">
+                    <div id="studentChapterList" class="flex flex-col gap-3"></div>
+                </div>
+
+                <!-- PANE 2: CHAT MENTORING & DISKUSI KELAS -->
+                <div id="paneMentoring" class="class-tab-pane flex flex-col gap-3 hidden">
+                    <div class="p-3 bg-darkCard rounded-xl border border-darkBorder flex flex-col gap-3 shadow-md">
+                        <div class="flex items-center justify-between border-b border-darkBorder pb-2">
+                            <div>
+                                <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                                    <span>💬</span> Chat & Diskusi Interaktif Kelas
+                                </span>
+                                <p class="text-[9px] text-slate-400">Tanyakan materi, klarifikasi tugas, atau berdiskusi dengan mentor</p>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30" id="mentoringChatCount">0 Diskusi</span>
+                        </div>
+
+                        <!-- Message Thread Container -->
+                        <div id="mentoringChatList" class="flex flex-col gap-2.5 max-h-80 overflow-y-auto pr-1 p-1"></div>
+
+                        <!-- Quick Action Suggestion Chips -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto text-[10px] pt-1" id="chatChipsContainer">
+                            <button type="button" class="chat-chip px-2.5 py-1 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-300 font-bold hover:bg-blue-600/30 transition whitespace-nowrap" data-text="/tanya Bagaimana mekanisme uji materiil UU di Mahkamah Konstitusi?">
+                                ❓ /tanya MK
+                            </button>
+                            <button type="button" class="chat-chip px-2.5 py-1 rounded-full bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 font-bold hover:bg-indigo-600/30 transition whitespace-nowrap" data-text="/tanya Mohon masukan untuk tugas draf kebijakan Bab 1">
+                                📝 /tanya Bab 1
+                            </button>
+                            <button type="button" class="chat-chip px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap" data-text="/tanya Kapan batas akhir submit checkpoint evaluasi?">
+                                ⏰ /tanya Deadline
+                            </button>
+                        </div>
+
+                        <!-- Chat Input Box -->
+                        <div class="flex items-center gap-2 pt-2 border-t border-darkBorder">
+                            <input type="text" id="inputStudentChat" placeholder="Tulis pertanyaan ke mentor... (contoh: /tanya ...)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                            <button type="button" id="btnSendStudentChat" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-600/30 transition active:scale-95 flex items-center gap-1">
+                                <span>Kirim</span>
+                                <span>🚀</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 2. TAB EXPLORE (SESI SCROLLING VIDEO REELS CLEAN - PERSIS FOTO 2) ================= -->
+            <section id="screenExplore" class="app-screen flex-1 flex flex-col relative hidden h-full">
+                <!-- Clean Top Bar (Persis Foto 2: Hamburger, Reels, Bell) -->
+                <div class="explore-top-clean absolute top-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/80 via-black/30 to-transparent">
+                    <button type="button" id="btnExploreSideMenu" class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white text-sm border border-white/10 hover:bg-black/60 transition active:scale-95" title="Kembali ke Beranda Materi">
+                        ☰
+                    </button>
+                    <div class="text-sm font-extrabold text-white tracking-wider drop-shadow-md">
+                        Reels
+                    </div>
+                    <button type="button" id="btnExploreNotif" class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white text-xs border border-white/10 hover:bg-black/60 transition active:scale-95 relative" title="Notifikasi">
+                        🔔
+                        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rose-500 rounded-full animate-ping"></span>
+                        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rose-500 rounded-full"></span>
+                    </button>
+                </div>
+
+                <!-- Reels Feed Container (Vertical Snap Scroll) -->
+                <div id="exploreReelsFeed" class="explore-reels-feed w-full h-[calc(100vh-125px)] overflow-y-scroll snap-y snap-mandatory relative bg-black">
+                    <!-- Reels video slides injected via JS -->
+                </div>
+            </section>
+
+            <!-- ================= 2B. TAB HIBURAN (DOOM SCROLLING TIKTOK & IG REELS AUTOPLAY) ================= -->
+            <section id="screenHiburan" class="app-screen p-3 flex flex-col gap-2.5 hidden h-full">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-base">🍿</span>
+                        <h2 class="text-xs font-extrabold text-white">Hiburan &amp; Reels</h2>
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30">Autoplay</span>
+                    </div>
+                    <button type="button" id="btnPesertaHiburanFullscreen" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold shadow-sm transition">
+                        ⛶ Modal Reels
+                    </button>
+                </div>
+
+                <div id="pesertaHiburanCategoryPills" class="hiburan-category-pills"></div>
+
+                <div class="hiburan-phone-stage peserta-full">
+                    <div id="pesertaHiburanFeed" class="hiburan-reels-feed"></div>
+                </div>
+            </section>
+
+            <!-- ================= 3. TAB CARI / KACA PEMBESAR (CARI VIDEO & TAGAR #) ================= -->
+            <section id="screenSearch" class="app-screen p-4 flex flex-col gap-3 hidden">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold text-white">Eksplorasi Video & Tagar</h2>
+                    <span class="text-[10px] text-slate-400">Pencarian Cepat</span>
+                </div>
+
+                <div class="relative">
+                    <input type="text" id="inputSearchQuery" placeholder="Cari judul video atau tagar (contoh: #Advokasi)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition pl-10">
+                    <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+                </div>
+
+                <!-- Tagar Populer Chips -->
+                <div class="flex flex-col gap-1.5">
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Tagar Populer:</span>
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]" id="hashtagChipsContainer">
+                        <button type="button" class="tag-chip px-2.5 py-1 rounded-full bg-blue-600/30 text-blue-300 border border-blue-500/40 font-bold hover:bg-blue-600/40 transition" data-tag="semua">#Semua</button>
+                        <button type="button" class="tag-chip px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:text-white font-medium transition" data-tag="#Advokasi">#Advokasi</button>
+                        <button type="button" class="tag-chip px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:text-white font-medium transition" data-tag="#KebijakanPublik">#KebijakanPublik</button>
+                        <button type="button" class="tag-chip px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:text-white font-medium transition" data-tag="#Komunikasi">#Komunikasi</button>
+                        <button type="button" class="tag-chip px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:text-white font-medium transition" data-tag="#TugasPraktik">#TugasPraktik</button>
+                    </div>
+                </div>
+
+                <!-- Hasil Pencarian Grid Video -->
+                <div id="searchResultsGrid" class="grid grid-cols-2 gap-2 mt-2">
+                    <!-- Injected via JS -->
+                </div>
+            </section>
+
+            <!-- ================= MODAL PEMUTAR VIDEO HASIL PENCARIAN (TETAP DI PENCARIAN) ================= -->
+            <div id="modalSearchPlayer" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col hidden animate-slide-up">
+                <!-- Top Bar with Back Button -->
+                <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-darkBg/90 backdrop-blur-md z-30">
+                    <button type="button" id="btnCloseSearchPlayer" class="flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:text-blue-300 py-1 transition active:scale-95">
+                        <span class="text-base leading-none">←</span>
+                        <span>Kembali ke Hasil Pencarian</span>
+                    </button>
+                    <span id="searchPlayerTagBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">#Video</span>
+                </div>
+
+                <!-- Video Viewport (Vertical 9:16) -->
+                <div class="flex-1 relative bg-black flex items-center justify-center overflow-hidden">
+                    <video id="searchPlayerVideo" class="w-full h-full object-cover" playsinline loop></video>
+                    <div class="reels-bottom-gradient"></div>
+
+                    <!-- Progress Track -->
+                    <div class="reels-progress-track" id="searchPlayerProgressTrack">
+                        <div class="reels-progress-fill" id="searchPlayerProgressFill" style="width: 0%;"></div>
+                    </div>
+
+                    <!-- Overlay Info -->
+                    <div class="reels-overlay-info">
+                        <div class="reels-watch-badge">
+                            <span>⏱️</span>
+                            <span id="searchPlayerCurTime">0:00</span> / <span id="searchPlayerDuration">--:--</span>
+                        </div>
+                        <div class="reels-creator-pill">
+                            <span id="searchPlayerAuthor">@peserta.hhi</span>
+                            <span class="text-blue-400 font-bold">✓</span>
+                        </div>
+                        <div class="reels-title-text" id="searchPlayerTitle">Judul Video</div>
+                        <div class="reels-desc-text" id="searchPlayerDesc">Deskripsi Video</div>
+                    </div>
+
+                    <!-- Right Action Buttons -->
+                    <div class="reels-actions-bar">
+                        <button type="button" class="reels-action-btn" id="btnSearchPlayerLike">
+                            <div class="reels-icon-circle">❤️</div>
+                            <span id="searchPlayerLikes">0</span>
+                        </button>
+                        <button type="button" class="reels-action-btn" id="btnSearchPlayerSound">
+                            <div class="reels-icon-circle" id="searchPlayerSoundIcon">🔊</div>
+                            <span id="searchPlayerSoundLabel">Audio</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= 4. TAB PROFILE (UX REDESIGN: SEGMENTED TABS) ================= -->
+            <section id="screenProfile" class="app-screen p-4 flex flex-col gap-3 hidden">
+                <!-- Hero Profil Siswa Card -->
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-darkCard via-slate-900 to-indigo-950/40 border border-darkBorder flex flex-col gap-3 shadow-xl">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div id="profileAvatarBadge" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-3xl shadow-lg shadow-blue-500/25 relative cursor-pointer hover:scale-105 transition" title="Klik untuk Ganti Avatar">
+                                <span id="currentAvatarEmoji">👨‍🎓</span>
+                                <span class="absolute -bottom-1 -right-1 bg-blue-600 text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-darkCard">✏️</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h3 class="text-sm font-extrabold text-white" id="profileStudentName">Hilal Hilmawan</h3>
+                                    <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Aktif</span>
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-0.5" id="profileStudentBio">hilal@hhiacademy.id • Semester 7</div>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Logout Jelas di Profil -->
+                        <button type="button" id="btnHeroProfileLogout" class="btn-action-logout px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm cursor-pointer" title="Keluar dari Akun" onclick="AuthGuard.logout(true)">
+                            <span>🚪</span>
+                            <span>Keluar</span>
+                        </button>
+                    </div>
+
+                    <!-- 3 Metrik Cepat Siswa -->
+                    <div class="grid grid-cols-3 gap-1.5 bg-black/40 p-2.5 rounded-xl border border-white/5 text-center">
+                        <div class="flex flex-col">
+                            <span class="text-[9px] text-slate-400 font-bold">Karya Tugas</span>
+                            <span class="text-xs font-black text-white mt-0.5" id="profStatVideos">0 Video</span>
+                        </div>
+                        <div class="flex flex-col border-l border-white/10">
+                            <span class="text-[9px] text-slate-400 font-bold">Presensi</span>
+                            <span class="text-xs font-black text-emerald-400 mt-0.5" id="profStatPresensi">100%</span>
+                        </div>
+                        <div class="flex flex-col border-l border-white/10">
+                            <span class="text-[9px] text-slate-400 font-bold">IPK Kumulatif</span>
+                            <span class="text-xs font-black text-amber-400 mt-0.5" id="profileAvgScore">3.85</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Sub-Halaman Fokus Profil: 1. Kelola Video | 2. Niat Belajar | 3. Rapor Nilai -->
+                <div class="flex items-center gap-1 p-1 bg-slate-900/90 rounded-xl border border-darkBorder">
+                    <button type="button" class="prof-subtab-btn flex-1 py-1.5 text-[10px] font-bold rounded-lg text-center transition active" data-proftab="paneProfVideos">
+                        🎬 Kelola Video
+                    </button>
+                    <button type="button" class="prof-subtab-btn flex-1 py-1.5 text-[10px] font-bold rounded-lg text-center transition text-slate-400" data-proftab="paneProfActivity">
+                        📊 Niat Belajar
+                    </button>
+                    <button type="button" class="prof-subtab-btn flex-1 py-1.5 text-[10px] font-bold rounded-lg text-center transition text-slate-400" data-proftab="paneProfScores">
+                        📑 Rapor Nilai
+                    </button>
+                </div>
+
+                <!-- SUB-HALAMAN 1: KELOLA VIDEO SAYA (FORMAT GRID TIKTOK) -->
+                <div id="paneProfVideos" class="prof-tab-pane flex flex-col gap-3">
+                    <div class="flex items-center justify-between px-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-base">🎬</span>
+                            <div>
+                                <h4 class="text-xs font-black text-white">Video Karya Saya</h4>
+                                <p class="text-[10px] text-slate-400">Ketuk video untuk memutar, membalas komentar, atau mengedit</p>
+                            </div>
+                        </div>
+                        <button type="button" id="btnQuickUploadFromProfile" class="text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-xl shadow-md shadow-blue-600/30 transition active:scale-95 flex items-center gap-1">
+                            <span>+ Upload</span>
+                        </button>
+                    </div>
+
+                    <!-- Grid TikTok Portrait (2 Kolom) -->
+                    <div id="studentMyVideosContainer" class="grid grid-cols-2 gap-2.5">
+                        <!-- Dimuat secara dinamis dalam format TikTok Video Tile -->
+                    </div>
+                </div>
+
+                <!-- SUB-HALAMAN 2: AKTIVITAS & DASBOR NIAT BELAJAR MAHASISWA -->
+                <div id="paneProfActivity" class="prof-tab-pane flex flex-col gap-3 hidden">
+                    <!-- Card Indeks Niat Belajar -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-darkCard to-blue-950/40 border border-blue-500/20 flex flex-col gap-3 shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[9px] font-bold text-blue-400 uppercase tracking-wider">Instrumen Riset Minat Belajar</span>
+                                <h4 class="text-xs font-black text-white mt-0.5">Indeks Niat Belajar Mahasiswa</h4>
+                            </div>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" id="intentBadgeCategory">🔥 Sangat Tinggi</span>
+                        </div>
+
+                        <!-- Meter Niat Belajar -->
+                        <div class="flex items-center gap-3 bg-black/40 p-3 rounded-xl border border-white/5">
+                            <div class="text-2xl font-black text-blue-400" id="intentScoreVal">88%</div>
+                            <div class="flex-1 flex flex-col gap-1">
+                                <div class="flex justify-between text-[9px] font-bold">
+                                    <span class="text-slate-300">Rasio Belajar Aktif</span>
+                                    <span class="text-emerald-400">75% Aktif vs 25% Menunda</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex">
+                                    <div class="bg-gradient-to-r from-blue-500 to-emerald-400 h-full" style="width: 75%;"></div>
+                                    <div class="bg-rose-500/60 h-full" style="width: 25%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4 Indikator Aktivitas -->
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="p-2 rounded-xl bg-slate-900/80 border border-white/5">
+                                <div class="text-[9px] text-slate-400 font-bold">⏱️ Jam Belajar Efektif</div>
+                                <div class="text-xs font-extrabold text-white mt-0.5" id="intentTotalHours">14.5 Jam</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-900/80 border border-white/5">
+                                <div class="text-[9px] text-slate-400 font-bold">🎬 Reels Tuntas ≥95%</div>
+                                <div class="text-xs font-extrabold text-emerald-400 mt-0.5" id="intentCompletedVideos">5 Video Part</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-900/80 border border-white/5">
+                                <div class="text-[9px] text-slate-400 font-bold">📝 Kuis Selesai</div>
+                                <div class="text-xs font-extrabold text-blue-400 mt-0.5" id="intentTotalQuizzes">4 Kuis</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-900/80 border border-white/5">
+                                <div class="text-[9px] text-slate-400 font-bold">🎯 Konsistensi Belajar</div>
+                                <div class="text-xs font-extrabold text-amber-400 mt-0.5" id="intentStreakDays">4 Hari Beruntun</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Log Riwayat Belajar -->
+                    <div class="p-3.5 rounded-2xl bg-darkCard border border-darkBorder flex flex-col gap-2.5 shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-extrabold text-white">Log Aktivitas Pembelajaran</h4>
+                                <p class="text-[10px] text-slate-400">Jejak presensi video, checkpoint, dan pengerjaan kuis</p>
+                            </div>
+                            <span class="text-[9px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded font-bold">Swipeable 👉</span>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-white/5 bg-slate-900/60 pb-1">
+                            <table class="w-full text-left text-[11px] whitespace-nowrap min-w-[380px]">
+                                <thead>
+                                    <tr class="border-b border-white/10 bg-black/40 text-[10px] text-slate-400 uppercase font-black tracking-wider">
+                                        <th class="py-2 px-3">Aktivitas</th>
+                                        <th class="py-2 px-3">Materi / Bab</th>
+                                        <th class="py-2 px-3">Status</th>
+                                        <th class="py-2 px-3">Nilai</th>
+                                        <th class="py-2 px-3">Waktu</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentActivityTableBody" class="divide-y divide-white/5 text-slate-300"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-HALAMAN 3: RAPOR NILAI PESERTA (AKADEMIK & EKSPOR PDF/EXCEL) -->
+                <div id="paneProfScores" class="prof-tab-pane flex flex-col gap-3 hidden">
+                    <div class="p-4 rounded-2xl bg-darkCard border border-darkBorder flex flex-col gap-3 shadow-md" id="printableAcademicReport">
+                        <!-- Header Format Rapor Resmi -->
+                        <div class="border-b border-darkBorder pb-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xl">🎓</span>
+                                    <div>
+                                        <h4 class="text-xs font-black text-white tracking-wide">HHI ACADEMY - BUKU RAPOR AKADEMIK</h4>
+                                        <p class="text-[9px] text-slate-400">Laporan Kemajuan Belajar & Transkrip Kompetensi</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" id="raporStatusBadge">LULUS KOMPETEN</span>
+                            </div>
+
+                            <!-- Biodata Rapor -->
+                            <div class="grid grid-cols-2 gap-2 mt-2.5 pt-2 border-t border-white/5 text-[10px]">
+                                <div>
+                                    <span class="text-slate-400">Nama Siswa:</span>
+                                    <b class="text-white block" id="raporStudentName">Hilal Hilmawan</b>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400">NIM / ID:</span>
+                                    <b class="text-slate-200 block" id="raporStudentNim">2026-HHI-098</b>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400">Program / Kelas:</span>
+                                    <b class="text-blue-400 block" id="raporClassName">Advokasi Kebijakan Publik</b>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400">Semester / Angkatan:</span>
+                                    <b class="text-slate-200 block" id="raporSemester">Semester 7 (Angkatan 2026)</b>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Transkrip 4-Pilar Nilai -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="text-[10px] font-extrabold text-slate-300 uppercase tracking-wider">Komponen Nilai Terstandar (OBE 4-Pilar):</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="p-2.5 rounded-xl bg-slate-900 border border-white/5 flex flex-col justify-between">
+                                    <div class="text-[9px] text-slate-400 font-bold">🎬 Presensi Video (20%)</div>
+                                    <div class="text-xs font-black text-blue-400 mt-1" id="profScoreVideo">100 / 100</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-900 border border-white/5 flex flex-col justify-between">
+                                    <div class="text-[9px] text-slate-400 font-bold">📝 Kuis PG (25%)</div>
+                                    <div class="text-xs font-black text-indigo-400 mt-1" id="profScoreQuiz">85 / 100</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-900 border border-white/5 flex flex-col justify-between">
+                                    <div class="text-[9px] text-slate-400 font-bold">📑 Checkpoint (25%)</div>
+                                    <div class="text-xs font-black text-amber-400 mt-1" id="profScoreCheckpoint">90 / 100</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-900 border border-white/5 flex flex-col justify-between">
+                                    <div class="text-[9px] text-slate-400 font-bold">💼 Tugas Praktik (30%)</div>
+                                    <div class="text-xs font-black text-emerald-400 mt-1" id="profScoreTugas">88 / 100</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nilai Akhir & IPK Kumulatif -->
+                        <div class="p-3 bg-gradient-to-r from-blue-950/60 to-indigo-950/60 rounded-xl border border-blue-500/30 flex items-center justify-between">
+                            <div>
+                                <span class="text-[9px] font-bold text-blue-300 uppercase">Nilai Akhir Kumulatif</span>
+                                <div class="text-lg font-black text-white" id="raporFinalScoreVal">89.9 <span class="text-xs text-blue-300 font-semibold">(Skala 100)</span></div>
+                                <div class="text-[10px] text-emerald-400 font-bold mt-0.5" id="raporPredikatVal">Predikat: Dengan Pujian (Cum Laude)</div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase">Indeks Prestasi</span>
+                                <div class="text-lg font-black text-amber-400" id="profScoreBadgeIpk">3.85</div>
+                                <span class="text-[9px] font-extrabold text-blue-300">Huruf Mutu: A</span>
+                            </div>
+                        </div>
+
+                        <!-- Catatan & Rekomendasi Mentor -->
+                        <div class="p-2.5 bg-black/40 rounded-xl border border-white/5 text-[10px] text-slate-300">
+                            <span class="font-bold text-blue-400">Catatan Bimbingan Mentor:</span>
+                            <p class="mt-1 leading-relaxed text-slate-300 italic" id="raporMentorNote">
+                                "Peserta aktif menunjukkan logika advokasi yang tajam dan konsisten menyelesaikan reels materi hingga tuntas ≥95%."
+                            </p>
+                        </div>
+
+                        <!-- Dua Tombol Ekspor: PDF dan Excel -->
+                        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-darkBorder print:hidden">
+                            <button type="button" id="btnExportPdf" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/30 transition active:scale-95">
+                                <span>🖨️</span>
+                                <span>Ekspor PDF</span>
+                            </button>
+                            <button type="button" id="btnExportExcel" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/30 transition active:scale-95">
+                                <span>📥</span>
+                                <span>Ekspor Excel (.csv)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Switch Mode Layar (HP vs Web) Tetap Tersedia -->
+                    <div class="p-3 rounded-2xl bg-darkCard border border-darkBorder flex items-center justify-between text-xs print:hidden">
+                        <div class="flex items-center gap-2">
+                            <span>🖥️</span>
+                            <span class="font-bold text-slate-300">Format Layar:</span>
+                            <span id="currentViewModeBadge" class="text-[9px] font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">HP MODE</span>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" id="btnModeHP" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold text-[10px]">HP</button>
+                            <button type="button" id="btnModeWeb" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[10px]">Web</button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Keluar Akun (Logout) Paling Bawah Profil -->
+                    <button type="button" id="btnBottomProfileLogout" class="btn-action-logout w-full py-3 rounded-2xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-400 font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-98 shadow-md cursor-pointer" onclick="AuthGuard.logout(true)">
+                        <span class="text-base">🚪</span>
+                        <span>Keluar Akun (Logout)</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================= BOTTOM NAVIGATION BAR (MATERI, EXPLORE, +, CARI, PROFILE) ================= -->
+        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 bg-darkBg/95 backdrop-blur-md border-t border-darkBorder px-3 py-2 flex items-center justify-around shadow-2xl transition-all duration-300" id="bottomNavBar">
+            <!-- 1. Materi -->
+            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-blue-400 transition" data-nav="screenMateri">
+                <span class="text-lg leading-none">📚</span>
+                <span class="text-[10px] font-bold">Materi</span>
+            </button>
+
+            <!-- 2. Explore (Reels Scrolling) -->
+            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-white transition" data-nav="screenExplore">
+                <span class="text-lg leading-none">🧭</span>
+                <span class="text-[10px] font-bold">Explore</span>
+            </button>
+
+            <!-- 2B. Hiburan (TikTok & IG Reels Autoplay) -->
+            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-white transition" data-nav="screenHiburan">
+                <span class="text-lg leading-none">🍿</span>
+                <span class="text-[10px] font-bold">Hiburan</span>
+            </button>
+
+            <!-- 3. Tombol + (Upload Video Peserta) -->
+            <button type="button" id="btnBottomUploadVideo" class="w-11 h-11 -mt-4 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 hover:from-blue-500 hover:to-indigo-400 text-white font-extrabold text-xl flex items-center justify-center shadow-lg shadow-blue-600/40 border-2 border-darkBg active:scale-90 transition" title="Upload Video dari Peserta">
+                <span>+</span>
+            </button>
+
+            <!-- 4. Cari / Kaca Pembesar -->
+            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-white transition" data-nav="screenSearch">
+                <span class="text-lg leading-none">🔍</span>
+                <span class="text-[10px] font-bold">Cari</span>
+            </button>
+
+            <!-- 5. Profile -->
+            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-white transition" data-nav="screenProfile">
+                <span class="text-lg leading-none">👤</span>
+                <span class="text-[10px] font-bold">Profile</span>
+            </button>
+        </nav>
+
+        <!-- ================= MODAL UPLOAD VIDEO PESERTA (TOMBOL +) ================= -->
+        <div id="modalUploadVideoPeserta" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+            <div class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-2xl p-4 shadow-2xl flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-darkBorder pb-2">
+                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <span>📹</span>
+                        <span>Upload Video dari Peserta</span>
+                    </h3>
+                    <button type="button" id="btnCloseUploadModal" class="text-slate-400 hover:text-white text-base leading-none">&times;</button>
+                </div>
+                
+                <!-- Dropzone / File Picker -->
+                <div id="dropzoneStudentVideo" class="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-4 text-center cursor-pointer bg-slate-900/60 transition">
+                    <input type="file" id="inputStudentVideoFile" accept="video/mp4,video/webm,video/quicktime" class="hidden">
+                    <span class="text-2xl">📤</span>
+                    <div class="text-xs font-bold text-white mt-1">Pilih File Video</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">Format .mp4, .webm (Maks 100MB)</div>
+                    <div id="studentVideoFileName" class="text-[10px] text-emerald-400 font-bold mt-1.5 hidden"></div>
+                </div>
+
+                <!-- Video Preview -->
+                <div id="studentVideoPreviewBox" class="rounded-xl overflow-hidden bg-black max-h-40 flex items-center justify-center hidden border border-white/10">
+                    <video id="studentVideoPreviewEl" class="max-h-40 w-auto" controls playsinline></video>
+                </div>
+
+                <!-- Form Inputs -->
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Judul Video Pembelajaran / Tugas</label>
+                    <input type="text" id="inputStudentVideoTitle" placeholder="Contoh: Praktik Advokasi Kasus Perda Lingkungan" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Tagar Video (#hashtag)</label>
+                    <input type="text" id="inputStudentVideoTags" placeholder="Contoh: #TugasPraktik #Advokasi #KebijakanPublik" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Deskripsi Tambahan</label>
+                    <textarea id="inputStudentVideoDesc" rows="2" placeholder="Tuliskan catatan singkat mengenai video ini..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"></textarea>
+                </div>
+
+                <div id="uploadProgressContainer" class="hidden flex flex-col gap-1">
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold">
+                        <span id="uploadProgressLabel">Sedang mengunggah video Anda...</span>
+                        <span id="uploadProgressPct" class="text-blue-400">0%</span>
+                    </div>
+                    <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="uploadProgressBar" class="h-full bg-blue-500 rounded-full" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2 border-t border-darkBorder">
+                    <button type="button" id="btnCancelUploadVideo" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">Batal</button>
+                    <button type="button" id="btnSubmitUploadVideo" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/30 transition">Unggah Sekarang 🚀</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL GANTI AVATAR / KARAKTER ================= -->
+        <div id="modalAvatarPicker" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+            <div class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-2xl p-4 shadow-2xl flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-darkBorder pb-2">
+                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <span>🎭</span>
+                        <span>Pilih Karakter Avatar Peserta</span>
+                    </h3>
+                    <button type="button" id="btnCloseAvatarPicker" class="text-slate-400 hover:text-white text-base leading-none">&times;</button>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Pilih avatar yang paling mencerminkan kepribadian belajarmu:
+                </p>
+                <!-- Avatar Grid Options -->
+                <div class="grid grid-cols-4 gap-2.5 py-2" id="avatarOptionsGrid">
+                    <button type="button" class="avatar-opt-btn p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-2xl transition" data-avatar="👨‍🎓">👨‍🎓</button>
+                    <button type="button" class="avatar-opt-btn p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-2xl transition" data-avatar="👩‍🎓">👩‍🎓</button>
+                    <button type="button" class="avatar-opt-btn p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-2xl transition" data-avatar="🧑‍💻">🧑‍💻</button>
+                    <button type="button" class="avatar-opt-btn p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-2xl transition" data-avatar="🦸">🦸</button>
+                    <button type="button" class="avatar-opt-btn p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-2xl transition" data-avatar="🚀">🚀</button>
+                    <button type="button" class="avatar-opt-btn p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-2xl transition" data-avatar="🦊">🦊</button>
+                    <button type="button" class="avatar-opt-btn p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-2xl transition" data-avatar="👑">👑</button>
+                    <button type="button" class="avatar-opt-btn p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-2xl transition" data-avatar="⚡">⚡</button>
+                </div>
+                <button type="button" id="btnCancelAvatarPicker" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">Tutup</button>
+            </div>
+        </div>
+
+        <!-- ================= MODAL PENGATURAN PROFIL ================= -->
+        <div id="modalEditProfile" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+            <div class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-2xl p-4 shadow-2xl flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-darkBorder pb-2">
+                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <span>⚙️</span>
+                        <span>Pengaturan Profil Siswa</span>
+                    </h3>
+                    <button type="button" id="btnCloseEditProfile" class="text-slate-400 hover:text-white text-base leading-none">&times;</button>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                    <input type="text" id="inputEditProfileName" value="Hilal Hilmawan" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Bio / Aspirasi Karir</label>
+                    <input type="text" id="inputEditProfileBio" value="hilal@hhiacademy.id • Semester 7" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-darkBorder">
+                    <button type="button" id="btnCancelEditProfile" class="flex-1 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">Batal</button>
+                    <button type="button" id="btnSaveEditProfile" class="flex-1 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= BOTTOM SHEET KOMENTAR REELS EXPLORE ================= -->
+        <div id="drawerCommentsExplore" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center hidden">
+            <div class="w-full max-w-md bg-darkCard border-t border-darkBorder rounded-t-3xl p-4 shadow-2xl flex flex-col gap-3 max-h-[65vh] animate-slide-up">
+                <div class="flex items-center justify-between border-b border-darkBorder pb-2">
+                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <span>💬</span>
+                        <span id="reelsCommentsTitle">Komentar Video</span>
+                    </h3>
+                    <button type="button" id="btnCloseCommentsExplore" class="text-slate-400 hover:text-white text-base leading-none">&times;</button>
+                </div>
+                <div id="reelsCommentsList" class="flex-1 overflow-y-auto flex flex-col gap-2 max-h-56 pr-1">
+                    <!-- Comments injected via JS -->
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-darkBorder">
+                    <input type="text" id="inputReelsComment" placeholder="Tulis komentar positif..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                    <button type="button" id="btnSendReelsComment" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs">Kirim</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL GABUNG KELAS DENGAN KODE ================= -->
+        <div id="modalJoinClass" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+            <div class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-2xl p-4 shadow-2xl flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-darkBorder pb-2">
+                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <span>🔑</span>
+                        <span>Gabung Kelas Pembelajaran</span>
+                    </h3>
+                    <button type="button" id="btnCloseJoinModal" class="text-slate-400 hover:text-white text-base leading-none">&times;</button>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Masukkan kode kelas yang diberikan oleh mentor Anda (contoh: <b class="text-blue-400">KLS-ADV-01</b> atau <b class="text-blue-400">KLS-2314</b>).
+                </p>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Kode Kelas</label>
+                    <input type="text" id="inputClassCode" placeholder="Contoh: KLS-ADV-01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white uppercase placeholder-slate-500 focus:outline-none focus:border-blue-500 transition tracking-widest text-center">
+                    <div class="flex items-center gap-1.5 flex-wrap mt-2">
+                        <span class="text-[10px] text-slate-400">Pilih cepat:</span>
+                        <button type="button" class="btn-chip-code px-2 py-0.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[10px] font-bold transition" data-code="KLS-ADV-01">KLS-ADV-01</button>
+                        <button type="button" class="btn-chip-code px-2 py-0.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 text-[10px] font-bold transition" data-code="KLS-POL-02">KLS-POL-02</button>
+                    </div>
+                </div>
+                <div id="joinErrorMessage" class="text-[11px] text-red-400 font-semibold hidden"></div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="btnCancelJoin" class="flex-1 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">Batal</button>
+                    <button type="button" id="btnSubmitJoinClass" class="flex-1 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold shadow-md shadow-blue-600/30">Gabung Sekarang 🚀</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL PENGERJAAN EVALUASI CHECKPOINT ================= -->
+        <div id="modalEvaluationPlay" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+            <div class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-2xl p-4 shadow-2xl flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-darkBorder pb-2">
+                    <div>
+                        <span id="evalModalTypeBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400">CHECKPOINT</span>
+                        <h3 class="text-xs font-extrabold text-white mt-1" id="evalModalTitle">Uji Pemahaman Materi</h3>
+                    </div>
+                    <button type="button" id="btnCloseEvalModal" class="text-slate-400 hover:text-white text-base leading-none">&times;</button>
+                </div>
+                <div id="evalModalQuestionArea" class="flex flex-col gap-2.5"></div>
+                <div class="flex items-center gap-2 pt-2 border-t border-darkBorder">
+                    <button type="button" id="btnCancelEval" class="flex-1 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">Tutup</button>
+                    <button type="button" id="btnSubmitEvalAnswers" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold shadow-md shadow-emerald-600/30">Kirim Jawaban ✅</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL EDIT VIDEO PESERTA ================= -->
+        <div id="modalEditVideoPeserta" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+            <div class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-2xl p-4 shadow-2xl flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-darkBorder pb-2">
+                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <span>✏️</span>
+                        <span>Edit Detail Video Peserta</span>
+                    </h3>
+                    <button type="button" id="btnCloseEditVideoModal" class="text-slate-400 hover:text-white text-base leading-none">&times;</button>
+                </div>
+                <input type="hidden" id="editVideoTargetId">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Judul Video</label>
+                    <input type="text" id="editVideoInputTitle" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Tagar Video (#hashtag)</label>
+                    <input type="text" id="editVideoInputTags" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Deskripsi Tambahan</label>
+                    <textarea id="editVideoInputDesc" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"></textarea>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Ganti File Video (Opsional)</label>
+                    <input type="file" id="editVideoFileInput" accept="video/*" class="w-full text-[10px] text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
+                    <p class="text-[9px] text-slate-500 mt-1">Biarkan kosong jika hanya ingin mengubah teks.</p>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-darkBorder">
+                    <button type="button" id="btnCancelEditVideo" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">Batal</button>
+                    <button type="button" id="btnSaveEditVideo" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/30 transition">Simpan Perubahan ✅</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL BALAS KOMENTAR VIDEO PESERTA ================= -->
+        <div id="modalReplyCommentsPeserta" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm hidden p-0 sm:p-4">
+            <div class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[85vh] overflow-hidden shadow-2xl">
+                <div class="p-4 border-b border-darkBorder flex items-center justify-between bg-slate-900/90">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">💬</span>
+                        <div>
+                            <h4 class="text-xs font-black text-white" id="replyModalVideoTitle">Komentar Video</h4>
+                            <p class="text-[10px] text-slate-400">Balas komentar penonton di karya Anda</p>
+                        </div>
+                    </div>
+                    <button type="button" id="btnCloseReplyModal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+                </div>
+                <div id="replyModalCommentsList" class="flex-1 overflow-y-auto p-4 flex flex-col gap-2.5 min-h-[220px] max-h-[360px]">
+                    <!-- Injected dinamis -->
+                </div>
+                <div class="p-3 border-t border-darkBorder bg-slate-900 flex gap-2">
+                    <input type="text" id="inputReplyText" placeholder="Ketik balasan Anda sebagai kreator..." class="flex-1 bg-darkBg border border-darkBorder rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                    <button type="button" id="btnSendReplyComment" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs shadow-md transition active:scale-95">
+                        Kirim
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL TIKTOK FULLSCREEN VIDEO PLAYER (KELOLA VIDEO) ================= -->
+        <div id="modalTikTokPreviewPlayer" class="fixed inset-0 z-50 bg-black flex flex-col hidden">
+            <!-- Header Atas Minimalis -->
+            <div class="absolute top-0 left-0 right-0 z-30 p-4 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent">
+                <button type="button" id="btnCloseTikTokPlayer" class="w-9 h-9 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center text-lg hover:bg-black/80 transition active:scale-95">
+                    ✕
+                </button>
+                <div class="text-xs font-extrabold text-white tracking-wide">Karya Peserta (TikTok Mode)</div>
+                <div class="w-9"></div>
+            </div>
+
+            <!-- Video Player Fullscreen -->
+            <div class="relative flex-1 w-full h-full flex items-center justify-center bg-black overflow-hidden">
+                <video id="tikTokPlayerVideo" class="w-full h-full object-cover" playsinline loop></video>
+
+                <!-- Overlay Info Bawah (Caption TikTok) -->
+                <div class="absolute bottom-6 left-4 right-20 z-20 flex flex-col gap-1 pointer-events-none">
+                    <div class="flex items-center gap-1.5 text-xs font-black text-white drop-shadow">
+                        <span id="tikTokPlayerAuthor">@hilal.peserta</span>
+                        <span class="text-blue-400 font-bold">✓</span>
+                    </div>
+                    <div id="tikTokPlayerTitle" class="text-xs font-bold text-white leading-snug drop-shadow-md"></div>
+                    <div id="tikTokPlayerDesc" class="text-[11px] text-slate-300 line-clamp-2 leading-relaxed drop-shadow"></div>
+                </div>
+
+                <!-- Right Action Bar (TikTok Style) -->
+                <div class="absolute bottom-8 right-3 z-30 flex flex-col items-center gap-4">
+                    <!-- Likes -->
+                    <div class="flex flex-col items-center">
+                        <button type="button" id="btnTikTokPlayerLike" class="w-11 h-11 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-rose-500 text-xl border border-white/10 active:scale-90 transition">
+                            ❤️
+                        </button>
+                        <span class="text-[10px] font-extrabold text-white mt-1" id="tikTokPlayerLikeCount">0</span>
+                    </div>
+
+                    <!-- Comments & Reply -->
+                    <div class="flex flex-col items-center">
+                        <button type="button" id="btnTikTokPlayerComment" class="w-11 h-11 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-blue-400 text-xl border border-white/10 active:scale-90 transition" title="Balas Komentar">
+                            💬
+                        </button>
+                        <span class="text-[10px] font-extrabold text-white mt-1" id="tikTokPlayerCommentCount">0</span>
+                    </div>
+
+                    <!-- Edit Video -->
+                    <div class="flex flex-col items-center">
+                        <button type="button" id="btnTikTokPlayerEdit" class="w-11 h-11 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-amber-400 text-lg border border-white/10 active:scale-90 transition" title="Edit Video">
+                            ✏️
+                        </button>
+                        <span class="text-[9px] font-bold text-slate-300 mt-1">Edit</span>
+                    </div>
+
+                    <!-- Delete Video -->
+                    <div class="flex flex-col items-center">
+                        <button type="button" id="btnTikTokPlayerDelete" class="w-11 h-11 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-red-400 text-lg border border-white/10 active:scale-90 transition" title="Hapus Video">
+                            🗑️
+                        </button>
+                        <span class="text-[9px] font-bold text-slate-300 mt-1">Hapus</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- GSAP, ScrollTrigger, Lenis & Interactive Motion Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script src="../motion.js"></script>
+    <script src="../hiburanEngine.js"></script>
+    <script src="peserta.js"></script>
+</body>
+</html>

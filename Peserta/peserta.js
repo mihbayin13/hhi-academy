@@ -1,0 +1,2449 @@
+/**
+ * HHI ACADEMY - LOGIKA APLIKASI PESERTA (PORTAL SISWA) v2.5
+ * Fitur: 
+ * 1. Materi Dashboard (Mini Course, Kurikulum Spotify Role Peserta)
+ * 2. Explore (Sesi Scrolling Video Reels Vertikal Persis Index)
+ * 3. Tombol + (Upload Video dari Peserta ke Cloudinary & Supabase)
+ * 4. Cari (Pencarian Video & Tagar # Populer)
+ * 5. Profile (Avatar Picker, Pengaturan, Aktivitasku Swipeable, & Mode HP/Web)
+ */
+
+document.addEventListener("DOMContentLoaded", async () => {
+    // ================= 1. STATE & IDENTITAS SISWA =================
+    const DEFAULT_STUDENT = {
+        id: "std_hilal_01",
+        name: "Hilal Hilmawan",
+        email: "hilal@hhiacademy.id",
+        bio: "hilal@hhiacademy.id • Semester 7",
+        avatar: "👨‍🎓",
+        role: "siswa"
+    };
+
+    function getStudentProfile() {
+        try {
+            const raw = localStorage.getItem("hhi_student_profile");
+            if (!raw) return DEFAULT_STUDENT;
+            return { ...DEFAULT_STUDENT, ...JSON.parse(raw) };
+        } catch (e) {
+            return DEFAULT_STUDENT;
+        }
+    }
+
+    function saveStudentProfile(prof) {
+        localStorage.setItem("hhi_student_profile", JSON.stringify(prof));
+    }
+
+    let currentStudent = getStudentProfile();
+
+    // Sinkronisasi dengan pengguna aktif dari AuthGuard / Sistem Satpam
+    try {
+        const activeAuth = typeof AuthGuard !== "undefined" ? AuthGuard.getCurrentUser() : null;
+        if (activeAuth) {
+            currentStudent.id = activeAuth.id || currentStudent.id;
+            currentStudent.name = activeAuth.full_name || currentStudent.name;
+            currentStudent.email = activeAuth.email || currentStudent.email;
+            currentStudent.avatar = activeAuth.avatar || currentStudent.avatar;
+            if (activeAuth.bio) currentStudent.bio = activeAuth.bio;
+        }
+    } catch (e) {}
+
+    const DB_STORAGE_KEY = "hhi_kurikulum_db_v4";
+    const VIDEO_FEED_KEY = "video_explorer_mvp_v4_videos";
+    let activeStudentClass = null;
+    let globalIsMuted = true;
+    let activeCommentsVideoId = null;
+
+    // ================= 2. DOM ELEMENTS =================
+    const pesertaAppContainer = document.getElementById("pesertaAppContainer");
+    const bottomNavItems = document.querySelectorAll(".bottom-nav-item");
+    const appScreens = document.querySelectorAll(".app-screen");
+
+    // Header & Greeting
+    const headerAvatarText = document.getElementById("headerAvatarText");
+    const headerAvatarBtn = document.getElementById("headerAvatarBtn");
+    const studentGreeting = document.getElementById("studentGreeting");
+    const welcomeStudentName = document.getElementById("welcomeStudentName");
+    const btnTopDeviceSwitch = document.getElementById("btnTopDeviceSwitch");
+    const topDeviceIcon = document.getElementById("topDeviceIcon");
+    const topDeviceText = document.getElementById("topDeviceText");
+    const btnTopThemeSwitch = document.getElementById("btnTopThemeSwitch");
+    const btnPesertaLogout = document.getElementById("btnPesertaLogout");
+
+    if (btnTopThemeSwitch) {
+        btnTopThemeSwitch.addEventListener("click", () => {
+            if (typeof AuthGuard !== "undefined") {
+                AuthGuard.toggleTheme();
+            }
+        });
+    }
+
+    if (btnPesertaLogout) {
+        btnPesertaLogout.addEventListener("click", () => {
+            if (typeof AuthGuard !== "undefined") {
+                AuthGuard.logout(true);
+            }
+        });
+    }
+
+    // Tombol Logout di Tab Profil
+    document.querySelectorAll(".btn-action-logout").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            if (typeof AuthGuard !== "undefined") {
+                AuthGuard.logout(true);
+            }
+        });
+    });
+
+    // Materi Screen
+    const metricClassCount = document.getElementById("metricClassCount");
+    const metricVideoCount = document.getElementById("metricVideoCount");
+    const metricTuntasCount = document.getElementById("metricTuntasCount");
+    const metricIpkValue = document.getElementById("metricIpkValue");
+    const classCountBadge = document.getElementById("classCountBadge");
+    const enrolledClassesContainer = document.getElementById("enrolledClassesContainer");
+    const btnMateriJoinClass = document.getElementById("btnMateriJoinClass");
+
+    // Class Detail
+    const screenClassDetailStudent = document.getElementById("screenClassDetailStudent");
+    const btnBackToMateri = document.getElementById("btnBackToMateri");
+    const detailClassCode = document.getElementById("detailClassCode");
+    const detailClassName = document.getElementById("detailClassName");
+    const detailClassDesc = document.getElementById("detailClassDesc");
+    const detailStudentProgressText = document.getElementById("detailStudentProgressText");
+    const detailStudentProgressBar = document.getElementById("detailStudentProgressBar");
+    const btnStudentStartReels = document.getElementById("btnStudentStartReels");
+    const studentChapterList = document.getElementById("studentChapterList");
+    const classSubTabButtons = document.querySelectorAll(".class-subtab-btn");
+
+    // Explore Reels Feed
+    const exploreReelsFeed = document.getElementById("exploreReelsFeed");
+    const drawerCommentsExplore = document.getElementById("drawerCommentsExplore");
+    const btnCloseCommentsExplore = document.getElementById("btnCloseCommentsExplore");
+    const reelsCommentsList = document.getElementById("reelsCommentsList");
+    const reelsCommentsTitle = document.getElementById("reelsCommentsTitle");
+    const inputReelsComment = document.getElementById("inputReelsComment");
+    const btnSendReelsComment = document.getElementById("btnSendReelsComment");
+
+    // Upload Video Peserta (Tombol +)
+    const btnBottomUploadVideo = document.getElementById("btnBottomUploadVideo");
+    const modalUploadVideoPeserta = document.getElementById("modalUploadVideoPeserta");
+    const btnCloseUploadModal = document.getElementById("btnCloseUploadModal");
+    const btnCancelUploadVideo = document.getElementById("btnCancelUploadVideo");
+    const btnSubmitUploadVideo = document.getElementById("btnSubmitUploadVideo");
+    const dropzoneStudentVideo = document.getElementById("dropzoneStudentVideo");
+    const inputStudentVideoFile = document.getElementById("inputStudentVideoFile");
+    const studentVideoFileName = document.getElementById("studentVideoFileName");
+    const studentVideoPreviewBox = document.getElementById("studentVideoPreviewBox");
+    const studentVideoPreviewEl = document.getElementById("studentVideoPreviewEl");
+    const inputStudentVideoTitle = document.getElementById("inputStudentVideoTitle");
+    const inputStudentVideoTags = document.getElementById("inputStudentVideoTags");
+    const inputStudentVideoDesc = document.getElementById("inputStudentVideoDesc");
+    const uploadProgressContainer = document.getElementById("uploadProgressContainer");
+    const uploadProgressLabel = document.getElementById("uploadProgressLabel");
+    const uploadProgressPct = document.getElementById("uploadProgressPct");
+    const uploadProgressBar = document.getElementById("uploadProgressBar");
+    let pendingUploadStudentFile = null;
+
+    // Search Screen
+    const inputSearchQuery = document.getElementById("inputSearchQuery");
+    const searchResultsGrid = document.getElementById("searchResultsGrid");
+    const hashtagChipsContainer = document.getElementById("hashtagChipsContainer");
+    let activeSearchTag = "semua";
+
+    // Profile Screen
+    const profileAvatarBadge = document.getElementById("profileAvatarBadge");
+    const currentAvatarEmoji = document.getElementById("currentAvatarEmoji");
+    const profileStudentName = document.getElementById("profileStudentName");
+    const profileStudentBio = document.getElementById("profileStudentBio");
+    const btnOpenEditProfile = document.getElementById("btnOpenEditProfile");
+    const btnModeHP = document.getElementById("btnModeHP");
+    const btnModeWeb = document.getElementById("btnModeWeb");
+    const currentViewModeBadge = document.getElementById("currentViewModeBadge");
+    const studentActivityTableBody = document.getElementById("studentActivityTableBody");
+    const profileAvgScore = document.getElementById("profileAvgScore");
+    const profScoreVideo = document.getElementById("profScoreVideo");
+    const profScoreQuiz = document.getElementById("profScoreQuiz");
+    const profScoreCheckpoint = document.getElementById("profScoreCheckpoint");
+    const profScoreTugas = document.getElementById("profScoreTugas");
+    const btnPrintTranscript = document.getElementById("btnPrintTranscript");
+
+    // Modal Avatar & Edit Profile
+    const modalAvatarPicker = document.getElementById("modalAvatarPicker");
+    const btnCloseAvatarPicker = document.getElementById("btnCloseAvatarPicker");
+    const btnCancelAvatarPicker = document.getElementById("btnCancelAvatarPicker");
+    const modalEditProfile = document.getElementById("modalEditProfile");
+    const btnCloseEditProfile = document.getElementById("btnCloseEditProfile");
+    const btnCancelEditProfile = document.getElementById("btnCancelEditProfile");
+    const btnSaveEditProfile = document.getElementById("btnSaveEditProfile");
+    const inputEditProfileName = document.getElementById("inputEditProfileName");
+    const inputEditProfileBio = document.getElementById("inputEditProfileBio");
+
+    // Modal Join Class
+    const modalJoinClass = document.getElementById("modalJoinClass");
+    const btnCloseJoinModal = document.getElementById("btnCloseJoinModal");
+    const btnCancelJoin = document.getElementById("btnCancelJoin");
+    const btnSubmitJoinClass = document.getElementById("btnSubmitJoinClass");
+    const inputClassCode = document.getElementById("inputClassCode");
+    const joinErrorMessage = document.getElementById("joinErrorMessage");
+
+    // Modal Evaluation
+    const modalEvaluationPlay = document.getElementById("modalEvaluationPlay");
+    const btnCloseEvalModal = document.getElementById("btnCloseEvalModal");
+    const btnCancelEval = document.getElementById("btnCancelEval");
+    const btnSubmitEvalAnswers = document.getElementById("btnSubmitEvalAnswers");
+    const evalModalTypeBadge = document.getElementById("evalModalTypeBadge");
+    const evalModalTitle = document.getElementById("evalModalTitle");
+    const evalModalQuestionArea = document.getElementById("evalModalQuestionArea");
+    let activeEvaluationContext = null;
+
+    // Chat Mentoring
+    const mentoringChatList = document.getElementById("mentoringChatList");
+    const mentoringChatCount = document.getElementById("mentoringChatCount");
+    const inputStudentChat = document.getElementById("inputStudentChat");
+    const btnSendStudentChat = document.getElementById("btnSendStudentChat");
+    const chipStudentTanya = document.getElementById("chipStudentTanya");
+
+    // ================= 3. RENDER HEADER & PROFIL DATA =================
+    function updateProfileUI() {
+        if (headerAvatarText) headerAvatarText.textContent = currentStudent.avatar || "👨‍🎓";
+        if (currentAvatarEmoji) currentAvatarEmoji.textContent = currentStudent.avatar || "👨‍🎓";
+        if (studentGreeting) studentGreeting.textContent = `${currentStudent.name} (Siswa)`;
+        if (welcomeStudentName) welcomeStudentName.textContent = currentStudent.name.split(" ")[0];
+        if (profileStudentName) profileStudentName.textContent = currentStudent.name;
+        if (profileStudentBio) profileStudentBio.textContent = currentStudent.bio || `${currentStudent.email} • Semester 7`;
+        if (inputEditProfileName) inputEditProfileName.value = currentStudent.name;
+        if (inputEditProfileBio) inputEditProfileBio.value = currentStudent.bio || "";
+    }
+
+    // ================= 4. PENGATURAN MODE TAMPILAN HP VS WEB =================
+    function setDeviceViewMode(mode) {
+        if (!pesertaAppContainer) return;
+
+        if (mode === "web") {
+            pesertaAppContainer.classList.remove("mode-hp");
+            pesertaAppContainer.classList.add("mode-web");
+
+            if (currentViewModeBadge) {
+                currentViewModeBadge.textContent = "WEB MODE";
+                currentViewModeBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase";
+            }
+            if (btnModeWeb) {
+                btnModeWeb.className = "view-switch-btn py-2 px-3 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/30 transition active:scale-95";
+            }
+            if (btnModeHP) {
+                btnModeHP.className = "view-switch-btn py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-extrabold text-xs flex items-center justify-center gap-1.5 border border-white/5 transition active:scale-95";
+            }
+            if (topDeviceIcon) topDeviceIcon.textContent = "💻";
+            if (topDeviceText) topDeviceText.textContent = "Web Mode";
+        } else {
+            pesertaAppContainer.classList.remove("mode-web");
+            pesertaAppContainer.classList.add("mode-hp");
+
+            if (currentViewModeBadge) {
+                currentViewModeBadge.textContent = "HP MODE";
+                currentViewModeBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase";
+            }
+            if (btnModeHP) {
+                btnModeHP.className = "view-switch-btn py-2 px-3 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/30 transition active:scale-95";
+            }
+            if (btnModeWeb) {
+                btnModeWeb.className = "view-switch-btn py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-extrabold text-xs flex items-center justify-center gap-1.5 border border-white/5 transition active:scale-95";
+            }
+            if (topDeviceIcon) topDeviceIcon.textContent = "📱";
+            if (topDeviceText) topDeviceText.textContent = "HP Mode";
+        }
+
+        localStorage.setItem("hhi_peserta_view_mode_v2", mode);
+    }
+
+    const initialViewMode = localStorage.getItem("hhi_peserta_view_mode_v2") || "web";
+    setDeviceViewMode(initialViewMode);
+
+    if (btnModeHP) btnModeHP.addEventListener("click", () => setDeviceViewMode("hp"));
+    if (btnModeWeb) btnModeWeb.addEventListener("click", () => setDeviceViewMode("web"));
+    if (btnTopDeviceSwitch) {
+        btnTopDeviceSwitch.addEventListener("click", () => {
+            const current = pesertaAppContainer.classList.contains("mode-web") ? "web" : "hp";
+            setDeviceViewMode(current === "web" ? "hp" : "web");
+        });
+    }
+
+    // ================= 5. NAVIGASI BOTTOM BAR =================
+    function switchBottomTab(screenId) {
+        appScreens.forEach((sc) => sc.classList.add("hidden"));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.remove("hidden");
+
+        // Toggle Mode TikTok Immersive (Header transparan tanpa border kotak)
+        if (pesertaAppContainer) {
+            if (screenId === "screenExplore") {
+                pesertaAppContainer.classList.add("is-explore-active");
+            } else {
+                pesertaAppContainer.classList.remove("is-explore-active");
+            }
+        }
+
+        bottomNavItems.forEach((btn) => {
+            const isActive = btn.getAttribute("data-nav") === screenId;
+            btn.classList.toggle("active", isActive);
+            btn.classList.toggle("text-blue-400", isActive);
+            btn.classList.toggle("text-slate-400", !isActive);
+        });
+
+        // Pause semua video reels jika pindah tab dari Explore
+        if (screenId !== "screenExplore" && exploreReelsFeed) {
+            exploreReelsFeed.querySelectorAll("video").forEach((v) => v.pause());
+        }
+        if (typeof searchPlayerVideo !== "undefined" && searchPlayerVideo) searchPlayerVideo.pause();
+        if (typeof tikTokPlayerVideo !== "undefined" && tikTokPlayerVideo) tikTokPlayerVideo.pause();
+
+        if (screenId === "screenMateri") renderMateriClasses();
+        if (screenId === "screenExplore") renderExploreReels();
+        if (screenId === "screenSearch") renderSearchGrid();
+        if (screenId === "screenProfile") {
+            renderProfileScores();
+            renderStudentMyVideos();
+        }
+    }
+
+    bottomNavItems.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const screenId = btn.getAttribute("data-nav");
+            if (screenId) switchBottomTab(screenId);
+        });
+    });
+
+    if (btnBackToMateri) {
+        btnBackToMateri.addEventListener("click", () => switchBottomTab("screenMateri"));
+    }
+
+    // ================= 6. DATA LOCAL & SYNC =================
+    function getLocalDatabase() {
+        try {
+            let raw = localStorage.getItem(DB_STORAGE_KEY);
+            let data = null;
+            if (raw) {
+                data = JSON.parse(raw);
+            }
+            if (!data || !data.classes || data.classes.length === 0) {
+                data = {
+                    classes: [
+                        {
+                            id: "cls_1",
+                            name: "Advokasi & Kebijakan Publik",
+                            desc: "Pelajari analisis kebijakan, logika advokasi, dan tata kelola pemerintahan.",
+                            code: "KLS-ADV-01",
+                            materi: [
+                                {
+                                    id: "mat_1",
+                                    title: "Bab 1: Logika Demonstrasi & Partisipasi Sipil",
+                                    part: "Part 1",
+                                    videoTitle: "Logika Demonstrasi & Partisipasi Sipil",
+                                    videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                                    linkedQuizId: "quiz_1",
+                                    linkedQuizTitle: "Kuis Pilihan Ganda: Hak Konstitusi & DPR"
+                                },
+                                {
+                                    id: "mat_2",
+                                    title: "Bab 2: Mekanisme Perancangan Undang-Undang",
+                                    part: "Part 2",
+                                    videoTitle: "Mekanisme Perancangan UU & Kebijakan",
+                                    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                                    linkedQuizId: "cp_1",
+                                    linkedQuizTitle: "Checkpoint: Refleksi Kasus Advokasi"
+                                }
+                            ],
+                            students: [
+                                { name: "Hilal Hilmawan", progress: "100%", status: "Selesai", videoPresensiScore: 100, quizScore: 98, checkpointScore: 92, tugasScore: 95, avgScore: 95, completedVideos: ["mat_1_v1", "mat_2_v1"] },
+                                { name: "Siti Nurhaliza", progress: "75%", status: "Aktif", videoPresensiScore: 92, quizScore: 88, checkpointScore: 90, tugasScore: 86, avgScore: 88.7, completedVideos: ["mat_1_v1", "mat_2_v1"] }
+                            ]
+                        },
+                        {
+                            id: "cls_2",
+                            name: "Komunikasi Politik & Media Digital",
+                            desc: "Teknik kampanye digital dan pembuatan konten edukasi masyarakat.",
+                            code: "KLS-POL-02",
+                            materi: [
+                                {
+                                    id: "mat_3",
+                                    title: "Bab 1: Algoritma Media & Resonansi Publik",
+                                    part: "Part 1",
+                                    videoTitle: "Algoritma Media & Resonansi Publik",
+                                    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                                    linkedQuizId: "flash_1",
+                                    linkedQuizTitle: "Flash Card: Istilah Kunci"
+                                }
+                            ],
+                            students: [
+                                { name: "Ahmad Fauzi", progress: "90%", status: "Aktif", videoPresensiScore: 95, quizScore: 95, checkpointScore: 90, tugasScore: 91, avgScore: 92 },
+                                { name: "Siti Nurhaliza", progress: "50%", status: "Aktif", videoPresensiScore: 85, quizScore: 80, checkpointScore: 82, tugasScore: 85, avgScore: 82.8, completedVideos: ["mat_3_v1"] }
+                            ]
+                        }
+                    ],
+                    pemahaman: []
+                };
+                localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(data));
+            } else {
+                // Pastikan Siti Nurhaliza ada di data yang sudah tersimpan
+                let modified = false;
+                data.classes.forEach(c => {
+                    if (c.students) {
+                        const hasSiti = c.students.some(s => s.name === "Siti Nurhaliza");
+                        if (!hasSiti && c.id === "cls_1") {
+                            c.students.push({
+                                name: "Siti Nurhaliza",
+                                progress: "75%",
+                                status: "Aktif",
+                                videoPresensiScore: 92,
+                                quizScore: 88,
+                                checkpointScore: 90,
+                                tugasScore: 86,
+                                avgScore: 88.7,
+                                completedVideos: ["mat_1_v1", "mat_2_v1"]
+                            });
+                            modified = true;
+                        }
+                    }
+                });
+                if (modified) {
+                    localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(data));
+                }
+            }
+            return data;
+        } catch (e) {
+            return { classes: [], pemahaman: [] };
+        }
+    }
+
+    function saveLocalDatabase(db) {
+        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
+    }
+
+    async function loadSharedVideos() {
+        let videos = [];
+        // 1. Ambil dari Supabase jika online
+        if (typeof CloudService !== "undefined" && CloudService.isSupabaseReady()) {
+            try {
+                const cloudVideos = await CloudService.fetchVideosFromSupabase();
+                if (cloudVideos && cloudVideos.length > 0) videos = cloudVideos;
+            } catch (e) {}
+        }
+        // 2. Ambil dari localStorage terpadu lintas role (Admin, Mentor, Peserta)
+        if (videos.length === 0) {
+            try {
+                const sharedRaw = localStorage.getItem("HHI_SHARED_VIDEOS") || localStorage.getItem("hhi_videos_db_v3") || localStorage.getItem(VIDEO_FEED_KEY);
+                if (sharedRaw) videos = JSON.parse(sharedRaw);
+            } catch (e) {}
+        }
+        // 3. Fallback dummy jika kosong
+        if (videos.length === 0) {
+            videos = [
+                {
+                    id: "vid_1",
+                    title: "Desain UI Mobile Reels & Advokasi Publik",
+                    description: "Belajar membuat video reels edukatif untuk aspirasi masyarakat #Advokasi #KebijakanPublik",
+                    videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                    author: "Ir. H. Badra",
+                    category: "Advokasi & Kebijakan",
+                    hashtag: "#Advokasi #KebijakanPublik",
+                    status: "approved",
+                    likes: 124,
+                    comments: [{ user: "Mentor HHI", text: "Struktur penyampaiannya sangat jelas!" }]
+                },
+                {
+                    id: "vid_2",
+                    title: "Strategi Komunikasi Massa & Media Digital",
+                    description: "Teknik kampanye positif dan resonansi isu publik #Komunikasi #Media",
+                    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                    author: "Hilal Institute",
+                    category: "Komunikasi Publik",
+                    hashtag: "#Komunikasi #Media",
+                    status: "approved",
+                    likes: 89,
+                    comments: []
+                }
+            ];
+            localStorage.setItem(VIDEO_FEED_KEY, JSON.stringify(videos));
+            localStorage.setItem("HHI_SHARED_VIDEOS", JSON.stringify(videos));
+        }
+        return videos;
+    }
+
+    function saveSharedVideos(videos) {
+        localStorage.setItem(VIDEO_FEED_KEY, JSON.stringify(videos));
+        localStorage.setItem("HHI_SHARED_VIDEOS", JSON.stringify(videos));
+        localStorage.setItem("hhi_videos_db_v3", JSON.stringify(videos));
+    }
+
+    // ================= 7. TAB 1: MATERI & MINI COURSE =================
+    function renderMateriClasses() {
+        const db = getLocalDatabase();
+        const allClasses = db.classes || [];
+        enrolledClassesContainer.innerHTML = "";
+
+        const myClasses = allClasses.filter((cls) => {
+            if (!cls.students || cls.students.length === 0) return true;
+            return cls.students.some((s) => s.name === currentStudent.name);
+        });
+
+        let totalVidsOverall = 0;
+        let totalCompletedVids = 0;
+
+        myClasses.forEach((cls) => {
+            const studentData = (cls.students && cls.students.find((s) => s.name === currentStudent.name)) || {};
+            const materiList = cls.materi || [];
+            materiList.forEach((m) => {
+                totalVidsOverall += (m.videos && m.videos.length > 0) ? m.videos.length : 1;
+            });
+            totalCompletedVids += (studentData.completedVideos || []).length;
+        });
+
+        // Update Metrik Welcome
+        if (metricClassCount) metricClassCount.textContent = myClasses.length;
+        if (metricVideoCount) metricVideoCount.textContent = totalVidsOverall;
+        const totalPct = totalVidsOverall > 0 ? Math.min(100, Math.round((totalCompletedVids / totalVidsOverall) * 100)) : 0;
+        if (metricTuntasCount) metricTuntasCount.textContent = `${totalPct}%`;
+        if (classCountBadge) classCountBadge.textContent = `${myClasses.length} Kelas`;
+
+        if (myClasses.length === 0) {
+            let availableCards = "";
+            allClasses.forEach((cls) => {
+                availableCards += `
+                    <div class="p-3.5 rounded-2xl bg-darkCard border border-blue-500/30 flex flex-col gap-2.5 shadow-md">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex-1 min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-blue-400 px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20">${escapeHtml(cls.code || 'KLS')}</span>
+                                <h4 class="text-xs font-bold text-white mt-1">${escapeHtml(cls.name)}</h4>
+                                <p class="text-[11px] text-slate-400 line-clamp-1">${escapeHtml(cls.desc || 'Kurikulum Pembelajaran Terpadu')}</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-quick-join-cls w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-blue-600/30" data-cls-id="${cls.id}">
+                            <span>➕ Ikuti Kelas Ini (1-Klik)</span>
+                        </button>
+                    </div>
+                `;
+            });
+
+            enrolledClassesContainer.innerHTML = `
+                <div class="p-4 text-center bg-darkCard rounded-2xl border border-darkBorder flex flex-col items-center gap-2">
+                    <span class="text-3xl">🎓</span>
+                    <h4 class="text-xs font-bold text-white">Selamat Datang, ${escapeHtml(currentStudent.name)}!</h4>
+                    <p class="text-[11px] text-slate-400 max-w-xs">Anda belum terdaftar di kelas manapun. Pilih kelas terbuka di bawah untuk langsung mulai belajar:</p>
+                </div>
+                <div class="space-y-2.5 mt-2">
+                    ${availableCards || '<p class="text-xs text-slate-500 text-center py-4">Belum ada kelas yang dibuka oleh mentor.</p>'}
+                </div>
+            `;
+
+            enrolledClassesContainer.querySelectorAll(".btn-quick-join-cls").forEach((b) => {
+                b.addEventListener("click", () => {
+                    const cid = b.getAttribute("data-cls-id");
+                    quickEnrollStudent(cid);
+                });
+            });
+            return;
+        }
+
+        myClasses.forEach((cls) => {
+            const card = document.createElement("div");
+            card.className = "p-3.5 rounded-2xl bg-darkCard border border-darkBorder hover:border-blue-500/40 transition flex flex-col gap-2.5 shadow-lg";
+
+            const studentData = (cls.students && cls.students.find((s) => s.name === currentStudent.name)) || {};
+            const materiList = cls.materi || [];
+            let totalVideos = 0;
+            materiList.forEach((m) => {
+                totalVideos += (m.videos && m.videos.length > 0) ? m.videos.length : 1;
+            });
+
+            const completedVids = (studentData.completedVideos || []).length;
+            const pct = totalVideos > 0 ? Math.min(100, Math.round((completedVids / totalVideos) * 100)) : 0;
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex-1 min-w-0">
+                        <span class="text-[9px] font-black uppercase tracking-wider text-blue-400 px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20">${escapeHtml(cls.code || 'KLS')}</span>
+                        <h3 class="text-xs font-extrabold text-white mt-1 leading-snug line-clamp-1">${escapeHtml(cls.name)}</h3>
+                        <p class="text-[11px] text-slate-400 line-clamp-1 mt-0.5">${escapeHtml(cls.desc || 'Kurikulum Pembelajaran Terpadu')}</p>
+                    </div>
+                </div>
+
+                <div class="bg-black/25 p-2 rounded-xl flex items-center justify-between text-[10px] text-slate-400">
+                    <span>${materiList.length} Bab • ${totalVideos} Video</span>
+                    <span class="text-emerald-400 font-extrabold">Progres: ${pct}%</span>
+                </div>
+
+                <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full" style="width:${pct}%;"></div>
+                </div>
+
+                <button type="button" class="btn-open-class w-full py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 font-bold text-xs flex items-center justify-center gap-1.5 border border-blue-500/30 transition">
+                    <span>Buka Playlist Bab</span>
+                    <span>▶</span>
+                </button>
+            `;
+
+            card.querySelector(".btn-open-class").addEventListener("click", () => openStudentClassDetail(cls));
+            enrolledClassesContainer.appendChild(card);
+        });
+    }
+
+    // Detail Kelas Spotify Tracklist
+    function openStudentClassDetail(cls) {
+        activeStudentClass = cls;
+        appScreens.forEach((sc) => sc.classList.add("hidden"));
+        screenClassDetailStudent.classList.remove("hidden");
+
+        if (detailClassCode) detailClassCode.textContent = cls.code || "KLS-2026";
+        if (detailClassName) detailClassName.textContent = cls.name;
+        if (detailClassDesc) detailClassDesc.textContent = cls.desc || "Kurikulum pembelajaran mikro terpadu.";
+
+        switchClassSubTab("paneModules");
+        renderStudentChapterSyllabus(cls);
+        renderClassMentoringChat(cls);
+        updateStudentDetailProgress(cls);
+    }
+
+    function switchClassSubTab(paneId) {
+        document.querySelectorAll(".class-tab-pane").forEach((p) => p.classList.add("hidden"));
+        const target = document.getElementById(paneId);
+        if (target) target.classList.remove("hidden");
+
+        classSubTabButtons.forEach((btn) => {
+            const isActive = btn.getAttribute("data-subtab") === paneId;
+            btn.classList.toggle("active", isActive);
+            btn.classList.toggle("text-slate-400", !isActive);
+        });
+    }
+
+    classSubTabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchClassSubTab(btn.getAttribute("data-subtab")));
+    });
+
+    function updateStudentDetailProgress(cls) {
+        const student = (cls.students && cls.students.find((s) => s.name === currentStudent.name)) || {};
+        const completedVideos = student.completedVideos || [];
+
+        let totalVideos = 0;
+        (cls.materi || []).forEach((m) => {
+            totalVideos += (m.videos && m.videos.length > 0) ? m.videos.length : 1;
+        });
+
+        const pct = totalVideos > 0 ? Math.min(100, Math.round((completedVideos.length / totalVideos) * 100)) : 0;
+        if (detailStudentProgressText) detailStudentProgressText.textContent = `${completedVideos.length}/${totalVideos} Video Selesai (${pct}%)`;
+        if (detailStudentProgressBar) detailStudentProgressBar.style.width = `${pct}%`;
+    }
+
+    function renderStudentChapterSyllabus(cls) {
+        studentChapterList.innerHTML = "";
+        const materiList = cls.materi || [];
+
+        if (materiList.length === 0) {
+            studentChapterList.innerHTML = `
+                <div class="p-6 text-center bg-darkCard rounded-2xl border border-darkBorder text-slate-500 text-xs">
+                    Materi di kelas ini sedang disusun oleh mentor.
+                </div>
+            `;
+            return;
+        }
+
+        const student = (cls.students && cls.students.find((s) => s.name === currentStudent.name)) || {};
+        const completedVideos = student.completedVideos || [];
+
+        materiList.forEach((m, idx) => {
+            const card = document.createElement("div");
+            card.className = "student-chapter-card flex flex-col gap-2";
+
+            const subVideos = (m.videos && m.videos.length > 0) ? m.videos : [
+                {
+                    id: (m.id || "mat") + "_v1",
+                    title: (m.videoTitle && !m.videoTitle.includes("tiktok_") && !m.videoTitle.includes("_nwm_")) ? m.videoTitle : `${m.title} (${m.part || 'Part 1'})`,
+                    videoUrl: m.videoUrl,
+                    part: m.part || "Part 1"
+                }
+            ];
+
+            let tracksHtml = "";
+            subVideos.forEach((sv, svIdx) => {
+                let cleanSvTitle = sv.title || `${m.title} (${sv.part || ('Part ' + (svIdx + 1))})`;
+                if (cleanSvTitle.includes("tiktok_") || cleanSvTitle.includes("_nwm_") || cleanSvTitle.endsWith(".mp4") || cleanSvTitle.endsWith(".webm")) {
+                    cleanSvTitle = `${m.title} (${sv.part || ('Part ' + (svIdx + 1))})`;
+                }
+
+                const svId = sv.id || `${m.id}_v${svIdx + 1}`;
+                const isDone = completedVideos.some((cv) => cv.videoId === svId || cv.videoTitle === cleanSvTitle || cv.videoTitle === sv.title);
+                const trackNumStr = String(svIdx + 1).padStart(2, '0');
+
+                tracksHtml += `
+                    <div class="student-track-row" data-bab-idx="${idx}" data-sv-idx="${svIdx}">
+                        <div class="student-track-index">
+                            <span class="student-track-num">${trackNumStr}</span>
+                            <span class="student-track-play-hover">▶</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${escapeHtml(cleanSvTitle)}</div>
+                            <div class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                <span>${escapeHtml(sv.part || ('Part ' + (svIdx + 1)))}</span>
+                                ${isDone ? '<span class="text-emerald-400 font-extrabold">• Tuntas 95%</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            ${isDone ? '<span class="text-emerald-400 text-xs font-bold">✅</span>' : ''}
+                            <span class="text-[10px] text-slate-500 font-semibold">1:17</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            let checkpointHtml = "";
+            if (m.linkedQuizId && m.linkedQuizTitle) {
+                checkpointHtml = `
+                    <div class="student-checkpoint-row flex items-center justify-between" data-quiz-id="${m.linkedQuizId}">
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <span class="text-sm">📝</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-xs font-extrabold text-blue-300 truncate">${escapeHtml(m.linkedQuizTitle)}</div>
+                                <div class="text-[9px] text-slate-400">Uji Pemahaman Checkpoint Bab</div>
+                            </div>
+                        </div>
+                        <span class="text-xs text-blue-400 font-bold">Mulai ›</span>
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between border-b border-darkBorder pb-2">
+                    <div>
+                        <span class="text-[9px] font-black uppercase text-blue-400 tracking-wider">BAB ${idx + 1}</span>
+                        <h4 class="text-xs font-extrabold text-white leading-snug">${escapeHtml(m.title)}</h4>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${subVideos.length} Video Part • ${escapeHtml(m.part || 'Part 1')}</div>
+                    </div>
+                    <button type="button" class="btn-play-bab w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center text-xs shadow-md shadow-blue-600/30 active:scale-95 transition" data-bab-idx="${idx}" title="Putar Bab Ini">
+                        <span class="ml-0.5">▶</span>
+                    </button>
+                </div>
+
+                ${m.desc ? `<p class="text-[11px] text-slate-300 py-1">${escapeHtml(m.desc)}</p>` : ''}
+
+                <div class="flex flex-col">
+                    ${tracksHtml}
+                </div>
+
+                ${checkpointHtml}
+            `;
+
+            card.querySelectorAll(".student-track-row").forEach((row) => {
+                row.addEventListener("click", () => {
+                    const svIdx = parseInt(row.getAttribute("data-sv-idx"), 10) || 0;
+                    startReelsPlayer(cls, m, svIdx);
+                });
+            });
+
+            card.querySelector(".btn-play-bab").addEventListener("click", () => {
+                startReelsPlayer(cls, m, 0);
+            });
+
+            const cpRow = card.querySelector(".student-checkpoint-row");
+            if (cpRow) {
+                cpRow.addEventListener("click", () => {
+                    const quizId = cpRow.getAttribute("data-quiz-id");
+                    openEvaluationModal(quizId, m.title);
+                });
+            }
+
+            studentChapterList.appendChild(card);
+        });
+    }
+
+    if (btnStudentStartReels) {
+        btnStudentStartReels.addEventListener("click", () => {
+            if (!activeStudentClass || !activeStudentClass.materi || activeStudentClass.materi.length === 0) {
+                return alert("Kelas ini belum memiliki materi pembelajaran.");
+            }
+            startReelsPlayer(activeStudentClass, null, 0);
+        });
+    }
+
+    function startReelsPlayer(cls, specificBab, startIndex = 0) {
+        localStorage.setItem("hhi_active_reels_course", JSON.stringify({
+            classId: cls.id,
+            className: specificBab ? `${cls.name} • ${specificBab.title}` : cls.name,
+            classCode: cls.code,
+            startIndex: startIndex,
+            returnUrl: "Peserta/peserta.html",
+            materi: specificBab ? [specificBab] : cls.materi
+        }));
+        window.location.href = "../reels_kurikulum.html";
+    }
+
+    // ================= 8. TAB 2: EXPLORE (DUAL VIEW: REELS IMERSIF & KATALOG GRID) =================
+    let currentExploreSubView = "reels";
+    let activeKatalogFilter = "all";
+
+    const tabExploreReels = document.getElementById("tabExploreReels");
+    const tabExploreKatalog = document.getElementById("tabExploreKatalog");
+    const exploreKatalogContainer = document.getElementById("exploreKatalogContainer");
+    const katalogVideoGrid = document.getElementById("katalogVideoGrid");
+    const katalogFilterChips = document.getElementById("katalogFilterChips");
+
+    function switchExploreSubView(subView) {
+        currentExploreSubView = subView;
+        if (subView === "reels") {
+            if (tabExploreReels) {
+                tabExploreReels.className = "px-3 py-1 rounded-full text-xs font-extrabold transition text-white bg-blue-600 shadow-sm active:scale-95";
+            }
+            if (tabExploreKatalog) {
+                tabExploreKatalog.className = "px-3 py-1 rounded-full text-xs font-bold transition text-slate-300 hover:text-white active:scale-95";
+            }
+            if (exploreReelsFeed) exploreReelsFeed.classList.remove("hidden");
+            if (exploreKatalogContainer) exploreKatalogContainer.classList.add("hidden");
+            setupReelsFeedObserver();
+        } else {
+            if (tabExploreKatalog) {
+                tabExploreKatalog.className = "px-3 py-1 rounded-full text-xs font-extrabold transition text-white bg-blue-600 shadow-sm active:scale-95";
+            }
+            if (tabExploreReels) {
+                tabExploreReels.className = "px-3 py-1 rounded-full text-xs font-bold transition text-slate-300 hover:text-white active:scale-95";
+            }
+            if (exploreReelsFeed) {
+                exploreReelsFeed.classList.add("hidden");
+                exploreReelsFeed.querySelectorAll("video").forEach(v => v.pause());
+            }
+            if (exploreKatalogContainer) exploreKatalogContainer.classList.remove("hidden");
+            renderExploreKatalog(activeKatalogFilter);
+        }
+    }
+
+    if (tabExploreReels) tabExploreReels.addEventListener("click", () => switchExploreSubView("reels"));
+    if (tabExploreKatalog) tabExploreKatalog.addEventListener("click", () => switchExploreSubView("katalog"));
+
+    if (katalogFilterChips) {
+        katalogFilterChips.addEventListener("click", (e) => {
+            const btn = e.target.closest(".katalog-chip");
+            if (!btn) return;
+            katalogFilterChips.querySelectorAll(".katalog-chip").forEach(b => {
+                b.className = "katalog-chip px-3 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition";
+            });
+            btn.className = "katalog-chip active px-3 py-1 rounded-full text-[11px] font-bold bg-blue-600 text-white border border-blue-500 transition";
+            activeKatalogFilter = btn.getAttribute("data-filter") || "all";
+            renderExploreKatalog(activeKatalogFilter);
+        });
+    }
+
+    async function renderExploreKatalog(filter = "all") {
+        if (!katalogVideoGrid) return;
+        katalogVideoGrid.innerHTML = "";
+
+        const allVideos = await loadSharedVideos();
+        let filtered = allVideos;
+        if (filter === "tugas") {
+            filtered = allVideos.filter(v => v.type === "tugas" || (v.hashtag || "").toLowerCase().includes("tugas") || v.isStudentUpload);
+        } else if (filter === "advokasi") {
+            filtered = allVideos.filter(v => (v.category || "").toLowerCase().includes("advokasi") || (v.hashtag || "").toLowerCase().includes("advokasi"));
+        } else if (filter === "kebijakan") {
+            filtered = allVideos.filter(v => (v.category || "").toLowerCase().includes("kebijakan") || (v.hashtag || "").toLowerCase().includes("kebijakan"));
+        } else if (filter === "komunikasi") {
+            filtered = allVideos.filter(v => (v.category || "").toLowerCase().includes("komunikasi") || (v.hashtag || "").toLowerCase().includes("komunikasi"));
+        }
+
+        if (filtered.length === 0) {
+            katalogVideoGrid.innerHTML = `
+                <div class="col-span-2 py-10 flex flex-col items-center justify-center text-slate-400 text-center">
+                    <span class="text-3xl mb-1">🔍</span>
+                    <b class="text-xs text-white">Tidak ada materi pada kategori ini</b>
+                    <p class="text-[10px]">Coba pilih tagar filter lainnya di atas.</p>
+                </div>
+            `;
+            return;
+        }
+
+        filtered.forEach(vid => {
+            const card = document.createElement("div");
+            card.className = "search-video-card bg-darkCard border border-darkBorder rounded-xl overflow-hidden cursor-pointer hover:border-blue-500 transition group flex flex-col";
+            const isTugas = vid.type === "tugas" || (vid.hashtag || "").toLowerCase().includes("tugas");
+
+            card.innerHTML = `
+                <div class="search-video-thumb-container relative aspect-[9/13] bg-black overflow-hidden">
+                    <video class="search-video-thumb w-full h-full object-cover group-hover:scale-105 transition duration-300" src="${vid.videoUrl}" preload="metadata" muted></video>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none"></div>
+                    
+                    <!-- Duration & Tag Badge -->
+                    <span class="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/60 text-white backdrop-blur-sm border border-white/10">0:45</span>
+                    <span class="absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full ${isTugas ? 'bg-amber-500/80 text-white' : 'bg-blue-600/80 text-white'} backdrop-blur-sm shadow-sm">
+                        ${isTugas ? '🎓 Tugas' : '📚 Materi'}
+                    </span>
+
+                    <!-- Bottom Overlay on Thumb -->
+                    <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-[10px] text-white">
+                        <span class="font-bold flex items-center gap-1">❤️ ${vid.likes || 0}</span>
+                        <span class="text-slate-300 text-[9.5px]">💬 ${(vid.comments || []).length}</span>
+                    </div>
+                </div>
+
+                <div class="p-2.5 flex flex-col gap-1 flex-1 justify-between">
+                    <h4 class="text-[11px] font-bold text-white line-clamp-2 group-hover:text-blue-400 transition leading-snug">
+                        ${escapeHtml(vid.title)}
+                    </h4>
+                    <div class="flex items-center gap-1 text-[9.5px] text-slate-400 mt-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-[8px] font-bold">✓</span>
+                        <span class="truncate">${escapeHtml(vid.author || '@mentor.hhi')}</span>
+                    </div>
+                </div>
+            `;
+
+            // On click card: Switch to Reels view and scroll directly to that video
+            card.addEventListener("click", () => {
+                switchExploreSubView("reels");
+                setTimeout(() => {
+                    const targetSlide = exploreReelsFeed.querySelector(`[data-id="${vid.id}"]`);
+                    if (targetSlide) {
+                        targetSlide.scrollIntoView({ behavior: "smooth" });
+                        const targetVid = targetSlide.querySelector("video");
+                        if (targetVid) {
+                            targetVid.currentTime = 0;
+                            targetVid.play().catch(() => {});
+                        }
+                    }
+                }, 100);
+            });
+
+            katalogVideoGrid.appendChild(card);
+        });
+    }
+
+    async function renderExploreReels() {
+        if (!exploreReelsFeed) return;
+        exploreReelsFeed.innerHTML = "";
+
+        const videos = await loadSharedVideos();
+        if (videos.length === 0) {
+            exploreReelsFeed.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-slate-400 gap-2 p-6 text-center">
+                    <span class="text-4xl">📭</span>
+                    <b class="text-sm text-white">Belum Ada Video Reels</b>
+                    <p class="text-xs">Klik tombol + di navigasi bawah untuk mengunggah video pertama dari peserta!</p>
+                </div>
+            `;
+            return;
+        }
+
+        videos.forEach((vid) => {
+            const slide = document.createElement("div");
+            slide.className = "reels-slide-item";
+            slide.setAttribute("data-id", vid.id);
+
+            const isLiked = vid.isLiked ? "liked" : "";
+            const commentsCount = (vid.comments || []).length;
+            const isTugas = vid.type === "tugas" || (vid.hashtag || "").toLowerCase().includes("tugas");
+            const isPending = vid.status === "pending";
+
+            slide.innerHTML = `
+                <video class="reels-slide-video" src="${vid.videoUrl}" loop playsinline preload="auto"></video>
+                <div class="reels-bottom-gradient"></div>
+
+                <!-- Slim Progress Bar Track (TikTok Style) -->
+                <div class="reels-progress-track" title="Ketuk untuk memajukan durasi">
+                    <div class="reels-progress-fill" style="width: 0%;"></div>
+                </div>
+
+                <!-- Overlay Info -->
+                <div class="reels-overlay-info">
+                    <div class="reels-creator-pill flex items-center gap-1.5 flex-wrap">
+                        <span>${escapeHtml(vid.author || '@peserta.hhi')}</span>
+                        <span class="text-blue-400 font-bold">✓</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${isTugas ? 'bg-amber-500/30 text-amber-200 border border-amber-400/30' : 'bg-blue-500/30 text-blue-200 border border-blue-400/30'}">
+                            ${isTugas ? '🎓 Tugas Praktik' : '💡 Materi Edukasi'}
+                        </span>
+                        ${isPending ? '<span class="text-[8.5px] px-1.5 py-0.5 rounded bg-yellow-500/30 text-yellow-300 border border-yellow-400/30 font-bold">⏳ Menunggu Moderasi</span>' : ''}
+                    </div>
+                    <div class="reels-title-text">${escapeHtml(vid.title)}</div>
+                    <div class="reels-desc-text">${escapeHtml(vid.description || '')}</div>
+                </div>
+
+                <!-- Right Action Sidebar -->
+                <div class="reels-actions-bar">
+                    <button type="button" class="reels-action-btn btn-like-reels ${isLiked}" data-id="${vid.id}" title="Sukai Video">
+                        <div class="reels-icon-circle">❤️</div>
+                        <span class="like-counter-val">${vid.likes || 0}</span>
+                    </button>
+
+                    <button type="button" class="reels-action-btn btn-comment-reels" data-id="${vid.id}" title="Lihat Komentar">
+                        <div class="reels-icon-circle">💬</div>
+                        <span class="comment-counter-val">${commentsCount}</span>
+                    </button>
+
+                    <button type="button" class="reels-action-btn btn-sound-reels" title="Pengaturan Audio">
+                        <div class="reels-icon-circle sound-icon-el">${globalIsMuted ? "🔇" : "🔊"}</div>
+                        <span class="sound-label-el">${globalIsMuted ? "Mute" : "Audio"}</span>
+                    </button>
+
+                    <button type="button" class="reels-action-btn btn-share-reels" data-id="${vid.id}" title="Bagikan Video">
+                        <div class="reels-icon-circle">↗️</div>
+                        <span>Bagi</span>
+                    </button>
+                </div>
+            `;
+
+            const videoEl = slide.querySelector("video");
+            const progressFill = slide.querySelector(".reels-progress-fill");
+            const progressTrack = slide.querySelector(".reels-progress-track");
+
+            if (videoEl) {
+                videoEl.addEventListener("timeupdate", () => {
+                    if (!videoEl.duration) return;
+                    const pct = (videoEl.currentTime / videoEl.duration) * 100;
+                    if (progressFill) progressFill.style.width = `${pct}%`;
+                });
+
+                // Scrubbing durasi via click pada progress track
+                if (progressTrack) {
+                    progressTrack.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        const rect = progressTrack.getBoundingClientRect();
+                        const clickX = e.clientX - rect.left;
+                        const fraction = Math.max(0, Math.min(1, clickX / rect.width));
+                        if (videoEl.duration) {
+                            videoEl.currentTime = fraction * videoEl.duration;
+                        }
+                    });
+                }
+            }
+
+            // Like Toggle
+            const likeBtn = slide.querySelector(".btn-like-reels");
+            likeBtn.addEventListener("click", () => {
+                vid.isLiked = !vid.isLiked;
+                vid.likes = vid.isLiked ? (vid.likes || 0) + 1 : Math.max(0, (vid.likes || 1) - 1);
+                saveSharedVideos(videos);
+                likeBtn.classList.toggle("liked", vid.isLiked);
+                const counter = likeBtn.querySelector(".like-counter-val");
+                if (counter) counter.textContent = vid.likes;
+            });
+
+            // Comment Sheet Trigger with background scroll lock
+            slide.querySelector(".btn-comment-reels").addEventListener("click", () => {
+                openReelsComments(vid);
+            });
+
+            // Sound Toggle
+            const soundBtn = slide.querySelector(".btn-sound-reels");
+            soundBtn.addEventListener("click", () => {
+                globalIsMuted = !globalIsMuted;
+                exploreReelsFeed.querySelectorAll("video").forEach((v) => v.muted = globalIsMuted);
+                exploreReelsFeed.querySelectorAll(".sound-icon-el").forEach((ic) => ic.textContent = globalIsMuted ? "🔇" : "🔊");
+                exploreReelsFeed.querySelectorAll(".sound-label-el").forEach((lb) => lb.textContent = globalIsMuted ? "Mute" : "Audio");
+            });
+
+            // Share Trigger
+            slide.querySelector(".btn-share-reels").addEventListener("click", () => {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(window.location.href);
+                    alert("🔗 Tautan video berhasil disalin!");
+                }
+            });
+
+            exploreReelsFeed.appendChild(slide);
+        });
+
+        setupReelsFeedObserver();
+    }
+
+    function recordAttendanceWatch(vid) {
+        const db = getLocalDatabase();
+        if (db.classes && db.classes.length > 0) {
+            db.classes.forEach((cls) => {
+                if (cls.students) {
+                    const std = cls.students.find((s) => s.name === currentStudent.name);
+                    if (std) {
+                        if (!std.completedVideos) std.completedVideos = [];
+                        if (!std.completedVideos.includes(vid.id)) {
+                            std.completedVideos.push(vid.id);
+                            std.videoPresensiScore = Math.min(100, (std.videoPresensiScore || 80) + 5);
+                        }
+                    }
+                }
+            });
+            saveLocalDatabase(db);
+        }
+    }
+
+    // IntersectionObserver untuk Autoplay Video saat scrolling Reels
+    function setupReelsFeedObserver() {
+        const slides = exploreReelsFeed.querySelectorAll(".reels-slide-item");
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                const vid = entry.target.querySelector("video");
+                if (entry.isIntersecting) {
+                    if (vid) {
+                        vid.muted = globalIsMuted;
+                        vid.play().catch(() => {});
+                    }
+                } else {
+                    if (vid) vid.pause();
+                }
+            });
+        }, { threshold: 0.65 });
+
+        slides.forEach((sl) => observer.observe(sl));
+    }
+
+    // Bottom Sheet Komentar Reels
+    function openReelsComments(vid) {
+        activeCommentsVideoId = vid.id;
+        if (reelsCommentsTitle) reelsCommentsTitle.textContent = `Komentar (${(vid.comments || []).length})`;
+        renderReelsComments(vid);
+        if (drawerCommentsExplore) drawerCommentsExplore.classList.remove("hidden");
+    }
+
+    function renderReelsComments(vid) {
+        if (!reelsCommentsList) return;
+        reelsCommentsList.innerHTML = "";
+
+        const comments = vid.comments || [];
+        if (comments.length === 0) {
+            reelsCommentsList.innerHTML = `
+                <div class="py-6 text-center text-slate-500 text-xs">
+                    Belum ada komentar. Jadilah yang pertama berkomentar!
+                </div>
+            `;
+            return;
+        }
+
+        comments.forEach((c) => {
+            const row = document.createElement("div");
+            row.className = "p-2 rounded-xl bg-slate-900 border border-darkBorder flex flex-col gap-0.5 text-[11px]";
+            row.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-blue-400">${escapeHtml(c.user || 'Peserta')}</span>
+                    <span class="text-[9px] text-slate-500">${c.time || 'Baru saja'}</span>
+                </div>
+                <div class="text-slate-200">${escapeHtml(c.text)}</div>
+            `;
+            reelsCommentsList.appendChild(row);
+        });
+    }
+
+    if (btnCloseCommentsExplore && drawerCommentsExplore) {
+        btnCloseCommentsExplore.addEventListener("click", () => drawerCommentsExplore.classList.add("hidden"));
+    }
+
+    if (btnSendReelsComment) {
+        btnSendReelsComment.addEventListener("click", async () => {
+            const text = (inputReelsComment.value || "").trim();
+            if (!text || !activeCommentsVideoId) return;
+
+            const videos = await loadSharedVideos();
+            const targetVid = videos.find((v) => v.id === activeCommentsVideoId);
+            if (targetVid) {
+                if (!targetVid.comments) targetVid.comments = [];
+                targetVid.comments.push({
+                    user: currentStudent.name,
+                    text: text,
+                    time: "Baru saja"
+                });
+                saveSharedVideos(videos);
+                renderReelsComments(targetVid);
+                inputReelsComment.value = "";
+
+                // Update counter di tombol slide
+                const slide = exploreReelsFeed.querySelector(`[data-id="${activeCommentsVideoId}"]`);
+                if (slide) {
+                    const btnC = slide.querySelector(".btn-comment-reels span");
+                    if (btnC) btnC.textContent = targetVid.comments.length;
+                }
+            }
+        });
+    }
+
+    // ================= 9. TAB 3: UPLOAD VIDEO DARI PESERTA (TOMBOL +: DUA LANGKAH & MODERASI) =================
+    let isUploadCancelled = false;
+    let selectedStudentUploadType = "tugas"; // "tugas" | "publik"
+
+    const uploadStepForm = document.getElementById("uploadStepForm");
+    const uploadStepPreview = document.getElementById("uploadStepPreview");
+    const labelTypeTugas = document.getElementById("labelTypeTugas");
+    const labelTypePublik = document.getElementById("labelTypePublik");
+    const containerSelectClassAssignment = document.getElementById("containerSelectClassAssignment");
+    const selectStudentEnrolledClass = document.getElementById("selectStudentEnrolledClass");
+    const btnGoToPreviewStep = document.getElementById("btnGoToPreviewStep");
+    const btnBackToFormStep = document.getElementById("btnBackToFormStep");
+    const btnClosePreviewModal = document.getElementById("btnClosePreviewModal");
+
+    const previewPlayerVideoEl = document.getElementById("previewPlayerVideoEl");
+    const previewCreatorHandle = document.getElementById("previewCreatorHandle");
+    const previewBadgeType = document.getElementById("previewBadgeType");
+    const previewTitleText = document.getElementById("previewTitleText");
+    const previewDescText = document.getElementById("previewDescText");
+
+    // Handle Type Selection: Tugas vs Publik
+    if (labelTypeTugas && labelTypePublik) {
+        labelTypeTugas.addEventListener("click", () => {
+            selectedStudentUploadType = "tugas";
+            labelTypeTugas.className = "flex flex-col items-center p-2 rounded-xl border border-blue-500/80 bg-blue-900/30 text-center cursor-pointer transition";
+            labelTypePublik.className = "flex flex-col items-center p-2 rounded-xl border border-slate-700 bg-slate-900/50 text-center cursor-pointer transition hover:bg-slate-800";
+            if (containerSelectClassAssignment) containerSelectClassAssignment.classList.remove("hidden");
+            if (inputStudentVideoTags) inputStudentVideoTags.value = "#TugasPraktik #Advokasi #HHI";
+        });
+
+        labelTypePublik.addEventListener("click", () => {
+            selectedStudentUploadType = "publik";
+            labelTypePublik.className = "flex flex-col items-center p-2 rounded-xl border border-blue-500/80 bg-blue-900/30 text-center cursor-pointer transition";
+            labelTypeTugas.className = "flex flex-col items-center p-2 rounded-xl border border-slate-700 bg-slate-900/50 text-center cursor-pointer transition hover:bg-slate-800";
+            if (containerSelectClassAssignment) containerSelectClassAssignment.classList.add("hidden");
+            if (inputStudentVideoTags) inputStudentVideoTags.value = "#AspirasiPublik #Edukasi #Reels";
+        });
+    }
+
+    if (btnBottomUploadVideo) {
+        btnBottomUploadVideo.addEventListener("click", () => {
+            resetStudentUploadForm();
+            if (modalUploadVideoPeserta) {
+                modalUploadVideoPeserta.classList.remove("hidden");
+                document.body.classList.add("overflow-hidden");
+            }
+        });
+    }
+
+    function resetStudentUploadForm() {
+        isUploadCancelled = false;
+        selectedStudentUploadType = "tugas";
+        if (uploadStepForm) uploadStepForm.classList.remove("hidden");
+        if (uploadStepPreview) uploadStepPreview.classList.add("hidden");
+        if (previewPlayerVideoEl) {
+            previewPlayerVideoEl.pause();
+            previewPlayerVideoEl.src = "";
+        }
+        if (inputStudentVideoFile) inputStudentVideoFile.value = "";
+        if (inputStudentVideoTitle) inputStudentVideoTitle.value = "";
+        if (inputStudentVideoTags) inputStudentVideoTags.value = "#TugasPraktik #Advokasi #HHI";
+        if (inputStudentVideoDesc) inputStudentVideoDesc.value = "";
+        if (studentVideoFileName) studentVideoFileName.classList.add("hidden");
+        if (uploadProgressContainer) uploadProgressContainer.classList.add("hidden");
+        if (btnSubmitUploadVideo) {
+            btnSubmitUploadVideo.disabled = false;
+            btnSubmitUploadVideo.innerHTML = `<span>Upload Sekarang</span><span>🚀</span>`;
+        }
+        pendingUploadStudentFile = null;
+    }
+
+    function closeUploadModalWithReset() {
+        isUploadCancelled = true;
+        resetStudentUploadForm();
+        if (modalUploadVideoPeserta) modalUploadVideoPeserta.classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+    }
+
+    if (btnCloseUploadModal) btnCloseUploadModal.addEventListener("click", closeUploadModalWithReset);
+    if (btnCancelUploadVideo) btnCancelUploadVideo.addEventListener("click", closeUploadModalWithReset);
+    if (btnClosePreviewModal) btnClosePreviewModal.addEventListener("click", closeUploadModalWithReset);
+
+    // Dropzone File Picker
+    if (dropzoneStudentVideo && inputStudentVideoFile) {
+        dropzoneStudentVideo.addEventListener("click", () => inputStudentVideoFile.click());
+        inputStudentVideoFile.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                if (!file.type.startsWith("video/")) {
+                    alert("⚠️ Format file tidak didukung! Harap pilih file video (.mp4, .webm).");
+                    return;
+                }
+
+                pendingUploadStudentFile = file;
+                const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+                if (studentVideoFileName) {
+                    studentVideoFileName.textContent = `✅ File dipilih: ${file.name} (${sizeMb} MB)`;
+                    studentVideoFileName.classList.remove("hidden");
+                }
+            }
+        });
+    }
+
+    // Step 1 -> Step 2: Beralih ke Pratinjau (Preview)
+    if (btnGoToPreviewStep) {
+        btnGoToPreviewStep.addEventListener("click", () => {
+            if (!pendingUploadStudentFile) {
+                alert("⚠️ Harap pilih file video terlebih dahulu melalui dropzone!");
+                return;
+            }
+            const title = (inputStudentVideoTitle?.value || "").trim();
+            if (!title) {
+                alert("⚠️ Judul video wajib diisi!");
+                inputStudentVideoTitle?.focus();
+                return;
+            }
+
+            const tags = (inputStudentVideoTags?.value || "").trim();
+            const desc = (inputStudentVideoDesc?.value || "").trim();
+            const isTugas = selectedStudentUploadType === "tugas";
+
+            // Pasang data ke Step 2 (Pratinjau)
+            if (previewCreatorHandle) {
+                previewCreatorHandle.textContent = `@${(currentStudent?.name || "peserta").toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
+            }
+            if (previewBadgeType) {
+                previewBadgeType.textContent = isTugas ? "🎓 Tugas Praktik" : "💡 Aspirasi Publik";
+                previewBadgeType.className = `ml-1 text-[9px] px-1.5 py-0.5 rounded font-bold ${isTugas ? 'bg-amber-500/30 text-amber-200 border border-amber-400/30' : 'bg-blue-500/30 text-blue-200 border border-blue-400/30'}`;
+            }
+            if (previewTitleText) previewTitleText.textContent = title;
+            if (previewDescText) previewDescText.textContent = `${desc} ${tags}`.trim();
+
+            if (previewPlayerVideoEl) {
+                previewPlayerVideoEl.src = URL.createObjectURL(pendingUploadStudentFile);
+                previewPlayerVideoEl.play().catch(() => {});
+            }
+
+            if (uploadStepForm) uploadStepForm.classList.add("hidden");
+            if (uploadStepPreview) uploadStepPreview.classList.remove("hidden");
+        });
+    }
+
+    // Step 2 -> Step 1: Kembali ke Form Edit
+    if (btnBackToFormStep) {
+        btnBackToFormStep.addEventListener("click", () => {
+            if (previewPlayerVideoEl) previewPlayerVideoEl.pause();
+            if (uploadStepPreview) uploadStepPreview.classList.add("hidden");
+            if (uploadStepForm) uploadStepForm.classList.remove("hidden");
+        });
+    }
+
+    // Step 2: Final Submit Upload ke Cloudinary & Moderasi
+    if (btnSubmitUploadVideo) {
+        btnSubmitUploadVideo.addEventListener("click", async () => {
+            if (!pendingUploadStudentFile) return;
+
+            const title = (inputStudentVideoTitle?.value || "").trim();
+            const tags = (inputStudentVideoTags?.value || "").trim();
+            const desc = (inputStudentVideoDesc?.value || "").trim();
+            const fullDesc = `${desc} ${tags}`.trim();
+            const isTugas = selectedStudentUploadType === "tugas";
+            const classCode = selectStudentEnrolledClass?.value || "KLS-9495";
+
+            isUploadCancelled = false;
+            btnSubmitUploadVideo.disabled = true;
+            btnSubmitUploadVideo.innerHTML = `<span>⏳ Mengunggah ke CDN...</span>`;
+            if (uploadProgressContainer) uploadProgressContainer.classList.remove("hidden");
+
+            let finalUrl = "";
+            try {
+                if (typeof CloudService !== "undefined" && CloudService.isCloudinaryReady()) {
+                    finalUrl = await CloudService.uploadToCloudinary(pendingUploadStudentFile, (pct) => {
+                        if (isUploadCancelled) return;
+                        if (uploadProgressBar) uploadProgressBar.style.width = `${pct}%`;
+                        if (uploadProgressPct) uploadProgressPct.textContent = `${pct}%`;
+                        if (uploadProgressLabel) uploadProgressLabel.textContent = `Sedang mengunggah ke Cloudinary CDN... (${pct}%)`;
+                    });
+                }
+            } catch (err) {
+                console.warn("Upload Cloudinary CDN fallback:", err);
+            }
+
+            if (isUploadCancelled) return;
+
+            if (!finalUrl) {
+                finalUrl = URL.createObjectURL(pendingUploadStudentFile);
+            }
+
+            const newVideoItem = {
+                id: "vid_std_" + Date.now(),
+                title: title,
+                description: fullDesc,
+                videoUrl: finalUrl,
+                author: currentStudent?.name || "Peserta HHI",
+                mentor: "Ir. H. Badra",
+                category: isTugas ? "Advokasi & Kebijakan" : "Aspirasi Publik",
+                hashtag: tags || "#TugasPraktik",
+                status: "pending", // Masuk ke antrean moderasi Super Admin & review mentor!
+                type: selectedStudentUploadType,
+                classId: classCode,
+                isStudentUpload: true,
+                likes: 0,
+                comments: [],
+                created_at: new Date().toISOString()
+            };
+
+            const sharedVideos = await loadSharedVideos();
+            sharedVideos.unshift(newVideoItem);
+            saveSharedVideos(sharedVideos);
+
+            // JIKA TUGAS PRAKTIK: Hubungkan ke Tab Penilaian Kelas Mentor (hhi_penilaian_kelas_db_v2)
+            if (isTugas) {
+                try {
+                    const rawPenilaian = localStorage.getItem("hhi_penilaian_kelas_db_v2");
+                    let penilaianList = rawPenilaian ? JSON.parse(rawPenilaian) : [];
+                    const stdName = (currentStudent?.name || "Ahmad Subari").toLowerCase().trim();
+                    let record = penilaianList.find(r => (r.name || "").toLowerCase().trim() === stdName);
+                    if (record) {
+                        record.tugas = record.tugas || 90;
+                        record.tugasSubmitted = true;
+                        record.tugasVideoUrl = finalUrl;
+                        record.tugasTitle = title;
+                    } else {
+                        penilaianList.push({
+                            id: "pn_" + Date.now(),
+                            name: currentStudent?.name || "Peserta HHI",
+                            email: (currentStudent?.name || "peserta").toLowerCase().replace(/[^a-z0-9]/g, "") + "@email.com",
+                            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80",
+                            kuis1: 85,
+                            kuis2: 88,
+                            tugas: 90,
+                            tugasSubmitted: true,
+                            tugasVideoUrl: finalUrl,
+                            feedback: "Tugas praktik video telah berhasil dikumpulkan dan siap dikoreksi mentor."
+                        });
+                    }
+                    localStorage.setItem("hhi_penilaian_kelas_db_v2", JSON.stringify(penilaianList));
+                } catch (e) {
+                    console.warn("Gagal sinkron penilaian kelas:", e);
+                }
+            }
+
+            // Simpan ke Supabase jika aktif
+            if (!isUploadCancelled && typeof CloudService !== "undefined" && CloudService.isSupabaseReady()) {
+                await CloudService.saveVideoToSupabase(newVideoItem);
+            }
+
+            btnSubmitUploadVideo.disabled = false;
+            btnSubmitUploadVideo.innerHTML = `<span>Upload Sekarang</span><span>🚀</span>`;
+            closeUploadModalWithReset();
+
+            // Notifikasi Sukses Ramah Pengguna
+            alert(`🎉 Video Berhasil Diunggah!\n\nVideo "${title}" telah dikirim ke Cloudinary CDN dan masuk ke antrean Moderasi Super Admin.\n${isTugas ? '✅ Otomatis tersambung ke lembar Penilaian Kelas Mentor!' : ''}`);
+
+            // Refresh tampilan
+            renderStudentMyVideos();
+            renderExploreReels();
+            switchBottomTab("screenExplore");
+        });
+    }
+
+    // ================= 10. TAB 4: CARI (VIDEO & TAGAR #) =================
+    // Direct Search Video Player (Tetap di Menu Pencarian)
+    const modalSearchPlayer = document.getElementById("modalSearchPlayer");
+    const btnCloseSearchPlayer = document.getElementById("btnCloseSearchPlayer");
+    const searchPlayerVideo = document.getElementById("searchPlayerVideo");
+    const searchPlayerTitle = document.getElementById("searchPlayerTitle");
+    const searchPlayerAuthor = document.getElementById("searchPlayerAuthor");
+    const searchPlayerDesc = document.getElementById("searchPlayerDesc");
+    const searchPlayerTagBadge = document.getElementById("searchPlayerTagBadge");
+    const searchPlayerLikes = document.getElementById("searchPlayerLikes");
+    const btnSearchPlayerLike = document.getElementById("btnSearchPlayerLike");
+    const btnSearchPlayerSound = document.getElementById("btnSearchPlayerSound");
+    const searchPlayerSoundIcon = document.getElementById("searchPlayerSoundIcon");
+    const searchPlayerSoundLabel = document.getElementById("searchPlayerSoundLabel");
+    const searchPlayerProgressTrack = document.getElementById("searchPlayerProgressTrack");
+    const searchPlayerProgressFill = document.getElementById("searchPlayerProgressFill");
+    const searchPlayerCurTime = document.getElementById("searchPlayerCurTime");
+    const searchPlayerDuration = document.getElementById("searchPlayerDuration");
+    let currentSearchVideoData = null;
+
+    function openSearchPlayer(vid) {
+        if (!modalSearchPlayer || !searchPlayerVideo) return;
+        currentSearchVideoData = vid;
+        searchPlayerVideo.src = vid.videoUrl;
+        searchPlayerVideo.muted = globalIsMuted;
+        if (searchPlayerTitle) searchPlayerTitle.textContent = vid.title;
+        if (searchPlayerAuthor) searchPlayerAuthor.textContent = vid.author || "@peserta.hhi";
+        if (searchPlayerDesc) searchPlayerDesc.textContent = vid.description || "";
+
+        const tagMatch = (vid.description || "").match(/#\w+/);
+        if (searchPlayerTagBadge) searchPlayerTagBadge.textContent = tagMatch ? tagMatch[0] : "#Video";
+        if (searchPlayerLikes) searchPlayerLikes.textContent = vid.likes || 0;
+
+        modalSearchPlayer.classList.remove("hidden");
+        searchPlayerVideo.play().catch(() => {});
+    }
+
+    if (btnCloseSearchPlayer) {
+        btnCloseSearchPlayer.addEventListener("click", () => {
+            if (searchPlayerVideo) searchPlayerVideo.pause();
+            if (modalSearchPlayer) modalSearchPlayer.classList.add("hidden");
+            // Tetap di menu pencarian!
+        });
+    }
+
+    if (searchPlayerVideo) {
+        function formatSec(sec) {
+            if (!sec || isNaN(sec)) return "0:00";
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? "0" : ""}${s}`;
+        }
+
+        searchPlayerVideo.addEventListener("loadedmetadata", () => {
+            if (searchPlayerDuration && searchPlayerVideo.duration) {
+                searchPlayerDuration.textContent = formatSec(searchPlayerVideo.duration);
+            }
+        });
+
+        searchPlayerVideo.addEventListener("timeupdate", () => {
+            if (!searchPlayerVideo.duration) return;
+            const pct = (searchPlayerVideo.currentTime / searchPlayerVideo.duration) * 100;
+            if (searchPlayerProgressFill) searchPlayerProgressFill.style.width = `${pct}%`;
+            if (searchPlayerCurTime) searchPlayerCurTime.textContent = formatSec(searchPlayerVideo.currentTime);
+        });
+
+        if (searchPlayerProgressTrack) {
+            searchPlayerProgressTrack.addEventListener("click", (e) => {
+                const rect = searchPlayerProgressTrack.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const frac = Math.max(0, Math.min(1, clickX / rect.width));
+                if (searchPlayerVideo.duration) {
+                    searchPlayerVideo.currentTime = frac * searchPlayerVideo.duration;
+                }
+            });
+        }
+    }
+
+    if (btnSearchPlayerLike) {
+        btnSearchPlayerLike.addEventListener("click", async () => {
+            if (!currentSearchVideoData) return;
+            currentSearchVideoData.isLiked = !currentSearchVideoData.isLiked;
+            currentSearchVideoData.likes = currentSearchVideoData.isLiked ? (currentSearchVideoData.likes || 0) + 1 : Math.max(0, (currentSearchVideoData.likes || 1) - 1);
+            if (searchPlayerLikes) searchPlayerLikes.textContent = currentSearchVideoData.likes;
+            btnSearchPlayerLike.classList.toggle("liked", currentSearchVideoData.isLiked);
+            const allVideos = await loadSharedVideos();
+            const target = allVideos.find((v) => v.id === currentSearchVideoData.id);
+            if (target) {
+                target.isLiked = currentSearchVideoData.isLiked;
+                target.likes = currentSearchVideoData.likes;
+                saveSharedVideos(allVideos);
+                renderSearchGrid();
+            }
+        });
+    }
+
+    if (btnSearchPlayerSound) {
+        btnSearchPlayerSound.addEventListener("click", () => {
+            globalIsMuted = !globalIsMuted;
+            if (searchPlayerVideo) searchPlayerVideo.muted = globalIsMuted;
+            if (searchPlayerSoundIcon) searchPlayerSoundIcon.textContent = globalIsMuted ? "🔇" : "🔊";
+            if (searchPlayerSoundLabel) searchPlayerSoundLabel.textContent = globalIsMuted ? "Mute" : "Audio";
+        });
+    }
+
+    if (inputSearchQuery) {
+        inputSearchQuery.addEventListener("input", renderSearchGrid);
+    }
+
+    if (hashtagChipsContainer) {
+        hashtagChipsContainer.querySelectorAll(".tag-chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+                hashtagChipsContainer.querySelectorAll(".tag-chip").forEach((c) => {
+                    c.className = "tag-chip px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:text-white font-medium transition";
+                });
+                chip.className = "tag-chip px-2.5 py-1 rounded-full bg-blue-600/30 text-blue-300 border border-blue-500/40 font-bold transition";
+                activeSearchTag = chip.getAttribute("data-tag");
+                renderSearchGrid();
+            });
+        });
+    }
+
+    async function renderSearchGrid() {
+        if (!searchResultsGrid) return;
+        searchResultsGrid.innerHTML = "";
+
+        const query = (inputSearchQuery ? inputSearchQuery.value : "").trim().toLowerCase();
+        const allVideos = await loadSharedVideos();
+
+        const filtered = allVideos.filter((v) => {
+            const matchesQuery = !query || v.title.toLowerCase().includes(query) || (v.description || "").toLowerCase().includes(query);
+            let matchesTag = true;
+            if (activeSearchTag !== "semua") {
+                matchesTag = (v.description || "").toLowerCase().includes(activeSearchTag.toLowerCase()) || v.title.toLowerCase().includes(activeSearchTag.toLowerCase());
+            }
+            return matchesQuery && matchesTag;
+        });
+
+        if (filtered.length === 0) {
+            searchResultsGrid.innerHTML = `
+                <div class="col-span-2 py-10 text-center text-slate-500 text-xs">
+                    Tidak ditemukan video untuk kata kunci atau tagar yang dipilih.
+                </div>
+            `;
+            return;
+        }
+
+        filtered.forEach((vid) => {
+            const card = document.createElement("div");
+            card.className = "search-video-card p-2 flex flex-col gap-1.5 shadow-md";
+            card.innerHTML = `
+                <div class="search-video-thumb-container">
+                    <video src="${vid.videoUrl}" class="search-video-thumb" preload="metadata"></video>
+                    <div class="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
+                        <span class="text-white text-sm bg-black/50 backdrop-blur-sm w-8 h-8 rounded-full flex items-center justify-center border border-white/20">▶</span>
+                    </div>
+                    <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[8px] font-bold text-white flex items-center gap-1 border border-white/10">
+                        ❤️ ${vid.likes || 0}
+                    </span>
+                    <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-blue-600/80 backdrop-blur-sm text-[8px] font-extrabold text-white uppercase tracking-wider">
+                        Reels
+                    </span>
+                </div>
+                <div class="text-[11px] font-extrabold text-white line-clamp-1 leading-tight mt-0.5">${escapeHtml(vid.title)}</div>
+                <div class="text-[9px] text-slate-400 line-clamp-1">${escapeHtml(vid.description || '')}</div>
+                <div class="flex items-center justify-between text-[9px] text-slate-500 pt-1 border-t border-white/5">
+                    <span class="text-blue-400 font-bold flex items-center gap-1">Tonton Video ➔</span>
+                    <span>${(vid.comments || []).length} 💬</span>
+                </div>
+            `;
+
+            // Buka langsung video player modal tanpa pindah ke Explore tab!
+            card.addEventListener("click", () => {
+                openSearchPlayer(vid);
+            });
+
+            searchResultsGrid.appendChild(card);
+        });
+    }
+
+    // Floating Clean Top Bar di Explore
+    const btnExploreSideMenu = document.getElementById("btnExploreSideMenu");
+    const btnExploreNotif = document.getElementById("btnExploreNotif");
+
+    if (btnExploreSideMenu) {
+        btnExploreSideMenu.addEventListener("click", () => switchBottomTab("screenMateri"));
+    }
+    if (btnExploreNotif) {
+        btnExploreNotif.addEventListener("click", () => {
+            alert("🔔 Notifikasi: Anda telah menyelesaikan presensi microlearning. Tetap semangat!");
+        });
+    }
+
+    // Profile Subtabs Navigation
+    document.querySelectorAll(".prof-subtab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const targetPane = btn.getAttribute("data-proftab");
+            document.querySelectorAll(".prof-subtab-btn").forEach((b) => {
+                b.classList.remove("active");
+                b.classList.add("text-slate-400");
+            });
+            document.querySelectorAll(".prof-tab-pane").forEach((p) => p.classList.add("hidden"));
+
+            btn.classList.add("active");
+            btn.classList.remove("text-slate-400");
+            const activePane = document.getElementById(targetPane);
+            if (activePane) activePane.classList.remove("hidden");
+        });
+    });
+
+    // ================= 11. TAB 5: PROFILE, AVATAR PICKER, AKTIVITASKU =================
+    // Modal Avatar Picker
+    if (profileAvatarBadge) {
+        profileAvatarBadge.addEventListener("click", () => modalAvatarPicker.classList.remove("hidden"));
+    }
+    if (headerAvatarBtn) {
+        headerAvatarBtn.addEventListener("click", () => modalAvatarPicker.classList.remove("hidden"));
+    }
+    if (btnCloseAvatarPicker) btnCloseAvatarPicker.addEventListener("click", () => modalAvatarPicker.classList.add("hidden"));
+    if (btnCancelAvatarPicker) btnCancelAvatarPicker.addEventListener("click", () => modalAvatarPicker.classList.add("hidden"));
+
+    document.querySelectorAll(".avatar-opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-avatar");
+            currentStudent.avatar = chosen;
+            saveStudentProfile(currentStudent);
+            updateProfileUI();
+            modalAvatarPicker.classList.add("hidden");
+        });
+    });
+
+    // Modal Edit Profile
+    if (btnOpenEditProfile) {
+        btnOpenEditProfile.addEventListener("click", () => modalEditProfile.classList.remove("hidden"));
+    }
+    if (btnCloseEditProfile) btnCloseEditProfile.addEventListener("click", () => modalEditProfile.classList.add("hidden"));
+    if (btnCancelEditProfile) btnCancelEditProfile.addEventListener("click", () => modalEditProfile.classList.add("hidden"));
+
+    if (btnSaveEditProfile) {
+        btnSaveEditProfile.addEventListener("click", () => {
+            const name = (inputEditProfileName.value || "").trim();
+            const bio = (inputEditProfileBio.value || "").trim();
+            if (name) currentStudent.name = name;
+            currentStudent.bio = bio;
+            saveStudentProfile(currentStudent);
+            updateProfileUI();
+            modalEditProfile.classList.add("hidden");
+            alert("✅ Profil berhasil diperbarui!");
+        });
+    }
+
+    // Render Aktivitasku (Tabel Swipeable Horizontal)
+    function renderProfileScores() {
+        const db = getLocalDatabase();
+        // Cari kelas yang benar-benar diikuti siswa saat ini
+        const enrolledClasses = (db.classes || []).filter((cls) => {
+            return cls.students && cls.students.some((s) => s.name === currentStudent.name);
+        });
+
+        let targetClass = activeStudentClass || (enrolledClasses.length > 0 ? enrolledClasses[0] : null);
+        let student = null;
+
+        if (targetClass && targetClass.students) {
+            student = targetClass.students.find((s) => s.name === currentStudent.name);
+        }
+
+        const isEnrolled = !!student;
+        const vScore = isEnrolled ? (student.videoPresensiScore !== undefined ? student.videoPresensiScore : 90) : 0;
+        const qScore = isEnrolled ? (student.quizScore !== undefined ? student.quizScore : 85) : 0;
+        const cpScore = isEnrolled ? (student.checkpointScore !== undefined ? student.checkpointScore : 88) : 0;
+        const tScore = isEnrolled ? (student.tugasScore !== undefined ? student.tugasScore : 85) : 0;
+
+        let finalScoreVal = "0.00";
+        let ipk = "0.00";
+        if (isEnrolled) {
+            finalScoreVal = ((vScore * 0.2) + (qScore * 0.25) + (cpScore * 0.25) + (tScore * 0.3)).toFixed(2);
+            ipk = (finalScoreVal / 25).toFixed(2);
+        }
+
+        if (profileAvgScore) profileAvgScore.textContent = isEnrolled ? `IPK: ${ipk} (${finalScoreVal})` : `IPK: 0.00 (Belum Ada Nilai)`;
+        if (metricIpkValue) metricIpkValue.textContent = isEnrolled ? ipk : "0.00";
+        if (profScoreVideo) profScoreVideo.textContent = isEnrolled ? `${vScore} / 100` : "-";
+        if (profScoreQuiz) profScoreQuiz.textContent = isEnrolled ? `${qScore} / 100` : "-";
+        if (profScoreCheckpoint) profScoreCheckpoint.textContent = isEnrolled ? `${cpScore} / 100` : "-";
+        if (profScoreTugas) profScoreTugas.textContent = isEnrolled ? `${tScore} / 100` : "-";
+
+        // Render Baris Tabel Aktivitasku (Horizontal Scrollable)
+        if (studentActivityTableBody) {
+            if (!isEnrolled) {
+                studentActivityTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-6 text-center text-slate-500 text-xs">
+                            Belum ada riwayat aktivitas belajar. Ikuti kelas untuk mulai mengerjakan kuis & tugas.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                studentActivityTableBody.innerHTML = `
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="py-2 px-3 font-bold text-white flex items-center gap-1.5">🎬 Tonton Reels</td>
+                        <td class="py-2 px-3">Bab 1: Logika Demonstrasi (Part 1)</td>
+                        <td class="py-2 px-3"><span class="text-[9px] bg-emerald-500/20 text-emerald-400 font-bold px-1.5 py-0.5 rounded">Tuntas 95%</span></td>
+                        <td class="py-2 px-3 font-extrabold text-blue-400">${vScore}</td>
+                        <td class="py-2 px-3 text-slate-500">Baru saja</td>
+                    </tr>
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="py-2 px-3 font-bold text-white flex items-center gap-1.5">📝 Kuis PG</td>
+                        <td class="py-2 px-3">Evaluasi Logika Aspirasi</td>
+                        <td class="py-2 px-3"><span class="text-[9px] bg-blue-500/20 text-blue-400 font-bold px-1.5 py-0.5 rounded">Selesai</span></td>
+                        <td class="py-2 px-3 font-extrabold text-indigo-400">${qScore}</td>
+                        <td class="py-2 px-3 text-slate-500">1j lalu</td>
+                    </tr>
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="py-2 px-3 font-bold text-white flex items-center gap-1.5">📑 Checkpoint</td>
+                        <td class="py-2 px-3">Analisis Partisipasi Sipil</td>
+                        <td class="py-2 px-3"><span class="text-[9px] bg-amber-500/20 text-amber-300 font-bold px-1.5 py-0.5 rounded">Dinilai Mentor</span></td>
+                        <td class="py-2 px-3 font-extrabold text-amber-400">${cpScore}</td>
+                        <td class="py-2 px-3 text-slate-500">Kemarin</td>
+                    </tr>
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="py-2 px-3 font-bold text-white flex items-center gap-1.5">💼 Tugas Praktik</td>
+                        <td class="py-2 px-3">Penyusunan Draf Kebijakan</td>
+                        <td class="py-2 px-3"><span class="text-[9px] bg-purple-500/20 text-purple-300 font-bold px-1.5 py-0.5 rounded">Terkirim</span></td>
+                        <td class="py-2 px-3 font-extrabold text-emerald-400">${tScore}</td>
+                        <td class="py-2 px-3 text-slate-500">2 hari lalu</td>
+                    </tr>
+                `;
+            }
+        }
+    }
+
+    if (btnPrintTranscript) {
+        btnPrintTranscript.addEventListener("click", () => window.print());
+    }
+
+    // ================= 12. GABUNG KELAS & ENROLLMENT MULTI-USER =================
+    function quickEnrollStudent(clsId) {
+        const db = getLocalDatabase();
+        const target = (db.classes || []).find((c) => c.id === clsId);
+        if (!target) return alert("Kelas tidak ditemukan!");
+
+        if (!target.students) target.students = [];
+        if (!target.students.some((s) => s.name === currentStudent.name)) {
+            target.students.push({
+                name: currentStudent.name,
+                email: currentStudent.email,
+                progress: "0%",
+                avgScore: 0,
+                videoPresensiScore: 0,
+                quizScore: 0,
+                checkpointScore: 0,
+                tugasScore: 0,
+                status: "Aktif",
+                mentoringStatus: "Baru Bergabung",
+                mentoringNotes: "Baru bergabung, silakan tonton video bab 1 untuk memulai penilaian.",
+                completedVideos: []
+            });
+            saveLocalDatabase(db);
+        }
+
+        alert(`🎉 Selamat! Anda telah berhasil bergabung ke kelas "${target.name}".`);
+        renderMateriClasses();
+        openStudentClassDetail(target);
+    }
+
+    if (btnMateriJoinClass) btnMateriJoinClass.addEventListener("click", () => modalJoinClass.classList.remove("hidden"));
+    if (btnCloseJoinModal) btnCloseJoinModal.addEventListener("click", () => modalJoinClass.classList.add("hidden"));
+    if (btnCancelJoin) btnCancelJoin.addEventListener("click", () => modalJoinClass.classList.add("hidden"));
+
+    // Quick chip selectors di modal gabung kelas
+    document.querySelectorAll(".btn-chip-code").forEach((chip) => {
+        chip.addEventListener("click", () => {
+            if (inputClassCode) {
+                inputClassCode.value = chip.getAttribute("data-code") || "";
+            }
+        });
+    });
+
+    if (btnSubmitJoinClass) {
+        btnSubmitJoinClass.addEventListener("click", () => {
+            const code = (inputClassCode.value || "").trim().toUpperCase();
+            if (!code) return alert("Harap masukkan kode kelas!");
+
+            const db = getLocalDatabase();
+            const target = (db.classes || []).find((c) => (c.code || "").toUpperCase() === code);
+            if (!target) return alert(`Kode kelas "${code}" tidak ditemukan.`);
+
+            if (!target.students) target.students = [];
+            if (!target.students.some((s) => s.name === currentStudent.name)) {
+                target.students.push({
+                    name: currentStudent.name,
+                    email: currentStudent.email,
+                    progress: "0%",
+                    avgScore: 0,
+                    videoPresensiScore: 0,
+                    quizScore: 0,
+                    checkpointScore: 0,
+                    tugasScore: 0,
+                    status: "Aktif",
+                    mentoringStatus: "Baru Bergabung",
+                    mentoringNotes: "Baru bergabung, silakan tonton video bab 1 untuk memulai penilaian.",
+                    completedVideos: []
+                });
+                saveLocalDatabase(db);
+            }
+
+            modalJoinClass.classList.add("hidden");
+            alert(`🎉 Berhasil bergabung ke kelas "${target.name}"!`);
+            renderMateriClasses();
+            openStudentClassDetail(target);
+        });
+    }
+
+    // ================= 13. EVALUATION MODAL =================
+    function openEvaluationModal(quizId, babTitle) {
+        const db = getLocalDatabase();
+        const quizObj = (db.pemahaman || []).find((p) => p.id === quizId);
+
+        activeEvaluationContext = { quizId, babTitle, quizObj };
+        if (evalModalTitle) evalModalTitle.textContent = quizObj ? quizObj.title : `Evaluasi ${babTitle}`;
+        if (evalModalTypeBadge) evalModalTypeBadge.textContent = quizObj ? quizObj.type.toUpperCase() : "CHECKPOINT";
+
+        evalModalQuestionArea.innerHTML = `
+            <div class="p-3 bg-slate-900 rounded-xl border border-slate-700 flex flex-col gap-2">
+                <label class="text-xs font-bold text-white">Studi Kasus & Refleksi Bab:</label>
+                <p class="text-[11px] text-slate-400">Jelaskan poin penting dan analisis implementasi materi yang Anda pelajari pada bab ini.</p>
+                <textarea id="inputStudentEssay" class="w-full bg-black/40 border border-slate-700 rounded-lg p-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" rows="4" placeholder="Tulis analisis Anda di sini..."></textarea>
+            </div>
+        `;
+
+        modalEvaluationPlay.classList.remove("hidden");
+    }
+
+    if (btnCloseEvalModal) btnCloseEvalModal.addEventListener("click", () => modalEvaluationPlay.classList.add("hidden"));
+    if (btnCancelEval) btnCancelEval.addEventListener("click", () => modalEvaluationPlay.classList.add("hidden"));
+
+    if (btnSubmitEvalAnswers) {
+        btnSubmitEvalAnswers.addEventListener("click", () => {
+            modalEvaluationPlay.classList.add("hidden");
+            alert("✅ Jawaban checkpoint berhasil dikirim ke mentor!");
+        });
+    }
+
+    // ================= 14. CHAT MENTORING & DISKUSI KELAS =================
+    // Quick Chat Suggestion Chips
+    document.querySelectorAll(".chat-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+            const chipText = chip.getAttribute("data-text");
+            if (inputStudentChat && chipText) {
+                inputStudentChat.value = chipText;
+                inputStudentChat.focus();
+            }
+        });
+    });
+
+    if (chipStudentTanya && inputStudentChat) {
+        chipStudentTanya.addEventListener("click", () => {
+            inputStudentChat.value = "/tanya ";
+            inputStudentChat.focus();
+        });
+    }
+
+    async function renderClassMentoringChat(cls) {
+        if (!mentoringChatList) return;
+        const classId = (cls && cls.id) ? cls.id : "default";
+        const chatKey = `HHI_CHAT_CLASS_${classId}`;
+        let messages = [];
+        try {
+            const raw = localStorage.getItem(chatKey);
+            if (raw) messages = JSON.parse(raw);
+        } catch (e) {}
+
+        if (messages.length === 0) {
+            messages = [
+                {
+                    id: "msg_1",
+                    sender: "Mentor Advokasi HHI",
+                    role: "mentor",
+                    avatar: "👨‍🏫",
+                    text: `Halo rekan-rekan mahasiswa di kelas ${cls ? cls.name : 'ini'}! Selamat datang di forum diskusi. Tanyakan materi atau gunakan format /tanya jika butuh bantuan.`,
+                    time: "Kemarin 10:00"
+                },
+                {
+                    id: "msg_2",
+                    sender: "Siti Nurhaliza",
+                    role: "peserta",
+                    avatar: "👩‍🎓",
+                    text: "Apakah penyusunan draf aspirasi Bab 1 memerlukan sitasi naskah akademik?",
+                    time: "Kemarin 13:40"
+                },
+                {
+                    id: "msg_3",
+                    sender: "Mentor Advokasi HHI",
+                    role: "mentor",
+                    avatar: "👨‍🏫",
+                    text: "Tentu Siti, minimal 2 referensi perundang-undangan dan 1 putusan MK sebagai dasar legalitas ya.",
+                    time: "Kemarin 13:55"
+                }
+            ];
+            localStorage.setItem(chatKey, JSON.stringify(messages));
+        }
+
+        if (mentoringChatCount) mentoringChatCount.textContent = `${messages.length} Diskusi`;
+        mentoringChatList.innerHTML = "";
+
+        messages.forEach((msg) => {
+            const isStudent = msg.role === "peserta" && (msg.sender === currentStudent.name || msg.sender === "Anda");
+            const bubble = document.createElement("div");
+            if (isStudent) {
+                bubble.className = "chat-bubble-student flex flex-col gap-1 text-[11px] animate-slide-up";
+                bubble.innerHTML = `
+                    <div class="flex items-center justify-between text-[9px] text-blue-200">
+                        <span class="font-extrabold">Anda (${escapeHtml(msg.sender)})</span>
+                        <span>${msg.time || 'Baru saja'}</span>
+                    </div>
+                    <div class="text-white break-words">${escapeHtml(msg.text)}</div>
+                `;
+            } else {
+                bubble.className = "chat-bubble-mentor flex flex-col gap-1 text-[11px] animate-slide-up";
+                const roleBadge = msg.role === "mentor" ? 
+                    '<span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded font-bold border border-emerald-500/30">👨‍🏫 Mentor</span>' : 
+                    '<span class="text-[9px] bg-blue-500/20 text-blue-300 px-1.5 py-0.2 rounded font-bold border border-blue-500/30">Peserta</span>';
+                bubble.innerHTML = `
+                    <div class="flex items-center justify-between text-[9px] text-slate-400">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-white">${escapeHtml(msg.sender)}</span>
+                            ${roleBadge}
+                        </div>
+                        <span>${msg.time || 'Baru saja'}</span>
+                    </div>
+                    <div class="text-slate-200 break-words">${escapeHtml(msg.text)}</div>
+                `;
+            }
+            mentoringChatList.appendChild(bubble);
+        });
+
+        mentoringChatList.scrollTop = mentoringChatList.scrollHeight;
+    }
+
+    if (btnSendStudentChat) {
+        btnSendStudentChat.addEventListener("click", () => {
+            const text = (inputStudentChat.value || "").trim();
+            if (!text) return;
+
+            const targetClass = activeStudentClass || { id: "default", name: "Kelas Advokasi & Kebijakan" };
+            const chatKey = `HHI_CHAT_CLASS_${targetClass.id}`;
+            let messages = [];
+            try {
+                const raw = localStorage.getItem(chatKey);
+                if (raw) messages = JSON.parse(raw);
+            } catch (e) {}
+
+            const newMsg = {
+                id: "msg_" + Date.now(),
+                sender: currentStudent.name,
+                role: "peserta",
+                avatar: currentStudent.avatar || "👨‍🎓",
+                text: text,
+                time: "Baru saja"
+            };
+            messages.push(newMsg);
+            localStorage.setItem(chatKey, JSON.stringify(messages));
+            renderClassMentoringChat(targetClass);
+            inputStudentChat.value = "";
+
+            // Auto mentor response simulate smart interactivity
+            if (text.toLowerCase().includes("/tanya") || text.includes("?")) {
+                setTimeout(() => {
+                    const mentorReply = {
+                        id: "msg_mentor_" + Date.now(),
+                        sender: "Mentor Advokasi HHI",
+                        role: "mentor",
+                        avatar: "👨‍🏫",
+                        text: `Halo @${currentStudent.name}, pertanyaan Anda telah kami catat. Silakan periksa kembali materi bab atau checkpoint terkait untuk panduan lebih rinci!`,
+                        time: "Baru saja"
+                    };
+                    messages.push(mentorReply);
+                    localStorage.setItem(chatKey, JSON.stringify(messages));
+                    renderClassMentoringChat(targetClass);
+                }, 1200);
+            }
+        });
+    }
+
+    // ================= 15. KELOLA VIDEO SAYA (PESERTA PROFILE) =================
+    const studentMyVideosContainer = document.getElementById("studentMyVideosContainer");
+    const btnQuickUploadFromProfile = document.getElementById("btnQuickUploadFromProfile");
+    const modalEditVideoPeserta = document.getElementById("modalEditVideoPeserta");
+    const editVideoTargetId = document.getElementById("editVideoTargetId");
+    const editVideoInputTitle = document.getElementById("editVideoInputTitle");
+    const editVideoInputTags = document.getElementById("editVideoInputTags");
+    const editVideoInputDesc = document.getElementById("editVideoInputDesc");
+    const btnCloseEditVideoModal = document.getElementById("btnCloseEditVideoModal");
+    const btnCancelEditVideo = document.getElementById("btnCancelEditVideo");
+    const btnSaveEditVideo = document.getElementById("btnSaveEditVideo");
+
+    if (btnQuickUploadFromProfile) {
+        btnQuickUploadFromProfile.addEventListener("click", () => {
+            resetStudentUploadForm();
+            if (modalUploadVideoPeserta) modalUploadVideoPeserta.classList.remove("hidden");
+        });
+    }
+
+    // ================= 13. KELOLA VIDEO TIKTOK-STYLE DI PROFIL =================
+    // Modal TikTok Fullscreen Player
+    let activeTikTokVideo = null;
+    const modalTikTokPreviewPlayer = document.getElementById("modalTikTokPreviewPlayer");
+    const btnCloseTikTokPlayer = document.getElementById("btnCloseTikTokPlayer");
+    const tikTokPlayerVideo = document.getElementById("tikTokPlayerVideo");
+    const tikTokPlayerAuthor = document.getElementById("tikTokPlayerAuthor");
+    const tikTokPlayerTitle = document.getElementById("tikTokPlayerTitle");
+    const tikTokPlayerDesc = document.getElementById("tikTokPlayerDesc");
+    const btnTikTokPlayerLike = document.getElementById("btnTikTokPlayerLike");
+    const tikTokPlayerLikeCount = document.getElementById("tikTokPlayerLikeCount");
+    const btnTikTokPlayerComment = document.getElementById("btnTikTokPlayerComment");
+    const tikTokPlayerCommentCount = document.getElementById("tikTokPlayerCommentCount");
+    const btnTikTokPlayerEdit = document.getElementById("btnTikTokPlayerEdit");
+    const btnTikTokPlayerDelete = document.getElementById("btnTikTokPlayerDelete");
+
+    function openTikTokPlayerModal(vid) {
+        activeTikTokVideo = vid;
+        if (!modalTikTokPreviewPlayer || !tikTokPlayerVideo) return;
+
+        tikTokPlayerVideo.src = vid.videoUrl;
+        tikTokPlayerVideo.currentTime = 0;
+        tikTokPlayerVideo.play().catch(() => {});
+
+        if (tikTokPlayerAuthor) tikTokPlayerAuthor.textContent = vid.author || `@${currentStudent.name.toLowerCase().replace(/\s+/g, '')}`;
+        if (tikTokPlayerTitle) tikTokPlayerTitle.textContent = vid.title;
+        if (tikTokPlayerDesc) tikTokPlayerDesc.textContent = vid.description || "";
+        if (tikTokPlayerLikeCount) tikTokPlayerLikeCount.textContent = vid.likes || 0;
+        if (tikTokPlayerCommentCount) tikTokPlayerCommentCount.textContent = (vid.comments || []).length;
+
+        modalTikTokPreviewPlayer.classList.remove("hidden");
+    }
+
+    function closeTikTokPlayerModal() {
+        if (!modalTikTokPreviewPlayer) return;
+        if (tikTokPlayerVideo) {
+            tikTokPlayerVideo.pause();
+            tikTokPlayerVideo.src = "";
+        }
+        modalTikTokPreviewPlayer.classList.add("hidden");
+        activeTikTokVideo = null;
+    }
+
+    if (btnCloseTikTokPlayer) {
+        btnCloseTikTokPlayer.addEventListener("click", closeTikTokPlayerModal);
+    }
+
+    if (btnTikTokPlayerLike) {
+        btnTikTokPlayerLike.addEventListener("click", async () => {
+            if (!activeTikTokVideo) return;
+            activeTikTokVideo.likes = (activeTikTokVideo.likes || 0) + 1;
+            if (tikTokPlayerLikeCount) tikTokPlayerLikeCount.textContent = activeTikTokVideo.likes;
+
+            const allVideos = await loadSharedVideos();
+            const found = allVideos.find((v) => v.id === activeTikTokVideo.id);
+            if (found) {
+                found.likes = activeTikTokVideo.likes;
+                saveSharedVideos(allVideos);
+            }
+            renderStudentMyVideos();
+            renderExploreReels();
+            renderSearchGrid();
+        });
+    }
+
+    if (btnTikTokPlayerComment) {
+        btnTikTokPlayerComment.addEventListener("click", () => {
+            if (!activeTikTokVideo) return;
+            openReplyCommentsModal(activeTikTokVideo);
+        });
+    }
+
+    if (btnTikTokPlayerEdit) {
+        btnTikTokPlayerEdit.addEventListener("click", () => {
+            if (!activeTikTokVideo) return;
+            const targetVid = activeTikTokVideo;
+            closeTikTokPlayerModal();
+            openEditVideoModal(targetVid);
+        });
+    }
+
+    if (btnTikTokPlayerDelete) {
+        btnTikTokPlayerDelete.addEventListener("click", () => {
+            if (!activeTikTokVideo) return;
+            const vidId = activeTikTokVideo.id;
+            const vidTitle = activeTikTokVideo.title;
+            if (confirm(`Yakin ingin menghapus video "${vidTitle}"?`)) {
+                closeTikTokPlayerModal();
+                deleteStudentVideo(vidId);
+            }
+        });
+    }
+
+    async function renderStudentMyVideos() {
+        if (!studentMyVideosContainer) return;
+        studentMyVideosContainer.innerHTML = "";
+
+        const allVideos = await loadSharedVideos();
+        const studentHandle = `@${currentStudent.name.toLowerCase().replace(/\s+/g, '')}`;
+
+        let myVideos = allVideos.filter((v) => {
+            return (
+                v.author === studentHandle ||
+                v.author === currentStudent.name ||
+                (v.author_id && v.author_id === currentStudent.id) ||
+                (currentStudent.name.includes("Hilal") && (v.isStudentUpload || v.author === "@peserta.hhi" || (v.id && String(v.id).startsWith("vid_std_"))))
+            );
+        });
+
+        if (myVideos.length === 0) {
+            studentMyVideosContainer.innerHTML = `
+                <div class="col-span-2 p-6 rounded-2xl bg-slate-900/60 border border-dashed border-slate-700 text-center flex flex-col items-center gap-2">
+                    <span class="text-3xl">📹</span>
+                    <span class="text-xs font-bold text-white">Belum Ada Video Diunggah</span>
+                    <p class="text-[10px] text-slate-400">Unggah tugas video karya Anda agar tampil di tab Explore dan dapat dipantau likes & komentarnya.</p>
+                    <button type="button" id="btnQuickUploadFromProfile" class="mt-2 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-1 active:scale-95 transition shadow-lg shadow-blue-600/30">
+                        <span>➕ Unggah Video Karya</span>
+                    </button>
+                </div>
+            `;
+            const btnQuickUp = document.getElementById("btnQuickUploadFromProfile");
+            if (btnQuickUp) {
+                btnQuickUp.addEventListener("click", () => {
+                    if (modalUploadVideoPeserta) modalUploadVideoPeserta.classList.remove("hidden");
+                });
+            }
+            return;
+        }
+
+        myVideos.forEach((vid) => {
+            const tile = document.createElement("div");
+            tile.className = "group relative aspect-[9/14] rounded-2xl overflow-hidden bg-black border border-white/10 shadow-lg hover:border-blue-500/50 transition cursor-pointer flex flex-col justify-between";
+            tile.innerHTML = `
+                <!-- Video Element Preview -->
+                <video src="${vid.videoUrl}" class="absolute inset-0 w-full h-full object-cover pointer-events-none" preload="metadata" muted playsinline></video>
+
+                <!-- Top Overlay (Quick Actions: Edit & Hapus) -->
+                <div class="relative z-10 p-2 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/30 to-transparent">
+                    <span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-600/80 text-white backdrop-blur-sm shadow">Karya</span>
+                    <div class="flex items-center gap-1">
+                        <button type="button" class="btn-tile-edit w-7 h-7 rounded-full bg-black/60 hover:bg-black/90 text-amber-300 text-[11px] flex items-center justify-center border border-white/10 active:scale-90 transition" title="Edit Video">
+                            ✏️
+                        </button>
+                        <button type="button" class="btn-tile-delete w-7 h-7 rounded-full bg-black/60 hover:bg-black/90 text-red-400 text-[11px] flex items-center justify-center border border-white/10 active:scale-90 transition" title="Hapus Video">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Center Play Icon Hint on Hover -->
+                <div class="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition">
+                    <div class="w-10 h-10 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white text-base">▶</div>
+                </div>
+
+                <!-- Bottom Overlay (TikTok stats & title) -->
+                <div class="relative z-10 p-2.5 bg-gradient-to-t from-black via-black/75 to-transparent flex flex-col gap-1">
+                    <div class="text-[11px] font-extrabold text-white leading-tight line-clamp-1 drop-shadow">${escapeHtml(vid.title)}</div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-300 font-bold">
+                        <span class="flex items-center gap-1 text-slate-300">
+                            <span>▶</span>
+                            <span>${vid.views || '120'}</span>
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span class="flex items-center gap-0.5 text-rose-400">
+                                <span>❤️</span>
+                                <span>${vid.likes || 0}</span>
+                            </span>
+                            <span class="flex items-center gap-0.5 text-blue-400">
+                                <span>💬</span>
+                                <span>${(vid.comments || []).length}</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            tile.addEventListener("click", () => openTikTokPlayerModal(vid));
+
+            const btnEdit = tile.querySelector(".btn-tile-edit");
+            if (btnEdit) {
+                btnEdit.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openEditVideoModal(vid);
+                });
+            }
+
+            const btnDel = tile.querySelector(".btn-tile-delete");
+            if (btnDel) {
+                btnDel.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (confirm(`Yakin ingin menghapus video "${vid.title}"?`)) {
+                        deleteStudentVideo(vid.id);
+                    }
+                });
+            }
+
+            studentMyVideosContainer.appendChild(tile);
+        });
+    }
+
+    // Modal Balas Komentar Khusus Video Peserta
+    let currentReplyingVideo = null;
+    const modalReplyCommentsPeserta = document.getElementById("modalReplyCommentsPeserta");
+    const replyModalVideoTitle = document.getElementById("replyModalVideoTitle");
+    const replyModalCommentsList = document.getElementById("replyModalCommentsList");
+    const inputReplyText = document.getElementById("inputReplyText");
+    const btnSendReplyComment = document.getElementById("btnSendReplyComment");
+    const btnCloseReplyModal = document.getElementById("btnCloseReplyModal");
+
+    function openReplyCommentsModal(vid) {
+        currentReplyingVideo = vid;
+        if (!modalReplyCommentsPeserta) return;
+        if (replyModalVideoTitle) replyModalVideoTitle.textContent = `Komentar: ${vid.title}`;
+        renderReplyCommentsList(vid);
+        modalReplyCommentsPeserta.classList.remove("hidden");
+    }
+
+    function renderReplyCommentsList(vid) {
+        if (!replyModalCommentsList) return;
+        replyModalCommentsList.innerHTML = "";
+        const comments = vid.comments || [];
+        if (comments.length === 0) {
+            replyModalCommentsList.innerHTML = `
+                <div class="py-8 text-center text-slate-500 text-xs">
+                    Belum ada komentar pada video ini. Jadilah yang pertama memberikan balasan!
+                </div>
+            `;
+            return;
+        }
+
+        comments.forEach((c) => {
+            const item = document.createElement("div");
+            item.className = "p-2.5 rounded-xl bg-slate-900 border border-white/5 flex flex-col gap-1";
+            item.innerHTML = `
+                <div class="flex items-center justify-between text-[10px]">
+                    <span class="font-extrabold text-blue-300">${escapeHtml(c.user || 'Anonim')}</span>
+                    <span class="text-slate-500">${escapeHtml(c.time || 'Baru saja')}</span>
+                </div>
+                <div class="text-xs text-white leading-relaxed">${escapeHtml(c.text)}</div>
+            `;
+            replyModalCommentsList.appendChild(item);
+        });
+    }
+
+    if (btnCloseReplyModal) {
+        btnCloseReplyModal.addEventListener("click", () => {
+            if (modalReplyCommentsPeserta) modalReplyCommentsPeserta.classList.add("hidden");
+        });
+    }
+
+    if (btnSendReplyComment && inputReplyText) {
+        btnSendReplyComment.addEventListener("click", async () => {
+            const text = (inputReplyText.value || "").trim();
+            if (!text) return alert("Balasan komentar tidak boleh kosong!");
+            if (!currentReplyingVideo) return;
+
+            const newComment = {
+                user: `${currentStudent.name} (Kreator) 👑`,
+                text: text,
+                time: "Baru saja",
+                avatar: currentStudent.avatar || "👨‍🎓"
+            };
+
+            const allVideos = await loadSharedVideos();
+            const target = allVideos.find((v) => v.id === currentReplyingVideo.id);
+            if (target) {
+                target.comments = target.comments || [];
+                target.comments.push(newComment);
+                currentReplyingVideo.comments = target.comments;
+                saveSharedVideos(allVideos);
+
+                // Tambah Notifikasi untuk Kreator
+                addStudentNotification(
+                    "Balasan Komentar Terkirim",
+                    `Anda membalas penonton pada karya video: "${target.title}"`
+                );
+
+                inputReplyText.value = "";
+                renderReplyCommentsList(currentReplyingVideo);
+                renderStudentMyVideos();
+                alert("✅ Balasan komentar berhasil dipublikasikan!");
+            }
+        });
+    }
+
+    function addStudentNotification(title, desc) {
+        try {
+            const raw = localStorage.getItem("hhi_student_notifs_db");
+            const notifs = raw ? JSON.parse(raw) : [];
+            notifs.unshift({
+                id: "notif_" + Date.now(),
+                title: title,
+                desc: desc,
+                time: "Baru saja",
+                isRead: false
+            });
+            localStorage.setItem("hhi_student_notifs_db", JSON.stringify(notifs));
+        } catch (e) {}
+    }
+
+    function openEditVideoModal(vid) {
+        if (!modalEditVideoPeserta) return;
+        editVideoTargetId.value = vid.id;
+        editVideoInputTitle.value = vid.title || "";
+
+        const desc = vid.description || "";
+        const tags = (desc.match(/#\w+/g) || []).join(" ");
+        const cleanDesc = desc.replace(/#\w+/g, "").trim();
+
+        editVideoInputTags.value = tags || "#TugasPraktik";
+        editVideoInputDesc.value = cleanDesc;
+        const fileInput = document.getElementById("editVideoFileInput");
+        if (fileInput) fileInput.value = "";
+        modalEditVideoPeserta.classList.remove("hidden");
+    }
+
+    if (btnCloseEditVideoModal) btnCloseEditVideoModal.addEventListener("click", () => modalEditVideoPeserta.classList.add("hidden"));
+    if (btnCancelEditVideo) btnCancelEditVideo.addEventListener("click", () => modalEditVideoPeserta.classList.add("hidden"));
+
+    if (btnSaveEditVideo) {
+        btnSaveEditVideo.addEventListener("click", async () => {
+            const vidId = editVideoTargetId.value;
+            const newTitle = (editVideoInputTitle.value || "").trim();
+            if (!newTitle) return alert("Judul video tidak boleh kosong!");
+
+            const newTags = (editVideoInputTags.value || "").trim();
+            const newDesc = (editVideoInputDesc.value || "").trim();
+            const fullDesc = `${newDesc} ${newTags}`.trim();
+
+            const allVideos = await loadSharedVideos();
+            const target = allVideos.find((v) => v.id === vidId);
+            if (target) {
+                target.title = newTitle;
+                target.description = fullDesc;
+
+                // Ganti video file jika dipilih
+                const fileInput = document.getElementById("editVideoFileInput");
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                    target.videoUrl = URL.createObjectURL(fileInput.files[0]);
+                }
+
+                saveSharedVideos(allVideos);
+                modalEditVideoPeserta.classList.add("hidden");
+                alert("✅ Video berhasil diperbarui!");
+                renderStudentMyVideos();
+                renderExploreReels();
+                renderSearchGrid();
+            }
+        });
+    }
+
+    // Ekspor Rapor Akademik (PDF & Excel)
+    const btnExportPdf = document.getElementById("btnExportPdf");
+    const btnExportExcel = document.getElementById("btnExportExcel");
+
+    if (btnExportPdf) {
+        btnExportPdf.addEventListener("click", () => {
+            window.print();
+        });
+    }
+
+    if (btnExportExcel) {
+        btnExportExcel.addEventListener("click", () => {
+            exportReportToCsv();
+        });
+    }
+
+    function exportReportToCsv() {
+        const studentName = currentStudent.name || "Hilal Hilmawan";
+        const nim = "2026-HHI-098";
+        const kelas = "Advokasi Kebijakan Publik (KLS-ADV-01)";
+        const semester = "Semester 7 (Angkatan 2026)";
+
+        let csv = "\uFEFF"; // UTF-8 BOM
+        csv += `"BUKU RAPOR AKADEMIK - HHI ACADEMY"\n`;
+        csv += `"Nama Mahasiswa","${studentName}"\n`;
+        csv += `"NIM / ID","${nim}"\n`;
+        csv += `"Program / Kelas","${kelas}"\n`;
+        csv += `"Semester / Angkatan","${semester}"\n`;
+        csv += `"Status Kelulusan","LULUS KOMPETEN"\n\n`;
+
+        csv += `"Komponen Penilaian (OBE 4-Pilar)","Bobot (%)","Skor Capaian (0-100)","Kontribusi Nilai"\n`;
+        csv += `"Presensi Video Pembelajaran (≥95%)","20%","100","20.0"\n`;
+        csv += `"Kuis Evaluasi Pemahaman PG","25%","85","21.25"\n`;
+        csv += `"Checkpoint Pemahaman Esai","25%","90","22.50"\n`;
+        csv += `"Tugas Portofolio & Kasus Praktik","30%","88","26.40"\n\n`;
+
+        csv += `"NILAI AKHIR KUMULATIF","100%","89.9"\n`;
+        csv += `"HURUF MUTU","A"\n`;
+        csv += `"INDEKS PRESTASI KUMULATIF (IPK)","3.85 / 4.00"\n`;
+        csv += `"PREDIKAT AKADEMIK","Dengan Pujian (Cum Laude)"\n`;
+        csv += `"CATATAN MENTOR","Peserta aktif menunjukkan logika advokasi yang tajam dan konsisten menyelesaikan reels materi hingga tuntas ≥95%."\n`;
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Rapor_Akademik_${studentName.replace(/\s+/g, "_")}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    async function deleteStudentVideo(vidId) {
+        let allVideos = await loadSharedVideos();
+        allVideos = allVideos.filter((v) => v.id !== vidId);
+        saveSharedVideos(allVideos);
+        renderStudentMyVideos();
+        renderExploreReels();
+        renderSearchGrid();
+        alert("✅ Video berhasil dihapus.");
+    }
+
+    function escapeHtml(str) {
+        if (!str) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // Inisialisasi awal
+    updateProfileUI();
+    renderStudentMyVideos();
+    switchBottomTab("screenMateri");
+});

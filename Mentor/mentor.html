@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Mentor - Hilal Hilmawan Institute</title>
+    <link rel="stylesheet" href="mentor.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../cloudService.js"></script>
+    <script src="../authGuard.js"></script>
+    <script>
+        // Satpam: Khusus Mentor
+        AuthGuard.protectMentorPage();
+    </script>
+</head>
+
+<body>
+
+    <!-- ================= 1. SIDEBAR NAVIGASI MENTOR ================= -->
+    <!-- Overlay Backdrop untuk Mobile Sidebar Drawer Mentor -->
+    <div class="mentor-sidebar-backdrop" id="mentorSidebarBackdrop" onclick="closeMentorMobileSidebar()"></div>
+
+    <!-- ================= 1. SIDEBAR NAVIGASI MENTOR ================= -->
+    <aside class="mentor-sidebar" id="mentorSidebar">
+        <div>
+            <!-- Brand, Logo & Tombol Pengubah Tema -->
+            <div class="mentor-brand">
+                <div class="mentor-brand-left">
+                    <img src="../logo_hilal_yellow.png" alt="Logo Hilal Institute"
+                        class="logo-hilal-motion brand-logo-img">
+                    <div>
+                        <div class="mentor-brand-title">Hilal Hilmawan</div>
+                        <div class="mentor-brand-sub">Portal Mentor</div>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <!-- Tombol Burger Collapse Desktop (Mempersingkat Sidebar) -->
+                    <button type="button" class="btn-desktop-burger-collapse" id="btnToggleSidebarDesktop"
+                        onclick="toggleMentorSidebarCollapse()" title="Sembunyikan / Lebarkan Sidebar (Burger)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <!-- Tombol Ubah Tema -->
+                    <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggle"
+                        title="Ubah Tema (Gelap / Terang)">
+                        <span id="mentorThemeToggleIcon">🌙</span>
+                    </button>
+                    <!-- Tombol Tutup Sidebar Mobile Drawer -->
+                    <button type="button" class="btn-sidebar-close-mobile" id="btnCloseMentorMobileSidebar"
+                        onclick="closeMentorMobileSidebar()" title="Tutup Menu">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigasi Utama Sesuai Dokumentasi Resmi & Sinkron Role Materi/Soal -->
+            <ul class="mentor-nav-list">
+                <li>
+                    <button type="button" class="mentor-nav-item active" id="navMentorKelas" data-view="viewKelas">
+                        <span class="mentor-nav-icon">📚</span>
+                        <span>Kelas Bimbingan</span>
+                        <span class="subtab-role-tag tag-materi"
+                            style="font-size:9.5px; margin-left:auto; padding:2px 8px;">Materi</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="mentor-nav-item" id="navMentorBankSoal" data-view="viewBankSoal">
+                        <span class="mentor-nav-icon">📝</span>
+                        <span>Bank Soal &amp; Pemahaman</span>
+                        <span class="subtab-role-tag tag-soal"
+                            style="font-size:9.5px; margin-left:auto; padding:2px 8px;">Soal</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="mentor-nav-item" id="navMentorExplore" data-view="viewExplore">
+                        <span class="mentor-nav-icon">🎬</span>
+                        <span>Explore Microlearning</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="mentor-nav-item" id="navMentorTambah" data-view="viewTambah">
+                        <span class="mentor-nav-icon">➕</span>
+                        <span>Tambah Materi</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="mentor-nav-item" id="navMentorSearch" data-view="viewSearch">
+                        <span class="mentor-nav-icon">🔍</span>
+                        <span>Search</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="mentor-nav-item" id="navMentorProfil" data-view="viewProfil">
+                        <span class="mentor-nav-icon">👤</span>
+                        <span>Profil Pengampu</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Bagian Bawah: Akses Peserta & Info Versi -->
+        <div class="mentor-sidebar-footer">
+            <a href="../Peserta/peserta.html" target="_blank" rel="noopener noreferrer" class="btn-open-student-tab"
+                title="Buka Portal Siswa di Tab Baru">
+                <span>👨‍🎓 Tampilan Peserta</span>
+                <span>↗ Tab Baru</span>
+            </a>
+            <div style="font-size:10px; color:var(--text-muted); text-align:center;">
+                Hilal Hilmawan Institute — Portal Resmi Pengajar &amp; Mentor
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= 2. WORKSPACE CANVAS UTAMA ================= -->
+    <main class="mentor-main">
+
+        <!-- Header Topbar Khusus Mobile & Tablet (Drawer Burger Navigation) -->
+        <header class="mentor-mobile-topbar" id="mentorMobileTopbar">
+            <button type="button" class="btn-mobile-menu-toggle" id="btnToggleMentorMobileSidebar"
+                onclick="toggleMentorMobileSidebar()" aria-label="Buka Menu Navigasi">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="mobile-topbar-brand">
+                <img src="../logo_hilal_yellow.png" alt="Logo Hilal" class="logo-hilal-motion"
+                    style="width:26px; height:26px; object-fit:contain;">
+                <span style="font-size:15px; font-weight:900; color:var(--text-main); letter-spacing:-0.3px;">HHI
+                    Mentor</span>
+            </div>
+            <button type="button" class="btn-theme-toggle" id="btnMentorMobileThemeToggle" title="Ubah Tema">
+                <span>🌙</span>
+            </button>
+        </header>
+
+        <!-- VIEW 1: KELAS (MANAJEMEN KELAS & OBE - BIKIN MATERI) -->
+        <section id="viewKelas" class="mentor-section-view">
+            <div class="mentor-header">
+                <div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                        <h1 class="mentor-header-title" style="margin:0;">Daftar Kelas Bimbingan</h1>
+                        <span class="subtab-role-tag tag-materi" style="font-size:11px;">Bikin Materi</span>
+                    </div>
+                    <p class="mentor-header-sub">Kelola silabus microlearning, evaluasi kuis, dan transkrip OBE
+                        mahasiswa.</p>
+                </div>
+                <button type="button" id="btnModalBuatKelas" onclick="openModalMentorBuatKelas()"
+                    style="background:var(--primary); color:#ffffff; padding:12px 20px; border-radius:12px; font-weight:800; font-size:13px; border:none; cursor:pointer;">
+                    + Buat Kelas Baru
+                </button>
+            </div>
+
+            <!-- Kartu Statistik Cepat -->
+            <div class="mentor-stats-grid">
+                <div class="mentor-stat-card">
+                    <div class="mentor-stat-label">Total Kelas Bimbingan</div>
+                    <div class="mentor-stat-val" id="statMentorKelasCount">0</div>
+                </div>
+                <div class="mentor-stat-card">
+                    <div class="mentor-stat-label">Total Mahasiswa Terdaftar</div>
+                    <div class="mentor-stat-val" id="statMentorSiswaCount">0</div>
+                </div>
+                <div class="mentor-stat-card">
+                    <div class="mentor-stat-label">Standar Kelulusan OBE</div>
+                    <div class="mentor-stat-val" style="color:#10b981;">85% (Grade A/B)</div>
+                </div>
+            </div>
+
+            <!-- Toolbar Pencarian & Filter Kelas Bimbingan (Fitur Kurikulum Terpadu) -->
+            <div class="mentor-toolbar-card"
+                style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:14px 18px; margin-bottom:20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; flex:1; min-width:260px;">
+                    <!-- Input Pencarian Kelas -->
+                    <div style="position:relative; flex:1; min-width:200px;">
+                        <input type="text" id="inputSearchMentorKelas"
+                            placeholder="Cari nama atau kode kelas bimbingan..."
+                            style="width:100%; padding:9px 12px 9px 34px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12.5px; box-sizing:border-box; outline:none;">
+                        <span
+                            style="position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:13px; opacity:0.6;">🔍</span>
+                    </div>
+                    <!-- Filter Cakupan Kelas (RBAC Bimbingan vs Semua Platform) -->
+                    <select id="filterMentorKelasScope"
+                        style="padding:9px 14px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12.5px; font-weight:700; cursor:pointer; outline:none;"
+                        title="Tampilkan Kelas Bimbingan Saya atau Semua Kelas Platform">
+                        <option value="my">Bimbingan Saya</option>
+                        <option value="all">Semua Kelas Platform</option>
+                    </select>
+
+                    <!-- Filter Status -->
+                    <select id="filterMentorKelasStatus"
+                        style="padding:9px 14px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12.5px; font-weight:700; cursor:pointer; outline:none;">
+                        <option value="all">Semua Status</option>
+                        <option value="Published">Published</option>
+                        <option value="Draft">Draft</option>
+                        <option value="Arsip">Arsip</option>
+                    </select>
+                    <!-- Sortir Kelas -->
+                    <select id="sortMentorKelas"
+                        style="padding:9px 14px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12.5px; font-weight:700; cursor:pointer; outline:none;">
+                        <option value="students">Terbanyak Siswa</option>
+                        <option value="rating">Rating Tertinggi</option>
+                        <option value="name">A-Z (Nama Kelas)</option>
+                    </select>
+                </div>
+                <div style="font-size:12px; font-weight:700; color:var(--text-muted);">
+                    Menampilkan <span id="badgeMentorKelasFilteredCount"
+                        style="color:var(--primary); font-weight:900;">0</span> kelas bimbingan
+                </div>
+            </div>
+
+            <!-- Grid Kelas -->
+            <div class="mentor-course-grid" id="mentorClassGridContainer">
+                <!-- Injected dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 1B: DETAIL KELAS & SILABUS BERGEMBOK (🔒 - BIKIN MATERI) -->
+        <section id="viewDetailKelasSilabus" class="mentor-section-view" style="display:none;">
+            <!-- Top Nav Bar -->
+            <div class="mentor-detail-topnav">
+                <button type="button" id="btnBackToMentorClasses" class="mentor-detail-pill-btn"
+                    onclick="switchMentorView('viewKelas')">
+                    ← Detail Kelas
+                </button>
+                <button type="button" id="btnMentorCopyClassCode" class="mentor-detail-pill-btn"
+                    onclick="copyMentorClassCode()" title="Salin Kode Kelas ke Clipboard">
+                    <span>🔑</span> <span>Salin Kode</span>
+                </button>
+            </div>
+
+            <!-- Hero Header Card -->
+            <div class="mentor-detail-hero-card">
+                <div
+                    style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:220px;">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <h1 class="mentor-header-title" id="detailClassTitle" style="margin:0; font-size:22px;">Nama
+                                Kelas</h1>
+                            <span id="detailBreadcrumbCode" class="mentor-detail-code-pill">KLS-9495</span>
+                            <span id="detailClassMetaBadges"
+                                style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;"></span>
+                        </div>
+                        <p class="mentor-header-sub" id="detailClassDesc" style="margin:6px 0 0; font-size:13px;">
+                            Deskripsi kelas pengampu.</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="btnMentorEditKelasDetail" class="mentor-btn-hero-edit"
+                            onclick="openModalMentorEditKelasCurrent()" title="Edit Informasi Kelas">
+                            ✏️ Edit
+                        </button>
+                        <button type="button" id="btnMentorDeleteKelasDetail" class="mentor-btn-hero-delete"
+                            title="Hapus Kelas Bimbingan">
+                            🗑️ Hapus
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progres Pembelajaran Bar -->
+                <div class="mentor-detail-progress-box">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; gap:10px;">
+                        <span style="color:var(--text-main);">Progres Pembelajaran</span>
+                        <span id="detailClassProgressText" style="color:var(--primary);">0/2 Video Selesai (0%)</span>
+                    </div>
+                    <div class="mentor-detail-progress-track">
+                        <div id="detailClassProgressBar" class="mentor-detail-progress-fill" style="width:0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subtabs Navigasi Detail Kelas -->
+            <div class="curriculum-tabs-wrapper">
+                <button type="button" id="tabMentorSilabusBab" class="curriculum-tab-link active">
+                    📚 Materi Pembelajaran
+                </button>
+                <button type="button" id="tabMentorAktivitasSiswa" class="curriculum-tab-link">
+                    👥 Aktivitas Peserta
+                </button>
+                <button type="button" id="tabMentorRaporOBE" class="curriculum-tab-link">
+                    📊 Penilaian Kelas
+                </button>
+            </div>
+
+            <!-- Pane 1: Materi Pembelajaran & Silabus Modul Kelas -->
+            <div id="paneSilabusBabContainer">
+                <!-- Banner Microlearning Vertikal -->
+                <div class="curriculum-reels-banner" id="btnStartMentorReelsBanner" onclick="startMentorReelsSession()"
+                    title="Putar Metode Belajar Microlearning Vertikal">
+                    <button type="button" class="reels-play-round-btn"
+                        onclick="event.stopPropagation(); startMentorReelsSession();" aria-label="Putar Reels">
+                        ▶
+                    </button>
+                    <div>
+                        <div style="font-weight:900; font-size:15.5px;">Metode Belajar Microlearning Vertikal</div>
+                        <div style="font-size:12.5px; opacity:0.9; margin-top:2px;">
+                            Pelajari konsep secara ringkas, bertahap, dan dilengkapi kuis pemahaman interaktif.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Header Silabus Modul Kelas -->
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <h3 style="margin:0; font-size:16.5px; font-weight:900; color:var(--text-main);">Silabus Modul
+                            Kelas</h3>
+                        <div id="detailMentorClassSilabusMeta"
+                            style="font-size:12px; font-weight:600; color:var(--text-muted); margin-top:2px;">
+                            0 Bab • 0 Video
+                        </div>
+                    </div>
+                    <button type="button" id="btnTambahBabBaruSilabus" class="btn-create-bab-blue">
+                        + Buat Bab Baru
+                    </button>
+                </div>
+
+                <div id="containerListBabBergembok">
+                    <!-- Injected dinamis -->
+                </div>
+            </div>
+
+            <!-- Pane 2: Aktivitas Mahasiswa Bimbingan (Ditransmisikan dari Kelola Kurikulum Admin) -->
+            <div id="paneAktivitasMentorContainer" style="display:none;">
+                <div
+                    style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:18px; overflow:hidden; padding:20px; box-shadow:var(--shadow-sm);">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+                        <div>
+                            <h3 style="font-size:16px; font-weight:800; margin-bottom:4px; color:var(--text-main);">
+                                Daftar Mahasiswa Terdaftar di Kelas Bimbingan</h3>
+                            <p style="font-size:12px; color:var(--text-muted); margin:0;">Pantau progres modul
+                                microlearning, status keaktifan, dan beri catatan pendampingan langsung.</p>
+                        </div>
+                    </div>
+
+                    <!-- 4 Metric Cards Mahasiswa Bimbingan -->
+                    <div
+                        style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px; margin-bottom:18px;">
+                        <div
+                            style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                            <div
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                                Total Terdaftar</div>
+                            <div style="font-size:20px; font-weight:900; color:var(--text-main); margin-top:2px;"
+                                id="statAktivitasTotalStudents">9</div>
+                        </div>
+                        <div
+                            style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                            <div
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                                Sangat Aktif</div>
+                            <div style="font-size:20px; font-weight:900; color:#10b981; margin-top:2px;"
+                                id="statAktivitasActiveStudents">4</div>
+                        </div>
+                        <div
+                            style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                            <div
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                                Cukup Aktif</div>
+                            <div style="font-size:20px; font-weight:900; color:#2563eb; margin-top:2px;"
+                                id="statAktivitasModerateStudents">3</div>
+                        </div>
+                        <div
+                            style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                            <div
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                                Butuh Perhatian</div>
+                            <div style="font-size:20px; font-weight:900; color:#ef4444; margin-top:2px;"
+                                id="statAktivitasAttentionStudents">2</div>
+                        </div>
+                    </div>
+
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                        <!-- Filter & Search Mahasiswa -->
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <div style="position:relative;">
+                                <input type="text" id="inputSearchMentorAktivitas" placeholder="Cari nama mahasiswa..."
+                                    style="padding:8px 12px 8px 30px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none;">
+                                <span
+                                    style="position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:0.6;">🔍</span>
+                            </div>
+                            <select id="filterMentorAktivitasStatus"
+                                style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; cursor:pointer; outline:none;">
+                                <option value="all">Semua Status</option>
+                                <option value="Sangat Aktif">Sangat Aktif</option>
+                                <option value="Cukup Aktif">Cukup Aktif</option>
+                                <option value="Butuh Perhatian">Butuh Perhatian</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:12px;">
+                            <thead>
+                                <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted);">
+                                    <th style="padding:12px 14px;">Mahasiswa</th>
+                                    <th style="padding:12px 14px;">Status Keaktifan</th>
+                                    <th style="padding:12px 14px;">Progress Silabus</th>
+                                    <th style="padding:12px 14px;">Rata-rata Kuis</th>
+                                    <th style="padding:12px 14px;">Terakhir Aktif</th>
+                                    <th style="padding:12px 14px; text-align:right;">Tindakan Bimbingan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyMentorAktivitasStudents">
+                                <!-- Injected dinamis -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pane 3: Rapor Capaian 4 Pilar OBE Mahasiswa -->
+            <div id="paneRaporOBEContainer" style="display:none;">
+                <div
+                    style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; overflow:hidden; padding:20px;">
+                    <h3 style="font-size:16px; font-weight:800; margin-bottom:6px; color:var(--text-main);">Matriks
+                        Rapor Pembelajaran Mahasiswa (OBE Murni)</h3>
+                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Menghitung capaian nyata:
+                        Durasi Tonton (20%), Kuis PG (25%), Checkpoint (25%), dan Tugas (30%).</p>
+
+                    <!-- 4 Pilar Bobot OBE Banner -->
+                    <div
+                        style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:20px;">
+                        <div
+                            style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; text-align:center;">
+                            <span
+                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">TONTON
+                                VIDEO (≥95%)</span>
+                            <span style="font-size:14px; font-weight:900; color:#10b981;">Bobot 20%</span>
+                        </div>
+                        <div
+                            style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; text-align:center;">
+                            <span
+                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">KUIS
+                                PILIHAN GANDA</span>
+                            <span style="font-size:14px; font-weight:900; color:#2563eb;">Bobot 25%</span>
+                        </div>
+                        <div
+                            style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; text-align:center;">
+                            <span
+                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">CHECKPOINT
+                                BAB</span>
+                            <span style="font-size:14px; font-weight:900; color:#f59e0b;">Bobot 25%</span>
+                        </div>
+                        <div
+                            style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; text-align:center;">
+                            <span
+                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">TUGAS
+                                PRAKTIK</span>
+                            <span style="font-size:14px; font-weight:900; color:#8b5cf6;">Bobot 30%</span>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:12px;">
+                            <thead>
+                                <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted);">
+                                    <th style="padding:12px 14px;">Nama Mahasiswa</th>
+                                    <th style="padding:12px 14px;">Durasi Tonton (≥95%)</th>
+                                    <th style="padding:12px 14px;">Kuis PG</th>
+                                    <th style="padding:12px 14px;">Checkpoint</th>
+                                    <th style="padding:12px 14px;">Tugas Praktik</th>
+                                    <th style="padding:12px 14px;">Nilai Akhir OBE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyMentorOBEList">
+                                <!-- Injected dinamis -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1C: BANK SOAL & PEMAHAMAN PENGAMPU (BIKIN SOAL) -->
+        <section id="viewBankSoal" class="mentor-section-view" style="display:none;">
+            <div class="mentor-header">
+                <div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+                        <h1 class="mentor-header-title" style="margin:0;">Bank Soal &amp; Pemahaman Pengampu</h1>
+                        <span class="subtab-role-tag tag-soal" style="font-size:11px;">Bikin Soal</span>
+                    </div>
+                    <p class="mentor-header-sub">Kelola butir soal kuis, flash card 3D, checkpoint, dan penugasan untuk
+                        dikaitkan ke modul video pembelajaran.</p>
+                </div>
+            </div>
+
+            <!-- 4 Metric Pills Sesuai APK -->
+            <div class="pemahaman-metrics-grid">
+                <div class="pemahaman-metric-pill" onclick="filterMentorPemahamanType('Pilihan Ganda')">
+                    <div class="pemahaman-metric-icon">📝</div>
+                    <div class="pemahaman-metric-info">
+                        <span class="pemahaman-metric-label">SOAL KUIS PG</span>
+                        <span class="pemahaman-metric-val" id="mentorMetricKuisPG">0</span>
+                    </div>
+                </div>
+                <div class="pemahaman-metric-pill" onclick="filterMentorPemahamanType('Checkpoint')">
+                    <div class="pemahaman-metric-icon">📍</div>
+                    <div class="pemahaman-metric-info">
+                        <span class="pemahaman-metric-label">CHECKPOINT BAB</span>
+                        <span class="pemahaman-metric-val" id="mentorMetricCheckpoint">0</span>
+                    </div>
+                </div>
+                <div class="pemahaman-metric-pill" onclick="filterMentorPemahamanType('Flash Card')">
+                    <div class="pemahaman-metric-icon">🎴</div>
+                    <div class="pemahaman-metric-info">
+                        <span class="pemahaman-metric-label">FLASH CARD 3D</span>
+                        <span class="pemahaman-metric-val" id="mentorMetricFlashcard">0</span>
+                    </div>
+                </div>
+                <div class="pemahaman-metric-pill" onclick="filterMentorPemahamanType('Tugas')">
+                    <div class="pemahaman-metric-icon">📋</div>
+                    <div class="pemahaman-metric-info">
+                        <span class="pemahaman-metric-label">PENUGASAN SISWA</span>
+                        <span class="pemahaman-metric-val" id="mentorMetricTugas">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Action Bar -->
+            <div class="pemahaman-search-action-bar">
+                <div class="pemahaman-search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="inputSearchMentorPemahaman"
+                        placeholder="Cari topik soal, pertanyaan, atau kelas tertaut..."
+                        oninput="onMentorPemahamanSearchChange()">
+                </div>
+                <button type="button" id="btnMentorTambahPemahaman" class="btn-tambah-pemahaman-blue">
+                    <span>+ Buat Soal Baru</span>
+                </button>
+            </div>
+
+            <!-- Filter Tags Horisontal -->
+            <div class="pemahaman-filter-tags-scroll">
+                <button type="button" class="pemahaman-filter-tag active" data-filter="all"
+                    onclick="filterMentorPemahamanType('all')">Semua Tipe Soal</button>
+                <button type="button" class="pemahaman-filter-tag" data-filter="Pilihan Ganda"
+                    onclick="filterMentorPemahamanType('Pilihan Ganda')">📝 Kuis PG</button>
+                <button type="button" class="pemahaman-filter-tag" data-filter="Checkpoint"
+                    onclick="filterMentorPemahamanType('Checkpoint')">📍 Checkpoint</button>
+                <button type="button" class="pemahaman-filter-tag" data-filter="Flash Card"
+                    onclick="filterMentorPemahamanType('Flash Card')">🎴 Flash Card</button>
+                <button type="button" class="pemahaman-filter-tag" data-filter="Tugas"
+                    onclick="filterMentorPemahamanType('Tugas')">📋 Tugas</button>
+            </div>
+
+            <!-- Container Pemahaman List -->
+            <div class="pemahaman-card-list" id="containerMentorPemahamanList">
+                <!-- Injected dinamis -->
+            </div>
+        </section>
+
+        <!-- ================= VIEW 1D: DEDICATED FULL-PAGE BUILDER SOAL MENTOR (2-KOLOM SPLIT) ================= -->
+        <section id="viewDedicatedMentorBuilderSoal" class="mentor-section-view builder-soal-view"
+            style="display:none;">
+            <!-- Breadcrumb -->
+            <div class="builder-breadcrumb">
+                <span class="clickable" onclick="closeDedicatedMentorBuilderSoal()">Bank Soal</span>
+                <span class="separator">/</span>
+                <span>Tambah Soal</span>
+                <span class="separator">/</span>
+                <span id="mentorBuilderBreadcrumbType" style="color:var(--text-main); font-weight:800;">Kuis Pilihan
+                    Ganda</span>
+            </div>
+
+            <!-- Header -->
+            <div class="builder-header">
+                <div>
+                    <h1 class="builder-header-title" id="mentorBuilderPageTitle">Buat Kuis Pilihan Ganda Baru</h1>
+                </div>
+                <div class="builder-header-actions">
+                    <button type="button" class="btn-builder-secondary"
+                        onclick="saveDedicatedMentorBuilderSoal(true)">Simpan Draft</button>
+                    <button type="button" class="btn-builder-primary"
+                        onclick="saveDedicatedMentorBuilderSoal(false)">Publikasikan Soal</button>
+                </div>
+            </div>
+
+            <!-- Stepper Tracker -->
+            <div class="builder-stepper">
+                <div class="stepper-item completed">
+                    <span class="stepper-circle">✓</span>
+                    <span>1. Jenis Uji</span>
+                </div>
+                <div class="stepper-line"></div>
+                <div class="stepper-item active">
+                    <span class="stepper-circle">2</span>
+                    <span>2. Detail Soal</span>
+                </div>
+                <div class="stepper-line"></div>
+                <div class="stepper-item">
+                    <span class="stepper-circle">3</span>
+                    <span>3. Pratinjau &amp; Publikasi</span>
+                </div>
+                <div class="stepper-line"></div>
+                <div class="stepper-item">
+                    <span class="stepper-circle">4</span>
+                    <span>4. Selesai</span>
+                </div>
+            </div>
+
+            <!-- 2-Column Split Grid -->
+            <div class="builder-split-grid">
+                <!-- Kolom Kiri: Form Detail -->
+                <div class="builder-card" style="display:flex; flex-direction:column; gap:20px;">
+                    <input type="hidden" id="mentorBuilderCurrentType" value="Pilihan Ganda">
+                    <input type="hidden" id="mentorBuilderEditId" value="">
+
+                    <!-- INFORMASI UTAMA -->
+                    <div>
+                        <span class="builder-section-tag">INFORMASI UTAMA</span>
+                        <div style="display:grid; grid-template-columns: 1fr 180px auto; gap:12px; align-items:end;">
+                            <div>
+                                <label
+                                    style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;"
+                                    id="labelMentorBuilderTitle">JUDUL KUIS <span
+                                        style="color:#ef4444;">*</span></label>
+                                <input type="text" id="inputMentorBuilderTitle"
+                                    placeholder="Contoh: Kuis Logika Demonstrasi & DPR"
+                                    style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12.5px; font-weight:700; outline:none;"
+                                    oninput="updateLiveMentorPhonePreview()">
+                            </div>
+                            <div>
+                                <label
+                                    style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">KATEGORI
+                                    PAKET</label>
+                                <select id="selectMentorBuilderCategory"
+                                    style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
+                                    <option value="Advokasi & Kebijakan">Advokasi &amp; Kebijakan</option>
+                                    <option value="Tata Kelola Negara">Tata Kelola Negara</option>
+                                    <option value="Komunikasi Politik">Komunikasi Politik</option>
+                                    <option value="Hukum & Konstitusi">Hukum &amp; Konstitusi</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label
+                                    style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">TINGKAT
+                                    KESULITAN</label>
+                                <div class="difficulty-chips-group">
+                                    <span class="diff-chip mudah"
+                                        onclick="setMentorBuilderDifficulty('Mudah')">Mudah</span>
+                                    <span class="diff-chip sedang active"
+                                        onclick="setMentorBuilderDifficulty('Sedang')">Sedang</span>
+                                    <span class="diff-chip sulit"
+                                        onclick="setMentorBuilderDifficulty('Sulit')">Sulit</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MULTI-BUTIR / KARTU SWITCHER BAR -->
+                    <div id="mentorBuilderItemsBar" class="builder-items-switcher" style="display:none;">
+                        <!-- Injected dinamis: Butir #1, Butir #2, dst -->
+                    </div>
+
+                    <!-- PREVIEW GAMBAR LAMPIRAN AKTIF -->
+                    <div id="mentorBuilderMediaPreviewBox" class="builder-media-thumb-box" style="display:none;">
+                        <img id="mentorBuilderMediaThumbImg" src="" alt="Lampiran Soal">
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-size:11px; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
+                                id="mentorBuilderMediaThumbName">Gambar Lampiran</div>
+                            <div style="font-size:10px; color:var(--text-muted);">Ditampilkan di perangkat peserta</div>
+                        </div>
+                        <button type="button" class="btn-remove-option" onclick="clearMentorBuilderMedia()"
+                            title="Hapus Gambar">✕</button>
+                    </div>
+
+                    <!-- MODE 1: FORM KUIS PG -->
+                    <div id="sectionMentorBuilderFormPG">
+                        <span class="builder-section-tag">SOAL &amp; JAWABAN</span>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span id="mentorBuilderPGItemLabel"
+                                style="font-size:12.5px; font-weight:800; color:var(--text-main);">Pertanyaan (Butir
+                                #1)</span>
+                            <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Nilai : <input
+                                    type="number" id="inputMentorPGNilai" value="50"
+                                    style="width:50px; padding:3px 6px; border:1px solid var(--border-color); border-radius:6px; background:var(--input-bg); color:var(--text-main); font-size:11px; font-weight:800; text-align:center;"></span>
+                        </div>
+                        <textarea id="inputMentorPGPertanyaan" rows="3"
+                            placeholder="Contoh: Apa syarat utama penyampaian aspirasi di muka umum menurut UU No. 9 Tahun 1998?"
+                            style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:12.5px; outline:none; resize:vertical; font-family:inherit; margin-bottom:14px;"
+                            oninput="updateLiveMentorPhonePreview()"></textarea>
+
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:8px;">PILIHAN
+                            JAWABAN</label>
+                        <div id="containerMentorPGOpsiList">
+                            <!-- Injected dinamis -->
+                        </div>
+
+                        <div style="margin-top:8px; margin-bottom:16px;">
+                            <span onclick="tambahMentorPGOpsiBaru()"
+                                style="font-size:12px; font-weight:800; color:var(--primary); cursor:pointer;">+ Tambah
+                                Opsi</span>
+                        </div>
+
+                        <span class="builder-section-tag" style="margin-top:12px;">PENJELASAN</span>
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">PEMBAHASAN
+                            JAWABAN</label>
+                        <textarea id="inputMentorPGPembahasan" rows="3"
+                            placeholder="Tuliskan alasan hukum atau teori mengapa opsi tersebut adalah jawaban yang benar..."
+                            style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none; resize:vertical; font-family:inherit;"></textarea>
+                    </div>
+
+                    <!-- MODE 2: FORM CHECKPOINT / ESSAY -->
+                    <div id="sectionMentorBuilderFormCP" style="display:none;">
+                        <span class="builder-section-tag">SOAL &amp; PANDUAN EVALUASI</span>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span id="mentorBuilderCPItemLabel"
+                                style="font-size:12.5px; font-weight:800; color:var(--text-main);">Butir #1</span>
+                            <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Nilai : <input
+                                    type="number" id="inputMentorCPNilai" value="50"
+                                    style="width:50px; padding:3px 6px; border:1px solid var(--border-color); border-radius:6px; background:var(--input-bg); color:var(--text-main); font-size:11px; font-weight:800; text-align:center;"></span>
+                        </div>
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">PERTANYAAN
+                            CHECKPOINT / REFLEKSI <span style="color:#ef4444;">*</span></label>
+                        <textarea id="inputMentorCPPertanyaan" rows="3"
+                            placeholder="Contoh: Jelaskan prinsip transparansi dan akuntabilitas dalam advokasi kebijakan daerah!"
+                            style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:12.5px; outline:none; resize:vertical; font-family:inherit; margin-bottom:14px;"
+                            oninput="updateLiveMentorPhonePreview()"></textarea>
+
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">PANDUAN
+                            / RUBRIK JAWABAN MENTOR</label>
+                        <textarea id="inputMentorCPRubrik" rows="3"
+                            placeholder="Contoh: Siswa harus menyebutkan minimal 2 aspek keterbukaan informasi dan 1 bentuk tanggung jawab hukum/moral."
+                            style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none; resize:vertical; font-family:inherit; margin-bottom:14px;"></textarea>
+
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">MINIMAL
+                            KARAKTER JAWABAN</label>
+                        <input type="text" id="inputMentorCPMinChars" value="150 Karakter"
+                            style="width:200px; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
+                    </div>
+
+                    <!-- MODE 3: FORM FLASHCARD 3D -->
+                    <div id="sectionMentorBuilderFormFC" style="display:none;">
+                        <span class="builder-section-tag">KONTEN KARTU DECK (3D FLASHCARD)</span>
+                        <div
+                            style="background:var(--bg-page); border:1.5px solid var(--border-color); border-radius:14px; padding:16px; margin-bottom:14px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <span id="mentorBuilderFCItemLabel"
+                                    style="font-size:12px; font-weight:900; color:var(--primary);">Kartu #1
+                                    (Bolak-Balik)</span>
+                                <button type="button" onclick="testFlipMentorBuilderCard()"
+                                    class="btn-builder-secondary" style="padding:4px 10px; font-size:11px;">🔄 Coba
+                                    Balik Kartu</button>
+                            </div>
+
+                            <label
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">SISI
+                                MUKA (PERTANYAAN / ISTILAH KUNCI) <span style="color:#ef4444;">*</span></label>
+                            <textarea id="inputMentorFCFront" rows="2" placeholder="Contoh: Trias Politika"
+                                style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12.5px; font-weight:700; outline:none; resize:vertical; font-family:inherit; margin-bottom:12px;"
+                                oninput="updateLiveMentorPhonePreview()"></textarea>
+
+                            <label
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">SISI
+                                BELAKANG (DEFINISI / ARTI / PENJELASAN) <span style="color:#ef4444;">*</span></label>
+                            <textarea id="inputMentorFCBack" rows="3"
+                                placeholder="Contoh: Pemisahan kekuasaan negara menjadi: Legislatif (Pembuat UU), Eksekutif (Pelaksana UU), Yudikatif (Pengawas Kehakiman)."
+                                style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none; resize:vertical; font-family:inherit;"
+                                oninput="updateLiveMentorPhonePreview()"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- MODE 4: FORM TUGAS & STUDI KASUS -->
+                    <div id="sectionMentorBuilderFormTG" style="display:none;">
+                        <span class="builder-section-tag">DESKRIPSI TUGAS &amp; SKENARIO KASUS</span>
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">PETUNJUK
+                            PENGERJAAN &amp; STUDI KASUS <span style="color:#ef4444;">*</span></label>
+                        <textarea id="inputMentorTGPetunjuk" rows="4"
+                            placeholder="Contoh: Susun rancangan naskah advokasi publik untuk isu transparansi anggaran daerah berdasarkan UU KIP..."
+                            style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:12.5px; outline:none; resize:vertical; font-family:inherit; margin-bottom:14px;"
+                            oninput="updateLiveMentorPhonePreview()"></textarea>
+
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">FORMAT
+                            PENGUMPULAN SISWA</label>
+                        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+                            <label
+                                style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer;"><input
+                                    type="checkbox" id="chkMentorFormatPDF" checked> Unggah File PDF</label>
+                            <label
+                                style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer;"><input
+                                    type="checkbox" id="chkMentorFormatLink" checked> Tautan Link
+                                (GDrive/Docs/Canva)</label>
+                            <label
+                                style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer;"><input
+                                    type="checkbox" id="chkMentorFormatEsai"> Teks Esai Langsung</label>
+                        </div>
+
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">RUBRIK
+                            PENILAIAN MENTOR</label>
+                        <textarea id="inputMentorTGRubrik" rows="3"
+                            placeholder="Kriteria 1: Pemahaman Teori (40%), Kriteria 2: Analisis Kritis Solusi (40%), Kriteria 3: Kerapihan Laporan (20%)"
+                            style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none; resize:vertical; font-family:inherit;"></textarea>
+                    </div>
+
+                    <!-- Toolbar Bawah: Tambah Soal, Tambah Gambar, Duplikat, Hapus -->
+                    <div class="builder-bottom-toolbar">
+                        <button type="button" class="btn-builder-tool primary" id="btnMentorBuilderBottomTambah"
+                            onclick="handleMentorBuilderTambahItem()">+ Tambah Soal</button>
+                        <button type="button" class="btn-builder-tool"
+                            onclick="document.getElementById('inputMentorBuilderMediaFile').click()">📷 Tambah
+                            Gambar</button>
+                        <button type="button" class="btn-builder-tool" onclick="handleMentorBuilderDuplicate()">📑
+                            Duplikat Soal</button>
+                        <button type="button" class="btn-builder-tool danger" onclick="handleMentorBuilderHapus()">🗑️
+                            Hapus Soal</button>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Penyematan & Pengaturan Lanjutan + Live Mobile Preview -->
+                <div class="builder-card" style="display:flex; flex-direction:column; gap:18px;">
+                    <span class="builder-section-tag">PENYEMATAN &amp; PENGATURAN LANJUTAN</span>
+
+                    <!-- Media & Lampiran -->
+                    <div>
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">MEDIA
+                            &amp; LAMPIRAN (OPSIONAL)</label>
+                        <input type="file" id="inputMentorBuilderMediaFile" accept="image/*,application/pdf"
+                            style="display:none;" onchange="handleMentorBuilderMediaUpload(this)">
+                        <div onclick="document.getElementById('inputMentorBuilderMediaFile').click()"
+                            style="cursor:pointer; padding:10px 14px; border:1.5px dashed var(--border-color); border-radius:12px; background:var(--bg-page); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-size:18px;">📁</span>
+                                <div style="font-size:11px; font-weight:700; color:var(--text-muted);"
+                                    id="mentorBuilderMediaFileLabel">Format JPG/PNG (Maks. 2MB)</div>
+                            </div>
+                            <button type="button" class="btn-builder-secondary"
+                                style="padding:4px 10px; font-size:11px;">Pilih File</button>
+                        </div>
+                    </div>
+
+                    <!-- Pengaturan Dinamis per Tipe -->
+                    <div id="sectionMentorBuilderSettingsDynamic">
+                        <!-- PG Settings -->
+                        <div id="settingsMentorBoxPG">
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
+                                <div>
+                                    <label
+                                        style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">BOBOT
+                                        POIN</label>
+                                    <input type="text" id="inputMentorPGBobot" value="10 Poin"
+                                        style="width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); color:var(--text-main); font-size:11.5px; font-weight:700; outline:none;">
+                                </div>
+                                <div>
+                                    <label
+                                        style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">BATAS
+                                        WAKTU</label>
+                                    <input type="text" id="inputMentorPGTimer" value="15 Menit"
+                                        style="width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); color:var(--text-main); font-size:11.5px; font-weight:700; outline:none;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Checkpoint Settings -->
+                        <div id="settingsMentorBoxCP" style="display:none;">
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
+                                <div>
+                                    <label
+                                        style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">BOBOT
+                                        POIN</label>
+                                    <input type="text" id="inputMentorCPBobot" value="50 Poin"
+                                        style="width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); color:var(--text-main); font-size:11.5px; font-weight:700; outline:none;">
+                                </div>
+                                <div>
+                                    <label
+                                        style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">TIMER
+                                        TUNGGU REELS</label>
+                                    <input type="text" id="inputMentorCPTimerReels" value="30 Detik"
+                                        style="width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); color:var(--text-main); font-size:11.5px; font-weight:700; outline:none;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Flashcard Settings -->
+                        <div id="settingsMentorBoxFC" style="display:none;">
+                            <div style="margin-bottom:12px;">
+                                <label
+                                    style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">MODE
+                                    PUTAR DECK</label>
+                                <select id="selectMentorFCMode"
+                                    style="width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); color:var(--text-main); font-size:11.5px; font-weight:700; outline:none;">
+                                    <option value="Acak / Shuffle">Acak (Shuffle Mode)</option>
+                                    <option value="Berurutan">Berurutan (Linear Mode)</option>
+                                    <option value="Spaced Repetition">Spaced Repetition (SRS)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Tugas Settings -->
+                        <div id="settingsMentorBoxTG" style="display:none;">
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
+                                <div>
+                                    <label
+                                        style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">BOBOT
+                                        OBE</label>
+                                    <input type="text" id="inputMentorTGBobot" value="30 Poin (%)"
+                                        style="width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); color:var(--text-main); font-size:11.5px; font-weight:700; outline:none;">
+                                </div>
+                                <div>
+                                    <label
+                                        style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">DEADLINE
+                                        PENGUMPULAN</label>
+                                    <input type="date" id="inputMentorTGDeadline" value="2026-12-01"
+                                        style="width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); color:var(--text-main); font-size:11.5px; font-weight:700; outline:none;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tautkan ke Video / Bab Kelas -->
+                    <div>
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">TAUTKAN
+                            KE VIDEO / BAB KELAS</label>
+                        <select id="selectMentorBuilderTautanKelas"
+                            style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;"
+                            onchange="updateLiveMentorPhonePreview()">
+                            <option value="">-- Draf Bebas (Belum Tertaut) --</option>
+                        </select>
+                    </div>
+
+                    <!-- PRATINJAU TAMPILAN SISWA (LIVE MOBILE PREVIEW) -->
+                    <div>
+                        <label
+                            style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">PRATINJAU
+                            TAMPILAN SISWA (PREVIEW)</label>
+                        <div class="phone-preview-mockup">
+                            <div class="phone-top-notch">
+                                <div class="phone-notch-pill"></div>
+                            </div>
+                            <div class="phone-screen-content" id="phoneLiveMentorScreenBody">
+                                <!-- Live mobile preview injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation Bar -->
+            <div class="builder-bottom-nav">
+                <button type="button" class="btn-builder-secondary" onclick="closeDedicatedMentorBuilderSoal()">←
+                    Kembali ke Bank Soal</button>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" class="btn-builder-secondary"
+                        onclick="closeDedicatedMentorBuilderSoal()">Batal</button>
+                    <button type="button" class="btn-builder-primary"
+                        onclick="saveDedicatedMentorBuilderSoal(false)">Pratinjau &amp; Simpan</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: EXPLORE & MODERASI REELS MICROLEARNING -->
+        <section id="viewExplore" class="mentor-section-view" style="display:none;">
+            <div class="mentor-header">
+                <div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                        <h1 class="mentor-header-title" style="margin:0;">Explore &amp; Moderasi Reels</h1>
+                        <span class="subtab-role-tag tag-materi" style="font-size:11px;">Microlearning 9:16</span>
+                    </div>
+                    <p class="mentor-header-sub">Pantau status kurasi video microlearning Anda dan telusuri konten
+                        edukasi publik.</p>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <button type="button" onclick="switchMentorView('viewTambah')"
+                        style="background:var(--primary); color:#ffffff; padding:10px 18px; border-radius:12px; font-weight:800; font-size:12.5px; border:none; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                        <span>➕</span> <span>Unggah Reels Baru</span>
+                    </button>
+                    <a href="../preview.html" class="mentor-btn-masuk"
+                        style="width:auto; padding:10px 18px; text-decoration:none; font-size:12.5px;">
+                        Player APK ↗
+                    </a>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards Moderasi Reels Mentor -->
+            <div class="mentor-stats-grid" style="margin-bottom:20px;">
+                <div class="mentor-stat-card" onclick="filterMentorReelsCategory('mine_all')" style="cursor:pointer;"
+                    title="Klik untuk memfilter video saya">
+                    <div class="mentor-stat-label">Total Video Saya</div>
+                    <div class="mentor-stat-val" id="statMentorReelsTotal">0</div>
+                </div>
+                <div class="mentor-stat-card" onclick="filterMentorReelsCategory('mine_pending')"
+                    style="cursor:pointer;" title="Klik untuk memfilter video menunggu tinjauan">
+                    <div class="mentor-stat-label">Menunggu Tinjauan</div>
+                    <div class="mentor-stat-val" style="color:#f59e0b;" id="statMentorReelsPending">0</div>
+                </div>
+                <div class="mentor-stat-card" onclick="filterMentorReelsCategory('mine_approved')"
+                    style="cursor:pointer;" title="Klik untuk memfilter video disetujui">
+                    <div class="mentor-stat-label">Tayang Publik (Disetujui)</div>
+                    <div class="mentor-stat-val" style="color:#10b981;" id="statMentorReelsApproved">0</div>
+                </div>
+                <div class="mentor-stat-card" onclick="filterMentorReelsCategory('mine_rejected')"
+                    style="cursor:pointer;" title="Klik untuk memfilter video ditolak/perlu revisi">
+                    <div class="mentor-stat-label">Perlu Revisi (Ditolak)</div>
+                    <div class="mentor-stat-val" style="color:#ef4444;" id="statMentorReelsRejected">0</div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar Reels -->
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px;">
+                <div class="pemahaman-search-box" style="flex:1; min-width:240px; max-width:400px;">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="inputSearchMentorReels"
+                        placeholder="Cari judul video, kategori, atau catatan..." oninput="onMentorReelsSearchChange()">
+                </div>
+                <div class="pemahaman-filter-tags-scroll" style="margin:0; padding:0; border:none;"
+                    id="containerFilterReelsChips">
+                    <button type="button" class="pemahaman-filter-tag active" data-filter="all_approved"
+                        onclick="filterMentorReelsCategory('all_approved')">🌐 Semua Publik</button>
+                    <button type="button" class="pemahaman-filter-tag" data-filter="mine_all"
+                        onclick="filterMentorReelsCategory('mine_all')">📹 Video Saya</button>
+                    <button type="button" class="pemahaman-filter-tag" data-filter="mine_pending"
+                        onclick="filterMentorReelsCategory('mine_pending')">🟡 Menunggu Review</button>
+                    <button type="button" class="pemahaman-filter-tag" data-filter="mine_approved"
+                        onclick="filterMentorReelsCategory('mine_approved')">🟢 Disetujui</button>
+                    <button type="button" class="pemahaman-filter-tag" data-filter="mine_rejected"
+                        onclick="filterMentorReelsCategory('mine_rejected')">🔴 Ditolak Admin</button>
+                </div>
+            </div>
+
+            <div id="mentorExploreVideoGrid"
+                style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:18px;">
+                <!-- Injected dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 3: TAMBAH KONTEN / MATERI & REELS BARU -->
+        <section id="viewTambah" class="mentor-section-view" style="display:none;">
+            <div class="mentor-header">
+                <div>
+                    <h1 class="mentor-header-title">Tambah Konten &amp; Video Baru</h1>
+                    <p class="mentor-header-sub">Unggah video microlearning 9:16 untuk antrean kurasi atau masukkan
+                        materi video langsung ke kurikulum kelas.</p>
+                </div>
+            </div>
+
+            <!-- Subtabs Mode Unggah -->
+            <div
+                style="display:flex; gap:12px; margin-bottom:24px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+                <button type="button" id="tabModeUnggahReels" onclick="switchMentorUploadMode('reels')"
+                    class="mentor-nav-item active" style="width:auto; padding:9px 20px;">
+                    🎬 Unggah Video Microlearning (Reels Edukasi)
+                </button>
+                <button type="button" id="tabModeUnggahKurikulum" onclick="switchMentorUploadMode('kurikulum')"
+                    class="mentor-nav-item" style="width:auto; padding:9px 20px;">
+                    📚 Tambah Materi ke Kurikulum Kelas
+                </button>
+            </div>
+
+            <!-- PANE 1: UNGGAH REELS EDUKASI (MASUK KE MODERASI ADMIN) -->
+            <div id="paneUploadReelsContainer"
+                style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:32px; max-width:680px; box-shadow:var(--shadow-sm);">
+                <div
+                    style="display:flex; align-items:center; gap:10px; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
+                    <span style="font-size:20px;">🎬</span>
+                    <div>
+                        <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;">Form Unggah Video
+                            Microlearning (Reels 9:16)</h3>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Video akan dikirim ke
+                            Super Admin untuk proses moderasi dan verifikasi mutu.</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    <div>
+                        <label
+                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">JUDUL
+                            KONTEN REELS <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="inputReelsTitle"
+                            placeholder="Contoh: 3 Tahapan Efektif Menyusun Naskah Advokasi"
+                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                    </div>
+                    <div>
+                        <label
+                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">KATEGORI
+                            TOPIK <span style="color:#ef4444;">*</span></label>
+                        <select id="selectReelsCategory"
+                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                            <option value="Advokasi &amp; Kebijakan">Advokasi &amp; Kebijakan Publik</option>
+                            <option value="Hukum &amp; Tata Negara">Hukum &amp; Tata Negara</option>
+                            <option value="Komunikasi Publik">Komunikasi Publik &amp; Retorika</option>
+                            <option value="Leadership &amp; Etika">Leadership &amp; Etika Kepemimpinan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">DESKRIPSI
+                            &amp; POIN UTAMA</label>
+                        <textarea id="inputReelsDesc" rows="3"
+                            placeholder="Jelaskan ringkasan materi, studi kasus, atau tips yang disampaikan dalam video..."
+                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:vertical; font-family:inherit;"></textarea>
+                    </div>
+                    <div>
+                        <label
+                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">HASHTAG
+                            (PISAH DENGAN SPASI)</label>
+                        <input type="text" id="inputReelsHashtag" placeholder="#advokasi #kebijakanpublik #hhiacademy"
+                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none;">
+                    </div>
+                    <div>
+                        <label
+                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">SUMBER
+                            VIDEO (MP4 9:16)</label>
+                        <div style="display:flex; gap:10px; margin-bottom:8px;">
+                            <input type="text" id="inputReelsVideoUrl"
+                                placeholder="https://... atau gunakan video demo bawaan"
+                                style="flex:1; padding:11px 14px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none;">
+                        </div>
+                        <input type="file" id="inputReelsVideoFile" accept="video/*"
+                            onchange="handleMentorReelsFileUpload(this)"
+                            style="font-size:12px; color:var(--text-muted);">
+                    </div>
+                    <button type="button" onclick="submitMentorReelsVideo()"
+                        style="background:var(--primary); color:#ffffff; padding:14px; border-radius:12px; font-weight:800; font-size:13px; border:none; cursor:pointer; margin-top:8px;">
+                        🚀 Unggah Video ke Antrean Moderasi
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANE 2: TAMBAH MATERI KE KURIKULUM KELAS -->
+            <div id="paneUploadKurikulumContainer"
+                style="display:none; background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:32px; max-width:680px; box-shadow:var(--shadow-sm);">
+                <div
+                    style="display:flex; align-items:center; gap:10px; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
+                    <span style="font-size:20px;">📚</span>
+                    <div>
+                        <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;">Tambah Materi ke
+                            Silabus Kelas</h3>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Materi langsung dimasukkan
+                            ke bab silabus kelas bimbingan aktif.</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    <div>
+                        <label
+                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">TARGET
+                            KELAS</label>
+                        <select id="selectMentorTargetKelas"
+                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none;">
+                            <!-- Injected dinamis -->
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">JUDUL
+                            MATERI VIDEO PART</label>
+                        <input type="text" id="inputMentorVideoTitle"
+                            placeholder="Contoh: Part 1 - Konsep Partisipasi Sipil"
+                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none;">
+                    </div>
+                    <div>
+                        <label
+                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">DESKRIPSI
+                            / RINGKASAN</label>
+                        <textarea id="inputMentorVideoDesc" rows="3" placeholder="Poin-poin pemahaman penting..."
+                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:vertical; font-family:inherit;"></textarea>
+                    </div>
+                    <div>
+                        <label
+                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">PILIH
+                            FILE VIDEO (MP4)</label>
+                        <input type="file" id="inputMentorFileVideo" accept="video/*"
+                            style="font-size:13px; color:var(--text-main);">
+                    </div>
+                    <button type="button" id="btnMentorUploadVideo"
+                        style="background:var(--primary); color:#ffffff; padding:14px; border-radius:12px; font-weight:800; font-size:13px; border:none; cursor:pointer; margin-top:8px;">
+                        📚 Simpan Video ke Kurikulum
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: SEARCH -->
+        <section id="viewSearch" class="mentor-section-view" style="display:none;">
+            <div class="mentor-header">
+                <div>
+                    <h1 class="mentor-header-title">Pencarian Terpadu</h1>
+                    <p class="mentor-header-sub">Cari kelas, bab materi, atau evaluasi kuis secara cepat.</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:24px;">
+                <input type="text" id="inputMentorSearchGlobal" placeholder="Ketik kata kunci pencarian..."
+                    style="width:100%; max-width:600px; padding:14px 20px; border:1px solid var(--border-color); border-radius:14px; font-size:14px; outline:none; background:var(--input-bg); color:var(--text-main);">
+            </div>
+            <div id="mentorSearchResultsContainer" class="mentor-course-grid">
+                <!-- Hasil pencarian -->
+            </div>
+        </section>
+
+        <!-- VIEW 5: PROFIL MENTOR -->
+        <section id="viewProfil" class="mentor-section-view" style="display:none;">
+            <div class="mentor-header">
+                <div>
+                    <h1 class="mentor-header-title">Profil Pengampu (Mentor)</h1>
+                    <p class="mentor-header-sub">Detail data pribadi dan akun pengajar Hilal Hilmawan Institute.</p>
+                </div>
+            </div>
+
+            <div
+                style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:32px; max-width:640px; box-shadow:var(--shadow-sm);">
+                <div style="display:flex; align-items:center; gap:20px; margin-bottom:24px;">
+                    <div
+                        style="width:70px; height:70px; border-radius:50%; background:linear-gradient(135deg, #131422, #334155); color:#f9d342; font-size:32px; display:flex; align-items:center; justify-content:center; font-weight:900;">
+                        👨‍🏫
+                    </div>
+                    <div>
+                        <h2 style="font-size:20px; font-weight:900; color:var(--text-main);" id="profMentorName">Ir. H
+                            Badra</h2>
+                        <span
+                            style="font-size:12px; font-weight:700; color:var(--primary); background:var(--primary-soft); padding:3px 10px; border-radius:8px;">Mentor
+                            Pengampu Resmi</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:14px; font-size:13px; margin-bottom:28px;">
+                    <div
+                        style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                        <span style="color:var(--text-muted);">Email:</span>
+                        <b style="color:var(--text-main);" id="profMentorEmail">mentor@hilal.institute</b>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                        <span style="color:var(--text-muted);">Alamat:</span>
+                        <b style="color:var(--text-main);">Indramayu, Jawa Barat</b>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                        <span style="color:var(--text-muted);">Status Verifikasi:</span>
+                        <b style="color:#10b981;">Disetujui (Approved)</b>
+                    </div>
+                </div>
+
+                <!-- Tombol Logout Sesuai Spesifikasi: Di Dalam Halaman Profil -->
+                <button type="button" onclick="AuthGuard.logout(false)"
+                    style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; padding:12px 24px; border-radius:12px; font-weight:800; font-size:13px; cursor:pointer; width:100%;">
+                    🚪 Keluar Akun (Logout)
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= MODAL MENTOR 1: TAMBAH VIDEO PART KE BAB (BIKIN MATERI) ================= -->
+    <div id="modalMentorTambahPart" class="mentor-modal-backdrop" style="display:none;">
+        <div class="mentor-modal-content"
+            style="max-width: 520px; padding: 20px 24px; border-radius: 18px; max-height: 94vh; overflow-y: auto;">
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Tambah Video Materi
+                        ke Bab</h3>
+                    <span class="subtab-role-tag tag-materi" style="font-size:10px;">Bikin Materi</span>
+                </div>
+                <button type="button" onclick="closeModalMentorTambahPart()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height: 1;">&times;</button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px; font-size:12px;">
+                <input type="hidden" id="inputMentorTargetBabId">
+                <input type="hidden" id="inputMentorTargetPartIndex">
+
+                <!-- Nama / Judul Part -->
+                <div>
+                    <label
+                        style="font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">NAMA
+                        / JUDUL MATERI VIDEO <span style="color:#ef4444;">*</span></label>
+                    <input type="text" id="inputMentorPartTitle"
+                        placeholder="Contoh: Part 1 - Pengantar Advokasi Publik"
+                        style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
+                </div>
+
+                <!-- Deskripsi & Rangkuman Materi -->
+                <div>
+                    <label
+                        style="font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">DESKRIPSI
+                        &amp; RANGKUMAN MATERI</label>
+                    <textarea id="inputMentorPartDesc" rows="2"
+                        placeholder="Tuliskan poin-poin penting isi video materi pembelajaran ini..."
+                        style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none; resize:vertical; font-family:inherit;"></textarea>
+                </div>
+
+                <!-- Sumber Video Pembelajaran -->
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <label
+                            style="font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">SUMBER
+                            VIDEO PEMBELAJARAN (PORTRAIT 9:16)</label>
+                        <div
+                            style="display:flex; gap:4px; background:var(--bg-page); padding:3px; border-radius:8px; border:1px solid var(--border-color);">
+                            <button type="button" id="tabMentorPartSourceLibrary"
+                                onclick="switchMentorPartVideoSource('library')"
+                                style="border:none; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; background:var(--primary); color:#ffffff;">📁
+                                Dari Library</button>
+                            <button type="button" id="tabMentorPartSourceUpload"
+                                onclick="switchMentorPartVideoSource('upload')"
+                                style="border:none; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; background:transparent; color:var(--text-muted);">📤
+                                Upload Video Baru</button>
+                        </div>
+                    </div>
+
+                    <!-- Dari Library Dropdown -->
+                    <div id="containerMentorPartSourceLibrary">
+                        <select id="selectMentorPartLibraryVideo" onchange="onSelectMentorLibraryVideoChange()"
+                            style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
+                            <option value="">-- Pilih Video dari Library Cloudinary --</option>
+                        </select>
+                    </div>
+
+                    <!-- Upload Baru Input -->
+                    <div id="containerMentorPartSourceUpload" style="display:none;">
+                        <input type="file" id="inputMentorPartFile" accept="video/mp4,video/webm" style="display:none;"
+                            onchange="handleMentorPartVideoFileUpload(this)">
+                        <div onclick="document.getElementById('inputMentorPartFile').click()"
+                            style="cursor:pointer; padding:12px; border:1.5px dashed var(--primary); border-radius:10px; background:var(--primary-soft); text-align:center; transition:all 0.2s ease; margin-bottom:8px;">
+                            <span style="font-size:20px; display:block; margin-bottom:2px;">📱</span>
+                            <div style="font-weight:800; font-size:12px; color:var(--primary);">Pilih Video Vertikal
+                                9:16 dari Komputer</div>
+                            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Format MP4 / WebM
+                                vertikal (maks. 3 menit). Pratinjau langsung muncul di bawah.</div>
+                        </div>
+                        <input type="text" id="inputMentorPartVideoUrl"
+                            placeholder="Atau tempel URL Cloudinary / CDN video vertikal..."
+                            oninput="onCustomMentorVideoUrlChange()"
+                            style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:600; outline:none;">
+                    </div>
+                </div>
+
+                <!-- Video Preview Container (PORTRAIT 9:16 HP FRAME) -->
+                <div class="part-video-preview-card"
+                    style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:12px; text-align:center;">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11.5px;">
+                        <span
+                            style="display:flex; align-items:center; gap:6px; font-weight:800; color:var(--text-main);">
+                            <span style="color:#ef4444;">🔴</span> Pratinjau Video (Portrait 9:16)
+                        </span>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span id="previewMentorPartDurationText"
+                                style="font-weight:700; color:var(--text-muted); font-size:11px;">⏱ 1:17</span>
+                        </div>
+                    </div>
+
+                    <!-- Vertical 9:16 Smartphone Frame Centered -->
+                    <div class="phone-reel-frame" id="previewMentorPartViewport"
+                        style="width:160px; height:284px; margin:0 auto; background:#000000; border-radius:18px; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center;">
+                        <video id="previewMentorPartModalVideo" playsinline preload="metadata"
+                            style="width:100%; height:100%; object-fit:cover; border-radius:16px;"></video>
+
+                        <!-- Big Centered Play Button Overlay -->
+                        <button type="button" id="btnPreviewMentorPartBigPlay"
+                            onclick="togglePlayMentorPartModalVideo()"
+                            style="position:absolute; width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.9); border:none; display:flex; align-items:center; justify-content:center; font-size:18px; color:#0f172a; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.35); z-index:5;">
+                            ▶
+                        </button>
+
+                        <!-- Bottom Controls Bar Overlay -->
+                        <div
+                            style="position:absolute; bottom:0; left:0; right:0; padding:6px 10px; background:linear-gradient(transparent, rgba(0,0,0,0.85)); display:flex; align-items:center; justify-content:space-between; color:#ffffff; font-size:10px; font-weight:700; z-index:4;">
+                            <span id="previewMentorPartCurrentTime">0:00</span>
+                            <span onclick="toggleMuteMentorPartModalVideo()" style="cursor:pointer;"
+                                id="previewMentorPartMuteBtn" title="Mute/Unmute">🔊</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:8px; font-size:11px; color:var(--text-muted); line-height:1.4;">
+                        💡 Format vertikal 9:16 pas layar reels mobile. Putar video di atas untuk mereview materi
+                        sebelum disimpan.
+                    </div>
+                </div>
+
+                <!-- MAU TAMBAH SOAL DARI BANK SOAL? -->
+                <div class="part-banksoal-card"
+                    style="background:var(--bg-page); border:1.5px solid var(--border-color); border-radius:14px; padding:12px; margin-top:2px;">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                        <div>
+                            <div
+                                style="font-size:12px; font-weight:900; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                                <span>📝</span> <span>Mau tambah soal dari Bank Soal?</span>
+                                <span
+                                    style="font-size:10px; font-weight:700; color:var(--text-muted); background:var(--bg-card); padding:2px 6px; border-radius:6px; border:1px solid var(--border-color);">Opsional</span>
+                            </div>
+                            <div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">
+                                Tautkan kuis evaluasi checkpoint dari Bank Soal untuk menguji pemahaman mahasiswa
+                                setelah video ini.
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="chip-quiz-type" onclick="quickMentorAddQuizType('PG')"
+                                style="cursor:pointer; font-size:10.5px; font-weight:800; color:var(--primary); background:var(--primary-soft); padding:3px 9px; border-radius:8px; border:1px solid rgba(37,99,235,0.25);">+
+                                Kuis PG</button>
+                            <button type="button" class="chip-quiz-type" onclick="openModalMentorPilihJenisPemahaman()"
+                                style="cursor:pointer; font-size:10.5px; font-weight:800; color:var(--text-muted); background:var(--bg-card); padding:3px 9px; border-radius:8px; border:1px solid var(--border-color);">+
+                                Buka Bank Soal</button>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Pilih Soal dari Bank Soal -->
+                    <select id="selectMentorPartLinkedQuiz"
+                        style="width:100%; padding:9px 12px; border:1.5px solid var(--border-color); border-radius:10px; background:var(--bg-card); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
+                        <option value="">-- Tanpa Soal Evaluasi (Hanya Materi Video) --</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div
+                style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px; border-top:1px solid var(--border-color); padding-top:12px;">
+                <button type="button" onclick="closeModalMentorTambahPart()"
+                    style="padding:8px 18px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                    Batal
+                </button>
+                <button type="button" id="btnSubmitMentorPart"
+                    style="padding:9px 20px; border-radius:10px; border:none; background:var(--primary); color:#ffffff; font-weight:800; font-size:12px; cursor:pointer;">
+                    + Tambahkan Video Materi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL MENTOR 2: PILIH JENIS SOAL (2x2 GRID SESUAI GAMBAR 1) ================= -->
+    <div id="modalMentorPilihJenisPemahaman" class="mentor-modal-backdrop" style="display:none;">
+        <div class="mentor-modal-content modal-pilih-2x2-sheet">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                    <h3 style="font-size:20px; font-weight:900; color:var(--text-main); margin:0 0 6px 0;">Pilih Jenis
+                        Uji Pemahaman Baru</h3>
+                    <p style="font-size:13px; color:var(--text-muted); margin:0; line-height:1.5;">
+                        Silakan pilih salah satu format evaluasi di bawah ini untuk mulai membuat soal yang akan
+                        dimasukkan ke Bank Soal Pengampu.
+                    </p>
+                </div>
+                <button type="button" onclick="closeModalMentorPilihJenisPemahaman()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1; margin-left:14px;">&times;</button>
+            </div>
+
+            <!-- 2x2 Grid Format Evaluasi (Gambar 1) -->
+            <div class="modal-pilih-2x2-grid">
+                <!-- Card 1: Kuis Pilihan Ganda -->
+                <div class="pilih-jenis-card-2x2" onclick="openDedicatedMentorBuilderSoal('Pilihan Ganda')">
+                    <div class="icon-circle bg-blue">📝</div>
+                    <div class="info-content">
+                        <div class="title-text">Kuis Pilihan Ganda</div>
+                        <div class="desc-text">Buat latihan soal pilihan ganda dengan kunci jawaban otomatis untuk
+                            menguji pemahaman peserta.</div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Checkpoint / Essay -->
+                <div class="pilih-jenis-card-2x2" onclick="openDedicatedMentorBuilderSoal('Checkpoint')">
+                    <div class="icon-circle bg-orange">📖</div>
+                    <div class="info-content">
+                        <div class="title-text">Checkpoint / Essay</div>
+                        <div class="desc-text">Buat pertanyaan terbuka atau studi kasus singkat untuk menguji pemahaman
+                            pasca-video.</div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Flashcard -->
+                <div class="pilih-jenis-card-2x2" onclick="openDedicatedMentorBuilderSoal('Flash Card')">
+                    <div class="icon-circle bg-purple">🎴</div>
+                    <div class="info-content">
+                        <div class="title-text">Flashcard</div>
+                        <div class="desc-text">Buat kartu bolak-balik interaktif berisi istilah dan penjelasan untuk
+                            hafalan cepat.</div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Tugas -->
+                <div class="pilih-jenis-card-2x2" onclick="openDedicatedMentorBuilderSoal('Tugas')">
+                    <div class="icon-circle bg-amber">📁</div>
+                    <div class="info-content">
+                        <div class="title-text">Tugas</div>
+                        <div class="desc-text">Buat tugas pengumpulan karya, analisis, atau studi kasus dengan upload
+                            file mandiri.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+                <button type="button" onclick="closeModalMentorPilihJenisPemahaman()" class="btn-builder-secondary"
+                    style="padding:9px 24px;">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL MENTOR 3: PREVIEW PEMAHAMAN INTERAKTIF ================= -->
+    <div id="modalMentorPreviewPemahaman" class="mentor-modal-backdrop" style="display:none;">
+        <div class="mentor-modal-content" style="max-width: 480px; padding: 24px; border-radius: 20px;">
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span id="previewMentorPemahamanIcon" style="font-size:20px;">📝</span>
+                    <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;"
+                        id="previewMentorPemahamanTitle">Pratinjau Pemahaman</h3>
+                </div>
+                <button type="button" onclick="closeModalMentorPreviewPemahaman()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height: 1;">&times;</button>
+            </div>
+
+            <div id="previewMentorPemahamanBody"
+                style="min-height:180px; display:flex; flex-direction:column; justify-content:center;">
+                <!-- Diisi dinamis -->
+            </div>
+
+            <div
+                style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color); padding-top:12px;">
+                <span id="previewMentorPemahamanTag"
+                    style="font-size:11px; font-weight:700; color:var(--text-muted);">🔗 Terkait di Kelas</span>
+                <button type="button" onclick="closeModalMentorPreviewPemahaman()"
+                    style="padding:8px 18px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                    Tutup Pratinjau
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL MENTOR: TAMBAH / UBAH BAB SILABUS ================= -->
+    <div id="modalMentorCrudBab" class="mentor-modal-backdrop" style="display:none; z-index:10045;">
+        <div class="mentor-modal-content" style="max-width:480px; padding:24px; border-radius:20px;">
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;"
+                        id="mentorCrudBabModalTitle">Tambah Bab Silabus Baru</h3>
+                    <span class="subtab-role-tag tag-materi" style="font-size:10px;">Silabus</span>
+                </div>
+                <button type="button" onclick="closeModalMentorCrudBab()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">&times;</button>
+            </div>
+            <div style="margin-bottom:16px;">
+                <label
+                    style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">JUDUL
+                    BAB SILABUS <span style="color:#ef4444;">*</span></label>
+                <input type="text" id="inputMentorBabTitle"
+                    placeholder="Contoh: Bab 3: Analisis Regulasi dan Kebijakan Publik"
+                    style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12.5px; font-weight:700; outline:none;">
+                <input type="hidden" id="inputMentorBabIdx">
+            </div>
+            <div
+                style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--border-color); padding-top:14px;">
+                <button type="button" onclick="closeModalMentorCrudBab()"
+                    style="padding:8px 18px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                    Batal
+                </button>
+                <button type="button" id="btnSubmitMentorBab" onclick="submitMentorCrudBab()"
+                    style="padding:9px 22px; border-radius:10px; border:none; background:var(--primary); color:#ffffff; font-weight:800; font-size:12px; cursor:pointer;">
+                    Simpan Bab
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL MENTOR 5: BUAT KELAS BARU (FORMAT ADMIN + ANGKATAN MANUAL) ================= -->
+    <div id="modalMentorBuatKelas" class="mentor-modal-backdrop" style="display:none; z-index:10050;">
+        <div class="mentor-modal-content"
+            style="max-width: 680px; width:95%; padding: 26px; border-radius: 20px; max-height: 92vh; overflow-y: auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                <h3 style="font-size:19px; font-weight:900; color:var(--text-main); margin:0;">Buat Kelas Baru</h3>
+                <button type="button" onclick="closeModalMentorBuatKelas()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height: 1;">&times;</button>
+            </div>
+
+            <div class="mentor-class-modal-grid">
+                <!-- KOLOM KIRI -->
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div>
+                        <label class="mentor-form-label">NAMA KELAS <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="inputMentorBuatKelasName" class="mentor-form-control"
+                            placeholder="Masukkan nama kelas">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">DESKRIPSI KELAS</label>
+                        <textarea id="inputMentorBuatKelasDesc" rows="4" class="mentor-form-control"
+                            placeholder="Tuliskan deskripsi kelas..." style="resize:vertical;"></textarea>
+                    </div>
+
+                    <div>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label class="mentor-form-label" style="margin:0;">KODE KELAS</label>
+                            <button type="button" onclick="generateRandomMentorClassCode('inputMentorBuatKelasCode')"
+                                style="background:none; border:none; color:var(--primary); font-size:11.5px; font-weight:800; cursor:pointer;">
+                                🎲 Acak Kode
+                            </button>
+                        </div>
+                        <input type="text" id="inputMentorBuatKelasCode" class="mentor-form-control"
+                            placeholder="Contoh: KLS-6403" style="font-weight:700;">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">ANGKATAN</label>
+                        <input type="text" id="inputMentorBuatKelasAngkatan" class="mentor-form-control"
+                            value="Angkatan 5" placeholder="Contoh: Angkatan 5 / Batch 2026">
+                    </div>
+
+                    <div>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label class="mentor-form-label" style="margin:0;">KATEGORI KELAS</label>
+                            <button type="button" onclick="promptTambahMentorKategori('create')"
+                                style="background:none; border:none; color:var(--primary); font-size:11.5px; font-weight:800; cursor:pointer;">
+                                + Tambah Kategori
+                            </button>
+                        </div>
+                        <div id="createMentorClassCategoryChips" style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN -->
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label class="mentor-form-label" style="margin:0;">MENTOR UTAMA</label>
+                            <button type="button"
+                                onclick="promptTambahMentorDropdownManual('selectMentorBuatKelasPengampu')"
+                                style="background:none; border:none; color:var(--primary); font-size:11.5px; font-weight:800; cursor:pointer;">
+                                + Mentor Lainnya
+                            </button>
+                        </div>
+                        <select id="selectMentorBuatKelasPengampu" class="mentor-form-control" style="cursor:pointer;">
+                            <option value="Ir. H. Badra">👤 Ir. H. Badra</option>
+                            <option value="Dr. Siti Aminah">👤 Dr. Siti Aminah</option>
+                            <option value="H. Ahmad Fauzi">👤 H. Ahmad Fauzi</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">JUMLAH BAB</label>
+                        <input type="text" id="inputMentorBuatKelasBabCount" class="mentor-form-control" value="2 Bab"
+                            placeholder="Contoh: 2 Bab">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">JUMLAH MATERI</label>
+                        <input type="text" id="inputMentorBuatKelasMateriCount" class="mentor-form-control"
+                            value="2 Materi" placeholder="Contoh: 2 Materi">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">SAMBULAN KELAS / THUMBNAIL</label>
+                        <div class="edit-class-thumb-box">
+                            <img id="createMentorClassThumbPreview"
+                                src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=600&q=80"
+                                alt="Sampul Kelas" class="edit-class-thumb-img">
+                            <button type="button" class="btn-ubah-gambar"
+                                onclick="openMentorThumbnailPickerModal('create')">
+                                Ubah Gambar
+                            </button>
+                        </div>
+                        <input type="hidden" id="inputMentorBuatKelasThumbUrl"
+                            value="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=600&q=80">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">STATUS PUBLIKASI</label>
+                        <div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
+                            <label class="switch-toggle">
+                                <input type="checkbox" id="toggleMentorBuatKelasPublished" checked>
+                                <span class="slider-round"></span>
+                            </label>
+                            <span id="createMentorClassStatusLabel"
+                                style="font-size:13px; font-weight:800; color:#10b981;">Published</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-top:22px; padding-top:16px; border-top:1px solid var(--border-color); gap:12px;">
+                <button type="button" onclick="closeModalMentorBuatKelas()"
+                    style="padding:10px 22px; border-radius:11px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:13px; cursor:pointer;">
+                    Batal
+                </button>
+                <button type="button" id="btnSubmitMentorBuatKelas"
+                    style="padding:10px 24px; border-radius:11px; border:none; background:var(--primary); color:#ffffff; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.28);">
+                    Simpan Kelas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL MENTOR: EDIT KELAS BIMBINGAN (FORMAT ADMIN + ANGKATAN MANUAL) ================= -->
+    <div id="modalMentorEditKelas" class="mentor-modal-backdrop" style="display:none; z-index:10040;">
+        <div class="mentor-modal-content"
+            style="max-width: 680px; width:95%; padding: 26px; border-radius: 20px; max-height: 92vh; overflow-y: auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                <h3 style="font-size:19px; font-weight:900; color:var(--text-main); margin:0;">Ubah Detail Kelas</h3>
+                <button type="button" onclick="closeModalMentorEditKelas()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height: 1;">&times;</button>
+            </div>
+
+            <input type="hidden" id="inputMentorEditKelasId">
+
+            <div class="mentor-class-modal-grid">
+                <!-- KOLOM KIRI -->
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div>
+                        <label class="mentor-form-label">NAMA KELAS <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="inputMentorEditKelasName" class="mentor-form-control"
+                            placeholder="Nama kelas">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">DESKRIPSI KELAS</label>
+                        <textarea id="inputMentorEditKelasDesc" rows="4" class="mentor-form-control"
+                            placeholder="Deskripsi singkat kelas..." style="resize:vertical;"></textarea>
+                    </div>
+
+                    <div>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label class="mentor-form-label" style="margin:0;">KODE KELAS</label>
+                            <button type="button" onclick="generateRandomMentorClassCode('inputMentorEditKelasCode')"
+                                style="background:none; border:none; color:var(--primary); font-size:11.5px; font-weight:800; cursor:pointer;">
+                                🎲 Acak Kode
+                            </button>
+                        </div>
+                        <input type="text" id="inputMentorEditKelasCode" class="mentor-form-control"
+                            style="font-weight:700;">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">ANGKATAN</label>
+                        <input type="text" id="inputMentorEditKelasAngkatan" class="mentor-form-control"
+                            placeholder="Contoh: Angkatan 5 / Batch 2026">
+                    </div>
+
+                    <div>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label class="mentor-form-label" style="margin:0;">KATEGORI KELAS</label>
+                            <button type="button" onclick="promptTambahMentorKategori('edit')"
+                                style="background:none; border:none; color:var(--primary); font-size:11.5px; font-weight:800; cursor:pointer;">
+                                + Tambah Kategori
+                            </button>
+                        </div>
+                        <div id="editMentorClassCategoryChips" style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN -->
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label class="mentor-form-label" style="margin:0;">MENTOR UTAMA</label>
+                            <button type="button"
+                                onclick="promptTambahMentorDropdownManual('selectMentorEditKelasPengampu')"
+                                style="background:none; border:none; color:var(--primary); font-size:11.5px; font-weight:800; cursor:pointer;">
+                                + Mentor Lainnya
+                            </button>
+                        </div>
+                        <select id="selectMentorEditKelasPengampu" class="mentor-form-control" style="cursor:pointer;">
+                            <option value="Ir. H. Badra">👤 Ir. H. Badra</option>
+                            <option value="Dr. Siti Aminah">👤 Dr. Siti Aminah</option>
+                            <option value="H. Ahmad Fauzi">👤 H. Ahmad Fauzi</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">JUMLAH BAB</label>
+                        <input type="text" id="inputMentorEditKelasBabCount" class="mentor-form-control" value="2 Bab">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">JUMLAH MATERI</label>
+                        <input type="text" id="inputMentorEditKelasMateriCount" class="mentor-form-control"
+                            value="2 Materi">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">SAMBULAN KELAS / THUMBNAIL</label>
+                        <div class="edit-class-thumb-box">
+                            <img id="editMentorClassThumbPreview"
+                                src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=600&q=80"
+                                alt="Sampul Kelas" class="edit-class-thumb-img">
+                            <button type="button" class="btn-ubah-gambar"
+                                onclick="openMentorThumbnailPickerModal('edit')">
+                                Ubah Gambar
+                            </button>
+                        </div>
+                        <input type="hidden" id="inputMentorEditKelasThumbUrl"
+                            value="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=600&q=80">
+                    </div>
+
+                    <div>
+                        <label class="mentor-form-label">STATUS PUBLIKASI</label>
+                        <div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
+                            <label class="switch-toggle">
+                                <input type="checkbox" id="toggleMentorEditKelasPublished" checked>
+                                <span class="slider-round"></span>
+                            </label>
+                            <span id="editMentorClassStatusLabel"
+                                style="font-size:13px; font-weight:800; color:#10b981;">Published</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-top:22px; padding-top:16px; border-top:1px solid var(--border-color); gap:10px; flex-wrap:wrap;">
+                <button type="button" id="btnMentorEditModalHapusKelas" class="mentor-btn-hero-delete">
+                    🗑️ Hapus Kelas
+                </button>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <button type="button" onclick="closeModalMentorEditKelas()"
+                        style="padding:10px 20px; border-radius:11px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:13px; cursor:pointer;">
+                        Batal
+                    </button>
+                    <button type="button" id="btnSubmitMentorEditKelas"
+                        style="padding:10px 24px; border-radius:11px; border:none; background:var(--primary); color:#ffffff; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.28);">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL MENTOR: THUMBNAIL PICKER SAMPUL KELAS ================= -->
+    <div id="modalMentorThumbnailPicker" class="mentor-modal-backdrop" style="display:none; z-index:10060;">
+        <div class="mentor-modal-content"
+            style="max-width: 580px; width:95%; padding: 24px; border-radius: 20px; max-height: 90vh; overflow-y: auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="font-size:17px; font-weight:900; color:var(--text-main); margin:0;">🖼️ Pilih Gambar Sampul
+                    Kelas</h3>
+                <button type="button" onclick="closeMentorThumbnailPickerModal()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height: 1;">&times;</button>
+            </div>
+
+            <div style="margin-bottom:14px;">
+                <label class="mentor-form-label">Galeri Sampul Kurikulum (Klik untuk memilih)</label>
+                <div id="presetMentorThumbGrid"
+                    style="display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px;">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <div
+                style="padding:14px; border-radius:14px; background:var(--bg-page); border:1px solid var(--border-color); margin-bottom:14px;">
+                <label class="mentor-form-label">Unggah Gambar dari Perangkat</label>
+                <input type="file" id="inputUploadMentorThumbLocal" accept="image/*" class="mentor-form-control"
+                    style="padding:8px 10px; font-size:12px;">
+            </div>
+
+            <div>
+                <label class="mentor-form-label">Atau Tempel URL Gambar Kustom</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="url" id="inputCustomMentorThumbUrl" class="mentor-form-control"
+                        placeholder="https://images.unsplash.com/..." style="flex:1;">
+                    <button type="button" id="btnApplyCustomMentorThumbUrl"
+                        style="padding:0 18px; border-radius:11px; border:none; background:var(--primary); color:#ffffff; font-weight:800; font-size:12.5px; cursor:pointer;">
+                        Terapkan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL MENTOR: BERI CATATAN / BIMBINGAN SISWA ================= -->
+    <div id="modalMentorFeedbackSiswa" class="mentor-modal-backdrop" style="display:none; z-index:10045;">
+        <div class="mentor-modal-content" style="max-width: 460px; padding: 24px; border-radius: 20px;">
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:18px;">💬</span>
+                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Beri Catatan
+                        Bimbingan</h3>
+                </div>
+                <button type="button" onclick="closeModalMentorFeedbackSiswa()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height: 1;">&times;</button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px; font-size:12px;">
+                <div
+                    style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:12px; display:flex; align-items:center; gap:12px;">
+                    <img id="imgFeedbackStudentAvatar"
+                        src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80" alt="Avatar"
+                        style="width:42px; height:42px; border-radius:50%; object-fit:cover;">
+                    <div>
+                        <div id="textFeedbackStudentName"
+                            style="font-weight:800; font-size:13px; color:var(--text-main);">Nama Mahasiswa</div>
+                        <div id="textFeedbackStudentEmail" style="font-size:11px; color:var(--text-muted);">
+                            email@example.com</div>
+                    </div>
+                </div>
+
+                <div>
+                    <label
+                        style="font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">CATATAN
+                        / PENGINGAT MENTOR</label>
+                    <textarea id="inputMentorFeedbackMessage" rows="4"
+                        placeholder="Contoh: Pertahankan progres belajarmu! Segera selesaikan kuis evaluasi bab 2 ya..."
+                        style="width:100%; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none; resize:vertical; font-family:inherit;"></textarea>
+                </div>
+            </div>
+
+            <div
+                style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px; border-top:1px solid var(--border-color); padding-top:14px;">
+                <button type="button" onclick="closeModalMentorFeedbackSiswa()"
+                    style="padding:8px 18px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                    Batal
+                </button>
+                <button type="button" id="btnSubmitMentorFeedback"
+                    style="padding:9px 22px; border-radius:10px; border:none; background:var(--primary); color:#ffffff; font-weight:800; font-size:12px; cursor:pointer;">
+                    Kirim Catatan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL KONFIRMASI TINDAKAN KUSTOM MENTOR (PENGGANTI confirm() BROWSER) ================= -->
+    <div id="modalMentorConfirmAction" class="mentor-modal-backdrop" style="display:none; z-index:10050;">
+        <div class="mentor-modal-content" style="max-width:440px; padding:28px 24px; text-align:center;">
+            <div id="mentorConfirmIconCircle"
+                style="width:54px; height:54px; border-radius:50%; background:rgba(239,68,68,0.1); color:#ef4444; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 16px;">
+                ⚠️
+            </div>
+            <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin-bottom:8px;"
+                id="mentorConfirmTitle">
+                Konfirmasi Tindakan
+            </h3>
+            <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:22px;"
+                id="mentorConfirmMessage">
+                Apakah Anda yakin ingin melanjutkan tindakan ini?
+            </p>
+            <div style="display:flex; justify-content:center; gap:12px;">
+                <button type="button" id="btnMentorConfirmCancel"
+                    style="padding:9px 20px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                    Batal
+                </button>
+                <button type="button" id="btnMentorConfirmOk"
+                    style="padding:9px 22px; border-radius:10px; border:none; background:#ef4444; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer;">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL PRATINJAU VIDEO REELS MENTOR ================= -->
+    <div id="modalMentorPreviewVideoReel" class="mentor-modal-backdrop" style="display:none; z-index:10060;">
+        <div class="mentor-modal-content"
+            style="max-width:440px; padding:20px; border-radius:24px; background:var(--bg-card); position:relative;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:16px;">🎬</span>
+                    <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;"
+                        id="mentorPreviewReelTitle">Pratinjau Video Microlearning</h3>
+                </div>
+                <button type="button" onclick="closeModalMentorPreviewVideoReel()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">&times;</button>
+            </div>
+            <div
+                style="width:100%; height:460px; background:#000; border-radius:16px; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center;">
+                <video id="mentorPreviewReelVideoPlayer" src="" controls playsinline
+                    style="width:100%; height:100%; object-fit:contain;"></video>
+            </div>
+            <div style="margin-top:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="font-size:12px; font-weight:800; color:var(--text-main);" id="mentorPreviewReelAuthor">
+                        Oleh Mentor</div>
+                    <span id="mentorPreviewReelStatusBadge"
+                        style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:8px;">Status</span>
+                </div>
+                <p id="mentorPreviewReelDesc"
+                    style="font-size:12px; color:var(--text-muted); margin:6px 0 0; line-height:1.4;">Deskripsi video...
+                </p>
+                <div id="mentorPreviewReelRejectionBox"
+                    style="display:none; margin-top:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 12px; font-size:11.5px; color:#b91c1c;">
+                    <b>⚠️ Catatan / Alasan Penolakan Admin:</b>
+                    <div id="mentorPreviewReelRejectionMsg" style="margin-top:2px;">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= FLOATING TOAST NOTIFICATION MENTOR ================= -->
+    <div id="mentorToast" class="mentor-toast-card" style="display:none;">
+        <div class="mentor-toast-icon success" id="mentorToastIconCircle">
+            ✔
+        </div>
+        <div style="flex:1;">
+            <div class="mentor-toast-title" id="mentorToastTitle">Notifikasi Mentor</div>
+            <div class="mentor-toast-desc" id="mentorToastDesc">Aksi berhasil dilakukan.</div>
+        </div>
+    </div>
+
+    <!-- GSAP & Lenis Smooth Motion Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script src="../motion.js"></script>
+
+    <script src="mentor.js"></script>
+</body>
+
+</html>

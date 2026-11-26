@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kelola Kurikulum & Pemahaman - HHI Academy</title>
+    <link rel="stylesheet" href="kurikulum.css">
+    <link rel="stylesheet" href="theme.css">
+    <script src="cloudService.js"></script>
+    <script src="authGuard.js"></script>
+    <script>
+        // Sistem Satpam: Hanya Mentor yang dapat mengakses halaman kurikulum
+        AuthGuard.protectMentorPage();
+    </script>
+</head>
+<body>
+
+    <!-- BINGKAI HP MOBILE PORTRAIT (9:16) -->
+    <div class="phone">
+
+        <!-- ================= SIDEBAR DRAWER NAVIGASI ================= -->
+        <div id="sidebarDrawer" class="sidebar-drawer hide">
+            <div class="sidebar-backdrop" id="backdropSidebar"></div>
+            <div class="sidebar-content">
+                <div class="sidebar-header">
+                    <div class="drawer-user-avatar">👤</div>
+                    <div class="drawer-user-info">
+                        <div class="drawer-user-name">Kreator Reels</div>
+                        <span class="drawer-user-badge">Pro Member</span>
+                    </div>
+                    <button id="btnCloseSidebar" class="modal-close-x" type="button">&times;</button>
+                </div>
+
+                <div class="sidebar-menu">
+                    <button class="drawer-link" id="navToReels" type="button">
+                        <span class="drawer-link-icon">🏠</span>
+                        <span>Beranda (Reels)</span>
+                    </button>
+                    <button class="drawer-link" id="navToCrudVideo" type="button">
+                        <span class="drawer-link-icon">📁</span>
+                        <span>Kelola Video (CRUD)</span>
+                    </button>
+                    <button class="drawer-link active" id="navCurriculum" type="button">
+                        <span class="drawer-link-icon">📚</span>
+                        <span>Kelola Kurikulum</span>
+                        <span class="drawer-link-badge">Aktif</span>
+                    </button>
+                    <!-- Tombol Membuka Aplikasi Peserta -->
+                    <button class="drawer-link" id="navToPesertaApp" type="button" style="background:rgba(37,99,235,0.18); border:1px solid rgba(59,130,246,0.35); border-radius:10px; margin:4px 0; text-align:left;">
+                        <span class="drawer-link-icon">👨‍🎓</span>
+                        <span style="font-weight:700; color:#93c5fd;">Lihat Aplikasi Peserta</span>
+                        <span class="drawer-link-badge" style="background:#2563eb; color:#fff;">↗ Tab Baru</span>
+                    </button>
+                    <!-- Tab Baru: Kelola Pengguna -->
+                    <button class="drawer-link" id="navUserManagement" type="button">
+                        <span class="drawer-link-icon">👥</span>
+                        <span>Kelola Pengguna</span>
+                        <span class="drawer-link-badge" style="background:#10b981;">Role</span>
+                    </button>
+                    <!-- Tombol Switch Mode: Web Desktop vs HP Mobile -->
+                    <button class="drawer-link" id="navToggleDeviceMode" type="button" style="background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.3); border-radius:10px; margin:4px 0; text-align:left;">
+                        <span class="drawer-link-icon" id="curriculumDeviceModeIcon">💻</span>
+                        <span id="curriculumDeviceModeText">Mode: Web Desktop</span>
+                        <span class="drawer-link-badge" id="curriculumDeviceModeBadge" style="background:#8b5cf6; color:#fff;">Ubah</span>
+                    </button>
+                    <button class="drawer-link" id="navToUpload" type="button">
+                        <span class="drawer-link-icon">📹</span>
+                        <span>Upload Video Baru</span>
+                    </button>
+                    <button class="drawer-link" id="navToNotif" type="button">
+                        <span class="drawer-link-icon">🔔</span>
+                        <span>Aktivitas & Notif</span>
+                        <span class="drawer-link-badge" style="background:#ef4444;">Baru</span>
+                    </button>
+                    <button class="drawer-link" id="navToRapor" type="button">
+                        <span class="drawer-link-icon">📑</span>
+                        <span>Rapor & Transkrip Peserta</span>
+                        <span class="drawer-link-badge" style="background:#10b981;">Resmi</span>
+                    </button>
+                    <button class="drawer-link" id="navCloudConfig" type="button">
+                        <span class="drawer-link-icon">☁️</span>
+                        <span>Integrasi Cloud</span>
+                    </button>
+                </div>
+
+                <div class="sidebar-footer">
+                    <div class="cloud-status-pill">
+                        <span class="cloud-dot"></span>
+                        <span>HHI Academy Kurikulum v2.0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 1. LAYAR UTAMA: KELOLA KURIKULUM & PEMAHAMAN ================= -->
+        <div id="screenKurikulum" class="curriculum-screen">
+            <!-- Header Atas Modern -->
+            <div class="curriculum-header">
+                <div class="header-pill">
+                    <button id="btnOpenSidebar" class="icon-btn-round" title="Menu Sidebar" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <span id="pageTitleText" class="header-title">Kelola Pemahaman</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <button id="btnHeaderAvatar" class="icon-btn-round" type="button" title="Profil Pengguna">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </button>
+                        <button class="icon-btn-round btn-action-logout" type="button" title="Keluar Akun (Logout)" style="color:#f87171; border-color:rgba(239,68,68,0.35); background:rgba(239,68,68,0.15); cursor:pointer;" onclick="AuthGuard.logout(false)">
+                            <span>🚪</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Sub-Navigasi Kurikulum (Kelola Pemahaman | Kelola Kelas) -->
+            <div class="sub-tab-nav">
+                <button class="sub-tab-btn active" data-tab="tabPemahaman">Kelola Pemahaman</button>
+                <button class="sub-tab-btn" data-tab="tabKelas">Kelola Kelas</button>
+            </div>
+
+            <!-- KONTEN TAB 1: KELOLA PEMAHAMAN -->
+            <div id="tabPemahaman" class="tab-pane active">
+                <div class="scrollable-content">
+                    <!-- 4 Hero Metric Bank Soal Cards (Foto 1) -->
+                    <div id="comprehensionStatsGrid" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; padding:0 12px 10px 12px;">
+                        <div style="background:rgba(30,41,59,0.7); border:1px solid rgba(59,130,246,0.3); border-radius:10px; padding:8px 4px; text-align:center;">
+                            <div style="font-size:16px;">📝</div>
+                            <div style="font-size:8px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-top:2px;">Kuis PG</div>
+                            <div style="font-size:13px; font-weight:800; color:#60a5fa;" id="statCountPg">0</div>
+                        </div>
+                        <div style="background:rgba(30,41,59,0.7); border:1px solid rgba(245,158,11,0.3); border-radius:10px; padding:8px 4px; text-align:center;">
+                            <div style="font-size:16px;">📑</div>
+                            <div style="font-size:8px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-top:2px;">Checkpoint</div>
+                            <div style="font-size:13px; font-weight:800; color:#fbbf24;" id="statCountCp">0</div>
+                        </div>
+                        <div style="background:rgba(30,41,59,0.7); border:1px solid rgba(168,85,247,0.3); border-radius:10px; padding:8px 4px; text-align:center;">
+                            <div style="font-size:16px;">🎴</div>
+                            <div style="font-size:8px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-top:2px;">Flashcard</div>
+                            <div style="font-size:13px; font-weight:800; color:#c084fc;" id="statCountFc">0</div>
+                        </div>
+                        <div style="background:rgba(30,41,59,0.7); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:8px 4px; text-align:center;">
+                            <div style="font-size:16px;">💼</div>
+                            <div style="font-size:8px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-top:2px;">Tugas</div>
+                            <div style="font-size:13px; font-weight:800; color:#34d399;" id="statCountTugas">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="search-box-wrapper">
+                        <div class="search-box">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="inputSearchPemahaman" placeholder="Cari Pemahaman atau Topik...">
+                            <button id="btnClearSearch" class="btn-clear-search hide">&times;</button>
+                        </div>
+                    </div>
+
+                    <!-- Category Pills Filter -->
+                    <div class="category-pills">
+                        <button class="pill-btn active" data-filter="all">Semua</button>
+                        <button class="pill-btn" data-filter="pilihan-ganda">Pilihan Ganda</button>
+                        <button class="pill-btn" data-filter="checkpoint">Checkpoint</button>
+                        <button class="pill-btn" data-filter="flash-card">Flash Card</button>
+                        <button class="pill-btn" data-filter="tugas">Tugas</button>
+                    </div>
+
+                    <!-- List Kartu Pemahaman -->
+                    <div id="comprehensionList" class="comprehension-list">
+                        <!-- Diisi secara dinamis oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Floating Action Button (+) Tambah Pemahaman Baru -->
+                <button id="btnFabAdd" class="floating-fab" title="Tambah Pemahaman Baru">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- KONTEN TAB 2: KELOLA KELAS -->
+            <div id="tabKelas" class="tab-pane">
+                <div class="scrollable-content">
+                    <div class="section-banner">
+                        <div class="banner-title">Kelola Daftar Kelas</div>
+                        <div class="banner-desc">Atur kurikulum modul, peserta didik, dan sertifikasi materi pembelajaran.</div>
+                        <button id="btnTambahKelas" class="action-btn-primary" style="margin-top:10px;">+ Tambah Kelas Baru</button>
+                    </div>
+
+                    <div id="classListContainer" class="class-list-container">
+                        <!-- Daftar kelas dinamis -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 2. MODAL MENU PEMILIHAN JENIS PEMAHAMAN (+) ================= -->
+        <div id="modalSelectType" class="modal-backdrop hide">
+            <div class="modal-sheet-bottom">
+                <div class="sheet-handle"></div>
+                <div class="sheet-title">Pilih Jenis Pemahaman Baru</div>
+                <div class="sheet-options">
+                    <button class="sheet-opt-btn" id="optCreateQuiz">
+                        <span class="sheet-opt-icon">📝</span>
+                        <div class="sheet-opt-text">
+                            <strong>Kuis Pilihan Ganda</strong>
+                            <small>Soal interaktif multi-opsi dengan penilaian otomatis</small>
+                        </div>
+                    </button>
+                    <button class="sheet-opt-btn" id="optCreateFlashcard">
+                        <span class="sheet-opt-icon">🃏</span>
+                        <div class="sheet-opt-text">
+                            <strong>Flash Card 3D</strong>
+                            <small>Kartu interaktif bolak-balik untuk hafalan konsep & istilah</small>
+                        </div>
+                    </button>
+                    <button class="sheet-opt-btn" id="optCreateCheckpoint">
+                        <span class="sheet-opt-icon">📍</span>
+                        <div class="sheet-opt-text">
+                            <strong>Checkpoint Evaluasi</strong>
+                            <small>Pengujian berkala di akhir setiap bab video reels</small>
+                        </div>
+                    </button>
+                    <button class="sheet-opt-btn" id="optCreateTugas">
+                        <span class="sheet-opt-icon">📋</span>
+                        <div class="sheet-opt-text">
+                            <strong>Tugas & Studi Kasus</strong>
+                            <small>Proyek mandiri / esai untuk memperdalam studi</small>
+                        </div>
+                    </button>
+                </div>
+                <button id="btnCloseSelectType" class="sheet-btn-cancel">Batal</button>
+            </div>
+        </div>
+
+        <!-- ================= 3. LAYAR EDITOR KUIS PILIHAN GANDA (Foto 4) ================= -->
+        <div id="screenQuizEditor" class="curriculum-screen hide">
+            <div class="sub-screen-header">
+                <button id="btnBackFromQuizEditor" class="header-back-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="sub-screen-title" id="quizEditorHeading">Kuis Pilihan Ganda</div>
+                <button id="btnSimpanDraftQuiz" class="header-text-btn">Simpan Draft</button>
+            </div>
+
+            <!-- Tab Draft Soal vs Publikasi Soal -->
+            <div class="editor-tabs">
+                <button class="editor-tab-btn active" id="tabQuizDraft">Editor Soal</button>
+                <button class="editor-tab-btn" id="tabQuizResponden">Responden & Skor</button>
+                <button class="editor-tab-btn" id="tabQuizSimulasi">Simulasi Kuis</button>
+            </div>
+
+            <!-- Area Editor Soal -->
+            <div id="quizDraftArea" class="editor-body-area">
+                <div class="form-card-box">
+                    <label class="field-label">Judul Kuis Pilihan Ganda</label>
+                    <input type="text" id="inputQuizTitle" class="form-input-text" placeholder="Contoh: Kuis Logika Demonstrasi & DPR">
+
+                    <label class="field-label" style="margin-top:10px;">Deskripsi / Petunjuk Soal</label>
+                    <textarea id="inputQuizDesc" class="form-input-textarea" rows="2" placeholder="Jelaskan instruksi atau aturan pengerjaan..."></textarea>
+                </div>
+
+                <div class="section-divider-title">
+                    <span>Daftar Pertanyaan</span>
+                    <span id="quizQuestionsCount" class="badge-count">1 Soal</span>
+                </div>
+
+                <!-- Kontainer Daftar Pertanyaan -->
+                <div id="questionsContainer" class="questions-container">
+                    <!-- Soal item cards dirender oleh JS -->
+                </div>
+
+                <button id="btnAddQuestion" class="btn-outline-action" type="button">
+                    <span>+ Tambah Soal Baru</span>
+                </button>
+
+                <div class="editor-footer-actions">
+                    <button id="btnCancelQuiz" class="btn-secondary-action">Kembali</button>
+                    <button id="btnPublishQuiz" class="btn-primary-action">Publish Kuis</button>
+                </div>
+            </div>
+
+            <!-- Area Responden & Skor (Foto 4 Bawah) -->
+            <div id="quizRespondenArea" class="editor-body-area hide">
+                <div class="stat-grid-summary">
+                    <div class="stat-card">
+                        <div class="stat-num" id="statTotalResponden">14</div>
+                        <div class="stat-lbl">Responden</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="statRataSkor">85.5</div>
+                        <div class="stat-lbl">Rata-Rata Skor</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="statKelulusan">92%</div>
+                        <div class="stat-lbl">Tingkat Lulus</div>
+                    </div>
+                </div>
+
+                <div class="section-divider-title">
+                    <span>Riwayat Hasil Siswa</span>
+                </div>
+
+                <div id="respondenList" class="responden-list">
+                    <!-- Data siswa responden -->
+                </div>
+            </div>
+
+            <!-- Area Simulasi Kuis (Foto 4 Kanan) -->
+            <div id="quizSimulasiArea" class="editor-body-area hide">
+                <div id="simulasiQuizPlayView">
+                    <!-- Soal aktif saat simulasi -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 4. LAYAR EDITOR FLASHCARD (Foto 5) ================= -->
+        <div id="screenFlashcardEditor" class="curriculum-screen hide">
+            <div class="sub-screen-header">
+                <button id="btnBackFromFlashEditor" class="header-back-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="sub-screen-title" id="flashEditorHeading">Kelola Flash Card</div>
+                <button id="btnPlayFlashcard" class="header-text-btn" style="color:#3b82f6;">Mulai Latihan ▶</button>
+            </div>
+
+            <div class="scrollable-content" style="padding-bottom: 90px;">
+                <div class="form-card-box">
+                    <label class="field-label">Judul Flash Card</label>
+                    <input type="text" id="inputFlashTitle" class="form-input-text" placeholder="Contoh: Istilah Hukum & Tata Kelola Publik">
+
+                    <label class="field-label" style="margin-top:10px;">Deskripsi Materi</label>
+                    <textarea id="inputFlashDesc" class="form-input-textarea" rows="2" placeholder="Penjelasan singkat mengenai seri flashcard ini..."></textarea>
+                </div>
+
+                <div class="section-divider-title">
+                    <span>Daftar Kartu Flashcard</span>
+                    <span id="flashCardsCount" class="badge-count">2 Kartu</span>
+                </div>
+
+                <!-- Kontainer Kartu Flashcard -->
+                <div id="flashCardsContainer" class="flash-cards-container">
+                    <!-- Kartu di-render dinamis -->
+                </div>
+
+                <button id="btnAddFlashCard" class="btn-outline-action" type="button">
+                    <span>+ Tambah Kartu Baru</span>
+                </button>
+
+                <div class="editor-footer-actions">
+                    <button id="btnCancelFlash" class="btn-secondary-action">Kembali</button>
+                    <button id="btnSaveFlash" class="btn-primary-action">Simpan & Terbitkan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 5. LAYAR INTERAKTIF 3D FLASHCARD PLAYER (Foto 5 Kanan) ================= -->
+        <div id="screenFlashcardPlayer" class="curriculum-screen hide">
+            <div class="sub-screen-header">
+                <button id="btnCloseFlashPlayer" class="header-back-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="sub-screen-title" id="playerDeckTitle">Belajar Flashcard</div>
+                <button id="btnShuffleCards" class="header-text-btn" title="Acak urutan kartu">🔀 Acak</button>
+            </div>
+
+            <div class="flashcard-player-body">
+                <!-- Progress Indicator -->
+                <div class="player-progress-bar">
+                    <div id="playerProgressFill" class="progress-fill" style="width: 20%;"></div>
+                </div>
+                <div class="player-counter" id="playerCounterText">Kartu 1 dari 5</div>
+
+                <!-- 3D FLIP CARD CONTAINER -->
+                <div class="flip-card-wrapper" id="flipCardTarget">
+                    <div class="flip-card-inner" id="flipCardInner">
+                        <!-- Sisi Depan (Pertanyaan / Konsep) -->
+                        <div class="flip-card-face flip-card-front">
+                            <div class="card-side-tag">SISI DEPAN (PERTANYAAN)</div>
+                            <div class="card-face-content">
+                                <h3 id="cardFrontText">Judul Konsep</h3>
+                                <p id="cardFrontSub">Ketuk kartu untuk melihat jawaban</p>
+                            </div>
+                            <div class="card-flip-prompt">🔄 Ketuk untuk membalik</div>
+                        </div>
+
+                        <!-- Sisi Belakang (Jawaban / Penjelasan) -->
+                        <div class="flip-card-face flip-card-back">
+                            <div class="card-side-tag">SISI BELAKANG (PENJELASAN)</div>
+                            <div class="card-face-content">
+                                <h3 id="cardBackText">Penjelasan Lengkap</h3>
+                                <p id="cardBackSub">Rangkuman detail & definisi konsep</p>
+                            </div>
+                            <div class="card-flip-prompt">🔄 Ketuk untuk membalik</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kontrol Navigasi Pemain -->
+                <div class="player-nav-controls">
+                    <button id="btnPrevCard" class="player-btn-nav" disabled>◀ Sebelumnya</button>
+                    <button id="btnFlipNow" class="player-btn-flip">Balik Kartu 🔄</button>
+                    <button id="btnNextCard" class="player-btn-nav">Lanjut ▶</button>
+                </div>
+            </div>
+
+            <!-- Modal Selesai Flashcard (Refleksi) -->
+            <div id="modalFlashFinish" class="modal-backdrop hide">
+                <div class="modal-box-center">
+                    <div class="modal-finish-icon">🎉</div>
+                    <h3>Sesi Flashcard Selesai!</h3>
+                    <p>Hebat! Anda telah menyelesaikan seluruh kartu dalam seri ini.</p>
+                    <div class="finish-btn-group">
+                        <button id="btnRepeatFlash" class="btn-primary-action">Ulangi Lagi 🔁</button>
+                        <button id="btnExitFlash" class="btn-secondary-action">Kembali ke Dashboard</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 6. LAYAR EDITOR & PENILAIAN CHECKPOINT (Sesuai Gambar Checkpoint) ================= -->
+        <div id="screenCheckpointEditor" class="curriculum-screen hide">
+            <div class="sub-screen-header">
+                <button id="btnBackFromCpEditor" class="header-back-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="sub-screen-title" id="cpEditorHeading">Buat Checkpoint</div>
+                <button id="btnPlayCpSimulasi" class="header-text-btn" style="color:#facc15;">Coba Kerjakan ▶</button>
+            </div>
+
+            <!-- Tab Soal Tugas vs Nilai Tugas (Foto 1 Checkpoint) -->
+            <div class="editor-tabs">
+                <button class="editor-tab-btn active" id="tabCpSoal">Soal Checkpoint</button>
+                <button class="editor-tab-btn" id="tabCpNilai">Nilai Peserta</button>
+            </div>
+
+            <!-- Tab 1: Form Soal Checkpoint -->
+            <div id="areaCpSoal" class="editor-body-area">
+                <div class="form-card-box">
+                    <label class="field-label">Judul Checkpoint</label>
+                    <input type="text" id="inputCpTitle" class="form-input-text" placeholder="Contoh: Checkpoint Bab 1: Dasar Tata Kelola">
+
+                    <label class="field-label" style="margin-top:10px;">Tautkan ke Video Reels (Muncul Otomatis saat Nonton)</label>
+                    <select id="selectCpVideoRef" class="form-input-text">
+                        <option value="all">Semua Video Reels</option>
+                        <option value="vid_cloud_test_1">Video Perdana Cloudinary</option>
+                        <option value="vid_1">Desain UI Mobile Reels</option>
+                        <option value="vid_2">Tips Animasi Like & Komentar</option>
+                    </select>
+                </div>
+
+                <div class="section-divider-title">
+                    <span>Daftar Pertanyaan Checkpoint</span>
+                    <span id="cpQuestionsCount" class="badge-count">1 Pertanyaan</span>
+                </div>
+
+                <div id="cpQuestionsContainer" class="questions-container">
+                    <!-- Item checkpoint dirender oleh JS -->
+                </div>
+
+                <button id="btnAddCpQuestion" class="btn-outline-action" type="button" style="border-color:#eab308; color:#facc15; background:rgba(234,179,8,0.08);">
+                    <span>+ Tambah Pertanyaan Checkpoint</span>
+                </button>
+
+                <div class="editor-footer-actions">
+                    <button id="btnCancelCp" class="btn-secondary-action">Kembali</button>
+                    <button id="btnPublishCp" class="btn-primary-action" style="background:#eab308; color:#0f172a;">Simpan & Terbitkan</button>
+                </div>
+            </div>
+
+            <!-- Tab 2: Nilai Peserta & Komentar (Foto 1 Checkpoint Kanan) -->
+            <div id="areaCpNilai" class="editor-body-area hide">
+                <div class="section-divider-title">
+                    <span>Rekap Jawaban & Penilaian Peserta</span>
+                    <span class="badge-count" style="background:#854d0e; color:#fef08a;" id="badgeCpStudentCount">4 Siswa</span>
+                </div>
+
+                <div id="cpGradingList" class="grading-list-container">
+                    <!-- Form input nilai & komentar tiap siswa -->
+                </div>
+
+                <div class="editor-footer-actions" style="margin-top:12px;">
+                    <button id="btnCancelCpGrading" class="btn-secondary-action">Kembali</button>
+                    <button id="btnSaveCpGrading" class="btn-primary-action">Simpan Perubahan Nilai</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 7. LAYAR PENGERJAAN CHECKPOINT (SISI SISWA / VIEW CHECKPOINT) ================= -->
+        <div id="screenCheckpointView" class="curriculum-screen hide">
+            <div class="sub-screen-header">
+                <button id="btnBackFromCpView" class="header-back-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="sub-screen-title" id="viewCpTitle">Pengerjaan Checkpoint</div>
+                <div></div>
+            </div>
+
+            <div class="scrollable-content" style="padding-bottom: 90px;">
+                <div class="section-banner" style="background:linear-gradient(135deg, #854d0e, #1e293b); border-color:#eab308;">
+                    <div class="banner-title" id="viewCpBannerTitle">Checkpoint Evaluasi Cepat</div>
+                    <div class="banner-desc" id="viewCpBannerDesc">Jawab pertanyaan berikut berdasarkan video pembelajaran yang baru kamu tonton.</div>
+                </div>
+
+                <div id="viewCpQuestionsList" style="display:flex; flex-direction:column; gap:12px;">
+                    <!-- Render pertanyaan & kotak input jawaban siswa -->
+                </div>
+
+                <div class="editor-footer-actions" style="margin-top:16px;">
+                    <button id="btnCancelSubmitCp" class="btn-secondary-action">Kembali</button>
+                    <button id="btnSubmitCp" class="btn-primary-action" style="background:#eab308; color:#0f172a;">Kumpulkan Jawaban 🚀</button>
+                </div>
+            </div>
+
+            <!-- Modal Notifikasi Checkpoint Sukses Dikumpulkan (Foto 1 Checkpoint) -->
+            <div id="modalCpSubmitted" class="modal-backdrop hide">
+                <div class="modal-box-center">
+                    <div class="modal-finish-icon">✅</div>
+                    <h3>Checkpoint Berhasil Dikumpulkan!</h3>
+                    <p>Jawaban kamu telah tersimpan dan akan direview oleh pengajar.</p>
+                    <div class="finish-btn-group">
+                        <button id="btnCloseModalCpSuccess" class="btn-primary-action">Kembali ke Halaman Kurikulum</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 8. LAYAR EDITOR & PENILAIAN TUGAS (Sesuai Gambar Buat Tugas) ================= -->
+        <div id="screenTugasEditor" class="curriculum-screen hide">
+            <div class="sub-screen-header">
+                <button id="btnBackFromTugasEditor" class="header-back-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="sub-screen-title" id="tugasEditorHeading">Buat Tugas Baru</div>
+                <button id="btnPlayTugasSimulasi" class="header-text-btn" style="color:#4ade80;">Lihat Tugas Siswa ▶</button>
+            </div>
+
+            <!-- Tab Soal Tugas vs Nilai Tugas (Foto 2 Buat Tugas) -->
+            <div class="editor-tabs">
+                <button class="editor-tab-btn active" id="tabTugasSoal">Detail Tugas</button>
+                <button class="editor-tab-btn" id="tabTugasNilai">Nilai & Review Tugas</button>
+            </div>
+
+            <!-- Tab 1: Form Detail Tugas -->
+            <div id="areaTugasSoal" class="editor-body-area">
+                <div class="form-card-box">
+                    <label class="field-label">Judul Tugas / Studi Kasus</label>
+                    <input type="text" id="inputTugasTitle" class="form-input-text" placeholder="Contoh: Analisis Kebijakan & RUU Publik">
+
+                    <label class="field-label" style="margin-top:10px;">Instruksi & Deskripsi Tugas</label>
+                    <textarea id="inputTugasDesc" class="form-input-textarea" rows="3" placeholder="Tuliskan petunjuk pengerjaan, format penulisan, dan kriteria penilaian..."></textarea>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:10px;">
+                        <div>
+                            <label class="field-label">Tenggat Waktu (Deadline)</label>
+                            <input type="date" id="inputTugasDeadline" class="form-input-text">
+                        </div>
+                        <div>
+                            <label class="field-label">Format Pengumpulan</label>
+                            <select id="selectTugasFormat" class="form-input-text">
+                                <option value="Teks Esai / Ringkasan">Teks Esai Ringkas</option>
+                                <option value="Link Dokumen / Google Drive">Link Dokumen / Drive</option>
+                                <option value="Upload File / Dokumen PDF">Upload Dokumen PDF</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider-title">
+                    <span>Rubrik & Bobot Nilai</span>
+                    <span class="badge-count" style="background:#14532d; color:#86efac;">Maks 100 Poin</span>
+                </div>
+
+                <div class="form-card-box">
+                    <label class="field-label">Kriteria Penilaian / Panduan Rubrik</label>
+                    <input type="text" id="inputTugasRubrik" class="form-input-text" value="Kelengkapan argumentasi, ketajaman analisis, dan sistematika penulisan.">
+                </div>
+
+                <div class="editor-footer-actions">
+                    <button id="btnCancelTugas" class="btn-secondary-action">Kembali</button>
+                    <button id="btnPublishTugas" class="btn-primary-action" style="background:#22c55e;">Terbitkan Tugas</button>
+                </div>
+            </div>
+
+            <!-- Tab 2: Nilai & Feedback Siswa (Foto 2 Buat Tugas Kanan) -->
+            <div id="areaTugasNilai" class="editor-body-area hide">
+                <div class="section-divider-title">
+                    <span>Pengumpulan Tugas Siswa</span>
+                    <span class="badge-count" style="background:#14532d; color:#86efac;" id="badgeTugasStudentCount">3 Siswa Mengumpulkan</span>
+                </div>
+
+                <div id="tugasGradingList" class="grading-list-container">
+                    <!-- Form input skor & umpan balik komentar guru -->
+                </div>
+
+                <div class="editor-footer-actions" style="margin-top:12px;">
+                    <button id="btnCancelTugasGrading" class="btn-secondary-action">Kembali</button>
+                    <button id="btnSaveTugasGrading" class="btn-primary-action" style="background:#22c55e;">Simpan Perubahan Nilai</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 9. LAYAR VIEW / PENGUMPULAN TUGAS (SISI SISWA) ================= -->
+        <div id="screenTugasView" class="curriculum-screen hide">
+            <div class="sub-screen-header">
+                <button id="btnBackFromTugasView" class="header-back-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="sub-screen-title" id="viewTugasTitle">Pengumpulan Tugas</div>
+                <div></div>
+            </div>
+
+            <div class="scrollable-content" style="padding-bottom: 90px;">
+                <div class="section-banner" style="background:linear-gradient(135deg, #14532d, #1e293b); border-color:#22c55e;">
+                    <div class="banner-title" id="viewTugasBannerTitle">Tugas Analisis Mandiri</div>
+                    <div class="banner-desc" id="viewTugasBannerDesc">Instruksi tugas akan ditampilkan di sini.</div>
+                    <div style="margin-top:8px; display:inline-block; font-size:10px; background:rgba(0,0,0,0.3); padding:3px 8px; border-radius:4px; color:#86efac;" id="viewTugasDeadlineBadge">
+                        ⏰ Tenggat Waktu: 7 Hari Lagi
+                    </div>
+                </div>
+
+                <div class="form-card-box" style="margin-top:12px;">
+                    <label class="field-label">Jawaban Tugas / Ringkasan Anda</label>
+                    <textarea id="inputUserTugasSubmission" class="form-input-textarea" rows="4" placeholder="Tuliskan argumen atau ringkasan tugas kamu di sini..."></textarea>
+
+                    <label class="field-label" style="margin-top:10px;">Link Lampiran Tambahan (Google Drive / Canva / Dokumen)</label>
+                    <input type="text" id="inputUserTugasLink" class="form-input-text" placeholder="https://docs.google.com/...">
+                </div>
+
+                <div class="editor-footer-actions">
+                    <button id="btnCancelSubmitTugas" class="btn-secondary-action">Kembali</button>
+                    <button id="btnSubmitTugas" class="btn-primary-action" style="background:#22c55e;">Kumpulkan Tugas 📤</button>
+                </div>
+            </div>
+
+            <!-- Modal Notifikasi Tugas Sukses Dikumpulkan (Foto 2 Buat Tugas) -->
+            <div id="modalTugasSubmitted" class="modal-backdrop hide">
+                <div class="modal-box-center">
+                    <div class="modal-finish-icon">🎉</div>
+                    <h3>Tugas Berhasil Dikumpulkan!</h3>
+                    <p>Tugas kamu sudah masuk ke pengajar untuk dinilai dan diberikan umpan balik.</p>
+                    <div class="finish-btn-group">
+                        <button id="btnCloseModalTugasSuccess" class="btn-primary-action" style="background:#22c55e;">Kembali ke Kurikulum</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 10. LAYAR DETAIL KELAS (HUB UTAMA KELAS - Sesuai Foto 3) ================= -->
+        <div id="screenClassDetail" class="curriculum-screen hide">
+            <div class="sub-screen-header">
+                <button id="btnBackFromClassDetail" class="header-back-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="sub-screen-title" id="classDetailHeaderTitle">Detail Kelas</div>
+                <button id="btnShareClassCode" class="header-text-btn" style="color:#60a5fa;" title="Salin Kode Kelas">🔑 Salin Kode</button>
+            </div>
+
+            <!-- Header Info Kelas -->
+            <div class="class-hero-card">
+                <div class="class-hero-top">
+                    <div>
+                        <div class="class-hero-name" id="classHeroName">Nama Kelas</div>
+                        <div class="class-hero-desc" id="classHeroDesc">Deskripsi ringkas kelas...</div>
+                    </div>
+                    <div class="class-hero-code" id="classHeroCode">KLS-8492</div>
+                </div>
+                <!-- Progress Ketuntasan Kelas Spotify-style -->
+                <div class="class-hero-progress-box" id="classHeroProgressBox" style="margin-top:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; color:#94a3b8; margin-bottom:5px;">
+                        <span style="font-weight:600;">Progres Pembelajaran</span>
+                        <span id="classProgressSummaryText" style="color:#60a5fa; font-weight:700;">0/0 Video Selesai (0%)</span>
+                    </div>
+                    <div class="progress-bar-track" style="height:5px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden;">
+                        <div id="classHeroProgressBar" class="progress-bar-fill" style="width:0%; height:100%; border-radius:3px; background:linear-gradient(90deg, #3b82f6, #10b981); transition:width 0.4s ease;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Utama Kelas: Materi vs Aktivitas Peserta (Foto 3) -->
+            <div class="editor-tabs">
+                <button class="editor-tab-btn active" id="tabClassMateri">📚 Materi Pembelajaran</button>
+                <button class="editor-tab-btn" id="tabClassPeserta">👥 Aktivitas Peserta</button>
+            </div>
+
+            <!-- Tab 1: Daftar Materi & Playlist Video -->
+            <div id="areaClassMateri" class="editor-body-area">
+                <!-- Tombol Hero: Mulai Belajar Materi Reels (Spotify-style Primary CTA) -->
+                <div class="materi-hero-action-box">
+                    <button id="btnMulaiReelsMateri" class="btn-start-reels-course" type="button">
+                        <span class="btn-start-icon">▶</span>
+                        <div class="btn-start-text">
+                            <strong>Lanjutkan Belajar (Reels)</strong>
+                            <small>Tonton materi berurutan dengan swipe vertikal & kuis interaktif</small>
+                        </div>
+                        <span class="btn-start-arrow">›</span>
+                    </button>
+                </div>
+
+                <div class="syllabus-header-row" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; margin-top:4px;">
+                    <div>
+                        <div style="font-size:13px; font-weight:800; color:#f8fafc; letter-spacing:0.3px;">Silabus Modul Kelas</div>
+                        <div style="font-size:10px; color:#94a3b8;" id="classTotalModulesSub">Daftar Bab & Playlist Video</div>
+                    </div>
+                    <button id="btnTambahMateriBaru" class="btn-primary-action" style="padding:6px 12px; font-size:11px; flex:none; border-radius:8px;">+ Buat Bab Baru</button>
+                </div>
+
+                <div id="materiListContainer" class="materi-list-container">
+                    <!-- Modul materi & playlist video dirender dinamis -->
+                </div>
+            </div>
+
+            <!-- Tab 2: Aktivitas & Progres Peserta (Foto 3 Kanan + Tabel Analitik & Mentoring) -->
+            <div id="areaClassPeserta" class="editor-body-area hide">
+                <div class="stat-grid-summary">
+                    <div class="stat-card">
+                        <div class="stat-num" id="classStatTotalStudents">142</div>
+                        <div class="stat-lbl">Total Siswa</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="classStatAvgScore">88.4</div>
+                        <div class="stat-lbl">Rata-Rata Nilai</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="classStatCompletion">76%</div>
+                        <div class="stat-lbl">Progres Kelas</div>
+                    </div>
+                </div>
+
+                <!-- Sub-Tab Navigasi Aktivitas: Tabel Analitik vs Leaderboard Kelas vs Chat & Mentoring -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                    <div class="sub-activity-pills" style="margin-bottom:0;">
+                        <button class="activity-pill-btn active" id="btnSubTabAnalitik">📊 Tabel Analitik</button>
+                        <button class="activity-pill-btn" id="btnSubTabLeaderboard">🏆 Leaderboard Kelas</button>
+                        <button class="activity-pill-btn" id="btnSubTabMentoring">💬 Chat & Mentoring</button>
+                    </div>
+                    <button id="btnGradeMechanismInfo" class="btn-grade-mechanism-pill" type="button" title="Pelajari Formula & Mekanisme Penilaian">
+                        ℹ️ Mekanisme Penilaian
+                    </button>
+                </div>
+
+                <!-- PANE 1: TABEL ANALITIK HORIZONTAL SCROLLABLE (Bisa digeser kanan/kiri) -->
+                <div id="paneAnalitikTable" class="activity-pane active">
+                    <div class="table-swipe-hint">
+                        <span>👉 Geser tabel ke kanan/kiri untuk melihat rincian 4 pilar nilai • Klik ✏️ untuk edit & 🔍 untuk rincian aktivitas</span>
+                    </div>
+
+                    <div class="table-scroll-container">
+                        <table class="analytic-matrix-table" id="tableAnalyticMatrix">
+                            <thead>
+                                <tr>
+                                    <th class="sticky-col">Nama Siswa</th>
+                                    <th>Status</th>
+                                    <th>Progres</th>
+                                    <th>Presensi Video (20%)</th>
+                                    <th>Kuis PG (25%)</th>
+                                    <th>Checkpoint (25%)</th>
+                                    <th>Tugas (30%)</th>
+                                    <th>Nilai Akhir</th>
+                                    <th>Predikat</th>
+                                    <th>Aksi & Rincian</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyAnalyticMatrix">
+                                <!-- Baris tabel matriks siswa dirender dinamis oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PANE 2: TAB LEADERBOARD PER KELAS (TOP 10 KOTAK KHUSUS & EXPORT BATCH) -->
+                <div id="paneLeaderboard" class="activity-pane hide">
+                    <div class="leaderboard-card">
+                        <div class="leaderboard-header">
+                            <div>
+                                <div class="leaderboard-title" id="leaderboardClassTitle">🏆 Peringkat Nilai Siswa Kelas</div>
+                                <div class="leaderboard-sub">Berdasarkan 4 pilar: Presensi Video (≥95%), Kuis, Checkpoint, dan Tugas. Top 10 mendapatkan highlight kotak khusus.</div>
+                            </div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                                <button type="button" id="btnExportLeaderboardCSV" class="btn-export-pill" title="Unduh rekap nilai ke format Excel (.csv)">
+                                    📥 Export Excel (.csv)
+                                </button>
+                                <button type="button" id="btnPrintLeaderboardPDF" class="btn-export-pill" style="border-color:#a855f7; color:#d8b4fe;" title="Cetak Transkrip / Rapor Rekap Kelas (PDF)">
+                                    🖨️ Cetak Rekap (PDF)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Kontainer Kartu Ranking Kelas -->
+                        <div id="leaderboardListContainer" class="leaderboard-list-container">
+                            <!-- Kartu Top 1, Top 2-3, Top 4-10, dan lainnya dirender dinamis -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANE 3: TAB GROUP CHAT & BIMBINGAN MENTORING KELAS -->
+                <div id="paneMentoring" class="activity-pane hide">
+                    <div class="chat-mentoring-card">
+                        <div class="chat-mentoring-header">
+                            <div>
+                                <div class="chat-header-title">💬 Diskusi & Bimbingan Mentoring Kelas</div>
+                                <div class="chat-header-sub">Gunakan <b>/tanya</b> untuk bertanya & <b>/jawab</b> untuk solusi resmi mentor</div>
+                            </div>
+                            <span class="badge-count" style="background:#1e3a8a; color:#93c5fd;" id="badgeMentoringMsgCount">0 Pesan</span>
+                        </div>
+
+                        <!-- Filter Diskusi -->
+                        <div class="chat-filter-bar">
+                            <button type="button" class="chat-filter-btn active" data-filter="all">Semua Diskusi</button>
+                            <button type="button" class="chat-filter-btn" data-filter="tanya">❓ Pertanyaan Siswa</button>
+                            <button type="button" class="chat-filter-btn" data-filter="jawab">💡 Jawaban Mentor</button>
+                        </div>
+
+                        <!-- Box Pesan Diskusi -->
+                        <div id="mentoringChatBox" class="chat-messages-box">
+                            <!-- Pesan-pesan chat dirender dinamis -->
+                        </div>
+
+                        <!-- Input Bar Chat dengan Shortcut /tanya & /jawab -->
+                        <div class="chat-input-wrapper">
+                            <div class="chat-command-chips">
+                                <button type="button" class="command-chip-btn" id="chipCmdTanya">❓ /tanya</button>
+                                <button type="button" class="command-chip-btn" id="chipCmdJawab">💡 /jawab</button>
+                                <span class="command-chip-hint">Ketik /tanya [pertanyaan] atau /jawab [solusi]</span>
+                            </div>
+                            <div class="chat-input-row">
+                                <input type="text" id="inputMentoringChat" class="form-input-text" placeholder="Tulis pesan... gunakan /tanya atau /jawab" style="flex:1;">
+                                <button type="button" id="btnSendMentoringChat" class="btn-primary-action" style="padding:0 14px; flex:none; background:#2563eb;">Kirim 🚀</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 11. LAYAR PEMUTAR VIDEO MATERI VERTICAL (9:16) ================= -->
+        <div id="screenMateriVideoPlayer" class="curriculum-screen hide" style="background:#000;">
+            <div class="video-player-floating-header">
+                <button id="btnBackFromMateriPlayer" class="header-icon-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="materi-player-title" id="materiPlayerTitle">Materi: Part 1</div>
+                <div style="width:34px;"></div>
+            </div>
+
+            <div class="materi-video-viewport">
+                <video id="materiActiveVideo" playsinline controls loop>
+                    <source src="https://res.cloudinary.com/f8yfccb6/video/upload/v1794139905/osaocjepqyfe5twed8zs.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <!-- ================= 10. SCREEN RAPOR & TRANSKRIP PESERTA RESMI ================= -->
+        <div id="screenRaporPeserta" class="curriculum-screen hide">
+            <div class="curriculum-topbar">
+                <button id="btnBackFromRapor" class="topbar-back-btn" type="button" title="Kembali ke Kurikulum">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="topbar-title-block">
+                    <h2 class="topbar-title">📑 Rapor & Transkrip Peserta</h2>
+                    <p class="topbar-sub">Rekap hasil belajar, presensi video, & nilai kelulusan</p>
+                </div>
+                <button id="btnPrintFullRapor" class="btn-primary-action" style="padding:6px 12px; font-size:11px;" type="button">
+                    🖨️ Cetak Rapor
+                </button>
+            </div>
+
+            <div class="screen-scrollable-body" style="padding:16px;">
+                <!-- Filter Kelas -->
+                <div style="background:#131c31; border:1px solid #1e293b; border-radius:12px; padding:12px; margin-bottom:14px;">
+                    <label class="field-label" style="margin-bottom:6px;">Pilih Kelas untuk Ditampilkan:</label>
+                    <select id="selectRaporClass" class="form-input-text" style="font-weight:600;">
+                        <!-- Options generated dynamically -->
+                    </select>
+                </div>
+
+                <!-- Ringkasan Rapor Kelas -->
+                <div class="stat-counter-grid" style="margin-bottom:14px;">
+                    <div class="stat-counter-card">
+                        <div class="stat-counter-num" id="raporStatStudents">0</div>
+                        <div class="stat-counter-lbl">Total Siswa</div>
+                    </div>
+                    <div class="stat-counter-card">
+                        <div class="stat-counter-num" id="raporStatAvg">0.0</div>
+                        <div class="stat-counter-lbl">Rata-rata Nilai</div>
+                    </div>
+                    <div class="stat-counter-card">
+                        <div class="stat-counter-num" id="raporStatCompletion">0%</div>
+                        <div class="stat-counter-lbl">Kelulusan Kelas</div>
+                    </div>
+                </div>
+
+                <!-- Kontainer Daftar Kartu Rapor Siswa -->
+                <div id="raporStudentListContainer" style="display:flex; flex-direction:column; gap:10px;">
+                    <!-- Dinamis per siswa -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 12. MODAL TAMBAH & UPLOAD MATERI BARU KE KELAS ================= -->
+        <div id="modalAddMateri" class="modal-backdrop hide">
+            <div class="modal-box-center" style="max-width:350px; text-align:left; max-height:90vh; overflow-y:auto;">
+                <div class="modal-box-header">
+                    <h4 id="modalMateriHeaderTitle">📖 Tambah Materi Playlist / Bab Baru</h4>
+                    <button id="btnCloseModalMateri" class="modal-close-x" type="button">&times;</button>
+                </div>
+                <div class="modal-form">
+                    <input type="hidden" id="inputMateriEditId" value="">
+                    <input type="hidden" id="inputMateriTargetBabId" value="">
+                    <input type="hidden" id="inputMateriMode" value="new_bab">
+
+                    <!-- Banner Info Target Bab Saat Tambah Video ke Bab Spesifik -->
+                    <div id="boxTargetBabInfo" class="hide" style="background:#1e3a8a; border:1px solid #3b82f6; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:11px; color:#bfdbfe;">
+                        <span>📁 Menambahkan Video ke: </span><b id="targetBabNameLabel">Bab 1</b>
+                    </div>
+                    
+                    <div id="rowBabTitle" style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+                        <div>
+                            <label class="field-label" id="lblMateriTitle">Judul Materi Playlist / Bab</label>
+                            <input type="text" id="inputMateriTitle" class="form-input-text" placeholder="Contoh: Bab 1: Logika Demonstrasi">
+                        </div>
+                        <div>
+                            <label class="field-label" id="lblMateriPart">Part / Bagian</label>
+                            <input type="text" id="inputMateriPart" class="form-input-text" placeholder="Part 1" value="Part 1">
+                        </div>
+                    </div>
+
+                    <div id="rowVideoTitle" style="margin-top:10px;">
+                        <label class="field-label">Judul Video Spesifik (Bukan Nama File)</label>
+                        <input type="text" id="inputMateriVideoCustomTitle" class="form-input-text" placeholder="Contoh: Pengantar Demonstrasi & Landasan Hukum">
+                        <div style="font-size:9px; color:#64748b; margin-top:2px;">*Nama file asli otomatis disembunyikan agar tampilan bersih & rapi</div>
+                    </div>
+
+                    <label class="field-label" id="lblMateriDesc" style="margin-top:10px;">Deskripsi & Rangkuman Materi</label>
+                    <textarea id="inputMateriDesc" class="form-input-textarea" rows="2" placeholder="Tuliskan rangkuman dan poin-poin penting isi video materi ini..."></textarea>
+
+                    <!-- Toggle Sumber Video: Pilih dari Library vs Upload Video Baru -->
+                    <label class="field-label" style="margin-top:12px; margin-bottom:6px;">Sumber Video Pembelajaran</label>
+                    <div class="video-source-segmented">
+                        <button type="button" class="source-tab-btn active" id="btnSourceLibrary">📁 Dari Library</button>
+                        <button type="button" class="source-tab-btn" id="btnSourceUpload">📤 Upload Video Baru</button>
+                    </div>
+
+                    <!-- Pilihan 1: Pilih dari dropdown video library -->
+                    <div id="boxSourceLibrary" class="source-content-box">
+                        <select id="selectMateriVideo" class="form-input-text">
+                            <!-- Populated dinamis dari Pustaka Video CRUD Index & Supabase -->
+                        </select>
+                    </div>
+
+                    <!-- Pilihan 2: Upload Video Baru Langsung ke Cloudinary -->
+                    <div id="boxSourceUpload" class="source-content-box hide">
+                        <div id="dropzoneMateriVideo" class="upload-dropzone-box">
+                            <div class="dropzone-icon">📹</div>
+                            <div class="dropzone-title">Pilih Video dari HP / PC</div>
+                            <div class="dropzone-sub">Format .mp4, .webm (Maks 100MB)</div>
+                            <span class="dropzone-btn-pill">Pilih File Video</span>
+                            <input type="file" id="inputMateriVideoFile" accept="video/*" style="display:none;">
+                        </div>
+
+                        <!-- Badge File Terpilih & Progress Upload -->
+                        <div id="materiFileBadge" class="file-chosen-badge hide" style="background:#064e3b; border-color:#059669;">
+                            <span style="color:#34d399; font-weight:700;">✅ Video Siap Ditayangkan</span>
+                            <span id="materiFileSizeText" style="color:#a7f3d0; font-size:10px;">(0 MB)</span>
+                        </div>
+                        <div id="materiUploadProgressContainer" class="upload-progress-wrapper hide">
+                            <div class="progress-bar-track">
+                                <div id="materiUploadProgressBar" class="progress-bar-fill" style="width:0%;"></div>
+                            </div>
+                            <div id="materiUploadProgressText" class="progress-text-label">📁 Siap diunggah saat klik Simpan Materi</div>
+                        </div>
+                    </div>
+
+                    <!-- Kotak Pratinjau Video Materi Langsung (Live Video Review Player - Full Portrait 9:16) -->
+                    <div id="boxMateriVideoPreview" class="materi-preview-container hide">
+                        <div class="materi-preview-header">
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span class="preview-badge-live">🔴 Pratinjau Video (Portrait 9:16)</span>
+                                <span id="previewVideoDurationText" class="preview-duration-text">Siap Diputar</span>
+                            </div>
+                            <button type="button" id="btnTogglePreviewExpand" class="btn-preview-size-toggle" title="Perbesar / Perkecil Pratinjau">⛶ Perbesar</button>
+                        </div>
+                        <div class="materi-preview-screen" id="materiPreviewScreen">
+                            <video id="previewMateriVideoEl" class="materi-preview-video" playsinline controls loop preload="metadata">
+                                Browser tidak mendukung tag video.
+                            </video>
+                        </div>
+                        <div class="preview-helper-hint">
+                            💡 Format vertikal 9:16 pas layar reels. Putar video di atas untuk mereview sebelum disimpan ke kelas.
+                        </div>
+                    </div>
+
+                    <!-- Section Tautkan Soal / Pemahaman dengan Action Buat Soal Langsung -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; margin-bottom:6px;">
+                        <label class="field-label" style="margin-top:0;">Tautkan Soal / Pemahaman (Opsional)</label>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" id="btnQuickCreateQuiz" class="btn-tiny-action" title="Buat Kuis Pilihan Ganda Baru">+ Kuis PG</button>
+                            <button type="button" id="btnQuickCreateOther" class="btn-tiny-action" title="Buat Soal Checkpoint / Tugas / Flashcard">+ Tipe Lain</button>
+                        </div>
+                    </div>
+                    <select id="selectMateriPemahaman" class="form-input-text">
+                        <option value="">-- Tanpa Kuis Tambahan --</option>
+                        <!-- Pilihan populated dinamis dari database pemahaman -->
+                    </select>
+
+                    <!-- Pop-up Shortcut Kuis / Pemahaman Terkait -->
+                    <div id="boxPemahamanShortcut" class="pemahaman-shortcut-card hide">
+                        <div class="shortcut-card-top">
+                            <div class="shortcut-info">
+                                <span id="shortcutTypeBadge" class="shortcut-badge">📝 Pilihan Ganda</span>
+                                <div id="shortcutTitleText" class="shortcut-title">Judul Soal</div>
+                            </div>
+                            <div style="display:flex; gap:5px; flex-shrink:0;">
+                                <button type="button" id="btnQuickPreviewQuiz" class="btn-shortcut-action">👁️ Pratinjau</button>
+                                <button type="button" id="btnEditQuizInEditor" class="btn-shortcut-action" style="background:#0284c7;">✏️ Edit</button>
+                            </div>
+                        </div>
+                        <div id="shortcutDescText" class="shortcut-desc">Deskripsi kuis...</div>
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top:16px;">
+                        <button id="btnBatalMateri" class="btn-secondary-action" style="flex:1;">Batal</button>
+                        <button id="btnSimpanMateri" class="btn-primary-action" style="flex:1.2;">Simpan Materi</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL QUICK PREVIEW SOAL / PEMAHAMAN ================= -->
+        <div id="modalQuickQuizPreview" class="modal-backdrop hide" style="z-index: 10000;">
+            <div class="modal-box-center" style="max-width:340px; text-align:left; max-height:85vh; display:flex; flex-direction:column;">
+                <div class="modal-box-header">
+                    <h4 id="quickPreviewHeading">👁️ Pratinjau Evaluasi</h4>
+                    <button id="btnCloseQuickPreview" class="modal-close-x" type="button">&times;</button>
+                </div>
+                <div id="quickPreviewBody" class="scrollable-content" style="flex:1; padding:8px 0; max-height:55vh;">
+                    <!-- Soal dan opsi jawaban dirender dinamis -->
+                </div>
+                <div style="margin-top:12px; padding-top:10px; border-top:1px solid #1e293b;">
+                    <button id="btnDismissQuickPreview" class="btn-primary-action" style="width:100%;">Tutup Pratinjau</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 13. MODAL BIMBINGAN MENTORING PESERTA ================= -->
+        <div id="modalMentoring" class="modal-backdrop hide">
+            <div class="modal-box-center" style="max-width:340px; text-align:left;">
+                <div class="modal-box-header">
+                    <h4>💬 Sesi Mentoring Siswa</h4>
+                    <button id="btnCloseModalMentoring" class="modal-close-x" type="button">&times;</button>
+                </div>
+                <div class="modal-form">
+                    <input type="hidden" id="mentorStudentIdx" value="">
+                    
+                    <div class="mentor-student-card-brief">
+                        <div class="mentor-avatar">👤</div>
+                        <div>
+                            <div id="mentorStudentName" style="font-size:13px; font-weight:700; color:#f8fafc;">Nama Siswa</div>
+                            <div id="mentorStudentMeta" style="font-size:10px; color:#94a3b8;">Progres: 75% • Rata-rata Skor: 88</div>
+                        </div>
+                    </div>
+
+                    <label class="field-label" style="margin-top:10px;">Status Bimbingan</label>
+                    <select id="selectMentoringStatus" class="form-input-text">
+                        <option value="Selesai Mentoring">✅ Selesai Mentoring (Pemahaman Baik)</option>
+                        <option value="Sedang Bimbingan">🔄 Sedang Bimbingan / Pendalaman</option>
+                        <option value="Perlu Konsultasi Ulang">⚠️ Perlu Bimbingan Ulang (Skor Di Bawah Rata-rata)</option>
+                    </select>
+
+                    <label class="field-label" style="margin-top:10px;">Catatan & Rekomendasi Mentor untuk Siswa</label>
+                    <textarea id="inputMentoringNotes" class="form-input-textarea" rows="3" placeholder="Tulis masukan, arahan modul bab yang perlu diulang, atau rekomendasi perbaikan..."></textarea>
+
+                    <div style="display:flex; gap:8px; margin-top:14px;">
+                        <button id="btnBatalMentoring" class="btn-secondary-action" style="flex:1;">Batal</button>
+                        <button id="btnSimpanMentoring" class="btn-primary-action" style="flex:1.2; background:#22c55e;">Simpan Catatan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL INFORMASI MEKANISME PENILAIAN (4 PILAR: PRESENSI VIDEO 20%, KUIS 25%, CP 25%, TUGAS 30%) ================= -->
+        <div id="modalGradeMechanism" class="modal-backdrop hide" style="z-index: 10002;">
+            <div class="modal-box-center" style="max-width:345px; text-align:left; max-height:88vh; overflow-y:auto;">
+                <div class="modal-box-header">
+                    <h4 style="font-size:14px;">ℹ️ Mekanisme Penilaian 4 Pilar</h4>
+                    <button id="btnCloseGradeMechanism" class="modal-close-x" type="button">&times;</button>
+                </div>
+                
+                <div style="font-size:11px; color:#cbd5e1; line-height:1.45; display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+                    <div style="background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:10px;">
+                        <div style="font-weight:800; color:#60a5fa; margin-bottom:4px; font-size:12px;">📊 4 Komponen Penilaian & Bobot:</div>
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:4px;">
+                                <span>🎬 <b>Presensi Video (≥95%)</b> (Anti-skip)</span>
+                                <span class="badge-count" style="background:#14532d; color:#86efac;">Bobot 20%</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:4px;">
+                                <span>📝 <b>Kuis Pilihan Ganda</b> (Auto-grading)</span>
+                                <span class="badge-count" style="background:#1e3a8a; color:#93c5fd;">Bobot 25%</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:4px;">
+                                <span>📑 <b>Checkpoint Pemahaman</b> (Mentor Review)</span>
+                                <span class="badge-count" style="background:#854d0e; color:#fef08a;">Bobot 25%</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>💼 <b>Tugas Studi Kasus</b> (Proyek Praktik)</span>
+                                <span class="badge-count" style="background:#4338ca; color:#c7d2fe;">Bobot 30%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#131d2e; border:1px solid #2563eb; border-radius:10px; padding:10px;">
+                        <div style="font-weight:800; color:#93c5fd; font-size:11px; margin-bottom:3px;">📐 Rumus Kalkulasi Nilai Akhir:</div>
+                        <div style="font-size:11px; color:#f8fafc; font-weight:700;">
+                            Nilai Akhir = (20% × Video) + (25% × Kuis) + (25% × CP) + (30% × Tugas)
+                        </div>
+                        <div style="font-size:10px; color:#94a3b8; margin-top:3px;">
+                            Absensi video dihitung otomatis saat siswa menonton video sampai minimal 95%. Jika hanya scroll/swipe lewat, poin tontonan tidak bertambah.
+                        </div>
+                    </div>
+
+                    <div style="background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:10px;">
+                        <div style="font-weight:800; color:#e2e8f0; font-size:12px; margin-bottom:5px;">🏆 Standar Predikat & Kelulusan:</div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; font-size:10px;">
+                            <div style="background:#14532d; padding:6px; border-radius:6px; color:#86efac;"><b>≥ 90</b>: Sangat Baik 🌟</div>
+                            <div style="background:#1e3a8a; padding:6px; border-radius:6px; color:#93c5fd;"><b>75 - 89</b>: Kompeten ✅</div>
+                            <div style="background:#854d0e; padding:6px; border-radius:6px; color:#fef08a;"><b>60 - 74</b>: Bimbingan ⚠️</div>
+                            <div style="background:#7f1d1d; padding:6px; border-radius:6px; color:#fca5a5;"><b>&lt; 60</b>: Remedial ❌</div>
+                        </div>
+                    </div>
+
+                    <div style="background:#09121f; border:1px solid #334155; border-radius:10px; padding:10px;">
+                        <div style="font-weight:800; color:#f8fafc; font-size:11px; margin-bottom:3px;">🛠️ Cara Penilaian & Rapor:</div>
+                        <div style="font-size:10px; color:#94a3b8; line-height:1.4;">
+                            • <b>Tombol ✏️ Nilai:</b> Untuk mengubah atau menginput nilai siswa secara instan.<br>
+                            • <b>Tombol 🔍 Rincian:</b> Untuk melihat jejak belajar lengkap siswa dan mencetak Rapor/Transkrip PDF resmi.<br>
+                            • <b>Tab 🏆 Leaderboard:</b> Peringkat nilai kelas dengan export Excel (.csv) dan PDF.
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top:14px;">
+                    <button id="btnDismissGradeMechanism" class="btn-primary-action" style="width:100%;" type="button">Mengerti & Tutup</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL CRUD NILAI SISWA LANGSUNG ================= -->
+        <div id="modalEditStudentScore" class="modal-backdrop hide" style="z-index: 10003;">
+            <div class="modal-box-center" style="max-width:330px; text-align:left;">
+                <div class="modal-box-header">
+                    <h4 style="font-size:14px;">✏️ Input & Edit Nilai Siswa</h4>
+                    <button id="btnCloseEditScore" class="modal-close-x" type="button">&times;</button>
+                </div>
+                <div class="modal-form">
+                    <input type="hidden" id="editScoreStudentIdx" value="">
+
+                    <div style="display:flex; align-items:center; gap:8px; background:#0f172a; padding:8px 10px; border-radius:8px; border:1px solid #1e293b; margin-bottom:10px;">
+                        <span style="font-size:22px;">👤</span>
+                        <div>
+                            <div id="editScoreStudentName" style="font-size:13px; font-weight:700; color:#f8fafc;">Nama Siswa</div>
+                            <div id="editScoreClassInfo" style="font-size:10px; color:#94a3b8;">Kelas Aktif</div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                        <div>
+                            <label class="field-label">Presensi Video (20%)</label>
+                            <input type="number" id="inputEditVideoScore" class="form-input-text" min="0" max="100" placeholder="0 - 100">
+                        </div>
+                        <div>
+                            <label class="field-label">Kuis PG (25%)</label>
+                            <input type="number" id="inputEditQuizScore" class="form-input-text" min="0" max="100" placeholder="0 - 100">
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px;">
+                        <div>
+                            <label class="field-label">Checkpoint (25%)</label>
+                            <input type="number" id="inputEditCpScore" class="form-input-text" min="0" max="100" placeholder="0 - 100">
+                        </div>
+                        <div>
+                            <label class="field-label">Tugas (30%)</label>
+                            <input type="number" id="inputEditTugasScore" class="form-input-text" min="0" max="100" placeholder="0 - 100">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:10px; background:#1e293b; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-size:10px; color:#94a3b8;">PREVIEW NILAI AKHIR:</div>
+                            <div id="previewCalcAvgScore" style="font-size:18px; font-weight:800; color:#60a5fa;">0.0</div>
+                        </div>
+                        <div id="previewCalcPredicateBadge" class="score-cell-pill score-yellow" style="font-size:10px;">Cukup</div>
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top:14px;">
+                        <button id="btnCancelEditScore" class="btn-secondary-action" style="flex:1;" type="button">Batal</button>
+                        <button id="btnSaveEditScore" class="btn-primary-action" style="flex:1.2;" type="button">Simpan Nilai ✅</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL DETAIL JEJAK NILAI & AKTIVITAS SISWA (Habis Ngerjain Apa Saja) ================= -->
+        <div id="modalStudentTranscript" class="modal-backdrop hide" style="z-index: 10004;">
+            <div class="modal-box-center" style="max-width:345px; text-align:left; max-height:88vh; display:flex; flex-direction:column;">
+                <div class="modal-box-header">
+                    <h4 style="font-size:14px;">🔍 Jejak Aktivitas & Rapor Siswa</h4>
+                    <button id="btnCloseTranscriptModal" class="modal-close-x" type="button">&times;</button>
+                </div>
+
+                <div class="scrollable-content" style="flex:1; padding:8px 0; max-height:60vh;" id="transcriptModalBody">
+                    <!-- Rincian aktivitas video & pengerjaan pemahaman siswa dirender dinamis -->
+                </div>
+
+                <div style="margin-top:10px; padding-top:10px; border-top:1px solid #1e293b; display:flex; gap:8px;">
+                    <button id="btnPrintIndividualReport" class="btn-secondary-action" style="flex:1; font-size:11px;" type="button">🖨️ Cetak PDF</button>
+                    <button id="btnDismissTranscriptModal" class="btn-primary-action" style="flex:1; font-size:11px;" type="button">Tutup</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL / ACTION SHEET MENU BAB (•••) ================= -->
+        <div id="modalChapterMenu" class="modal-backdrop hide" style="z-index: 10006;">
+            <div class="modal-box-center" style="max-width:300px; text-align:left; border-radius:14px; padding:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #1e293b;">
+                    <div>
+                        <div style="font-size:12px; font-weight:800; color:#f8fafc;" id="chapterMenuTitle">Opsi Modul Bab</div>
+                        <div style="font-size:10px; color:#94a3b8;" id="chapterMenuSubtitle">Kelola konten modul ini</div>
+                    </div>
+                    <button id="btnCloseChapterMenu" class="modal-close-x" type="button">&times;</button>
+                </div>
+                <div class="chapter-menu-options" style="display:flex; flex-direction:column; gap:6px;">
+                    <button id="btnMenuAddVideo" class="chapter-menu-btn" type="button">
+                        <span style="font-size:14px;">➕</span>
+                        <span>Tambah Video Part Baru</span>
+                    </button>
+                    <button id="btnMenuEditChapter" class="chapter-menu-btn" type="button">
+                        <span style="font-size:14px;">✏️</span>
+                        <span>Edit Judul & Deskripsi Bab</span>
+                    </button>
+                    <button id="btnMenuPlayChapter" class="chapter-menu-btn" type="button">
+                        <span style="font-size:14px;">🎬</span>
+                        <span>Mulai Belajar Bab Ini (Reels)</span>
+                    </button>
+                    <button id="btnMenuDeleteChapter" class="chapter-menu-btn chapter-menu-btn-danger" type="button">
+                        <span style="font-size:14px;">🗑️</span>
+                        <span>Hapus Seluruh Bab Ini</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 13. MODAL TAMBAH KELAS BARU (Sesuai Foto 3) ================= -->
+        <div id="modalAddClass" class="modal-backdrop hide">
+            <div class="modal-box-center">
+                <div class="modal-box-header">
+                    <h4>🏫 Buat Kelas Baru</h4>
+                    <button id="btnCloseModalClass" class="modal-close-x" type="button">&times;</button>
+                </div>
+                <div class="modal-form">
+                    <label class="field-label">Nama Kelas</label>
+                    <input type="text" id="inputClassName" class="form-input-text" placeholder="Contoh: Kelas Advokasi & Kebijakan Publik">
+
+                    <label class="field-label" style="margin-top:10px;">Deskripsi Kelas</label>
+                    <textarea id="inputClassDesc" class="form-input-textarea" rows="2" placeholder="Tujuan dan cakupan pembelajaran kelas..."></textarea>
+
+                    <label class="field-label" style="margin-top:10px;">Kode Kelas (Acak / Kustom)</label>
+                    <div style="display:flex; gap:6px;">
+                        <input type="text" id="inputClassCode" class="form-input-text" placeholder="KLS-2026-X" style="font-weight:700; letter-spacing:1px;">
+                        <button id="btnRandomClassCode" type="button" class="btn-secondary-action" style="padding:6px 10px; font-size:11px;" title="Buat Kode Acak">🎲 Acak</button>
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top:15px;">
+                        <button id="btnBatalClass" class="btn-secondary-action" style="flex:1;">Batal</button>
+                        <button id="btnSimpanClass" class="btn-primary-action" style="flex:1;">Simpan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 14. MODAL SUKSES BUAT KELAS (Foto 3) ================= -->
+        <div id="modalClassCreated" class="modal-backdrop hide">
+            <div class="modal-box-center">
+                <div class="modal-finish-icon">🎉</div>
+                <h3>Selamat, Kelas Sudah Dibuat!</h3>
+                <p id="successClassDesc">Kelas telah siap digunakan untuk pembelajaran.</p>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:14px;">
+                    <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">KODE KELAS:</div>
+                    <div id="successClassCode" style="font-size:18px; font-weight:800; color:#60a5fa; letter-spacing:2px;">KLS-8492</div>
+                </div>
+                <div class="finish-btn-group">
+                    <button id="btnCopyClassCode" class="btn-secondary-action">📋 Salin Kode Kelas</button>
+                    <button id="btnOpenClassDirect" class="btn-primary-action">Lihat Kelas Sekarang ▶</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL KELOLA PENGGUNA (ROLE MANAGEMENT) ================= -->
+        <div id="modalKurikulumUsers" class="modal-backdrop hide" style="z-index: 10008;">
+            <div class="modal-box-center" style="max-width:340px; text-align:left;">
+                <div class="modal-box-header">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:16px;">👥</span>
+                        <h4 style="margin:0; font-size:13px; font-weight:800; color:#f8fafc;">Kelola Pengguna & Peran</h4>
+                    </div>
+                    <button id="btnCloseModalKurikulumUsers" class="modal-close-x" type="button">&times;</button>
+                </div>
+                <div style="font-size:11px; color:#94a3b8; padding:8px 0; border-bottom:1px solid #1e293b;">
+                    Daftar akun terdaftar yang disinkronkan ke Supabase:
+                </div>
+                <div id="kurikulumUsersList" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:10px 0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:8px 10px; border-radius:8px;">
+                        <div>
+                            <div style="font-weight:700; font-size:11px; color:#ffffff;">Hilal Hilmawan</div>
+                            <div style="font-size:9px; color:#94a3b8;">hilal@hhiacademy.id</div>
+                        </div>
+                        <span style="font-size:9px; font-weight:700; background:rgba(37,99,235,0.25); color:#93c5fd; padding:2px 6px; border-radius:4px;">👨‍🎓 Peserta</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:8px 10px; border-radius:8px;">
+                        <div>
+                            <div style="font-weight:700; font-size:11px; color:#ffffff;">Mentor Advokasi HHI</div>
+                            <div style="font-size:9px; color:#94a3b8;">mentor@hhiacademy.id</div>
+                        </div>
+                        <span style="font-size:9px; font-weight:700; background:rgba(16,185,129,0.25); color:#6ee7b7; padding:2px 6px; border-radius:4px;">👨‍🏫 Mentor</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:8px 10px; border-radius:8px;">
+                        <div>
+                            <div style="font-weight:700; font-size:11px; color:#ffffff;">Rian Pratama</div>
+                            <div style="font-size:9px; color:#94a3b8;">rian@hhiacademy.id</div>
+                        </div>
+                        <span style="font-size:9px; font-weight:700; background:rgba(37,99,235,0.25); color:#93c5fd; padding:2px 6px; border-radius:4px;">👨‍🎓 Peserta</span>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button id="btnCloseKurikulumUsersBottom" class="btn-secondary-action" style="flex:1;" type="button">Tutup</button>
+                    <button id="btnTambahUserKurikulum" class="btn-primary-action" style="flex:1;" type="button">+ Tambah Akun</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="kurikulum.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,4750 @@
+// ==========================================================================
+// LOGIKA PORTAL MENTOR HILAL HILMAWAN INSTITUTE
+// Pure Vanilla JavaScript (Tanpa Framework)
+// ==========================================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+    const STORAGE_KEY = "hhi_kurikulum_db_v4";
+    const PEMAHAMAN_KEY = "hhi_pemahaman_db_v2";
+    const VIDEOS_KEY = "hhi_videos_db_v3";
+    const THEME_KEY = "hhi_theme_preference";
+
+    // ================= 1. PENGELOLA TEMA (GELAP / TERANG) =================
+    if (typeof AuthGuard !== "undefined" && typeof AuthGuard.applyTheme === "function") {
+        AuthGuard.applyTheme();
+    }
+
+    // ================= 1.1 FLOATING TOAST NOTIFICATION MENTOR =================
+    let mentorToastTimer = null;
+    window.showMentorToast = function(title, desc, type = "success") {
+        const toast = document.getElementById("mentorToast");
+        const icon = document.getElementById("mentorToastIconCircle");
+        const titleEl = document.getElementById("mentorToastTitle");
+        const descEl = document.getElementById("mentorToastDesc");
+
+        if (!toast) return;
+
+        // Support pemanggilan 2 argumen: showMentorToast("Pesan", "warning")
+        if (arguments.length === 2 && (desc === "success" || desc === "error" || desc === "warning" || desc === "info")) {
+            type = desc;
+            desc = "";
+        } else if (arguments.length === 1) {
+            desc = "";
+            type = "success";
+        }
+
+        if (titleEl) titleEl.textContent = title;
+        if (descEl) {
+            descEl.textContent = desc || "";
+            descEl.style.display = desc ? "block" : "none";
+        }
+
+        if (icon) {
+            if (type === "success") {
+                icon.className = "mentor-toast-icon success";
+                icon.textContent = "✔";
+            } else if (type === "warning") {
+                icon.className = "mentor-toast-icon warning";
+                icon.textContent = "⚠️";
+            } else {
+                icon.className = "mentor-toast-icon error";
+                icon.textContent = "✖";
+            }
+        }
+
+        toast.style.display = "flex";
+        if (typeof gsap !== "undefined") {
+            gsap.fromTo(toast, { opacity: 0, y: 30, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.4)" });
+        }
+
+        if (mentorToastTimer) clearTimeout(mentorToastTimer);
+        mentorToastTimer = setTimeout(() => {
+            hideMentorToast();
+        }, 4000);
+    };
+
+    window.hideMentorToast = function() {
+        const toast = document.getElementById("mentorToast");
+        if (!toast) return;
+        if (typeof gsap !== "undefined") {
+            gsap.to(toast, { opacity: 0, y: 20, duration: 0.2, ease: "power2.in", onComplete: () => { toast.style.display = "none"; } });
+        } else {
+            toast.style.display = "none";
+        }
+    };
+
+    // ================= 1.2 MODAL KONFIRMASI TINDAKAN KUSTOM (ZERO confirm() BROWSER) =================
+    window.confirmMentorAction = function(options) {
+        // options: { title, message, okText, confirmText, cancelText, isDanger, type, icon, onConfirm, onCancel }
+        const modal = document.getElementById("modalMentorConfirmAction");
+        const titleEl = document.getElementById("mentorConfirmTitle");
+        const msgEl = document.getElementById("mentorConfirmMessage");
+        const btnOk = document.getElementById("btnMentorConfirmOk");
+        const btnCancel = document.getElementById("btnMentorConfirmCancel");
+        const iconCircle = document.getElementById("mentorConfirmIconCircle");
+
+        if (!modal) {
+            if (typeof options.onConfirm === "function") options.onConfirm();
+            return;
+        }
+
+        const isDangerMode = options.type === "danger" || options.isDanger !== false;
+        const okLabel = options.okText || options.confirmText || "Ya, Lanjutkan";
+
+        if (titleEl) titleEl.textContent = options.title || "Konfirmasi Tindakan";
+        if (msgEl) msgEl.textContent = options.message || "Apakah Anda yakin ingin melanjutkan tindakan ini?";
+        if (btnOk) {
+            btnOk.textContent = okLabel;
+            btnOk.style.background = isDangerMode ? "#ef4444" : "var(--primary)";
+        }
+        if (btnCancel) btnCancel.textContent = options.cancelText || "Batal";
+        if (iconCircle) {
+            iconCircle.textContent = options.icon || (isDangerMode ? "⚠️" : "ℹ️");
+            iconCircle.style.background = isDangerMode ? "rgba(239,68,68,0.1)" : "rgba(37,99,235,0.1)";
+            iconCircle.style.color = isDangerMode ? "#ef4444" : "#2563eb";
+        }
+
+        const cleanup = () => {
+            modal.style.display = "none";
+            btnOk.onclick = null;
+            btnCancel.onclick = null;
+        };
+
+        btnOk.onclick = () => {
+            cleanup();
+            if (typeof options.onConfirm === "function") options.onConfirm();
+        };
+
+        btnCancel.onclick = () => {
+            cleanup();
+            if (typeof options.onCancel === "function") options.onCancel();
+        };
+
+        modal.style.display = "flex";
+    };
+
+    // ================= 1.3 SINKRONISASI IDENTITAS MENTOR DINAMIS =================
+    let currentMentor = {
+        name: "Ir. H. Badra",
+        username: "mentor",
+        role: "Mentor",
+        email: "mentor@hilal.institute",
+        avatar: "../logo_hilal_yellow.png"
+    };
+
+    function syncCurrentMentorProfile() {
+        let mentorUser = null;
+        if (typeof AuthGuard !== "undefined" && typeof AuthGuard.getCurrentUser === "function") {
+            mentorUser = AuthGuard.getCurrentUser();
+        }
+
+        if (mentorUser) {
+            currentMentor = {
+                name: mentorUser.nama || mentorUser.namaLengkap || mentorUser.name || "Ir. H. Badra",
+                username: mentorUser.username || "mentor",
+                role: mentorUser.role || "Mentor",
+                email: mentorUser.email || "mentor@hilal.institute",
+                avatar: mentorUser.avatar || "../logo_hilal_yellow.png"
+            };
+        }
+
+        const nameEl = document.getElementById("profMentorName");
+        const emailEl = document.getElementById("profMentorEmail");
+        if (nameEl) nameEl.textContent = currentMentor.name;
+        if (emailEl) emailEl.textContent = currentMentor.email;
+
+        return currentMentor.name;
+    }
+
+    // ================= 1.4 MODAL TAMBAH / UBAH BAB SILABUS =================
+    let currentEditingBabIdx = null;
+    window.openModalMentorCrudBab = function(idx = null) {
+        if (!selectedClass) {
+            showMentorToast("Peringatan", "Pilih kelas bimbingan terlebih dahulu.", "warning");
+            return;
+        }
+        const modal = document.getElementById("modalMentorCrudBab");
+        const titleEl = document.getElementById("mentorCrudBabModalTitle");
+        const inputTitle = document.getElementById("inputMentorBabTitle");
+        const inputIdx = document.getElementById("inputMentorBabIdx");
+        if (!modal) return;
+
+        currentEditingBabIdx = idx;
+        if (idx !== null && selectedClass.chapters && selectedClass.chapters[idx]) {
+            if (titleEl) titleEl.textContent = "Ubah Judul Bab Silabus";
+            if (inputTitle) inputTitle.value = selectedClass.chapters[idx].title;
+            if (inputIdx) inputIdx.value = idx;
+        } else {
+            if (titleEl) titleEl.textContent = "Tambah Bab Silabus Baru";
+            if (inputTitle) inputTitle.value = "";
+            if (inputIdx) inputIdx.value = "";
+        }
+
+        modal.style.display = "flex";
+        setTimeout(() => { if (inputTitle) inputTitle.focus(); }, 100);
+    };
+
+    window.closeModalMentorCrudBab = function() {
+        const modal = document.getElementById("modalMentorCrudBab");
+        if (modal) modal.style.display = "none";
+        currentEditingBabIdx = null;
+    };
+
+    window.submitMentorCrudBab = function() {
+        if (!selectedClass) return;
+        const inputTitle = document.getElementById("inputMentorBabTitle");
+        const title = (inputTitle?.value || "").trim();
+        if (!title) {
+            showMentorToast("Validasi Formulir", "Judul bab silabus wajib diisi!", "warning");
+            return;
+        }
+
+        const db = getKurikulumData();
+        const cls = (db.classes || []).find(c => c.id === selectedClass.id);
+        if (!cls) return;
+        if (!cls.chapters) cls.chapters = [];
+
+        if (currentEditingBabIdx !== null && cls.chapters[currentEditingBabIdx]) {
+            cls.chapters[currentEditingBabIdx].title = title;
+            saveKurikulumData(db);
+            selectedClass = cls;
+            renderChaptersListWithLocks(cls);
+            closeModalMentorCrudBab();
+            showMentorToast("Bab Diperbarui!", `Judul bab berhasil diperbarui menjadi "${title}".`, "success");
+        } else {
+            const newBab = {
+                id: "bab_" + Date.now(),
+                title: title,
+                parts: [
+                    { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengantar Materi", duration: "1:00", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+                    { id: "p_" + (Date.now() + 1), type: "checkpoint", title: "Checkpoint Pemahaman Kasus", duration: "0:45", linkedQuizId: "pm_1", linkedQuizTitle: "Checkpoint Evaluasi Bab 1: Logika Advokasi" }
+                ]
+            };
+            cls.chapters.push(newBab);
+            saveKurikulumData(db);
+            selectedClass = cls;
+            renderChaptersListWithLocks(cls);
+            closeModalMentorCrudBab();
+            showMentorToast("Bab Ditambahkan!", `Bab baru "${title}" berhasil dibuat.`, "success");
+        }
+    };
+
+    // ================= 2. STATE & DATA INITIALIZATION =================
+    const defaultSeedClasses = [
+        {
+            id: "cls_tatakelola_00",
+            name: "Tata Kelola Negara",
+            desc: "Ya biar tau aja negara lagi apa",
+            mentor: "Ir. H. Badra",
+            mentorHandle: "@badra.dev",
+            mentorAvatar: "../logo_hilal_yellow.png",
+            code: "KLS-9495",
+            icon: "🏛️",
+            chaptersCount: 2,
+            materialsCount: 2,
+            studentsCount: 3,
+            status: "Published",
+            rating: "5.0",
+            announcement: "Pengenalan sistem pemerintahan dan tata kelola bernegara.",
+            chapters: [
+                {
+                    id: "bab_tk_1",
+                    title: "BAB 1: Konstitusi & Lembaga Tinggi Negara",
+                    desc: "Memahami peran legislatif, eksekutif, dan yudikatif.",
+                    parts: [
+                        { id: "p_tk1", title: "01 Pengantar Konstitusi Dasar", type: "video", duration: "1:20", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+                        { id: "p_tk2", title: "Evaluasi: Checkpoint Tata Negara", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
+                    ]
+                }
+            ]
+        },
+        {
+            id: "cls_adv_01",
+            name: "Kelas Advokasi & Kebijakan Publik",
+            desc: "Mempelajari strategi penyusunan aspirasi dan pemahaman undang-undang.",
+            mentor: "Ir. H. Badra",
+            mentorHandle: "@badra.dev",
+            mentorAvatar: "../logo_hilal_yellow.png",
+            code: "KLS-ADV-01",
+            icon: "🏛️",
+            chaptersCount: 2,
+            materialsCount: 2,
+            studentsCount: 5,
+            status: "Published",
+            rating: "4.9",
+            announcement: "Selamat datang peserta kelas Advokasi & Kebijakan Publik! Harap selesaikan materi bab 1.",
+            chapters: [
+                {
+                    id: "bab_1",
+                    title: "BAB 1: Logika Demonstrasi & Partisipasi Sipil",
+                    desc: "Pengantar kerangka strategis advokasi dan tata kelola kebijakan publik.",
+                    parts: [
+                        { id: "p1", title: "01 Video Perdana Cloudinary", type: "video", duration: "1:17", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+                        { id: "p2", title: "Evaluasi: Kuis Logika Demonstrasi & DPR", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
+                    ]
+                },
+                {
+                    id: "bab_2",
+                    title: "BAB 2: Desain Komunikasi Aspirasi",
+                    desc: "Tata cara menyusun draft rekomendasi kebijakan pemerintah.",
+                    parts: [
+                        { id: "p3", title: "01 Desain UI Mobile Reels", type: "video", duration: "1:17", locked: true, videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" },
+                        { id: "p4", title: "Evaluasi: Checkpoint Bab 1: Tata Kelola Negara", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
+                    ]
+                }
+            ]
+        },
+        {
+            id: "cls_pol_02",
+            name: "Kelas Komunikasi Politik & Media",
+            desc: "Teknik kampanye digital dan pembuatan konten edukasi masyarakat.",
+            mentor: "Ir. H. Badra",
+            mentorHandle: "@badra.dev",
+            mentorAvatar: "../logo_hilal_yellow.png",
+            code: "KLS-POL-02",
+            icon: "📢",
+            chaptersCount: 1,
+            materialsCount: 1,
+            studentsCount: 3,
+            status: "Draft",
+            rating: "4.8",
+            announcement: "Workshop komunikasi publik akan dilaksanakan akhir pekan ini.",
+            chapters: [
+                {
+                    id: "bab_pol_1",
+                    title: "BAB 1: Narasi & Framing Publik",
+                    desc: "Membangun pesan yang efektif bagi pemilih dan publik.",
+                    parts: [
+                        { id: "p_pol1", title: "Strategi Komunikasi Digital", type: "video", duration: "06:30", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" }
+                    ]
+                }
+            ]
+        },
+        {
+            id: "cls_kep_03",
+            name: "Kepemimpinan Politik",
+            desc: "Membangun kepemimpinan yang efektif.",
+            mentor: "Dr. Siti Aminah",
+            mentorHandle: "@sitiaminah",
+            mentorAvatar: "../logo_hilal_yellow.png",
+            code: "KLS-KEP-03",
+            icon: "👥",
+            chaptersCount: 4,
+            materialsCount: 14,
+            studentsCount: 28,
+            status: "Published",
+            rating: "4.9",
+            announcement: "Materi kepemimpinan bab 2 telah diunggah.",
+            chapters: [
+                {
+                    id: "bab_kep_1",
+                    title: "Materi 1 : Etika & Karakter Pemimpin",
+                    desc: "Fondasi integritas dan pengambilan keputusan berbobot.",
+                    parts: [
+                        { id: "p_kep1", title: "Integritas dalam Kepemimpinan", type: "video", duration: "07:15", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyBlazes.mp4" }
+                    ]
+                }
+            ]
+        },
+        {
+            id: "cls_dmk_04",
+            name: "Demokrasi dan Partisipasi Publik",
+            desc: "Partisipasi aktif untuk demokrasi yang sehat.",
+            mentor: "Dr. Budi Santoso",
+            mentorHandle: "@budisantoso",
+            mentorAvatar: "../logo_hilal_yellow.png",
+            code: "KLS-DMK-04",
+            icon: "⚖️",
+            chaptersCount: 4,
+            materialsCount: 10,
+            studentsCount: 20,
+            status: "Arsip",
+            rating: "4.7",
+            announcement: "Kelas ini telah diarsipkan untuk kurikulum semester lalu.",
+            chapters: [
+                {
+                    id: "bab_dmk_1",
+                    title: "Materi 1 : Sejarah Demokrasi & Partisipasi",
+                    desc: "Menelusuri sejarah kebebasan berpendapat dan pemilu berkala.",
+                    parts: [
+                        { id: "p_dmk1", title: "Materi Ringkasan Demokrasi", type: "video", duration: "05:50", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" }
+                    ]
+                }
+            ]
+        }
+    ];
+
+    function getKurikulumData() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.classes) && parsed.classes.length > 0) {
+                    // Smart merge: Pastikan 5 dummy classes resmi dari Admin selalu tersedia
+                    let changed = false;
+                    defaultSeedClasses.forEach(sc => {
+                        const existing = parsed.classes.find(c => c.id === sc.id);
+                        if (!existing) {
+                            parsed.classes.push(sc);
+                            changed = true;
+                        } else {
+                            // Ensure mentor field exists
+                            if (!existing.mentor && sc.mentor) {
+                                existing.mentor = sc.mentor;
+                                changed = true;
+                            }
+                            if (!existing.status && sc.status) {
+                                existing.status = sc.status;
+                                changed = true;
+                            }
+                        }
+                    });
+                    if (changed) {
+                        saveKurikulumData(parsed);
+                    }
+                    return parsed;
+                }
+            }
+        } catch (e) {
+            console.warn("Gagal parse kurikulum storage:", e);
+        }
+
+        const initial = { classes: defaultSeedClasses };
+        saveKurikulumData(initial);
+        return initial;
+    }
+    function saveKurikulumData(data) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+            console.error("Gagal simpan kurikulum DB:", e);
+        }
+    }
+
+    // ================= DATA BANK SOAL & PEMAHAMAN (SINKRON DENGAN ADMIN) =================
+    const defaultSeedPemahaman = [
+        {
+            id: "pm_1",
+            type: "Checkpoint",
+            title: "Checkpoint Evaluasi Bab 1: Logika Advokasi",
+            desc: "Pengujian checkpoint 3 pertanyaan kunci di akhir modul video reels bab 1 sebelum membuka video bab 2.",
+            linkedClassId: "cls_adv_01",
+            linkedClassName: "Kelas Advokasi & Kebijakan Publik",
+            linkedBab: "Bab 1",
+            date: "15 Okt 2026"
+        },
+        {
+            id: "pm_2",
+            type: "Pilihan Ganda",
+            title: "Kuis PG: Konsep Dasar Kebijakan Publik",
+            desc: "Soal interaktif multi-opsi dengan pembahasan instan mengenai siklus penetapan kebijakan publik daerah.",
+            linkedClassId: "cls_adv_01",
+            linkedClassName: "Kelas Advokasi & Kebijakan Publik",
+            linkedBab: "Bab 2",
+            options: [
+                "Identifikasi Masalah & Agenda Setting",
+                "Pembagian Anggaran Proyek",
+                "Kampanye Politik Musiman",
+                "Birokrasi Tertutup"
+            ],
+            correctIndex: 0,
+            date: "12 Okt 2026"
+        },
+        {
+            id: "pm_3",
+            type: "Flash Card",
+            title: "Flash Card 3D: Istilah Konstitusi & Tata Negara",
+            desc: "Kartu interaktif 3D bolak-balik melatih daya ingat definisi Trias Politika dan hierarki peraturan perundangan.",
+            linkedClassId: "cls_tatakelola_00",
+            linkedClassName: "Tata Kelola Negara",
+            linkedBab: "Bab 1",
+            flashcardBack: "Trias Politika membagi kekuasaan menjadi Legislatif (pembuat UU), Eksekutif (pelaksana UU), dan Yudikatif (pengawas/kehakiman).",
+            date: "10 Okt 2026"
+        },
+        {
+            id: "pm_4",
+            type: "Tugas",
+            title: "Tugas Studi Kasus: Perancangan Draft Aspirasi Publik",
+            desc: "Proyek mandiri menyusun naskah advokasi publik untuk isu lingkungan hidup dan transparansi anggaran daerah.",
+            linkedClassId: "cls_pol_02",
+            linkedClassName: "Kelas Komunikasi Politik & Media",
+            linkedBab: "Bab 1",
+            date: "08 Okt 2026"
+        },
+        {
+            id: "pm_5",
+            type: "Pilihan Ganda",
+            title: "Kuis PG: Logika Demonstrasi & Partisipasi Sipil",
+            desc: "Bank kuis interaktif siap dikaitkan ke modul video reels mana saja untuk menguji pemahaman aksi demonstrasi damai.",
+            linkedClassId: "",
+            linkedClassName: "",
+            linkedBab: "",
+            options: [
+                "Menyampaikan aspirasi rakyat secara konstitusional",
+                "Mengganggu stabilitas ekonomi",
+                "Menciptakan kekacauan hukum",
+                "Kepentingan kelompok tertentu"
+            ],
+            correctIndex: 0,
+            date: "05 Okt 2026"
+        },
+        {
+            id: "pm_6",
+            type: "Pilihan Ganda",
+            title: "Kuis PG: Etika Komunikasi dalam Kampanye Digital",
+            desc: "Uji pemahaman tentang batasan kampanye di media sosial, pencegahan disinformasi, dan verifikasi fakta.",
+            linkedClassId: "cls_pol_02",
+            linkedClassName: "Kelas Komunikasi Politik & Media",
+            linkedBab: "Bab 2",
+            options: [
+                "Transparansi data dan verifikasi fakta",
+                "Penyebaran framing emosional tanpa bukti",
+                "Penggunaan bot anonim",
+                "Serangan personal lawan politik"
+            ],
+            correctIndex: 0,
+            date: "04 Okt 2026"
+        },
+        {
+            id: "pm_7",
+            type: "Checkpoint",
+            title: "Checkpoint Evaluasi Bab 2: Komunikasi Publik & Media",
+            desc: "Pengujian checkpoint pemahaman narasi advokasi sebelum menyelesaikan modul komunikasi digital.",
+            linkedClassId: "cls_pol_02",
+            linkedClassName: "Kelas Komunikasi Politik & Media",
+            linkedBab: "Bab 2",
+            date: "03 Okt 2026"
+        },
+        {
+            id: "pm_8",
+            type: "Flash Card",
+            title: "Flash Card 3D: Hierarki Peraturan Perundang-undangan",
+            desc: "Kartu hafalan urutan perundangan di Indonesia menurut UU No. 12 Tahun 2011.",
+            linkedClassId: "cls_tatakelola_00",
+            linkedClassName: "Tata Kelola Negara",
+            linkedBab: "Bab 1",
+            flashcardBack: "1. UUD 1945\n2. Ketetapan MPR\n3. UU / Perppu\n4. PP\n5. Perpres\n6. Perda Provinsi\n7. Perda Kab/Kota",
+            date: "01 Okt 2026"
+        }
+    ];
+
+    function getPemahamanDB() {
+        try {
+            const raw = localStorage.getItem(PEMAHAMAN_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            }
+        } catch (e) {}
+        savePemahamanDB(defaultSeedPemahaman);
+        return defaultSeedPemahaman;
+    }
+
+    function savePemahamanDB(list) {
+        try {
+            localStorage.setItem(PEMAHAMAN_KEY, JSON.stringify(list));
+        } catch (e) {
+            console.error("Gagal simpan pemahaman DB:", e);
+        }
+    }
+
+    function getMentorVideosDB() {
+        const defaultSeedReels = [
+            {
+                id: "vid_reels_1",
+                title: "Tips Animasi Like & Komentar",
+                description: "Eksplorasi ikon SVG modern, bottom sheet komentar, dan integrasi autoplay video di HTML.",
+                mentor: "Hilal Institute",
+                mentorName: "Hilal Institute",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                likes: 856,
+                category: "Animasi & Interaktivitas",
+                status: "approved"
+            },
+            {
+                id: "vid_reels_2",
+                title: "Video Perdana Cloudinary",
+                description: "Microlearning vertikal format 9:16 pertama diunggah ke Cloudinary CDN.",
+                mentor: "Hilal Institute",
+                mentorName: "Hilal Institute",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                likes: 1240,
+                category: "Pemrograman Web",
+                status: "approved"
+            },
+            {
+                id: "vid_reels_3",
+                title: "Desain UI Mobile Reels",
+                description: "Prinsip layout microlearning vertikal responsif pada perangkat smartphone.",
+                mentor: "Ir. H. Badra",
+                mentorName: "Ir. H. Badra",
+                videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+                likes: 420,
+                category: "UI/UX Design",
+                status: "pending"
+            },
+            {
+                id: "vid_reels_4",
+                title: "Teknik Retorika & Debat Advokasi",
+                description: "Strategi public speaking dan penyampaian argumen rasional di hadapan audiens publik.",
+                mentor: "Ahmad Subari",
+                mentorName: "Ahmad Subari",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+                likes: 180,
+                category: "Advokasi & Kebijakan",
+                status: "pending"
+            },
+            {
+                id: "vid_reels_5",
+                title: "Kritik Kebijakan Moneter Kontroversial",
+                description: "Ulasan kritis terhadap kebijakan fiskal dan suku bunga pinjaman daerah.",
+                mentor: "Ir. H. Badra",
+                mentorName: "Ir. H. Badra",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+                likes: 45,
+                category: "Microlearning",
+                status: "rejected",
+                rejectReason: "Materi memerlukan revisi sitasi data rujukan dan kaidah etika penyiaran."
+            }
+        ];
+
+        try {
+            const raw = localStorage.getItem(VIDEOS_KEY) || localStorage.getItem("HHI_SHARED_VIDEOS");
+            if (!raw) {
+                localStorage.setItem(VIDEOS_KEY, JSON.stringify(defaultSeedReels));
+                return defaultSeedReels;
+            }
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed) || parsed.length === 0) {
+                localStorage.setItem(VIDEOS_KEY, JSON.stringify(defaultSeedReels));
+                return defaultSeedReels;
+            }
+            return parsed;
+        } catch (e) {
+            return defaultSeedReels;
+        }
+    }
+
+    let db = getKurikulumData();
+    let selectedClass = db.classes[0] || null;
+
+    // ================= 3.0 RESPONSIVE BURGER & DRAWER NAVIGATION =================
+    window.toggleMentorMobileSidebar = function() {
+        const sidebar = document.getElementById("mentorSidebar");
+        const backdrop = document.getElementById("mentorSidebarBackdrop");
+        if (!sidebar) return;
+        const isOpen = sidebar.classList.toggle("mobile-open");
+        if (backdrop) {
+            backdrop.classList.toggle("active", isOpen);
+        }
+        document.body.style.overflow = isOpen ? "hidden" : "";
+    };
+
+    window.closeMentorMobileSidebar = function() {
+        const sidebar = document.getElementById("mentorSidebar");
+        const backdrop = document.getElementById("mentorSidebarBackdrop");
+        if (sidebar) sidebar.classList.remove("mobile-open");
+        if (backdrop) backdrop.classList.remove("active");
+        document.body.style.overflow = "";
+    };
+
+    window.toggleMentorSidebarCollapse = function() {
+        const sidebar = document.getElementById("mentorSidebar");
+        if (!sidebar) return;
+        sidebar.classList.toggle("collapsed");
+    };
+
+    const backdropEl = document.getElementById("mentorSidebarBackdrop");
+    if (backdropEl) backdropEl.addEventListener("click", window.closeMentorMobileSidebar);
+    const btnCloseMobile = document.getElementById("btnCloseMentorMobileSidebar");
+    if (btnCloseMobile) btnCloseMobile.addEventListener("click", window.closeMentorMobileSidebar);
+
+    // ================= 3. NAVIGASI TABS =================
+    const navButtons = [
+        { btn: document.getElementById("navMentorKelas"), view: document.getElementById("viewKelas") },
+        { btn: document.getElementById("navMentorBankSoal"), view: document.getElementById("viewBankSoal") },
+        { btn: document.getElementById("navMentorExplore"), view: document.getElementById("viewExplore") },
+        { btn: document.getElementById("navMentorTambah"), view: document.getElementById("viewTambah") },
+        { btn: document.getElementById("navMentorSearch"), view: document.getElementById("viewSearch") },
+        { btn: document.getElementById("navMentorProfil"), view: document.getElementById("viewProfil") }
+    ];
+
+    const viewDetailKelasSilabus = document.getElementById("viewDetailKelasSilabus");
+
+    function switchMentorView(viewId) {
+        if (window.innerWidth <= 1024 && typeof closeMentorMobileSidebar === "function") {
+            closeMentorMobileSidebar();
+        }
+        const builderView = document.getElementById("viewDedicatedMentorBuilderSoal");
+        if (builderView) builderView.style.display = "none";
+
+        navButtons.forEach(item => {
+            if (item.btn && item.view) {
+                if (item.view.id === viewId) {
+                    item.btn.classList.add("active");
+                    item.view.style.display = "block";
+                } else {
+                    item.btn.classList.remove("active");
+                    item.view.style.display = "none";
+                }
+            }
+        });
+
+        if (viewDetailKelasSilabus) {
+            viewDetailKelasSilabus.style.display = (viewId === "viewDetailKelasSilabus") ? "block" : "none";
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (viewId === "viewKelas") renderMentorClasses();
+        if (viewId === "viewBankSoal") renderMentorPemahamanCards();
+        if (viewId === "viewExplore") renderMentorExplore();
+        if (viewId === "viewTambah") populateClassSelectDropdown();
+    };
+
+    window.switchMentorView = switchMentorView;
+
+    navButtons.forEach(item => {
+        if (item.btn && item.view) {
+            item.btn.addEventListener("click", () => switchMentorView(item.view.id));
+        }
+    });
+
+    // ================= 4. RENDER DAFTAR KELAS & RBAC (BIKIN MATERI) =================
+    const mentorClassGridContainer = document.getElementById("mentorClassGridContainer");
+    const statMentorKelasCount = document.getElementById("statMentorKelasCount");
+    const statMentorSiswaCount = document.getElementById("statMentorSiswaCount");
+    const inputSearchMentorKelas = document.getElementById("inputSearchMentorKelas");
+    const filterMentorKelasScope = document.getElementById("filterMentorKelasScope");
+    const filterMentorKelasStatus = document.getElementById("filterMentorKelasStatus");
+    const sortMentorKelas = document.getElementById("sortMentorKelas");
+    const badgeMentorKelasFilteredCount = document.getElementById("badgeMentorKelasFilteredCount");
+
+    if (inputSearchMentorKelas) {
+        inputSearchMentorKelas.addEventListener("input", () => renderMentorClasses());
+    }
+    if (filterMentorKelasScope) {
+        filterMentorKelasScope.addEventListener("change", () => renderMentorClasses());
+    }
+    if (filterMentorKelasStatus) {
+        filterMentorKelasStatus.addEventListener("change", () => renderMentorClasses());
+    }
+    if (sortMentorKelas) {
+        sortMentorKelas.addEventListener("change", () => renderMentorClasses());
+    }
+
+    function renderMentorClasses() {
+        syncCurrentMentorProfile();
+        db = getKurikulumData();
+        const allClasses = db.classes || [];
+
+        const currentMentorName = (currentMentor.name || "Ir. H. Badra").toLowerCase().replace(/\./g, "").trim();
+        const scope = filterMentorKelasScope ? filterMentorKelasScope.value : "my";
+
+        // Filter Kepemilikan (RBAC): Bimbingan Saya vs Semua Katalog
+        let classesToRender = allClasses;
+        if (scope === "my") {
+            classesToRender = allClasses.filter(c => {
+                if (!c.mentor) return true; // Default fallback
+                const mName = c.mentor.toLowerCase().replace(/\./g, "").trim();
+                return mName.includes(currentMentorName) || currentMentorName.includes(mName);
+            });
+            // Fallback jika belum ada kelas yang cocok
+            if (classesToRender.length === 0) {
+                classesToRender = allClasses;
+            }
+        }
+
+        if (statMentorKelasCount) statMentorKelasCount.textContent = classesToRender.length;
+        if (statMentorSiswaCount) {
+            const total = classesToRender.reduce((acc, c) => acc + (c.studentsCount || 0), 0);
+            statMentorSiswaCount.textContent = total;
+        }
+
+        // Filter Pencarian
+        const query = (inputSearchMentorKelas?.value || "").toLowerCase().trim();
+        if (query) {
+            classesToRender = classesToRender.filter(c =>
+                (c.name || "").toLowerCase().includes(query) ||
+                (c.code || "").toLowerCase().includes(query) ||
+                (c.desc || "").toLowerCase().includes(query) ||
+                (c.mentor || "").toLowerCase().includes(query)
+            );
+        }
+
+        // Filter Status
+        const statusFilter = filterMentorKelasStatus?.value || "all";
+        if (statusFilter !== "all") {
+            classesToRender = classesToRender.filter(c => (c.status || "Published").toLowerCase() === statusFilter.toLowerCase());
+        }
+
+        // Sortir Kelas
+        const sortBy = sortMentorKelas?.value || "students";
+        if (sortBy === "students") {
+            classesToRender.sort((a, b) => (b.studentsCount || 0) - (a.studentsCount || 0));
+        } else if (sortBy === "rating") {
+            classesToRender.sort((a, b) => parseFloat(b.rating || 0) - parseFloat(a.rating || 0));
+        } else if (sortBy === "name") {
+            classesToRender.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        }
+
+        if (badgeMentorKelasFilteredCount) {
+            badgeMentorKelasFilteredCount.textContent = classesToRender.length;
+        }
+
+        if (!mentorClassGridContainer) return;
+        mentorClassGridContainer.innerHTML = "";
+
+        if (classesToRender.length === 0) {
+            mentorClassGridContainer.innerHTML = `
+                <div style="grid-column: 1 / -1; background:var(--bg-card); border-radius:18px; border:1px solid var(--border-color); padding:40px; text-align:center;">
+                    <div style="font-size:36px; margin-bottom:10px;">📚</div>
+                    <h3 style="font-size:16px; font-weight:800; color:var(--text-main);">Tidak Ada Kelas yang Cocok</h3>
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Coba ubah filter status, cakupan bimbingan, atau kata kunci pencarian.</p>
+                </div>
+            `;
+            return;
+        }
+
+        classesToRender.forEach((cls) => {
+            const card = document.createElement("div");
+            card.className = "mentor-course-card";
+            const babCount = cls.chapters ? cls.chapters.length : 0;
+            const isDraft = cls.status === "Draft";
+            const isArsip = cls.status === "Arsip";
+            let statusClass = "published";
+            if (isDraft) statusClass = "draft";
+            if (isArsip) statusClass = "status-pill";
+
+            // Validasi kepemilikan mentor (RBAC)
+            const clsMentor = (cls.mentor || "").toLowerCase().replace(/\./g, "").trim();
+            const isMyClass = !cls.mentor || clsMentor.includes(currentMentorName) || currentMentorName.includes(clsMentor);
+
+            card.innerHTML = `
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                        <span class="mentor-course-badge" style="display:inline-flex; align-items:center; gap:6px;">
+                            <span>KODE: ${escapeHtml(cls.code || "KLS")}</span>
+                            <button type="button" class="btn-copy-card-code" title="Salin Kode Kelas" data-code="${cls.code || 'KLS'}"
+                                style="background:none; border:none; color:inherit; cursor:pointer; font-size:11px; padding:0;">
+                                📋
+                            </button>
+                        </span>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            ${!isMyClass ? `<span style="background:rgba(100,116,139,0.12); color:var(--text-muted); padding:3px 8px; border-radius:6px; font-size:10.5px; font-weight:800;">👤 ${escapeHtml(cls.mentor || 'Mentor Lain')}</span>` : ''}
+                            <span class="status-pill ${statusClass}">● ${escapeHtml(cls.status || "Published")}</span>
+                        </div>
+                    </div>
+                    <h3 class="mentor-course-name">${escapeHtml(cls.name)}</h3>
+                    <p class="mentor-course-desc">${escapeHtml(cls.desc || "Materi kurikulum pembelajaran komprehensif.")}</p>
+                    <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        ${cls.angkatan ? `<span style="background:var(--primary-soft); color:var(--primary); padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800;">🎓 ${escapeHtml(cls.angkatan)}</span>` : ''}
+                        <span>📖 ${babCount} Bab Silabus</span>
+                        <span>•</span>
+                        <span>⭐ ${cls.rating || '5.0'}</span>
+                        <span>•</span>
+                        <span>👥 ${cls.studentsCount || 0} Mahasiswa</span>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-color); gap:8px; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        ${isMyClass ? `
+                            <button type="button" class="btn-edit-course" data-id="${cls.id}"
+                                style="padding:6px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:11.5px; font-weight:800; cursor:pointer;"
+                                title="Edit Info Kelas Bimbingan">
+                                ✏️ Edit
+                            </button>
+                            <button type="button" class="btn-delete-course" data-id="${cls.id}"
+                                style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-page); color:#ef4444; font-size:11.5px; font-weight:800; cursor:pointer;"
+                                title="Hapus Kelas Bimbingan">
+                                🗑️
+                            </button>
+                        ` : `
+                            <span style="font-size:11px; font-weight:700; color:var(--text-muted); padding:4px 8px; background:var(--bg-page); border-radius:6px; border:1px solid var(--border-color);">
+                                🔒 Terkunci Pengampu
+                            </span>
+                        `}
+                    </div>
+                    <button type="button" class="mentor-btn-masuk btn-open-class" style="width:auto; padding:8px 16px; font-size:12px;" data-id="${cls.id}">
+                        ${isMyClass ? 'Buka Silabus Bab ›' : 'Lihat Silabus (Read-Only) ›'}
+                    </button>
+                </div>
+            `;
+
+            // Copy button on card
+            card.querySelector(".btn-copy-card-code")?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const code = cls.code || "KLS";
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).then(() => {
+                        showMentorToast("Kode Berhasil Disalin", `Kode kelas "${code}" berhasil disalin ke clipboard!`, "success");
+                    });
+                } else {
+                    showMentorToast("Kode Kelas", code, "info");
+                }
+            });
+
+            // Edit button (Hanya jika kelas miliknya)
+            if (isMyClass) {
+                card.querySelector(".btn-edit-course")?.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openModalMentorEditKelas(cls);
+                });
+
+                card.querySelector(".btn-delete-course")?.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    confirmMentorAction({
+                        title: "Hapus Kelas Bimbingan?",
+                        message: `Apakah Anda yakin ingin menghapus kelas "${cls.name}"? Seluruh data silabus di dalamnya akan dihapus permanen.`,
+                        confirmText: "Ya, Hapus Kelas",
+                        type: "danger",
+                        onConfirm: () => {
+                            deleteMentorClass(cls.id);
+                        }
+                    });
+                });
+            }
+
+            // Open class detail
+            card.querySelector(".btn-open-class").addEventListener("click", () => {
+                selectedClass = cls;
+                openClassDetailSyllabus(cls);
+            });
+
+            mentorClassGridContainer.appendChild(card);
+        });
+    }
+
+    // Hapus Kelas Bimbingan
+    function deleteMentorClass(classId) {
+        db = getKurikulumData();
+        if (!db.classes) return;
+        const targetCls = db.classes.find(c => c.id === classId);
+        db.classes = db.classes.filter(c => c.id !== classId);
+        saveKurikulumData(db);
+
+        if (typeof CloudService !== "undefined" && typeof CloudService.isSupabaseReady === "function" && CloudService.isSupabaseReady()) {
+            CloudService.deleteClassFromSupabase(classId).catch(err => {
+                console.warn("Sync cloud delete class gagal:", err);
+            });
+        }
+
+        renderMentorClasses();
+        showMentorToast("Kelas Dihapus", `Kelas "${targetCls ? targetCls.name : ''}" berhasil dihapus dari kurikulum!`, "warning");
+    }
+
+    // ================= 5. DETAIL KELAS, AKTIVITAS & BAB BERGEMBOK (🔒 - BIKIN MATERI) =================
+    const detailClassTitle = document.getElementById("detailClassTitle");
+    const detailClassDesc = document.getElementById("detailClassDesc");
+    const detailBreadcrumbCode = document.getElementById("detailBreadcrumbCode");
+    const detailClassMetaBadges = document.getElementById("detailClassMetaBadges");
+    const detailClassProgressText = document.getElementById("detailClassProgressText");
+    const detailClassProgressBar = document.getElementById("detailClassProgressBar");
+    const detailMentorClassSilabusMeta = document.getElementById("detailMentorClassSilabusMeta");
+    const containerListBabBergembok = document.getElementById("containerListBabBergembok");
+    const tabMentorSilabusBab = document.getElementById("tabMentorSilabusBab");
+    const tabMentorAktivitasSiswa = document.getElementById("tabMentorAktivitasSiswa");
+    const tabMentorRaporOBE = document.getElementById("tabMentorRaporOBE");
+    const paneSilabusBabContainer = document.getElementById("paneSilabusBabContainer");
+    const paneAktivitasMentorContainer = document.getElementById("paneAktivitasMentorContainer");
+    const paneRaporOBEContainer = document.getElementById("paneRaporOBEContainer");
+    const btnTambahBabBaruSilabus = document.getElementById("btnTambahBabBaruSilabus");
+    const btnMentorCopyClassCode = document.getElementById("btnMentorCopyClassCode");
+    const btnMentorEditKelasDetail = document.getElementById("btnMentorEditKelasDetail");
+    const btnMentorDeleteKelasDetail = document.getElementById("btnMentorDeleteKelasDetail");
+
+    if (btnMentorCopyClassCode) {
+        btnMentorCopyClassCode.addEventListener("click", window.copyMentorClassCode);
+    }
+    if (btnMentorEditKelasDetail) {
+        btnMentorEditKelasDetail.addEventListener("click", window.openModalMentorEditKelasCurrent);
+    }
+    if (btnTambahBabBaruSilabus) {
+        btnTambahBabBaruSilabus.addEventListener("click", () => openModalMentorCrudBab(null));
+    }
+    if (btnMentorDeleteKelasDetail) {
+        btnMentorDeleteKelasDetail.addEventListener("click", () => {
+            if (!selectedClass) return;
+            const targetId = selectedClass.id;
+            const targetName = selectedClass.name || "Kelas";
+            confirmMentorAction({
+                title: "Hapus Kelas Bimbingan?",
+                message: `Apakah Anda yakin ingin menghapus kelas "${targetName}"? Seluruh data silabus di dalamnya akan dihapus permanen.`,
+                confirmText: "Ya, Hapus Kelas",
+                type: "danger",
+                onConfirm: () => {
+                    deleteMentorClass(targetId);
+                    selectedClass = null;
+                    switchMentorView("viewKelas");
+                }
+            });
+        });
+    }
+
+    // Salin Kode Kelas One-Click
+    window.copyMentorClassCode = function() {
+        const code = selectedClass?.code || "KLS-9495";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+                showMentorToast("Kode Berhasil Disalin", `Kode kelas "${code}" telah disalin ke clipboard!`, "success");
+            }).catch(() => {
+                showMentorToast("Kode Kelas", code, "info");
+            });
+        } else {
+            showMentorToast("Kode Kelas", code, "info");
+        }
+    };
+
+    function updateMentorDetailClassProgress(cls) {
+        if (!cls) return;
+        const chapters = cls.chapters || [];
+        let totalVideos = 0;
+        let completedVideos = 0;
+
+        chapters.forEach(bab => {
+            (bab.parts || []).forEach(part => {
+                if (part.type === "video") {
+                    totalVideos++;
+                    if (part.completed) completedVideos++;
+                }
+            });
+        });
+
+        const pct = totalVideos > 0 ? Math.round((completedVideos / totalVideos) * 100) : 0;
+        if (detailClassProgressText) {
+            detailClassProgressText.textContent = `${completedVideos}/${totalVideos} Video Selesai (${pct}%)`;
+        }
+        if (detailClassProgressBar) {
+            detailClassProgressBar.style.width = `${pct}%`;
+        }
+        if (detailMentorClassSilabusMeta) {
+            detailMentorClassSilabusMeta.textContent = `${chapters.length} Bab • ${totalVideos} Video`;
+        }
+    }
+
+    function renderMentorDetailMetaBadges(cls, isMyClass) {
+        if (!detailClassMetaBadges || !cls) return;
+        const badges = [];
+        if (cls.angkatan) {
+            badges.push(`<span class="mentor-detail-meta-pill">🎓 ${escapeHtml(cls.angkatan)}</span>`);
+        }
+        const cats = Array.isArray(cls.categories) && cls.categories.length > 0
+            ? cls.categories
+            : (cls.category ? [cls.category] : []);
+        if (cats.length > 0) {
+            badges.push(`<span class="mentor-detail-meta-pill">🏷️ ${escapeHtml(cats[0])}</span>`);
+        }
+        if (!isMyClass && cls.mentor) {
+            badges.push(`<span class="mentor-detail-meta-pill">👤 ${escapeHtml(cls.mentor)} (Read-Only)</span>`);
+        }
+        detailClassMetaBadges.innerHTML = badges.join("");
+    }
+
+    window.startMentorReelsSession = function() {
+        if (!selectedClass) {
+            showMentorToast("Info", "Pilih kelas terlebih dahulu untuk memutar Microlearning Vertikal.", "info");
+            return;
+        }
+        const chapters = selectedClass.chapters || [];
+        const compiledParts = [];
+        chapters.forEach((bab, bIdx) => {
+            (bab.parts || []).forEach(part => {
+                if (part.type === "video" && part.videoUrl) {
+                    compiledParts.push({
+                        id: part.id,
+                        title: part.title,
+                        chapterTitle: bab.title || `Bab ${bIdx + 1}`,
+                        videoUrl: part.videoUrl,
+                        duration: part.duration || "1:00",
+                        desc: selectedClass.desc || ""
+                    });
+                }
+            });
+        });
+
+        if (compiledParts.length === 0) {
+            showMentorToast("Belum Ada Video", "Tambahkan minimal 1 Video Part pada bab untuk memulai sesi Microlearning Vertikal.", "warning");
+            return;
+        }
+
+        const activePayload = {
+            classId: selectedClass.id,
+            classTitle: selectedClass.name,
+            mentor: selectedClass.mentor || currentMentor.name,
+            parts: compiledParts
+        };
+        localStorage.setItem("HHI_ACTIVE_COURSE_REELS", JSON.stringify(activePayload));
+        showMentorToast("Membuka Reels Kurikulum", `Memuat ${compiledParts.length} video microlearning vertikal...`, "info");
+        window.open("../reels_kurikulum.html", "_blank");
+    };
+
+    function openClassDetailSyllabus(cls) {
+        if (!cls) return;
+        selectedClass = cls;
+
+        syncCurrentMentorProfile();
+        const currentMentorName = (currentMentor.name || "Ir. H. Badra").toLowerCase().replace(/\./g, "").trim();
+        const clsMentor = (cls.mentor || "").toLowerCase().replace(/\./g, "").trim();
+        const isMyClass = !cls.mentor || clsMentor.includes(currentMentorName) || currentMentorName.includes(clsMentor);
+
+        if (detailClassTitle) detailClassTitle.textContent = cls.name;
+        if (detailClassDesc) detailClassDesc.textContent = cls.desc || "Kurikulum pembelajaran komprehensif.";
+        if (detailBreadcrumbCode) detailBreadcrumbCode.textContent = cls.code || "KLS-9495";
+        renderMentorDetailMetaBadges(cls, isMyClass);
+        updateMentorDetailClassProgress(cls);
+
+        // RBAC: Sembunyikan tombol edit/hapus/tambah bab jika kelas milik mentor lain
+        if (btnTambahBabBaruSilabus) {
+            btnTambahBabBaruSilabus.style.display = isMyClass ? "inline-flex" : "none";
+        }
+        if (btnMentorEditKelasDetail) {
+            btnMentorEditKelasDetail.style.display = isMyClass ? "inline-flex" : "none";
+        }
+        if (btnMentorDeleteKelasDetail) {
+            btnMentorDeleteKelasDetail.style.display = isMyClass ? "inline-flex" : "none";
+        }
+
+        switchDetailClassTab("silabus");
+        switchMentorView("viewDetailKelasSilabus");
+    }
+
+    function switchDetailClassTab(activeTab) {
+        [tabMentorSilabusBab, tabMentorAktivitasSiswa, tabMentorRaporOBE].forEach(t => t?.classList.remove("active"));
+        if (paneSilabusBabContainer) paneSilabusBabContainer.style.display = "none";
+        if (paneAktivitasMentorContainer) paneAktivitasMentorContainer.style.display = "none";
+        if (paneRaporOBEContainer) paneRaporOBEContainer.style.display = "none";
+
+        if (activeTab === "silabus") {
+            tabMentorSilabusBab?.classList.add("active");
+            if (paneSilabusBabContainer) paneSilabusBabContainer.style.display = "block";
+            renderChaptersListWithLocks(selectedClass);
+        } else if (activeTab === "aktivitas") {
+            tabMentorAktivitasSiswa?.classList.add("active");
+            if (paneAktivitasMentorContainer) paneAktivitasMentorContainer.style.display = "block";
+            renderMentorClassStudentsActivity(selectedClass);
+        } else if (activeTab === "rapor") {
+            tabMentorRaporOBE?.classList.add("active");
+            if (paneRaporOBEContainer) paneRaporOBEContainer.style.display = "block";
+            renderOBEStudentMatrix(selectedClass);
+        }
+    }
+
+    if (tabMentorSilabusBab) {
+        tabMentorSilabusBab.addEventListener("click", () => switchDetailClassTab("silabus"));
+    }
+    if (tabMentorAktivitasSiswa) {
+        tabMentorAktivitasSiswa.addEventListener("click", () => switchDetailClassTab("aktivitas"));
+    }
+    if (tabMentorRaporOBE) {
+        tabMentorRaporOBE.addEventListener("click", () => switchDetailClassTab("rapor"));
+    }
+
+    // Input Search & Filter Aktivitas Mahasiswa
+    const inputSearchMentorAktivitas = document.getElementById("inputSearchMentorAktivitas");
+    const filterMentorAktivitasStatus = document.getElementById("filterMentorAktivitasStatus");
+    if (inputSearchMentorAktivitas) {
+        inputSearchMentorAktivitas.addEventListener("input", () => {
+            mentorAktivitasCurrentPage = 1;
+            renderMentorClassStudentsActivity(selectedClass);
+        });
+    }
+    if (filterMentorAktivitasStatus) {
+        filterMentorAktivitasStatus.addEventListener("change", () => {
+            mentorAktivitasCurrentPage = 1;
+            renderMentorClassStudentsActivity(selectedClass);
+        });
+    }
+
+    // Data Mahasiswa & Log Aktivitas (Sinkron Struktur Admin)
+    const mockStudentsMentorAktivitas = [
+        {
+            id: "st_1",
+            name: "Ahmad Subari",
+            email: "ahmadsubari@email.com",
+            phone: "+628123456789",
+            progress: 80,
+            progressText: "80% Selesai (16 dari 20 materi)",
+            lastActive: "10 menit lalu",
+            status: "Sangat Aktif",
+            quizAvg: 92,
+            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80",
+            logs: [
+                { time: "Hari ini, 14:10", desc: "- Menyelesaikan Kuis Bab 1 (Skor 95)", muted: false },
+                { time: "Hari ini, 13:40", desc: "- Menonton Video 1 Perdana", muted: false }
+            ]
+        },
+        {
+            id: "st_2",
+            name: "Siti Aminah",
+            email: "sitiaminah@email.com",
+            phone: "+628987654321",
+            progress: 15,
+            progressText: "15% Selesai (3 dari 20 materi)",
+            lastActive: "3 hari lalu",
+            status: "Butuh Perhatian",
+            quizAvg: 60,
+            avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&q=80",
+            logs: [
+                { time: "15 Okt 2026, 09:12", desc: "- Menyelesaikan Video Perdana Cloudinary", muted: false },
+                { time: "15 Okt 2026, 09:30", desc: "- Membuka Materi Artikel Sejarah", muted: false },
+                { time: "15 Okt 2026, 09:45", desc: "- Mengerjakan Kuis Logika Demonstrasi (Skor: 80).", muted: false },
+                { time: "16 Okt 2026", desc: "- Tidak ada aktivitas yang terekam.", muted: true },
+                { time: "17-18 Okt 2026", desc: "- Tidak ada aktivitas yang terekam.", muted: true }
+            ]
+        },
+        {
+            id: "st_3",
+            name: "Rian Pratama",
+            email: "rianpratama@email.com",
+            phone: "+628198765432",
+            progress: 95,
+            progressText: "95% Selesai (19 dari 20 materi)",
+            lastActive: "1 jam lalu",
+            status: "Sangat Aktif",
+            quizAvg: 90,
+            avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80",
+            logs: [
+                { time: "Hari ini, 12:00", desc: "- Menyelesaikan Kuis Evaluasi Pemahaman", muted: false }
+            ]
+        },
+        {
+            id: "st_4",
+            name: "Dr. Budi Santoso",
+            email: "dr.budisantoso@email.com",
+            phone: "+628134567890",
+            progress: 45,
+            progressText: "45% Selesai (9 dari 20 materi)",
+            lastActive: "Kemarin",
+            status: "Cukup Aktif",
+            quizAvg: 76,
+            avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80",
+            logs: [
+                { time: "Kemarin, 16:30", desc: "- Membuka Materi Ringkasan Bab 2", muted: false }
+            ]
+        },
+        {
+            id: "st_5",
+            name: "Ahmad Fauzi",
+            email: "ahmad.fauzi@gmail.com",
+            phone: "+6285211223344",
+            progress: 60,
+            progressText: "60% Selesai (12 dari 20 materi)",
+            lastActive: "2 jam lalu",
+            status: "Cukup Aktif",
+            quizAvg: 78,
+            avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+            logs: [
+                { time: "Hari ini, 11:15", desc: "- Mengerjakan Tugas Studi Kasus", muted: false }
+            ]
+        },
+        {
+            id: "st_6",
+            name: "Rina Wulandari",
+            email: "rina.wulandari@gmail.com",
+            phone: "+6287733445566",
+            progress: 25,
+            progressText: "25% Selesai (5 dari 20 materi)",
+            lastActive: "2 hari lalu",
+            status: "Butuh Perhatian",
+            quizAvg: 68,
+            avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&q=80",
+            logs: [
+                { time: "2 hari lalu", desc: "- Membaca Pendahuluan Materi", muted: false }
+            ]
+        },
+        {
+            id: "st_7",
+            name: "Bambang Pamungkas",
+            email: "bambang.p@gmail.com",
+            phone: "+6281299887766",
+            progress: 90,
+            progressText: "90% Selesai (18 dari 20 materi)",
+            lastActive: "30 menit lalu",
+            status: "Sangat Aktif",
+            quizAvg: 88,
+            avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&q=80",
+            logs: [
+                { time: "Hari ini, 15:00", desc: "- Mengikuti Ujian Sertifikasi Modul", muted: false }
+            ]
+        },
+        {
+            id: "st_8",
+            name: "Nurul Hidayati",
+            email: "nurul.h@gmail.com",
+            phone: "+6285677889900",
+            progress: 70,
+            progressText: "70% Selesai (14 dari 20 materi)",
+            lastActive: "5 jam lalu",
+            status: "Cukup Aktif",
+            quizAvg: 82,
+            avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=80",
+            logs: [
+                { time: "Hari ini, 09:40", desc: "- Menyelesaikan Video Pembelajaran Part 2", muted: false }
+            ]
+        }
+    ];
+
+    const mentorRecentActivityFeed = [
+        { icon: "📝", bg: "#eff6ff", color: "#2563eb", title: "Rian Pratama menyelesaikan Kuis", time: "1-2 menit lalu" },
+        { icon: "▶", bg: "#eff6ff", color: "#2563eb", title: "Ahmad Subari menonton Video 1", time: "5 menit lalu" },
+        { icon: "👤", bg: "#f1f5f9", color: "#475569", title: "Ahmad Subari menonton Video Perdana", time: "5 menit lalu" }
+    ];
+
+    let mentorAktivitasCurrentPage = 1;
+    const mentorAktivitasPageSize = 4;
+    let currentMentorLogSelectedStudent = null;
+
+    function renderMentorActivitySidePanel() {
+        const feedEl = document.getElementById("mentorRecentActivityLogsFeed");
+        if (feedEl) {
+            feedEl.innerHTML = mentorRecentActivityFeed.slice(0, 4).map(item => `
+                <div style="display:flex; align-items:flex-start; gap:10px;">
+                    <div style="width:28px; height:28px; border-radius:8px; background:${item.bg}; color:${item.color}; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0;">
+                        ${item.icon}
+                    </div>
+                    <div>
+                        <div style="font-size:12px; font-weight:800; color:var(--text-main);">${escapeHtml(item.title)}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(item.time)}</div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // Hitung distribusi keaktifan dinamis dari data peserta
+        const total = mockStudentsMentorAktivitas.length || 1;
+        const cSangat = mockStudentsMentorAktivitas.filter(s => s.status === "Sangat Aktif").length;
+        const cCukup = mockStudentsMentorAktivitas.filter(s => s.status === "Cukup Aktif").length;
+        const cButuh = mockStudentsMentorAktivitas.filter(s => s.status === "Butuh Perhatian").length;
+
+        const pctSangat = Math.round((cSangat / total) * 100);
+        const pctCukup = Math.round((cCukup / total) * 100);
+        const pctButuh = Math.max(0, 100 - pctSangat - pctCukup);
+
+        const elS = document.getElementById("legendPctSangatAktif");
+        const elC = document.getElementById("legendPctCukupAktif");
+        const elB = document.getElementById("legendPctButuhPerhatian");
+        if (elS) elS.textContent = `${pctSangat}%`;
+        if (elC) elC.textContent = `${pctCukup}%`;
+        if (elB) elB.textContent = `${pctButuh}%`;
+
+        // Update SVG Donut Arcs (Keliling r=54 => 2 * pi * 54 = 339.29)
+        const circum = 339.29;
+        const arcS = document.getElementById("donutArcSangatAktif");
+        const arcC = document.getElementById("donutArcCukupAktif");
+        const arcB = document.getElementById("donutArcButuhPerhatian");
+        if (arcS && arcC && arcB) {
+            const lenS = (pctSangat / 100) * circum;
+            const lenC = (pctCukup / 100) * circum;
+            const lenB = (pctButuh / 100) * circum;
+
+            arcS.setAttribute("stroke-dasharray", `${lenS} ${circum}`);
+            arcS.setAttribute("stroke-dashoffset", "0");
+            arcS.setAttribute("transform", "rotate(-90 70 70)");
+
+            const degC = -90 + (pctSangat / 100) * 360;
+            arcC.setAttribute("stroke-dasharray", `${lenC} ${circum}`);
+            arcC.setAttribute("stroke-dashoffset", "0");
+            arcC.setAttribute("transform", `rotate(${degC} 70 70)`);
+
+            const degB = degC + (pctCukup / 100) * 360;
+            arcB.setAttribute("stroke-dasharray", `${lenB} ${circum}`);
+            arcB.setAttribute("stroke-dashoffset", "0");
+            arcB.setAttribute("transform", `rotate(${degB} 70 70)`);
+        }
+    }
+
+    function renderMentorClassStudentsActivity(cls) {
+        const tbody = document.getElementById("tbodyMentorAktivitasStudents");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        renderMentorActivitySidePanel();
+
+        const search = (inputSearchMentorAktivitas?.value || "").toLowerCase().trim();
+        const status = filterMentorAktivitasStatus?.value || "all";
+
+        let students = mockStudentsMentorAktivitas;
+        if (search) {
+            students = students.filter(s => s.name.toLowerCase().includes(search) || s.email.toLowerCase().includes(search));
+        }
+        if (status !== "all") {
+            students = students.filter(s => s.status.toLowerCase() === status.toLowerCase());
+        }
+
+        const totalItems = students.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / mentorAktivitasPageSize));
+        if (mentorAktivitasCurrentPage > totalPages) mentorAktivitasCurrentPage = totalPages;
+        if (mentorAktivitasCurrentPage < 1) mentorAktivitasCurrentPage = 1;
+
+        const startIdx = (mentorAktivitasCurrentPage - 1) * mentorAktivitasPageSize;
+        const endIdx = Math.min(startIdx + mentorAktivitasPageSize, totalItems);
+        const pagedStudents = students.slice(startIdx, endIdx);
+
+        const infoEl = document.getElementById("paginationMentorAktivitasInfo");
+        if (infoEl) {
+            infoEl.textContent = totalItems === 0
+                ? "Menampilkan 0 peserta"
+                : `Menampilkan ${startIdx + 1}-${endIdx} dari ${totalItems} peserta`;
+        }
+
+        const btnContainer = document.getElementById("paginationMentorAktivitasButtons");
+        if (btnContainer) {
+            btnContainer.innerHTML = "";
+            const prevBtn = document.createElement("button");
+            prevBtn.type = "button";
+            prevBtn.className = "btn-page-nav";
+            prevBtn.innerHTML = "&lt;";
+            prevBtn.disabled = mentorAktivitasCurrentPage <= 1;
+            prevBtn.addEventListener("click", () => {
+                if (mentorAktivitasCurrentPage > 1) {
+                    mentorAktivitasCurrentPage--;
+                    renderMentorClassStudentsActivity(cls);
+                }
+            });
+            btnContainer.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const numBtn = document.createElement("button");
+                numBtn.type = "button";
+                numBtn.className = `btn-page-num ${i === mentorAktivitasCurrentPage ? "active" : ""}`;
+                numBtn.textContent = i;
+                numBtn.addEventListener("click", () => {
+                    mentorAktivitasCurrentPage = i;
+                    renderMentorClassStudentsActivity(cls);
+                });
+                btnContainer.appendChild(numBtn);
+            }
+
+            const nextBtn = document.createElement("button");
+            nextBtn.type = "button";
+            nextBtn.className = "btn-page-nav";
+            nextBtn.innerHTML = "&gt;";
+            nextBtn.disabled = mentorAktivitasCurrentPage >= totalPages;
+            nextBtn.addEventListener("click", () => {
+                if (mentorAktivitasCurrentPage < totalPages) {
+                    mentorAktivitasCurrentPage++;
+                    renderMentorClassStudentsActivity(cls);
+                }
+            });
+            btnContainer.appendChild(nextBtn);
+        }
+
+        if (pagedStudents.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align:center; padding:30px; color:var(--text-muted);">
+                        Tidak ada data aktivitas peserta yang cocok.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        pagedStudents.forEach(st => {
+            const tr = document.createElement("tr");
+
+            let statusPill = `<span class="status-pill published">● ${escapeHtml(st.status)}</span>`;
+            if (st.status === "Butuh Perhatian") {
+                statusPill = `<span class="status-pill" style="background:rgba(239,68,68,0.12); color:#ef4444; font-weight:800;">● Butuh Perhatian</span>`;
+            } else if (st.status === "Cukup Aktif") {
+                statusPill = `<span class="status-pill draft">● Cukup Aktif</span>`;
+            }
+
+            const isLastActiveRed = st.status === "Butuh Perhatian";
+
+            tr.innerHTML = `
+                <td>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <img src="${st.avatar}" alt="${escapeHtml(st.name)}"
+                            style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid var(--border-color); flex-shrink:0;">
+                        <div>
+                            <div style="font-weight:800; color:var(--text-main); font-size:13px;">${escapeHtml(st.name)}</div>
+                            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(st.email)}</div>
+                        </div>
+                    </div>
+                </td>
+                <td style="min-width:96px;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <div style="flex:1; height:6px; background:var(--border-color); border-radius:999px; overflow:hidden;">
+                            <div style="width:${st.progress}%; height:100%; background:#2563eb; border-radius:999px;"></div>
+                        </div>
+                        <span style="font-weight:800; font-size:11px;">${st.progress}%</span>
+                    </div>
+                </td>
+                <td style="white-space:nowrap;">
+                    <span style="font-weight:700; font-size:11.5px; ${isLastActiveRed ? 'color:#ef4444;' : 'color:var(--text-main);'}">
+                        ${escapeHtml(st.lastActive)}
+                    </span>
+                </td>
+                <td>${statusPill}</td>
+                <td>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <button type="button" class="btn-open-detail-log"
+                            style="background:var(--bg-card); border:1.5px solid var(--primary); color:var(--primary); font-weight:800; font-size:11px; padding:5px 9px; border-radius:8px; cursor:pointer; white-space:nowrap;">
+                            Detail Log
+                        </button>
+                        <button type="button" class="btn-open-ingatkan"
+                            style="background:var(--bg-card); border:1.5px solid #f59e0b; color:#d97706; font-weight:800; font-size:11px; padding:5px 9px; border-radius:8px; cursor:pointer; white-space:nowrap;">
+                            Ingatkan
+                        </button>
+                    </div>
+                </td>
+            `;
+
+            tr.querySelector(".btn-open-detail-log").addEventListener("click", () => openMentorModalDetailLog(st, cls));
+            tr.querySelector(".btn-open-ingatkan").addEventListener("click", () => openMentorModalKirimPengingat(st, cls));
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    function openMentorModalDetailLog(student, cls) {
+        currentMentorLogSelectedStudent = { student, cls };
+        const modal = document.getElementById("modalMentorDetailLogAktivitas");
+        if (!modal) return;
+
+        const nameHeader = document.getElementById("mentorLogStudentNameHeader");
+        const nameEl = document.getElementById("mentorLogStudentName");
+        const avatarEl = document.getElementById("imgMentorLogStudentAvatar");
+        const statusBadge = document.getElementById("badgeMentorLogStudentStatus");
+        const classEl = document.getElementById("mentorLogStudentClassName");
+        const progressEl = document.getElementById("mentorLogStudentProgressText");
+        const timelineWrap = document.getElementById("mentorLogTimelineContainer");
+
+        if (nameHeader) nameHeader.textContent = student.name;
+        if (nameEl) nameEl.textContent = student.name;
+        if (avatarEl) avatarEl.src = student.avatar;
+        if (statusBadge) {
+            statusBadge.textContent = student.status === "Butuh Perhatian"
+                ? "Butuh Perhatian (Tidak aktif)"
+                : `${student.status} (Aktif ${student.lastActive})`;
+            if (student.status === "Sangat Aktif") {
+                statusBadge.style.background = "rgba(16,185,129,0.12)";
+                statusBadge.style.color = "#10b981";
+            } else if (student.status === "Cukup Aktif") {
+                statusBadge.style.background = "rgba(245,158,11,0.14)";
+                statusBadge.style.color = "#d97706";
+            } else {
+                statusBadge.style.background = "rgba(239,68,68,0.12)";
+                statusBadge.style.color = "#ef4444";
+            }
+        }
+        if (classEl) classEl.textContent = cls ? cls.name : "Tata Kelola Negara";
+        if (progressEl) progressEl.textContent = student.progressText || `${student.progress}% Selesai`;
+
+        if (timelineWrap) {
+            timelineWrap.innerHTML = "";
+            (student.logs || []).forEach(lg => {
+                const item = document.createElement("div");
+                item.className = `log-timeline-item ${lg.muted ? "muted" : ""}`;
+                item.innerHTML = `
+                    <div class="log-timeline-dot ${lg.muted ? "muted" : ""}"></div>
+                    <div class="log-timeline-content">
+                        <span class="log-time">${escapeHtml(lg.time)}</span>
+                        <span class="log-desc">${escapeHtml(lg.desc)}</span>
+                    </div>
+                `;
+                timelineWrap.appendChild(item);
+            });
+        }
+
+        modal.style.display = "flex";
+    }
+
+    window.closeMentorModalDetailLog = function() {
+        const modal = document.getElementById("modalMentorDetailLogAktivitas");
+        if (modal) modal.style.display = "none";
+    };
+
+    const btnMentorLogHubungiPeserta = document.getElementById("btnMentorLogHubungiPeserta");
+    if (btnMentorLogHubungiPeserta) {
+        btnMentorLogHubungiPeserta.addEventListener("click", () => {
+            if (currentMentorLogSelectedStudent) {
+                closeMentorModalDetailLog();
+                openMentorModalKirimPengingat(currentMentorLogSelectedStudent.student, currentMentorLogSelectedStudent.cls);
+            }
+        });
+    }
+
+    function openMentorModalKirimPengingat(student, cls) {
+        currentMentorLogSelectedStudent = { student, cls };
+        const modal = document.getElementById("modalMentorKirimPengingat");
+        if (!modal) return;
+
+        const headerName = document.getElementById("mentorIngatStudentNameHeader");
+        const inputPenerima = document.getElementById("inputMentorIngatPenerima");
+        const inputPesan = document.getElementById("inputMentorIngatPesanText");
+
+        const studentName = student ? student.name : "Peserta";
+        const studentPhone = student ? student.phone : "+628987654321";
+        const className = cls ? cls.name : "Tata Kelola Negara";
+
+        if (headerName) headerName.textContent = studentName;
+        if (inputPenerima) inputPenerima.value = `${studentName} (${studentPhone})`;
+        if (inputPesan) {
+            inputPesan.value = `Halo ${studentName}, kami melihat Anda belum melanjutkan materi di kelas '${className}'. Yuk, lanjutkan belajarmu agar tidak tertinggal! Jika ada kendala, hubungi mentor ya.`;
+        }
+
+        modal.style.display = "flex";
+    }
+
+    window.closeMentorModalKirimPengingat = function() {
+        const modal = document.getElementById("modalMentorKirimPengingat");
+        if (modal) modal.style.display = "none";
+    };
+
+    const btnMentorKirimPengingatWA = document.getElementById("btnMentorKirimPengingatWA");
+    if (btnMentorKirimPengingatWA) {
+        btnMentorKirimPengingatWA.addEventListener("click", () => {
+            const pesan = document.getElementById("inputMentorIngatPesanText")?.value || "";
+            const rawPhone = currentMentorLogSelectedStudent?.student?.phone || "628987654321";
+            const phone = rawPhone.replace(/[^0-9]/g, "");
+            const waUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(pesan)}`;
+            window.open(waUrl, "_blank");
+            closeMentorModalKirimPengingat();
+            showMentorToast("Pengingat Terkirim!", "Pesan pengingat belajar siap dikirim via WhatsApp.", "success");
+        });
+    }
+
+    const btnMentorKirimPengingatApp = document.getElementById("btnMentorKirimPengingatApp");
+    if (btnMentorKirimPengingatApp) {
+        btnMentorKirimPengingatApp.addEventListener("click", () => {
+            const studentName = currentMentorLogSelectedStudent?.student?.name || "Peserta";
+            mentorRecentActivityFeed.unshift({
+                icon: "🔔",
+                bg: "rgba(37,99,235,0.12)",
+                color: "#2563eb",
+                title: `Mentor mengirim pengingat ke ${studentName}`,
+                time: "Baru saja"
+            });
+            closeMentorModalKirimPengingat();
+            renderMentorActivitySidePanel();
+            showMentorToast("Pengingat Terkirim!", `Notifikasi pengingat belajar dikirim ke aplikasi ${studentName}.`, "success");
+        });
+    }
+
+    let mentorBabOutsideListenerAttached = false;
+    function ensureMentorBabMenuCloseListener() {
+        if (mentorBabOutsideListenerAttached) return;
+        mentorBabOutsideListenerAttached = true;
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest(".bab-more-wrapper")) {
+                document.querySelectorAll(".bab-action-menu").forEach(m => {
+                    m.style.display = "none";
+                });
+            }
+        });
+    }
+
+    function openLinkedMentorQuizPreview(part) {
+        if (!part) return;
+        const pemahamanList = typeof getPemahamanDB === "function" ? getPemahamanDB() : [];
+        let found = null;
+        if (part.linkedQuizId) {
+            found = pemahamanList.find(q => q.id === part.linkedQuizId);
+        }
+        if (!found && part.linkedQuizTitle) {
+            const targetTitle = part.linkedQuizTitle.toLowerCase().trim();
+            found = pemahamanList.find(q => (q.title || "").toLowerCase().trim() === targetTitle);
+        }
+        if (!found && part.title) {
+            const cleanTitle = part.title.replace(/^Evaluasi:\s*/i, "").toLowerCase().trim();
+            found = pemahamanList.find(q => (q.title || "").toLowerCase().includes(cleanTitle) || cleanTitle.includes((q.title || "").toLowerCase()));
+        }
+        if (found && typeof window.previewMentorPemahamanItem === "function") {
+            window.previewMentorPemahamanItem(found.id);
+        } else {
+            showMentorToast("Pratinjau Evaluasi", `${part.title || "Uji Pemahaman"} — Ketuk Bank Soal untuk melihat atau menyunting butir soal terkait.`, "info");
+        }
+    }
+
+    function renderChaptersListWithLocks(cls) {
+        if (!containerListBabBergembok) return;
+        ensureMentorBabMenuCloseListener();
+        containerListBabBergembok.innerHTML = "";
+        updateMentorDetailClassProgress(cls);
+
+        syncCurrentMentorProfile();
+        const currentMentorName = (currentMentor.name || "Ir. H. Badra").toLowerCase().replace(/\./g, "").trim();
+        const clsMentor = (cls.mentor || "").toLowerCase().replace(/\./g, "").trim();
+        const isMyClass = !cls.mentor || clsMentor.includes(currentMentorName) || currentMentorName.includes(clsMentor);
+
+        const chapters = cls.chapters || [];
+        if (chapters.length === 0) {
+            containerListBabBergembok.innerHTML = `
+                <div class="silabus-bab-card" style="text-align:center; padding:42px 24px;">
+                    <div style="font-size:36px; margin-bottom:10px;">📖</div>
+                    <h3 style="font-size:16px; font-weight:800; color:var(--text-main);">Silabus Masih Kosong</h3>
+                    <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">Klik tombol "+ Buat Bab Baru" di kanan atas untuk menyusun silabus modul microlearning.</p>
+                </div>
+            `;
+            return;
+        }
+
+        chapters.forEach((bab, bIdx) => {
+            const babCard = document.createElement("div");
+            babCard.className = "silabus-bab-card";
+
+            const parts = bab.parts || [];
+            const videoParts = parts.filter(p => p.type === "video");
+            const quizParts = parts.filter(p => p.type === "quiz" || p.type === "checkpoint" || p.type === "tugas");
+            const rawTitle = bab.title || `Bab ${bIdx + 1}`;
+            const formattedBabTitle = /^bab\s+\d+\s*:/i.test(rawTitle) ? rawTitle : `Bab ${bIdx + 1}: ${rawTitle}`;
+
+            let partsHtml = "";
+            let videoCounter = 0;
+
+            parts.forEach((part, pIdx) => {
+                const isCheckpoint = part.type === "checkpoint" || part.type === "quiz" || part.type === "tugas";
+
+                if (isCheckpoint) {
+                    const badgeLabel = part.type === "tugas" ? "Tugas Praktik" : "Uji Pemahaman";
+                    const cleanEvalTitle = /^evaluasi:/i.test(part.title || "")
+                        ? part.title
+                        : `Evaluasi: ${part.title || "Checkpoint Pemahaman"}`;
+
+                    partsHtml += `
+                        <div class="silabus-part-row btn-open-part-quiz" data-bidx="${bIdx}" data-pidx="${pIdx}" style="cursor:pointer;">
+                            <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                                <div class="silabus-part-quiz-icon">📝</div>
+                                <div style="min-width:0; flex:1;">
+                                    <div style="font-size:13.5px; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                        ${escapeHtml(cleanEvalTitle)}
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:6px; margin-top:3px; flex-wrap:wrap;">
+                                        <span class="silabus-part-eval-badge">${badgeLabel}</span>
+                                        <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">• Ketuk untuk buka kuis</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+                                <span style="font-size:16px; color:var(--text-muted); font-weight:700;">›</span>
+                                ${isMyClass ? `
+                                    <button type="button" class="btn-hapus-part" data-bidx="${bIdx}" data-pidx="${pIdx}"
+                                        style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:14px; font-weight:800; padding:4px 6px;"
+                                        title="Hapus Part">✕</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    videoCounter++;
+                    const numStr = videoCounter < 10 ? `0${videoCounter}` : `${videoCounter}`;
+                    partsHtml += `
+                        <div class="silabus-part-row">
+                            <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                                <div class="silabus-part-index">${numStr}</div>
+                                <div style="min-width:0; flex:1;">
+                                    <div style="font-size:13.5px; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                        ${escapeHtml(part.title || (`Video Part ${videoCounter}`))}
+                                    </div>
+                                    <div style="font-size:11.5px; color:var(--text-muted); font-weight:600; margin-top:2px;">
+                                        Part ${videoCounter}${part.linkedQuizTitle ? ` • Tautan: ${escapeHtml(part.linkedQuizTitle)}` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+                                <span style="font-size:11.5px; color:var(--text-muted); font-weight:700;">⏱ ${escapeHtml(part.duration || "1:00")}</span>
+                                <button type="button" class="btn-part-mini-play btn-preview-part-video"
+                                    data-url="${escapeHtml(part.videoUrl || '')}"
+                                    data-title="${escapeHtml(part.title || ('Part ' + videoCounter))}"
+                                    title="Putar Video Part">
+                                    ▶
+                                </button>
+                                ${isMyClass ? `
+                                    <button type="button" class="btn-hapus-part" data-bidx="${bIdx}" data-pidx="${pIdx}"
+                                        style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:14px; font-weight:800; padding:4px 6px;"
+                                        title="Hapus Video">✕</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            babCard.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:16px;">
+                    <div style="flex:1; min-width:0;">
+                        <span class="silabus-bab-pill">BAB ${bIdx + 1}</span>
+                        <h4 style="margin:8px 0 4px; font-size:16px; font-weight:900; color:var(--text-main); line-height:1.35;">
+                            ${escapeHtml(formattedBabTitle)}
+                        </h4>
+                        <div style="font-size:12px; color:var(--text-muted); font-weight:600;">
+                            ${videoParts.length} Video Part • Part ${bIdx + 1} • ${quizParts.length > 0 ? '<span style="color:var(--text-muted);">📝 Ada Checkpoint</span>' : 'Uji Pemahaman'}
+                        </div>
+                    </div>
+
+                    <div class="bab-more-wrapper" style="display:flex; align-items:center; gap:8px; flex-shrink:0; position:relative;">
+                        <button type="button" class="btn-bab-play-round" title="Putar Video Bab Ini">▶</button>
+                        ${isMyClass ? `
+                            <button type="button" class="btn-bab-more-menu" title="Opsi Kelola Bab">•••</button>
+                            <div class="bab-action-menu" style="display:none; top:44px; right:0;">
+                                <button type="button" class="bab-action-menu-item btn-edit-bab">✏️ Edit Judul Bab</button>
+                                <button type="button" class="bab-action-menu-item danger btn-hapus-bab">🗑️ Hapus Bab</button>
+                            </div>
+                        ` : `
+                            <span style="font-size:11px; font-weight:700; color:var(--text-muted); padding:4px 9px; background:var(--bg-page); border-radius:8px; border:1px solid var(--border-color);">
+                                🔒 Read-Only
+                            </span>
+                        `}
+                    </div>
+                </div>
+
+                <div class="parts-list-container" style="display:flex; flex-direction:column; gap:10px;">
+                    ${partsHtml || '<div style="font-size:12px; color:var(--text-muted); padding:8px 4px; font-style:italic;">Belum ada part materi di bab ini.</div>'}
+                </div>
+
+                ${isMyClass ? `
+                    <div style="margin-top:14px;">
+                        <button type="button" class="btn-open-add-part btn-tambah-part">
+                            + Tambah Video Part ke Bab Ini
+                        </button>
+                    </div>
+                ` : ''}
+            `;
+
+            // Play round button on Bab Header
+            babCard.querySelector(".btn-bab-play-round")?.addEventListener("click", () => {
+                const firstVideo = videoParts.find(v => v.videoUrl);
+                if (firstVideo) {
+                    previewReelVideoDirect({
+                        title: firstVideo.title,
+                        videoUrl: firstVideo.videoUrl,
+                        author: cls.mentor || "Mentor",
+                        status: "approved",
+                        desc: bab.title || cls.desc || "Materi silabus modul pembelajaran kelas."
+                    });
+                } else {
+                    showMentorToast("Belum Ada Video", "Bab ini belum memiliki video yang dapat diputar. Tambahkan video part terlebih dahulu.", "warning");
+                }
+            });
+
+            // Dropdown menu toggle ••• + Edit/Hapus/Tambah Part
+            if (isMyClass) {
+                const moreBtn = babCard.querySelector(".btn-bab-more-menu");
+                const dropdownMenu = babCard.querySelector(".bab-action-menu");
+                moreBtn?.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const wasOpen = dropdownMenu.style.display === "block";
+                    document.querySelectorAll(".bab-action-menu").forEach(m => { m.style.display = "none"; });
+                    dropdownMenu.style.display = wasOpen ? "none" : "block";
+                });
+
+                babCard.querySelector(".btn-edit-bab")?.addEventListener("click", () => {
+                    dropdownMenu.style.display = "none";
+                    openModalMentorCrudBab(bIdx);
+                });
+
+                babCard.querySelector(".btn-hapus-bab")?.addEventListener("click", () => {
+                    dropdownMenu.style.display = "none";
+                    confirmMentorAction({
+                        title: "Hapus Bab Silabus?",
+                        message: `Hapus "${bab.title}" beserta seluruh part materi di dalamnya?`,
+                        confirmText: "Ya, Hapus Bab",
+                        type: "danger",
+                        onConfirm: () => {
+                            const latestDb = getKurikulumData();
+                            const target = (latestDb.classes || []).find(c => c.id === cls.id);
+                            if (target && target.chapters) {
+                                target.chapters.splice(bIdx, 1);
+                                saveKurikulumData(latestDb);
+                                selectedClass = target;
+                                renderChaptersListWithLocks(target);
+                            }
+                            showMentorToast("Bab Dihapus", `Bab "${bab.title}" berhasil dihapus.`, "warning");
+                        }
+                    });
+                });
+
+                babCard.querySelector(".btn-tambah-part")?.addEventListener("click", () => {
+                    openModalMentorTambahPart(bab.id);
+                });
+            }
+
+            // Preview Video Part
+            babCard.querySelectorAll(".btn-preview-part-video").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const url = btn.getAttribute("data-url");
+                    const title = btn.getAttribute("data-title");
+                    if (!url) {
+                        showMentorToast("URL Video Kosong", "Part video ini belum memiliki URL video.", "warning");
+                        return;
+                    }
+                    previewReelVideoDirect({ title: title, videoUrl: url, author: cls.mentor || "Mentor", status: "approved", desc: "Materi silabus modul pembelajaran kelas." });
+                });
+            });
+
+            // Open Linked Quiz / Checkpoint Row
+            babCard.querySelectorAll(".btn-open-part-quiz").forEach(row => {
+                row.addEventListener("click", (e) => {
+                    if (e.target.closest(".btn-hapus-part")) return;
+                    const pIdx = parseInt(row.getAttribute("data-pidx"));
+                    openLinkedMentorQuizPreview(parts[pIdx]);
+                });
+            });
+
+            // Hapus Part
+            if (isMyClass) {
+                babCard.querySelectorAll(".btn-hapus-part").forEach(btn => {
+                    btn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        const delBIdx = parseInt(btn.getAttribute("data-bidx"));
+                        const delPIdx = parseInt(btn.getAttribute("data-pidx"));
+                        confirmMentorAction({
+                            title: "Hapus Part Silabus?",
+                            message: "Apakah Anda yakin ingin menghapus part materi ini?",
+                            confirmText: "Ya, Hapus",
+                            type: "danger",
+                            onConfirm: () => {
+                                const latestDb = getKurikulumData();
+                                const target = (latestDb.classes || []).find(c => c.id === cls.id);
+                                if (target && target.chapters && target.chapters[delBIdx]) {
+                                    target.chapters[delBIdx].parts.splice(delPIdx, 1);
+                                    saveKurikulumData(latestDb);
+                                    selectedClass = target;
+                                    renderChaptersListWithLocks(target);
+                                }
+                                showMentorToast("Part Dihapus", "Part materi berhasil dihapus dari silabus.", "warning");
+                            }
+                        });
+                    });
+                });
+            }
+
+            containerListBabBergembok.appendChild(babCard);
+        });
+    }
+
+    // Direct Video Preview Modal for Syllabus Part
+    window.previewReelVideoDirect = function(vidObj) {
+        const modal = document.getElementById("modalMentorPreviewVideoReel");
+        const player = document.getElementById("mentorPreviewReelVideoPlayer");
+        const titleEl = document.getElementById("mentorPreviewReelTitle");
+        const authorEl = document.getElementById("mentorPreviewReelAuthor");
+        const descEl = document.getElementById("mentorPreviewReelDesc");
+        const badgeEl = document.getElementById("mentorPreviewReelStatusBadge");
+        const rejectBox = document.getElementById("mentorPreviewReelRejectionBox");
+
+        if (!modal || !vidObj) return;
+        if (titleEl) titleEl.textContent = vidObj.title || "Pratinjau Video Materi";
+        if (authorEl) authorEl.textContent = "Oleh: " + (vidObj.author || currentMentor.name || "Mentor HHI");
+        if (descEl) descEl.textContent = vidObj.desc || "Materi pembelajaran microlearning.";
+        if (badgeEl) {
+            badgeEl.className = "reels-status-badge approved";
+            badgeEl.textContent = "🎬 Video Silabus";
+        }
+        if (rejectBox) rejectBox.style.display = "none";
+        if (player) {
+            player.src = vidObj.videoUrl || "";
+            player.currentTime = 0;
+            player.play().catch(() => {});
+        }
+        modal.style.display = "flex";
+    };
+
+    // ================= PENILAIAN KELAS (SINKRON SHARED KEY hhi_penilaian_kelas_db_v2 DARI ADMIN) =================
+    const MENTOR_PENILAIAN_STORAGE_KEY = "hhi_penilaian_kelas_db_v2";
+    const DEFAULT_MENTOR_PENILAIAN_RECORDS = [
+        {
+            id: "pn_1",
+            name: "Ahmad Subari",
+            email: "ahmadsubari@email.com",
+            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80",
+            kuis1: 85,
+            kuis2: 90,
+            tugas: 88,
+            feedback: "Analisis studi kasus sangat mendalam dan terstruktur. Pertahankan!"
+        },
+        {
+            id: "pn_2",
+            name: "Siti Rahma",
+            email: "sitirahma@email.com",
+            avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80",
+            kuis1: 95,
+            kuis2: 92,
+            tugas: 94,
+            feedback: "Penguasaan konsep advokasi dan retorika publik luar biasa."
+        },
+        {
+            id: "pn_3",
+            name: "Budi Santoso",
+            email: "budisantoso@email.com",
+            avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80",
+            kuis1: 72,
+            kuis2: 78,
+            tugas: 75,
+            feedback: "Cukup baik, perlu pendalaman materi mengenai tata kelola regulasi."
+        },
+        {
+            id: "pn_4",
+            name: "Rian Pratama",
+            email: "rianpratama@email.com",
+            avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+            kuis1: 80,
+            kuis2: 60,
+            tugas: null,
+            feedback: "Tugas studi kasus belum dikumpulkan. Segera selesaikan sebelum batas waktu."
+        },
+        {
+            id: "pn_5",
+            name: "Dewi Lestari",
+            email: "dewilestari@email.com",
+            avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80",
+            kuis1: 90,
+            kuis2: 85,
+            tugas: null,
+            feedback: "Tugas praktik Bab 1 dalam proses pengerjaan."
+        }
+    ];
+
+    function getMentorPenilaianDB() {
+        try {
+            const raw = localStorage.getItem(MENTOR_PENILAIAN_STORAGE_KEY);
+            if (!raw) {
+                localStorage.setItem(MENTOR_PENILAIAN_STORAGE_KEY, JSON.stringify(DEFAULT_MENTOR_PENILAIAN_RECORDS));
+                return DEFAULT_MENTOR_PENILAIAN_RECORDS;
+            }
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : DEFAULT_MENTOR_PENILAIAN_RECORDS;
+        } catch (e) {
+            return DEFAULT_MENTOR_PENILAIAN_RECORDS;
+        }
+    }
+
+    function saveMentorPenilaianDB(data) {
+        try {
+            localStorage.setItem(MENTOR_PENILAIAN_STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+            console.error("Gagal menyimpan data penilaian:", e);
+        }
+    }
+
+    let mentorPenilaianCurrentPage = 1;
+    const mentorPenilaianPageSize = 5;
+    let mentorPenilaianSearchQuery = "";
+    let mentorPenilaianStatusFilter = "all";
+    let mentorChapterAssessmentCache = [];
+    let mentorChapterAssessmentRoster = null;
+    let mentorChapterAssessmentLoadedClass = "";
+    let mentorChapterAssessmentLoadingClass = "";
+
+    function getMentorAssessmentChapters(cls) {
+        return (cls?.chapters || []).map((chapter, index) => ({ id: chapter.id || `bab_${index + 1}`, title: chapter.title || `Bab ${index + 1}` }));
+    }
+
+    function ensureMentorChapterAssessments(classId) {
+        if (!classId || mentorChapterAssessmentLoadedClass === classId || mentorChapterAssessmentLoadingClass === classId) return;
+        if (typeof CloudService === "undefined" || !CloudService.fetchChapterAssessments) return;
+        mentorChapterAssessmentLoadingClass = classId;
+        Promise.all([CloudService.fetchChapterAssessments(classId), CloudService.fetchStudentEnrollments?.(classId)]).then(([rows, students]) => {
+            mentorChapterAssessmentCache = Array.isArray(rows) ? rows : [];
+            mentorChapterAssessmentRoster = Array.isArray(students) ? students.map((student, index) => ({
+                id: student.student_email || `enrolled_${index}`,
+                name: student.student_name,
+                email: student.student_email || "",
+                avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80"
+            })) : [];
+            mentorChapterAssessmentLoadedClass = classId;
+            renderOBEStudentMatrix(selectedClass);
+        }).finally(() => { mentorChapterAssessmentLoadingClass = ""; });
+    }
+
+    function bindMentorChapterAssessmentInputs(classId, chapters) {
+        document.querySelectorAll("#tbodyMentorOBEList [data-chapter-score]").forEach(input => {
+            input.addEventListener("change", async () => {
+                const chapter = chapters.find(item => item.id === input.dataset.chapterId);
+                const studentName = input.dataset.studentName;
+                const studentEmail = input.dataset.studentEmail;
+                const score = input.value === "" ? null : Math.max(0, Math.min(100, Number(input.value)));
+                input.value = score === null ? "" : score;
+                const payload = { class_id: classId, student_name: studentName, student_email: studentEmail, chapter_id: chapter.id, chapter_title: chapter.title, score };
+                const saved = await CloudService.saveChapterAssessment(payload);
+                if (saved) {
+                    mentorChapterAssessmentCache = mentorChapterAssessmentCache.filter(row => !(row.student_email === studentEmail && row.student_name === studentName && row.chapter_id === chapter.id));
+                    mentorChapterAssessmentCache.push(payload);
+                    showMentorToast("Nilai Bab Tersimpan", `${studentName} · ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
+                } else {
+                    showMentorToast("Gagal Menyimpan", "Nilai belum tersinkron. Periksa koneksi dan migrasi Supabase.", "warning");
+                }
+            });
+        });
+    }
+
+    function hitungNilaiDanStatusMentor(item) {
+        const k1 = item.kuis1 !== null && item.kuis1 !== undefined ? Number(item.kuis1) : null;
+        const k2 = item.kuis2 !== null && item.kuis2 !== undefined ? Number(item.kuis2) : null;
+        const tg = item.tugas !== null && item.tugas !== undefined ? Number(item.tugas) : null;
+
+        let nilaiAkhir = null;
+        let status = "belum_lengkap";
+        let statusText = "🟡 Belum Lengkap";
+        let statusPill = "default";
+
+        if (k1 !== null && k2 !== null && tg !== null) {
+            nilaiAkhir = Math.round(((k1 * 0.3) + (k2 * 0.3) + (tg * 0.4)) * 10) / 10;
+            if (nilaiAkhir >= 75) {
+                status = "lulus";
+                statusText = "🟢 Lulus (Kompeten)";
+                statusPill = "active";
+            } else {
+                status = "tidak_lulus";
+                statusText = "🔴 Belum Lulus (Remedial)";
+                statusPill = "danger";
+            }
+        }
+
+        return { nilaiAkhir, status, statusText, statusPill };
+    }
+
+    function renderOBEStudentMatrix(cls) {
+        const tbody = document.getElementById("tbodyMentorOBEList");
+        if (!tbody) return;
+
+        const chapters = getMentorAssessmentChapters(cls);
+        if (mentorChapterAssessmentLoadedClass !== cls?.id) { mentorChapterAssessmentCache = []; mentorChapterAssessmentRoster = null; }
+        ensureMentorChapterAssessments(cls?.id);
+        const headerRow = tbody.closest("table")?.querySelector("thead tr");
+        if (headerRow && chapters.length) headerRow.innerHTML = `<th>Peserta</th>${chapters.map(ch => `<th>${escapeHtml(ch.title)}</th>`).join("")}<th>Nilai Akhir Bab</th><th style="text-align:right;">Aksi</th>`;
+
+        let records = mentorChapterAssessmentRoster !== null ? mentorChapterAssessmentRoster : getMentorPenilaianDB();
+
+        if (mentorPenilaianSearchQuery.trim()) {
+            const q = mentorPenilaianSearchQuery.toLowerCase();
+            records = records.filter(r =>
+                (r.name && r.name.toLowerCase().includes(q)) ||
+                (r.email && r.email.toLowerCase().includes(q))
+            );
+        }
+
+        if (mentorPenilaianStatusFilter !== "all" && !chapters.length) {
+            records = records.filter(r => {
+                const info = hitungNilaiDanStatusMentor(r);
+                if (mentorPenilaianStatusFilter === "lulus") return info.status === "lulus";
+                if (mentorPenilaianStatusFilter === "belum_lengkap") return info.status === "belum_lengkap";
+                if (mentorPenilaianStatusFilter === "perlu_koreksi") return r.tugas === null;
+                return true;
+            });
+        }
+
+        // Update KPI Cards secara realtime
+        const allRecords = mentorChapterAssessmentRoster !== null ? mentorChapterAssessmentRoster : getMentorPenilaianDB();
+        let totalNilai = 0;
+        let countLengkap = 0;
+        let countLulus = 0;
+        let countPerluKoreksi = 0;
+
+        allRecords.forEach(r => {
+            const info = hitungNilaiDanStatusMentor(r);
+            if (info.nilaiAkhir !== null) {
+                totalNilai += info.nilaiAkhir;
+                countLengkap++;
+                if (info.status === "lulus") countLulus++;
+            }
+            if (r.tugas === null || r.tugas === undefined) countPerluKoreksi++;
+        });
+
+        let rataRata = countLengkap > 0 ? (totalNilai / countLengkap).toFixed(1) : "0.0";
+        let pctLulus = countLengkap > 0 ? Math.round((countLulus / countLengkap) * 100) : 0;
+        if (chapters.length) {
+            const scores = mentorChapterAssessmentCache.map(row => row.score).filter(score => score !== null && score !== undefined && score !== "").map(Number);
+            rataRata = scores.length ? (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1) : "0.0";
+            const studentsPassed = allRecords.filter(student => {
+                const values = chapters.map(ch => mentorChapterAssessmentCache.find(row => row.student_email === student.email && row.student_name === student.name && row.chapter_id === ch.id)?.score).filter(score => score !== null && score !== undefined && score !== "").map(Number);
+                return values.length > 0 && values.reduce((sum, score) => sum + score, 0) / values.length >= 75;
+            }).length;
+            pctLulus = allRecords.length ? Math.round(studentsPassed / allRecords.length * 100) : 0;
+            countPerluKoreksi = allRecords.filter(student => chapters.some(ch => !mentorChapterAssessmentCache.some(row => row.student_email === student.email && row.student_name === student.name && row.chapter_id === ch.id && row.score !== null && row.score !== undefined))).length;
+            const statusFilterEl = document.getElementById("filterMentorStatusPenilaian");
+            if (statusFilterEl) statusFilterEl.style.display = "none";
+            document.querySelectorAll('button[onclick="exportMentorPenilaianCSV()"], button[onclick="openModalMentorTambahNilai()"]').forEach(button => { button.style.display = "none"; });
+        } else {
+            const statusFilterEl = document.getElementById("filterMentorStatusPenilaian");
+            if (statusFilterEl) statusFilterEl.style.display = "";
+            document.querySelectorAll('button[onclick="exportMentorPenilaianCSV()"], button[onclick="openModalMentorTambahNilai()"]').forEach(button => { button.style.display = ""; });
+        }
+
+        const statRataEl = document.getElementById("statMentorPenilaianRataRata");
+        if (statRataEl) statRataEl.textContent = `${rataRata} / 100`;
+
+        const statLulusEl = document.getElementById("statMentorPenilaianKelulusan");
+        if (statLulusEl) statLulusEl.textContent = `${pctLulus}% Lulus`;
+
+        const statKoreksiEl = document.getElementById("statMentorPenilaianPerluKoreksi");
+        if (statKoreksiEl) statKoreksiEl.textContent = `${countPerluKoreksi} Belum Lengkap`;
+
+        // Pagination
+        const totalItems = records.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / mentorPenilaianPageSize));
+        if (mentorPenilaianCurrentPage > totalPages) mentorPenilaianCurrentPage = totalPages;
+        if (mentorPenilaianCurrentPage < 1) mentorPenilaianCurrentPage = 1;
+
+        const startIdx = (mentorPenilaianCurrentPage - 1) * mentorPenilaianPageSize;
+        const endIdx = Math.min(startIdx + mentorPenilaianPageSize, totalItems);
+        const paged = records.slice(startIdx, endIdx);
+
+        const infoEl = document.getElementById("paginationMentorPenilaianInfo");
+        if (infoEl) {
+            infoEl.textContent = totalItems === 0
+                ? "Menampilkan 0 data nilai"
+                : `Menampilkan ${startIdx + 1}-${endIdx} dari ${totalItems} peserta`;
+        }
+
+        const btnContainer = document.getElementById("paginationMentorPenilaianButtons");
+        if (btnContainer) {
+            btnContainer.innerHTML = "";
+            const prevBtn = document.createElement("button");
+            prevBtn.type = "button";
+            prevBtn.className = "btn-page-nav";
+            prevBtn.innerHTML = "&lt;";
+            prevBtn.disabled = mentorPenilaianCurrentPage <= 1;
+            prevBtn.addEventListener("click", () => {
+                if (mentorPenilaianCurrentPage > 1) {
+                    mentorPenilaianCurrentPage--;
+                    renderOBEStudentMatrix(cls);
+                }
+            });
+            btnContainer.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const numBtn = document.createElement("button");
+                numBtn.type = "button";
+                numBtn.className = `btn-page-num ${i === mentorPenilaianCurrentPage ? "active" : ""}`;
+                numBtn.textContent = i;
+                numBtn.addEventListener("click", () => {
+                    mentorPenilaianCurrentPage = i;
+                    renderOBEStudentMatrix(cls);
+                });
+                btnContainer.appendChild(numBtn);
+            }
+
+            const nextBtn = document.createElement("button");
+            nextBtn.type = "button";
+            nextBtn.className = "btn-page-nav";
+            nextBtn.innerHTML = "&gt;";
+            nextBtn.disabled = mentorPenilaianCurrentPage >= totalPages;
+            nextBtn.addEventListener("click", () => {
+                if (mentorPenilaianCurrentPage < totalPages) {
+                    mentorPenilaianCurrentPage++;
+                    renderOBEStudentMatrix(cls);
+                }
+            });
+            btnContainer.appendChild(nextBtn);
+        }
+
+        if (totalItems === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:36px 16px; color:var(--text-muted); font-size:12.5px;">
+                        🔍 Tidak ada data penilaian peserta yang cocok dengan filter atau pencarian.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = paged.map(item => {
+            if (chapters.length) {
+                const scores = chapters.map(ch => mentorChapterAssessmentCache.find(row => row.student_email === item.email && row.student_name === item.name && row.chapter_id === ch.id)?.score);
+                const complete = scores.filter(score => score !== null && score !== undefined && score !== "");
+                const average = complete.length ? (complete.reduce((sum, score) => sum + Number(score), 0) / complete.length).toFixed(1) : "-";
+                return `<tr><td><strong>${escapeHtml(item.name)}</strong><br><small>${escapeHtml(item.email)}</small></td>${chapters.map(ch => {
+                    const score = mentorChapterAssessmentCache.find(row => row.student_email === item.email && row.student_name === item.name && row.chapter_id === ch.id)?.score;
+                    return `<td><input data-chapter-score data-chapter-id="${escapeHtml(ch.id)}" data-student-name="${escapeHtml(item.name)}" data-student-email="${escapeHtml(item.email)}" type="number" min="0" max="100" value="${score ?? ""}" placeholder="Belum" style="width:74px;padding:7px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-card);color:var(--text-main);"></td>`;
+                }).join("")}<td><strong>${average}</strong> <small>/100</small></td><td style="text-align:right;">Per bab</td></tr>`;
+            }
+            const info = hitungNilaiDanStatusMentor(item);
+            const k1Display = item.kuis1 !== null && item.kuis1 !== undefined
+                ? `<b style="color:var(--text-main); font-weight:800;">${item.kuis1}</b> <span style="font-size:10.5px; color:var(--text-muted);">/100</span>`
+                : `<span style="color:var(--text-muted); font-style:italic;">Belum</span>`;
+            const k2Display = item.kuis2 !== null && item.kuis2 !== undefined
+                ? `<b style="color:var(--text-main); font-weight:800;">${item.kuis2}</b> <span style="font-size:10.5px; color:var(--text-muted);">/100</span>`
+                : `<span style="color:var(--text-muted); font-style:italic;">Belum</span>`;
+            const tgDisplay = item.tugas !== null && item.tugas !== undefined
+                ? `<b style="color:#059669; font-weight:800;">${item.tugas}</b> <span style="font-size:10.5px; color:var(--text-muted);">/100</span>`
+                : `<span style="background:rgba(245,158,11,0.12); color:#d97706; padding:3px 8px; border-radius:6px; font-size:10.5px; font-weight:800;">Belum Kumpul</span>`;
+            const akhirDisplay = info.nilaiAkhir !== null
+                ? `<span style="font-size:14px; font-weight:900; color:${info.nilaiAkhir >= 75 ? "#10b981" : "#ef4444"};">${info.nilaiAkhir}</span>`
+                : `<span style="color:var(--text-muted);">-</span>`;
+
+            return `
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${escapeHtml(item.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80')}" alt="Avatar"
+                                style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid var(--border-color); flex-shrink:0;">
+                            <div>
+                                <div style="font-weight:800; color:var(--text-main); font-size:13px;">${escapeHtml(item.name)}</div>
+                                <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(item.email)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${k1Display}</td>
+                    <td>${k2Display}</td>
+                    <td>${tgDisplay}</td>
+                    <td>${akhirDisplay}</td>
+                    <td>
+                        <span class="status-pill ${info.statusPill}" style="font-size:11px; padding:4px 10px;">${info.statusText}</span>
+                    </td>
+                    <td style="text-align:right;">
+                        <div style="display:inline-flex; gap:6px;">
+                            <button type="button" onclick="openModalMentorKoreksiNilai('${item.id}')" title="Koreksi nilai & feedback"
+                                style="padding:5px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:11.5px; font-weight:800; cursor:pointer;">
+                                ✏️ Koreksi
+                            </button>
+                            <button type="button" onclick="deleteMentorPenilaianPeserta('${item.id}')" title="Hapus catatan nilai"
+                                style="padding:5px 9px; border-radius:8px; border:1px solid rgba(239,68,68,0.28); background:rgba(239,68,68,0.06); color:#ef4444; font-size:11.5px; font-weight:800; cursor:pointer;">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+        if (chapters.length) bindMentorChapterAssessmentInputs(cls.id, chapters);
+    }
+
+    window.openModalMentorKoreksiNilai = function(studentId) {
+        const records = getMentorPenilaianDB();
+        const item = records.find(r => r.id === studentId);
+        if (!item) return;
+
+        const modal = document.getElementById("modalMentorKoreksiNilai");
+        if (!modal) return;
+
+        document.getElementById("inputMentorKoreksiStudentId").value = item.id;
+        document.getElementById("mentorKoreksiStudentNameHeader").textContent = `✏️ Koreksi Nilai – ${item.name}`;
+        document.getElementById("textMentorKoreksiStudentName").textContent = item.name;
+        document.getElementById("textMentorKoreksiStudentEmail").textContent = item.email;
+        const avatarEl = document.getElementById("imgMentorKoreksiStudentAvatar");
+        if (avatarEl) {
+            avatarEl.src = item.avatar || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80";
+        }
+        document.getElementById("inputMentorKoreksiKuis1").value = item.kuis1 !== null && item.kuis1 !== undefined ? item.kuis1 : "";
+        document.getElementById("inputMentorKoreksiKuis2").value = item.kuis2 !== null && item.kuis2 !== undefined ? item.kuis2 : "";
+        document.getElementById("inputMentorKoreksiTugas").value = item.tugas !== null && item.tugas !== undefined ? item.tugas : "";
+        document.getElementById("inputMentorKoreksiFeedback").value = item.feedback || "";
+
+        modal.style.display = "flex";
+    };
+
+    window.closeModalMentorKoreksiNilai = function() {
+        const modal = document.getElementById("modalMentorKoreksiNilai");
+        if (modal) modal.style.display = "none";
+    };
+
+    window.submitMentorKoreksiNilai = function() {
+        const studentId = document.getElementById("inputMentorKoreksiStudentId").value;
+        const valK1 = document.getElementById("inputMentorKoreksiKuis1").value.trim();
+        const valK2 = document.getElementById("inputMentorKoreksiKuis2").value.trim();
+        const valTg = document.getElementById("inputMentorKoreksiTugas").value.trim();
+        const valFb = document.getElementById("inputMentorKoreksiFeedback").value.trim();
+
+        const records = getMentorPenilaianDB();
+        const idx = records.findIndex(r => r.id === studentId);
+        if (idx === -1) return;
+
+        records[idx].kuis1 = valK1 !== "" ? Math.min(100, Math.max(0, Number(valK1))) : null;
+        records[idx].kuis2 = valK2 !== "" ? Math.min(100, Math.max(0, Number(valK2))) : null;
+        records[idx].tugas = valTg !== "" ? Math.min(100, Math.max(0, Number(valTg))) : null;
+        records[idx].feedback = valFb;
+
+        saveMentorPenilaianDB(records);
+        closeModalMentorKoreksiNilai();
+        renderOBEStudentMatrix(selectedClass);
+        showMentorToast("Nilai Berhasil Disimpan!", `Data evaluasi untuk ${records[idx].name} telah diperbarui.`, "success");
+    };
+
+    window.openModalMentorTambahNilai = function() {
+        const modal = document.getElementById("modalMentorTambahNilai");
+        if (!modal) return;
+        document.getElementById("inputMentorTambahNilaiNama").value = "";
+        document.getElementById("inputMentorTambahNilaiEmail").value = "";
+        document.getElementById("inputMentorTambahNilaiKuis1").value = "";
+        document.getElementById("inputMentorTambahNilaiKuis2").value = "";
+        document.getElementById("inputMentorTambahNilaiTugas").value = "";
+        document.getElementById("inputMentorTambahNilaiFeedback").value = "";
+        modal.style.display = "flex";
+    };
+
+    window.closeModalMentorTambahNilai = function() {
+        const modal = document.getElementById("modalMentorTambahNilai");
+        if (modal) modal.style.display = "none";
+    };
+
+    window.submitMentorTambahNilai = function() {
+        const nama = (document.getElementById("inputMentorTambahNilaiNama").value || "").trim();
+        const email = (document.getElementById("inputMentorTambahNilaiEmail").value || "").trim();
+        const valK1 = document.getElementById("inputMentorTambahNilaiKuis1").value.trim();
+        const valK2 = document.getElementById("inputMentorTambahNilaiKuis2").value.trim();
+        const valTg = document.getElementById("inputMentorTambahNilaiTugas").value.trim();
+        const valFb = document.getElementById("inputMentorTambahNilaiFeedback").value.trim();
+
+        if (!nama || !email) {
+            showMentorToast("Data Belum Lengkap", "Nama lengkap dan email peserta wajib diisi!", "warning");
+            return;
+        }
+
+        const records = getMentorPenilaianDB();
+        records.unshift({
+            id: "pn_" + Date.now(),
+            name: nama,
+            email: email,
+            avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+            kuis1: valK1 !== "" ? Math.min(100, Math.max(0, Number(valK1))) : null,
+            kuis2: valK2 !== "" ? Math.min(100, Math.max(0, Number(valK2))) : null,
+            tugas: valTg !== "" ? Math.min(100, Math.max(0, Number(valTg))) : null,
+            feedback: valFb
+        });
+
+        saveMentorPenilaianDB(records);
+        closeModalMentorTambahNilai();
+        renderOBEStudentMatrix(selectedClass);
+        showMentorToast("Peserta Ditambahkan!", `Data nilai untuk ${nama} berhasil disimpan ke rekap kelas.`, "success");
+    };
+
+    window.deleteMentorPenilaianPeserta = function(studentId) {
+        const records = getMentorPenilaianDB();
+        const target = records.find(r => r.id === studentId);
+        confirmMentorAction({
+            title: "Hapus Catatan Nilai?",
+            message: `Apakah Anda yakin ingin menghapus catatan nilai "${target ? target.name : "peserta ini"}" dari rekap kelas?`,
+            confirmText: "Ya, Hapus",
+            type: "danger",
+            onConfirm: () => {
+                const updated = getMentorPenilaianDB().filter(r => r.id !== studentId);
+                saveMentorPenilaianDB(updated);
+                renderOBEStudentMatrix(selectedClass);
+                showMentorToast("Nilai Dihapus", "Catatan nilai peserta telah dihapus dari rekap kelas.", "warning");
+            }
+        });
+    };
+
+    window.exportMentorPenilaianCSV = function() {
+        const records = getMentorPenilaianDB();
+        if (!records || records.length === 0) {
+            showMentorToast("Data Kosong", "Belum ada catatan nilai untuk diexport.", "warning");
+            return;
+        }
+        const headers = [
+            "ID Siswa",
+            "Nama Peserta",
+            "Email",
+            "Nilai Kuis 1",
+            "Nilai Kuis 2",
+            "Nilai Tugas Praktik",
+            "Nilai Akhir",
+            "Status Kelulusan",
+            "Catatan Feedback Mentor"
+        ];
+        const csvRows = [headers.join(",")];
+        records.forEach(r => {
+            const info = hitungNilaiDanStatusMentor(r);
+            const cleanStr = (val) => String(val !== null && val !== undefined ? val : "").replace(/"/g, '""').replace(/[\r\n]+/g, " ");
+            csvRows.push([
+                `"${cleanStr(r.id)}"`,
+                `"${cleanStr(r.name)}"`,
+                `"${cleanStr(r.email)}"`,
+                `"${cleanStr(r.kuis1 !== null ? r.kuis1 : "-")}"`,
+                `"${cleanStr(r.kuis2 !== null ? r.kuis2 : "-")}"`,
+                `"${cleanStr(r.tugas !== null ? r.tugas : "-")}"`,
+                `"${cleanStr(info.nilaiAkhir !== null ? info.nilaiAkhir : "-")}"`,
+                `"${cleanStr(info.statusText.replace(/[🟢🔴🟡]/g, "").trim())}"`,
+                `"${cleanStr(r.feedback || "-")}"`
+            ].join(","));
+        });
+        const csvContent = "\uFEFF" + csvRows.join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Rekap_Nilai_Kelas_${new Date().toISOString().split("T")[0]}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showMentorToast("Unduh Berhasil!", `File CSV rekap nilai ${records.length} peserta siap dibuka di Excel.`, "success");
+    };
+
+    const inputSearchMentorPenilaian = document.getElementById("inputSearchMentorPenilaian");
+    if (inputSearchMentorPenilaian) {
+        inputSearchMentorPenilaian.addEventListener("input", (e) => {
+            mentorPenilaianCurrentPage = 1;
+            mentorPenilaianSearchQuery = e.target.value;
+            renderOBEStudentMatrix(selectedClass);
+        });
+    }
+
+    const filterMentorStatusPenilaian = document.getElementById("filterMentorStatusPenilaian");
+    if (filterMentorStatusPenilaian) {
+        filterMentorStatusPenilaian.addEventListener("change", (e) => {
+            mentorPenilaianCurrentPage = 1;
+            mentorPenilaianStatusFilter = e.target.value;
+            renderOBEStudentMatrix(selectedClass);
+        });
+    }
+
+    // ================= 6. BUAT & EDIT KELAS FORMAT ADMIN (ANGKATAN MANUAL) =================
+    const DEFAULT_MENTOR_CLASS_THUMB = "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=600&q=80";
+    const presetMentorClassThumbnails = [
+        { name: "Tata Negara", url: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=600&q=80" },
+        { name: "Galaksi Visi", url: DEFAULT_MENTOR_CLASS_THUMB },
+        { name: "Parlemen & Hukum", url: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=600&q=80" },
+        { name: "Kepemimpinan", url: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&q=80" },
+        { name: "Kebijakan Publik", url: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&q=80" },
+        { name: "Komunikasi Politik", url: "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&q=80" },
+        { name: "Ekonomi Daerah", url: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=600&q=80" },
+        { name: "Gedung Konstitusi", url: "https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=600&q=80" }
+    ];
+
+    const CATEGORY_STORAGE_KEY = "hhi_master_categories_v1";
+    let availableMentorCategories = (() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem(CATEGORY_STORAGE_KEY));
+            if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) {}
+        return ["Politik & Hukum", "Sosial", "Kepemimpinan", "Ekonomi Publik"];
+    })();
+
+    let selectedCreateCategories = ["Politik & Hukum"];
+    let selectedEditCategories = ["Politik & Hukum"];
+    let currentMentorThumbnailPickerTarget = "create";
+
+    function saveMentorMasterCategories() {
+        localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(availableMentorCategories));
+    }
+
+    function renderMentorCategoryChips(mode) {
+        const containerId = mode === "create" ? "createMentorClassCategoryChips" : "editMentorClassCategoryChips";
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const selectedList = mode === "create" ? selectedCreateCategories : selectedEditCategories;
+        container.innerHTML = "";
+
+        availableMentorCategories.forEach(cat => {
+            const isSelected = selectedList.includes(cat);
+            const chip = document.createElement("div");
+            chip.className = `category-tag-chip ${isSelected ? "active" : ""}`;
+            chip.innerHTML = `
+                <span>${escapeHtml(cat)}</span>
+                <button type="button" class="btn-remove-tag" title="Hapus kategori">&times;</button>
+            `;
+
+            chip.addEventListener("click", (e) => {
+                if (e.target.closest(".btn-remove-tag")) {
+                    e.stopPropagation();
+                    deleteMentorCategoryMaster(cat, mode);
+                    return;
+                }
+                const idx = selectedList.indexOf(cat);
+                if (idx >= 0) {
+                    if (selectedList.length > 1) {
+                        selectedList.splice(idx, 1);
+                    } else {
+                        showMentorToast("Info Kategori", "Pilih minimal 1 kategori kelas.", "info");
+                        return;
+                    }
+                } else {
+                    selectedList.push(cat);
+                }
+                renderMentorCategoryChips(mode);
+            });
+
+            container.appendChild(chip);
+        });
+    }
+
+    function deleteMentorCategoryMaster(catName, mode) {
+        if (availableMentorCategories.length <= 1) {
+            showMentorToast("Peringatan", "Minimal harus ada 1 kategori tersedia.", "warning");
+            return;
+        }
+        availableMentorCategories = availableMentorCategories.filter(c => c !== catName);
+        saveMentorMasterCategories();
+
+        selectedCreateCategories = selectedCreateCategories.filter(c => c !== catName);
+        if (selectedCreateCategories.length === 0) selectedCreateCategories = [availableMentorCategories[0]];
+
+        selectedEditCategories = selectedEditCategories.filter(c => c !== catName);
+        if (selectedEditCategories.length === 0) selectedEditCategories = [availableMentorCategories[0]];
+
+        renderMentorCategoryChips(mode);
+        showMentorToast("Kategori Dihapus", `Kategori "${catName}" telah dihapus.`, "info");
+    }
+
+    window.promptTambahMentorKategori = function(mode) {
+        const containerId = mode === "create" ? "createMentorClassCategoryChips" : "editMentorClassCategoryChips";
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const existingInputBox = container.parentElement.querySelector(".inline-quick-add-cat");
+        if (existingInputBox) {
+            existingInputBox.querySelector("input")?.focus();
+            return;
+        }
+
+        const box = document.createElement("div");
+        box.className = "inline-quick-add-cat";
+        box.style.cssText = "display:flex; gap:6px; margin-top:8px; align-items:center;";
+        box.innerHTML = `
+            <input type="text" class="mentor-form-control quick-cat-input" placeholder="Nama kategori baru..." style="padding:6px 10px; font-size:12px;">
+            <button type="button" class="btn-save-quick-cat" style="padding:7px 12px; border-radius:9px; border:none; background:var(--primary); color:#fff; font-weight:800; font-size:11.5px; cursor:pointer;">Simpan</button>
+            <button type="button" class="btn-cancel-quick-cat" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-muted); font-weight:800; font-size:11.5px; cursor:pointer;">✕</button>
+        `;
+        container.parentElement.appendChild(box);
+        const inputEl = box.querySelector(".quick-cat-input");
+        inputEl.focus();
+
+        const commitAdd = () => {
+            const val = (inputEl.value || "").trim();
+            if (!val) {
+                box.remove();
+                return;
+            }
+            if (!availableMentorCategories.includes(val)) {
+                availableMentorCategories.push(val);
+                saveMentorMasterCategories();
+            }
+            const targetList = mode === "create" ? selectedCreateCategories : selectedEditCategories;
+            if (!targetList.includes(val)) targetList.push(val);
+            box.remove();
+            renderMentorCategoryChips(mode);
+            showMentorToast("Kategori Ditambahkan", `Kategori "${val}" berhasil dipilih.`, "success");
+        };
+
+        box.querySelector(".btn-save-quick-cat").addEventListener("click", commitAdd);
+        box.querySelector(".btn-cancel-quick-cat").addEventListener("click", () => box.remove());
+        inputEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); commitAdd(); }
+            if (e.key === "Escape") box.remove();
+        });
+    };
+
+    window.promptTambahMentorDropdownManual = function(selectId) {
+        const selectEl = document.getElementById(selectId);
+        if (!selectEl) return;
+        const parent = selectEl.parentElement;
+        const existingBox = parent.querySelector(".inline-quick-add-mentor");
+        if (existingBox) {
+            existingBox.querySelector("input")?.focus();
+            return;
+        }
+
+        const box = document.createElement("div");
+        box.className = "inline-quick-add-mentor";
+        box.style.cssText = "display:flex; gap:6px; margin-top:8px; align-items:center;";
+        box.innerHTML = `
+            <input type="text" class="mentor-form-control quick-mentor-input" placeholder="Nama lengkap mentor & gelar..." style="padding:6px 10px; font-size:12px;">
+            <button type="button" class="btn-save-quick-mentor" style="padding:7px 12px; border-radius:9px; border:none; background:var(--primary); color:#fff; font-weight:800; font-size:11.5px; cursor:pointer;">Pilih</button>
+            <button type="button" class="btn-cancel-quick-mentor" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-muted); font-weight:800; font-size:11.5px; cursor:pointer;">✕</button>
+        `;
+        parent.appendChild(box);
+        const inputEl = box.querySelector(".quick-mentor-input");
+        inputEl.focus();
+
+        const commitMentor = () => {
+            const val = (inputEl.value || "").trim();
+            if (!val) {
+                box.remove();
+                return;
+            }
+            const exists = Array.from(selectEl.options).some(opt => opt.value === val);
+            if (!exists) {
+                const newOpt = document.createElement("option");
+                newOpt.value = val;
+                newOpt.textContent = `👤 ${val}`;
+                selectEl.appendChild(newOpt);
+            }
+            selectEl.value = val;
+            box.remove();
+            showMentorToast("Mentor Ditambahkan", `Mentor "${val}" berhasil dipilih.`, "success");
+        };
+
+        box.querySelector(".btn-save-quick-mentor").addEventListener("click", commitMentor);
+        box.querySelector(".btn-cancel-quick-mentor").addEventListener("click", () => box.remove());
+        inputEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); commitMentor(); }
+            if (e.key === "Escape") box.remove();
+        });
+    };
+
+    window.generateRandomMentorClassCode = function(inputId) {
+        const inputEl = document.getElementById(inputId);
+        if (!inputEl) return;
+        const rnd = Math.floor(1000 + Math.random() * 9000);
+        inputEl.value = `KLS-${rnd}`;
+    };
+
+    function ensureMentorSelectOption(selectEl, mentorName) {
+        if (!selectEl || !mentorName) return;
+        const exists = Array.from(selectEl.options).some(opt => opt.value === mentorName);
+        if (!exists) {
+            const opt = document.createElement("option");
+            opt.value = mentorName;
+            opt.textContent = `👤 ${mentorName}`;
+            selectEl.prepend(opt);
+        }
+        selectEl.value = mentorName;
+    }
+
+    function applyMentorThumbnailSelection(url) {
+        if (!url) return;
+        if (currentMentorThumbnailPickerTarget === "create") {
+            const img = document.getElementById("createMentorClassThumbPreview");
+            const hidden = document.getElementById("inputMentorBuatKelasThumbUrl");
+            if (img) img.src = url;
+            if (hidden) hidden.value = url;
+        } else {
+            const img = document.getElementById("editMentorClassThumbPreview");
+            const hidden = document.getElementById("inputMentorEditKelasThumbUrl");
+            if (img) img.src = url;
+            if (hidden) hidden.value = url;
+        }
+        closeMentorThumbnailPickerModal();
+        showMentorToast("Sampul Diperbarui", "Gambar sampul kelas berhasil diterapkan!", "success");
+    }
+
+    window.openMentorThumbnailPickerModal = function(mode) {
+        currentMentorThumbnailPickerTarget = mode || "create";
+        const modal = document.getElementById("modalMentorThumbnailPicker");
+        const grid = document.getElementById("presetMentorThumbGrid");
+        const customUrlInput = document.getElementById("inputCustomMentorThumbUrl");
+        if (customUrlInput) customUrlInput.value = "";
+
+        if (grid) {
+            grid.innerHTML = "";
+            presetMentorClassThumbnails.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "preset-thumb-card";
+                card.innerHTML = `
+                    <img src="${item.url}" alt="${escapeHtml(item.name)}">
+                    <div class="preset-thumb-label">${escapeHtml(item.name)}</div>
+                `;
+                card.addEventListener("click", () => applyMentorThumbnailSelection(item.url));
+                grid.appendChild(card);
+            });
+        }
+        if (modal) modal.style.display = "flex";
+    };
+
+    window.closeMentorThumbnailPickerModal = function() {
+        const modal = document.getElementById("modalMentorThumbnailPicker");
+        if (modal) modal.style.display = "none";
+    };
+
+    const inputUploadMentorThumbLocal = document.getElementById("inputUploadMentorThumbLocal");
+    if (inputUploadMentorThumbLocal) {
+        inputUploadMentorThumbLocal.addEventListener("change", (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                if (ev.target?.result) {
+                    applyMentorThumbnailSelection(ev.target.result);
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    const btnApplyCustomMentorThumbUrl = document.getElementById("btnApplyCustomMentorThumbUrl");
+    if (btnApplyCustomMentorThumbUrl) {
+        btnApplyCustomMentorThumbUrl.addEventListener("click", () => {
+            const url = (document.getElementById("inputCustomMentorThumbUrl")?.value || "").trim();
+            if (!url) {
+                showMentorToast("Validasi URL", "Masukkan tautan URL gambar terlebih dahulu.", "warning");
+                return;
+            }
+            applyMentorThumbnailSelection(url);
+        });
+    }
+
+    const btnModalBuatKelas = document.getElementById("btnModalBuatKelas");
+    const modalMentorBuatKelas = document.getElementById("modalMentorBuatKelas");
+    const inputMentorBuatKelasName = document.getElementById("inputMentorBuatKelasName");
+    const inputMentorBuatKelasDesc = document.getElementById("inputMentorBuatKelasDesc");
+    const inputMentorBuatKelasCode = document.getElementById("inputMentorBuatKelasCode");
+    const inputMentorBuatKelasAngkatan = document.getElementById("inputMentorBuatKelasAngkatan");
+    const selectMentorBuatKelasPengampu = document.getElementById("selectMentorBuatKelasPengampu");
+    const inputMentorBuatKelasBabCount = document.getElementById("inputMentorBuatKelasBabCount");
+    const inputMentorBuatKelasMateriCount = document.getElementById("inputMentorBuatKelasMateriCount");
+    const inputMentorBuatKelasThumbUrl = document.getElementById("inputMentorBuatKelasThumbUrl");
+    const createMentorClassThumbPreview = document.getElementById("createMentorClassThumbPreview");
+    const toggleMentorBuatKelasPublished = document.getElementById("toggleMentorBuatKelasPublished");
+    const createMentorClassStatusLabel = document.getElementById("createMentorClassStatusLabel");
+    const btnSubmitMentorBuatKelas = document.getElementById("btnSubmitMentorBuatKelas");
+
+    if (toggleMentorBuatKelasPublished) {
+        toggleMentorBuatKelasPublished.addEventListener("change", () => {
+            if (!createMentorClassStatusLabel) return;
+            const isPub = toggleMentorBuatKelasPublished.checked;
+            createMentorClassStatusLabel.textContent = isPub ? "Published" : "Draft";
+            createMentorClassStatusLabel.style.color = isPub ? "#10b981" : "#f59e0b";
+        });
+    }
+
+    window.closeModalMentorBuatKelas = function() {
+        if (modalMentorBuatKelas) modalMentorBuatKelas.style.display = "none";
+    };
+
+    window.openModalMentorBuatKelas = function() {
+        syncCurrentMentorProfile();
+        if (selectMentorBuatKelasPengampu) {
+            ensureMentorSelectOption(selectMentorBuatKelasPengampu, currentMentor.name || "Ir. H. Badra");
+        }
+        if (inputMentorBuatKelasName) inputMentorBuatKelasName.value = "";
+        if (inputMentorBuatKelasDesc) inputMentorBuatKelasDesc.value = "";
+        generateRandomMentorClassCode("inputMentorBuatKelasCode");
+        if (inputMentorBuatKelasAngkatan) inputMentorBuatKelasAngkatan.value = "Angkatan 5";
+        if (inputMentorBuatKelasBabCount) inputMentorBuatKelasBabCount.value = "2 Bab";
+        if (inputMentorBuatKelasMateriCount) inputMentorBuatKelasMateriCount.value = "2 Materi";
+        if (inputMentorBuatKelasThumbUrl) inputMentorBuatKelasThumbUrl.value = DEFAULT_MENTOR_CLASS_THUMB;
+        if (createMentorClassThumbPreview) createMentorClassThumbPreview.src = DEFAULT_MENTOR_CLASS_THUMB;
+
+        if (toggleMentorBuatKelasPublished) toggleMentorBuatKelasPublished.checked = true;
+        if (createMentorClassStatusLabel) {
+            createMentorClassStatusLabel.textContent = "Published";
+            createMentorClassStatusLabel.style.color = "#10b981";
+        }
+
+        selectedCreateCategories = [availableMentorCategories[0] || "Politik & Hukum"];
+        renderMentorCategoryChips("create");
+
+        if (modalMentorBuatKelas) {
+            modalMentorBuatKelas.style.display = "flex";
+            modalMentorBuatKelas.style.zIndex = "10050";
+        }
+    };
+
+    if (btnModalBuatKelas) {
+        btnModalBuatKelas.addEventListener("click", window.openModalMentorBuatKelas);
+    }
+
+    if (btnSubmitMentorBuatKelas) {
+        btnSubmitMentorBuatKelas.addEventListener("click", () => {
+            const name = (inputMentorBuatKelasName ? inputMentorBuatKelasName.value : "").trim();
+            if (!name) {
+                showMentorToast("Validasi Formulir", "Nama kelas wajib diisi!", "warning");
+                return;
+            }
+            const desc = (inputMentorBuatKelasDesc ? inputMentorBuatKelasDesc.value : "").trim();
+            const code = (inputMentorBuatKelasCode ? inputMentorBuatKelasCode.value : "").trim() || ("KLS-" + Math.floor(1000 + Math.random() * 9000));
+            const angkatan = (inputMentorBuatKelasAngkatan ? inputMentorBuatKelasAngkatan.value : "").trim() || "Angkatan 5";
+            const mentorName = (selectMentorBuatKelasPengampu ? selectMentorBuatKelasPengampu.value : "") || currentMentor.name || "Ir. H. Badra";
+            const parsedBabCount = parseInt((inputMentorBuatKelasBabCount?.value || "2").replace(/[^\d]/g, ""), 10) || 1;
+            const parsedMateriCount = parseInt((inputMentorBuatKelasMateriCount?.value || "2").replace(/[^\d]/g, ""), 10) || 1;
+            const thumbUrl = (inputMentorBuatKelasThumbUrl ? inputMentorBuatKelasThumbUrl.value : "").trim() || DEFAULT_MENTOR_CLASS_THUMB;
+            const isPub = toggleMentorBuatKelasPublished ? toggleMentorBuatKelasPublished.checked : true;
+            const status = isPub ? "Published" : "Draft";
+            const cats = selectedCreateCategories.length > 0 ? [...selectedCreateCategories] : ["Politik & Hukum"];
+
+            db = getKurikulumData();
+            if (!db.classes) db.classes = [];
+
+            const newClass = {
+                id: "cls_" + Date.now(),
+                name: name,
+                desc: desc || "Materi kurikulum pembelajaran komprehensif.",
+                code: code,
+                angkatan: angkatan,
+                mentor: mentorName,
+                mentorHandle: "@" + (currentMentor.username || "mentor"),
+                mentorAvatar: currentMentor.avatar || "../logo_hilal_yellow.png",
+                thumbnail: thumbUrl,
+                categories: cats,
+                category: cats[0],
+                studentsCount: 0,
+                rating: "5.0",
+                status: status,
+                chaptersCount: parsedBabCount,
+                materialsCount: parsedMateriCount,
+                chapters: [
+                    {
+                        id: "bab_" + Date.now(),
+                        title: "Pengantar & Dasar Konsep",
+                        parts: [
+                            { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengenalan Silabus", duration: "1:00", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+                            { id: "p_" + (Date.now() + 1), type: "checkpoint", title: "Checkpoint Pemahaman Awal", duration: "0:45", linkedQuizId: "pm_1", linkedQuizTitle: "Checkpoint Evaluasi Bab 1: Logika Pembahasan" }
+                        ]
+                    }
+                ]
+            };
+
+            db.classes.unshift(newClass);
+            saveKurikulumData(db);
+
+            if (typeof CloudService !== "undefined" && typeof CloudService.isSupabaseReady === "function" && CloudService.isSupabaseReady()) {
+                CloudService.saveClassToSupabase(newClass).catch(err => {
+                    console.warn("Sync cloud class baru:", err);
+                });
+            }
+
+            closeModalMentorBuatKelas();
+            renderMentorClasses();
+            showMentorToast("Kelas Berhasil Dibuat!", `Kelas "${name}" (${angkatan}) berhasil dibuat dengan Kode: ${code}!`, "success");
+        });
+    }
+
+    // Modal Edit Kelas Bimbingan (Format Admin + Angkatan Manual)
+    const modalMentorEditKelas = document.getElementById("modalMentorEditKelas");
+    const inputMentorEditKelasId = document.getElementById("inputMentorEditKelasId");
+    const selectMentorEditKelasPengampu = document.getElementById("selectMentorEditKelasPengampu");
+    const inputMentorEditKelasName = document.getElementById("inputMentorEditKelasName");
+    const inputMentorEditKelasDesc = document.getElementById("inputMentorEditKelasDesc");
+    const inputMentorEditKelasCode = document.getElementById("inputMentorEditKelasCode");
+    const inputMentorEditKelasAngkatan = document.getElementById("inputMentorEditKelasAngkatan");
+    const inputMentorEditKelasBabCount = document.getElementById("inputMentorEditKelasBabCount");
+    const inputMentorEditKelasMateriCount = document.getElementById("inputMentorEditKelasMateriCount");
+    const inputMentorEditKelasThumbUrl = document.getElementById("inputMentorEditKelasThumbUrl");
+    const editMentorClassThumbPreview = document.getElementById("editMentorClassThumbPreview");
+    const toggleMentorEditKelasPublished = document.getElementById("toggleMentorEditKelasPublished");
+    const editMentorClassStatusLabel = document.getElementById("editMentorClassStatusLabel");
+    const btnMentorEditModalHapusKelas = document.getElementById("btnMentorEditModalHapusKelas");
+    const btnSubmitMentorEditKelas = document.getElementById("btnSubmitMentorEditKelas");
+
+    if (toggleMentorEditKelasPublished) {
+        toggleMentorEditKelasPublished.addEventListener("change", () => {
+            if (!editMentorClassStatusLabel) return;
+            const isPub = toggleMentorEditKelasPublished.checked;
+            editMentorClassStatusLabel.textContent = isPub ? "Published" : "Draft";
+            editMentorClassStatusLabel.style.color = isPub ? "#10b981" : "#f59e0b";
+        });
+    }
+
+    window.openModalMentorEditKelasCurrent = function() {
+        if (selectedClass) openModalMentorEditKelas(selectedClass);
+    };
+
+    function openModalMentorEditKelas(cls) {
+        if (!cls) return;
+        syncCurrentMentorProfile();
+        if (inputMentorEditKelasId) inputMentorEditKelasId.value = cls.id;
+        if (selectMentorEditKelasPengampu) {
+            ensureMentorSelectOption(selectMentorEditKelasPengampu, cls.mentor || currentMentor.name || "Ir. H. Badra");
+        }
+        if (inputMentorEditKelasName) inputMentorEditKelasName.value = cls.name || "";
+        if (inputMentorEditKelasDesc) inputMentorEditKelasDesc.value = cls.desc || "";
+        if (inputMentorEditKelasCode) inputMentorEditKelasCode.value = cls.code || "";
+        if (inputMentorEditKelasAngkatan) inputMentorEditKelasAngkatan.value = cls.angkatan || "Angkatan 5";
+
+        const babNum = cls.chaptersCount || (cls.chapters ? cls.chapters.length : 1);
+        const materiNum = cls.materialsCount || 2;
+        if (inputMentorEditKelasBabCount) inputMentorEditKelasBabCount.value = `${babNum} Bab`;
+        if (inputMentorEditKelasMateriCount) inputMentorEditKelasMateriCount.value = `${materiNum} Materi`;
+
+        const thumb = cls.thumbnail || DEFAULT_MENTOR_CLASS_THUMB;
+        if (inputMentorEditKelasThumbUrl) inputMentorEditKelasThumbUrl.value = thumb;
+        if (editMentorClassThumbPreview) editMentorClassThumbPreview.src = thumb;
+
+        const isPub = (cls.status || "Published").toLowerCase() === "published";
+        if (toggleMentorEditKelasPublished) toggleMentorEditKelasPublished.checked = isPub;
+        if (editMentorClassStatusLabel) {
+            editMentorClassStatusLabel.textContent = isPub ? "Published" : "Draft";
+            editMentorClassStatusLabel.style.color = isPub ? "#10b981" : "#f59e0b";
+        }
+
+        if (Array.isArray(cls.categories) && cls.categories.length > 0) {
+            selectedEditCategories = [...cls.categories];
+        } else if (cls.category) {
+            selectedEditCategories = [cls.category];
+        } else {
+            selectedEditCategories = [availableMentorCategories[0] || "Politik & Hukum"];
+        }
+        renderMentorCategoryChips("edit");
+
+        if (btnMentorEditModalHapusKelas) {
+            btnMentorEditModalHapusKelas.onclick = () => {
+                closeModalMentorEditKelas();
+                confirmMentorAction({
+                    title: "Hapus Kelas Bimbingan?",
+                    message: `Apakah Anda yakin ingin menghapus kelas "${cls.name}"? Seluruh data silabus di dalamnya akan dihapus permanen.`,
+                    confirmText: "Ya, Hapus Kelas",
+                    type: "danger",
+                    onConfirm: () => {
+                        deleteMentorClass(cls.id);
+                        if (selectedClass && selectedClass.id === cls.id) {
+                            selectedClass = null;
+                            switchMentorView("viewKelas");
+                        }
+                    }
+                });
+            };
+        }
+
+        if (modalMentorEditKelas) modalMentorEditKelas.style.display = "flex";
+    }
+
+    window.closeModalMentorEditKelas = function() {
+        if (modalMentorEditKelas) modalMentorEditKelas.style.display = "none";
+    };
+
+    if (btnSubmitMentorEditKelas) {
+        btnSubmitMentorEditKelas.addEventListener("click", () => {
+            const id = inputMentorEditKelasId ? inputMentorEditKelasId.value : "";
+            const name = (inputMentorEditKelasName ? inputMentorEditKelasName.value : "").trim();
+            if (!name) {
+                showMentorToast("Validasi Formulir", "Nama kelas bimbingan tidak boleh kosong!", "warning");
+                return;
+            }
+            const desc = (inputMentorEditKelasDesc ? inputMentorEditKelasDesc.value : "").trim();
+            const code = (inputMentorEditKelasCode ? inputMentorEditKelasCode.value : "").trim();
+            const angkatan = (inputMentorEditKelasAngkatan ? inputMentorEditKelasAngkatan.value : "").trim() || "Angkatan 5";
+            const mentorName = (selectMentorEditKelasPengampu ? selectMentorEditKelasPengampu.value : "") || currentMentor.name || "Ir. H. Badra";
+            const parsedBabCount = parseInt((inputMentorEditKelasBabCount?.value || "1").replace(/[^\d]/g, ""), 10) || 1;
+            const parsedMateriCount = parseInt((inputMentorEditKelasMateriCount?.value || "2").replace(/[^\d]/g, ""), 10) || 1;
+            const thumbUrl = (inputMentorEditKelasThumbUrl ? inputMentorEditKelasThumbUrl.value : "").trim() || DEFAULT_MENTOR_CLASS_THUMB;
+            const isPub = toggleMentorEditKelasPublished ? toggleMentorEditKelasPublished.checked : true;
+            const status = isPub ? "Published" : "Draft";
+            const cats = selectedEditCategories.length > 0 ? [...selectedEditCategories] : ["Politik & Hukum"];
+
+            db = getKurikulumData();
+            if (!db.classes) return;
+            const targetCls = db.classes.find(c => c.id === id);
+            if (targetCls) {
+                targetCls.name = name;
+                targetCls.desc = desc;
+                if (code) targetCls.code = code;
+                targetCls.angkatan = angkatan;
+                targetCls.mentor = mentorName;
+                targetCls.chaptersCount = parsedBabCount;
+                targetCls.materialsCount = parsedMateriCount;
+                targetCls.thumbnail = thumbUrl;
+                targetCls.categories = cats;
+                targetCls.category = cats[0];
+                targetCls.status = status;
+                saveKurikulumData(db);
+
+                if (selectedClass && selectedClass.id === id) {
+                    selectedClass = targetCls;
+                    if (detailClassTitle) detailClassTitle.textContent = name;
+                    if (detailClassDesc) detailClassDesc.textContent = desc;
+                    if (detailBreadcrumbCode) detailBreadcrumbCode.textContent = targetCls.code || "KLS-9495";
+                    renderMentorDetailMetaBadges(targetCls, true);
+                    updateMentorDetailClassProgress(targetCls);
+                }
+
+                if (typeof CloudService !== "undefined" && typeof CloudService.isSupabaseReady === "function" && CloudService.isSupabaseReady()) {
+                    CloudService.updateClassInSupabase(id, { name, description: desc, code }).catch(err => {
+                        console.warn("Sync cloud update class:", err);
+                    });
+                }
+
+                closeModalMentorEditKelas();
+                renderMentorClasses();
+                showMentorToast("Perubahan Disimpan", `Informasi kelas "${name}" (${angkatan}) berhasil diperbarui!`, "success");
+            }
+        });
+    }
+
+    // ================= 7. MODAL TAMBAH VIDEO PART KE BAB (BIKIN MATERI - PORTRAIT 9:16 + BANK SOAL) =================
+    const modalMentorTambahPart = document.getElementById("modalMentorTambahPart");
+    const inputMentorTargetBabId = document.getElementById("inputMentorTargetBabId");
+    const inputMentorPartTitle = document.getElementById("inputMentorPartTitle");
+    const inputMentorPartDesc = document.getElementById("inputMentorPartDesc");
+    const selectMentorPartLibraryVideo = document.getElementById("selectMentorPartLibraryVideo");
+    const inputMentorPartVideoUrl = document.getElementById("inputMentorPartVideoUrl");
+    const previewMentorPartModalVideo = document.getElementById("previewMentorPartModalVideo");
+    const btnPreviewMentorPartBigPlay = document.getElementById("btnPreviewMentorPartBigPlay");
+    const previewMentorPartDurationText = document.getElementById("previewMentorPartDurationText");
+    const previewMentorPartCurrentTime = document.getElementById("previewMentorPartCurrentTime");
+    const previewMentorPartMuteBtn = document.getElementById("previewMentorPartMuteBtn");
+    const selectMentorPartLinkedQuiz = document.getElementById("selectMentorPartLinkedQuiz");
+    const btnSubmitMentorPart = document.getElementById("btnSubmitMentorPart");
+
+    let currentMentorVideoSource = "library";
+
+    window.openModalMentorTambahPart = function(babId) {
+        if (!modalMentorTambahPart) return;
+        if (inputMentorTargetBabId) inputMentorTargetBabId.value = babId || "";
+        if (inputMentorPartTitle) inputMentorPartTitle.value = "";
+        if (inputMentorPartDesc) inputMentorPartDesc.value = "";
+        if (inputMentorPartVideoUrl) inputMentorPartVideoUrl.value = "";
+
+        // Reset video source toggle
+        switchMentorPartVideoSource("library");
+
+        // Populate Library video dropdown
+        if (selectMentorPartLibraryVideo) {
+            selectMentorPartLibraryVideo.innerHTML = `<option value="">-- Pilih Video dari Library Cloudinary --</option>`;
+            const reels = getMentorVideosDB();
+            reels.forEach(v => {
+                const opt = document.createElement("option");
+                opt.value = v.videoUrl || "";
+                opt.textContent = `${v.title} (${v.mentor || 'Hilal Institute'})`;
+                opt.setAttribute("data-duration", v.duration || "1:15");
+                selectMentorPartLibraryVideo.appendChild(opt);
+            });
+
+            // Default fallback sample
+            if (reels.length === 0) {
+                const optSample = document.createElement("option");
+                optSample.value = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+                optSample.textContent = "Tips Animasi Like & Komentar (Sample Vertical)";
+                optSample.setAttribute("data-duration", "1:17");
+                optSample.selected = true;
+                selectMentorPartLibraryVideo.appendChild(optSample);
+            }
+        }
+
+        // Populate Bank Soal dropdown
+        populateMentorPartBankSoalDropdown();
+
+        // Load preview
+        onSelectMentorLibraryVideoChange();
+
+        modalMentorTambahPart.style.display = "flex";
+    };
+
+    window.closeModalMentorTambahPart = function() {
+        if (modalMentorTambahPart) modalMentorTambahPart.style.display = "none";
+        if (previewMentorPartModalVideo) {
+            previewMentorPartModalVideo.pause();
+        }
+    };
+
+    function populateMentorPartBankSoalDropdown() {
+        if (!selectMentorPartLinkedQuiz) return;
+        selectMentorPartLinkedQuiz.innerHTML = `<option value="">-- Tanpa Soal Evaluasi (Hanya Materi Video) --</option>`;
+        const pemahamanList = getPemahamanDB();
+        pemahamanList.forEach(item => {
+            const opt = document.createElement("option");
+            opt.value = item.id;
+            let ico = "📝";
+            if (item.type === "Checkpoint") ico = "📍";
+            else if (item.type === "Flash Card") ico = "🎴";
+            else if (item.type === "Tugas") ico = "📋";
+            opt.textContent = `${ico} [${item.type}] ${item.title}`;
+            opt.setAttribute("data-title", item.title);
+            selectMentorPartLinkedQuiz.appendChild(opt);
+        });
+    }
+
+    window.switchMentorPartVideoSource = function(src) {
+        currentMentorVideoSource = src;
+        const tabLib = document.getElementById("tabMentorPartSourceLibrary");
+        const tabUp = document.getElementById("tabMentorPartSourceUpload");
+        const conLib = document.getElementById("containerMentorPartSourceLibrary");
+        const conUp = document.getElementById("containerMentorPartSourceUpload");
+
+        if (src === "library") {
+            if (tabLib) { tabLib.style.background = "var(--primary)"; tabLib.style.color = "#ffffff"; }
+            if (tabUp) { tabUp.style.background = "transparent"; tabUp.style.color = "var(--text-muted)"; }
+            if (conLib) conLib.style.display = "block";
+            if (conUp) conUp.style.display = "none";
+            onSelectMentorLibraryVideoChange();
+        } else {
+            if (tabUp) { tabUp.style.background = "var(--primary)"; tabUp.style.color = "#ffffff"; }
+            if (tabLib) { tabLib.style.background = "transparent"; tabLib.style.color = "var(--text-muted)"; }
+            if (conLib) conLib.style.display = "none";
+            if (conUp) conUp.style.display = "block";
+        }
+    };
+
+    window.onSelectMentorLibraryVideoChange = function() {
+        if (!selectMentorPartLibraryVideo || !previewMentorPartModalVideo) return;
+        const selOpt = selectMentorPartLibraryVideo.options[selectMentorPartLibraryVideo.selectedIndex];
+        const url = selOpt ? selOpt.value : "";
+        if (url) {
+            previewMentorPartModalVideo.src = url;
+            if (previewMentorPartDurationText) {
+                previewMentorPartDurationText.textContent = `⏱ ${selOpt.getAttribute('data-duration') || '1:17'}`;
+            }
+            if (btnPreviewMentorPartBigPlay) btnPreviewMentorPartBigPlay.style.display = "flex";
+        }
+    };
+
+    window.onCustomMentorVideoUrlChange = function() {
+        if (!inputMentorPartVideoUrl || !previewMentorPartModalVideo) return;
+        const url = inputMentorPartVideoUrl.value.trim();
+        if (url) {
+            previewMentorPartModalVideo.src = url;
+            if (btnPreviewMentorPartBigPlay) btnPreviewMentorPartBigPlay.style.display = "flex";
+        }
+    };
+
+    window.handleMentorPartVideoFileUpload = function(input) {
+        if (!input || !input.files || input.files.length === 0) return;
+        const file = input.files[0];
+        const blobUrl = URL.createObjectURL(file);
+        if (previewMentorPartModalVideo) {
+            previewMentorPartModalVideo.src = blobUrl;
+            if (btnPreviewMentorPartBigPlay) btnPreviewMentorPartBigPlay.style.display = "flex";
+        }
+        if (inputMentorPartTitle && !inputMentorPartTitle.value) {
+            inputMentorPartTitle.value = file.name.replace(/\.[^/.]+$/, "");
+        }
+    };
+
+    window.togglePlayMentorPartModalVideo = function() {
+        if (!previewMentorPartModalVideo) return;
+        if (previewMentorPartModalVideo.paused) {
+            previewMentorPartModalVideo.play();
+            if (btnPreviewMentorPartBigPlay) btnPreviewMentorPartBigPlay.style.display = "none";
+        } else {
+            previewMentorPartModalVideo.pause();
+            if (btnPreviewMentorPartBigPlay) btnPreviewMentorPartBigPlay.style.display = "flex";
+        }
+    };
+
+    if (previewMentorPartModalVideo) {
+        previewMentorPartModalVideo.addEventListener("timeupdate", () => {
+            if (previewMentorPartCurrentTime) {
+                const cur = Math.floor(previewMentorPartModalVideo.currentTime);
+                const m = Math.floor(cur / 60);
+                const s = cur % 60;
+                previewMentorPartCurrentTime.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+            }
+        });
+        previewMentorPartModalVideo.addEventListener("ended", () => {
+            if (btnPreviewMentorPartBigPlay) btnPreviewMentorPartBigPlay.style.display = "flex";
+        });
+    }
+
+    window.toggleMuteMentorPartModalVideo = function() {
+        if (!previewMentorPartModalVideo) return;
+        previewMentorPartModalVideo.muted = !previewMentorPartModalVideo.muted;
+        if (previewMentorPartMuteBtn) {
+            previewMentorPartMuteBtn.textContent = previewMentorPartModalVideo.muted ? "🔇" : "🔊";
+        }
+    };
+
+    let mentorReturnToPartBabId = null;
+
+    window.quickMentorAddQuizType = function(type) {
+        if (modalMentorTambahPart && modalMentorTambahPart.style.display === "flex") {
+            mentorReturnToPartBabId = inputMentorTargetBabId ? inputMentorTargetBabId.value : (selectedClass?.chapters?.[0]?.id || "bab_1");
+            closeModalMentorTambahPart();
+        }
+        openDedicatedMentorBuilderSoal(type === "PG" ? "Pilihan Ganda" : type);
+    };
+
+    if (btnSubmitMentorPart) {
+        btnSubmitMentorPart.addEventListener("click", () => {
+            const title = (inputMentorPartTitle ? inputMentorPartTitle.value : "").trim();
+            if (!title) {
+                showMentorToast("Validasi Formulir", "Judul materi video wajib diisi!", "warning");
+                return;
+            }
+
+            const babId = inputMentorTargetBabId ? inputMentorTargetBabId.value : "";
+            if (!selectedClass || !selectedClass.chapters) {
+                showMentorToast("Kesalahan", "Kelas aktif tidak ditemukan!", "error");
+                return;
+            }
+
+            const chap = selectedClass.chapters.find(c => c.id === babId) || selectedClass.chapters[0];
+            if (!chap) {
+                showMentorToast("Kesalahan", "Bab tujuan tidak ditemukan!", "error");
+                return;
+            }
+
+            let videoUrl = "";
+            let duration = "1:15";
+
+            if (currentMentorVideoSource === "library") {
+                const sel = selectMentorPartLibraryVideo ? selectMentorPartLibraryVideo.options[selectMentorPartLibraryVideo.selectedIndex] : null;
+                videoUrl = sel ? sel.value : "";
+                duration = sel ? (sel.getAttribute("data-duration") || "1:15") : "1:15";
+            } else {
+                videoUrl = inputMentorPartVideoUrl ? inputMentorPartVideoUrl.value.trim() : "";
+            }
+
+            if (!videoUrl) {
+                videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+            }
+
+            // Linked quiz jika dipilih dari Bank Soal
+            let linkedQuizId = "";
+            let linkedQuizTitle = "";
+            let partType = "video";
+
+            if (selectMentorPartLinkedQuiz && selectMentorPartLinkedQuiz.value) {
+                linkedQuizId = selectMentorPartLinkedQuiz.value;
+                const selOpt = selectMentorPartLinkedQuiz.options[selectMentorPartLinkedQuiz.selectedIndex];
+                linkedQuizTitle = selOpt ? selOpt.getAttribute("data-title") : "";
+            }
+
+            if (!chap.parts) chap.parts = [];
+            chap.parts.push({
+                id: "p_" + Date.now(),
+                type: partType,
+                title: title,
+                desc: (inputMentorPartDesc ? inputMentorPartDesc.value : "").trim(),
+                videoUrl: videoUrl,
+                duration: duration,
+                linkedQuizId: linkedQuizId,
+                linkedQuizTitle: linkedQuizTitle
+            });
+
+            saveKurikulumData(db);
+            closeModalMentorTambahPart();
+            renderChaptersListWithLocks(selectedClass);
+            showMentorToast("Materi Part Ditambahkan!", `Video Part "${title}" berhasil ditambahkan ke ${chap.title}!`, "success");
+        });
+    }
+
+    // ================= 8. BANK SOAL & PEMAHAMAN PENGAMPU (BIKIN SOAL) =================
+    let currentMentorPemahamanFilter = "all";
+    let currentMentorPemahamanSearchQuery = "";
+
+    function renderMentorPemahamanCards() {
+        const container = document.getElementById("containerMentorPemahamanList");
+        if (!container) return;
+        const allItems = getPemahamanDB();
+
+        // Hitung 4 Metric Pills Sesuai APK
+        const countPG = allItems.filter(i => i.type === "Pilihan Ganda").length;
+        const countCP = allItems.filter(i => i.type === "Checkpoint").length;
+        const countFC = allItems.filter(i => i.type === "Flash Card").length;
+        const countTG = allItems.filter(i => i.type === "Tugas").length;
+
+        const elPG = document.getElementById("mentorMetricKuisPG");
+        const elCP = document.getElementById("mentorMetricCheckpoint");
+        const elFC = document.getElementById("mentorMetricFlashcard");
+        const elTG = document.getElementById("mentorMetricTugas");
+        if (elPG) elPG.textContent = countPG;
+        if (elCP) elCP.textContent = countCP;
+        if (elFC) elFC.textContent = countFC;
+        if (elTG) elTG.textContent = countTG;
+
+        // Filter tipe
+        let filtered = allItems;
+        if (currentMentorPemahamanFilter !== "all") {
+            filtered = filtered.filter(i => i.type === currentMentorPemahamanFilter);
+        }
+
+        // Filter search query
+        if (currentMentorPemahamanSearchQuery.trim()) {
+            const q = currentMentorPemahamanSearchQuery.toLowerCase();
+            filtered = filtered.filter(i => 
+                (i.title && i.title.toLowerCase().includes(q)) ||
+                (i.desc && i.desc.toLowerCase().includes(q)) ||
+                (i.linkedClassName && i.linkedClassName.toLowerCase().includes(q))
+            );
+        }
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div style="text-align:center; padding:40px 20px; color:var(--text-muted); font-size:13px; font-weight:700;">
+                    🔍 Tidak ada butir soal yang cocok dengan filter atau pencarian Anda.
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = "";
+        filtered.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "pemahaman-card-item";
+
+            let typeClass = "pg";
+            let typeLabel = "KUIS PILIHAN GANDA";
+            let typeIcon = "📝";
+            if (item.type === "Checkpoint") {
+                typeClass = "checkpoint";
+                typeLabel = "CHECKPOINT EVALUASI";
+                typeIcon = "📍";
+            } else if (item.type === "Flash Card") {
+                typeClass = "flashcard";
+                typeLabel = "FLASH CARD 3D";
+                typeIcon = "🎴";
+            } else if (item.type === "Tugas") {
+                typeClass = "tugas";
+                typeLabel = "TUGAS & STUDI KASUS";
+                typeIcon = "📋";
+            }
+
+            const isLinked = item.linkedClassName && item.linkedClassName.trim() !== "";
+            const tagHtml = isLinked 
+                ? `<span class="pemahaman-card-tag">🔗 Terkait di ${escapeHtml(item.linkedClassName)} ${item.linkedBab ? '(' + escapeHtml(item.linkedBab) + ')' : ''}</span>`
+                : `<span class="pemahaman-card-tag draft">📄 Draf Bebas (Belum Tertaut)</span>`;
+
+            card.innerHTML = `
+                <div class="pemahaman-card-top-row">
+                    <div class="pemahaman-card-title-group">
+                        <span style="font-size:18px;">${typeIcon}</span>
+                        <h4 class="pemahaman-card-title">${escapeHtml(item.title)}</h4>
+                        <span class="pemahaman-type-badge ${typeClass}">${typeLabel}</span>
+                    </div>
+                </div>
+                ${tagHtml}
+                <p class="pemahaman-card-desc">${escapeHtml(item.desc)}</p>
+                <div class="pemahaman-card-footer">
+                    <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Dibuat: ${escapeHtml(item.date || 'Terbaru')}</span>
+                    <div class="pemahaman-card-actions">
+                        <button type="button" class="btn-pemahaman-action" onclick="previewMentorPemahamanItem('${item.id}')">
+                            <span>👁️</span> Pratinjau
+                        </button>
+                        <button type="button" class="btn-pemahaman-action" onclick="editMentorPemahamanItem('${item.id}')">
+                            <span>✏️</span> Edit
+                        </button>
+                        <button type="button" class="btn-pemahaman-action danger" onclick="deleteMentorPemahamanItem('${item.id}')">
+                            <span>🗑️</span> Hapus
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    window.filterMentorPemahamanType = function(type) {
+        currentMentorPemahamanFilter = type;
+        const tags = document.querySelectorAll(".pemahaman-filter-tag");
+        tags.forEach(t => {
+            if (t.getAttribute("data-filter") === type) t.classList.add("active");
+            else t.classList.remove("active");
+        });
+        renderMentorPemahamanCards();
+    };
+
+    window.onMentorPemahamanSearchChange = function() {
+        const input = document.getElementById("inputSearchMentorPemahaman");
+        currentMentorPemahamanSearchQuery = input ? input.value : "";
+        renderMentorPemahamanCards();
+    };
+
+    // Tombol + Tambah Soal Baru
+    const btnMentorTambahPemahaman = document.getElementById("btnMentorTambahPemahaman");
+    if (btnMentorTambahPemahaman) {
+        btnMentorTambahPemahaman.addEventListener("click", () => {
+            openModalMentorPilihJenisPemahaman();
+        });
+    }
+
+    // Modal Pilih Jenis Soal (4 Cards APK)
+    const modalMentorPilihJenisPemahaman = document.getElementById("modalMentorPilihJenisPemahaman");
+    window.openModalMentorPilihJenisPemahaman = function() {
+        if (modalMentorTambahPart && modalMentorTambahPart.style.display === "flex") {
+            mentorReturnToPartBabId = inputMentorTargetBabId ? inputMentorTargetBabId.value : (selectedClass?.chapters?.[0]?.id || "bab_1");
+            closeModalMentorTambahPart();
+        }
+        if (modalMentorPilihJenisPemahaman) modalMentorPilihJenisPemahaman.style.display = "flex";
+    };
+
+    window.closeModalMentorPilihJenisPemahaman = function() {
+        if (modalMentorPilihJenisPemahaman) modalMentorPilihJenisPemahaman.style.display = "none";
+    };
+
+    window.pilihJenisDanBuatMentorPemahaman = function(type) {
+        closeModalMentorPilihJenisPemahaman();
+        openDedicatedMentorBuilderSoal(type);
+    };
+
+    // ================= DEDICATED FULL-PAGE BUILDER SOAL MENTOR (MULTI-BUTIR + LIVE PREVIEW) =================
+    let currentMentorBuilderDifficulty = "Sedang";
+    let currentMentorBuilderPGOptions = [
+        { text: "Harus mendapatkan izin tertulis dari Kepolisian 14 hari sebelumnya.", isCorrect: false },
+        { text: "Memberitahukan secara tertulis kepada Kepolisian setempat selambat-lambatnya 3x24 jam sebelum kegiatan.", isCorrect: true },
+        { text: "Memiliki minimal 100 orang peserta dan didampingi kuasa hukum.", isCorrect: false },
+        { text: "Tidak memerlukan pemberitahuan apa pun jika di akhir pekan.", isCorrect: false }
+    ];
+    let mentorBuilderItems = [];
+    let mentorBuilderActiveIdx = 0;
+
+    function createDefaultMentorBuilderItem(pType, seed = null) {
+        if (pType === "Pilihan Ganda") {
+            const opts = (seed && Array.isArray(seed.options) && seed.options.length > 0)
+                ? seed.options.map((t, i) => ({ text: typeof t === "string" ? t : (t.text || ""), isCorrect: typeof t === "string" ? (i === (seed.correctIndex || 0)) : !!t.isCorrect }))
+                : [
+                    { text: "Harus mendapatkan izin tertulis dari Kepolisian 14 hari sebelumnya.", isCorrect: false },
+                    { text: "Memberitahukan secara tertulis kepada Kepolisian setempat selambat-lambatnya 3x24 jam sebelum kegiatan.", isCorrect: true },
+                    { text: "Memiliki minimal 100 orang peserta dan didampingi kuasa hukum.", isCorrect: false },
+                    { text: "Tidak memerlukan pemberitahuan apa pun jika di akhir pekan.", isCorrect: false }
+                ];
+            return {
+                question: seed ? (seed.question || seed.desc || "") : "Apa syarat utama penyampaian aspirasi di muka umum menurut UU No. 9 Tahun 1998?",
+                nilai: seed ? (seed.nilai || 50) : 50,
+                options: opts,
+                explanation: seed ? (seed.explanation || "") : "",
+                mediaUrl: seed ? (seed.mediaUrl || "") : "",
+                mediaName: seed ? (seed.mediaName || "") : ""
+            };
+        } else if (pType === "Checkpoint") {
+            return {
+                question: seed ? (seed.question || seed.desc || "") : "Jelaskan prinsip transparansi dan akuntabilitas dalam advokasi kebijakan daerah!",
+                nilai: seed ? (seed.nilai || 50) : 50,
+                rubrik: seed ? (seed.rubrik || "") : "Siswa harus menyebutkan minimal 2 aspek keterbukaan informasi dan 1 bentuk tanggung jawab hukum/moral.",
+                minChars: seed ? (seed.minChars || "150 Karakter") : "150 Karakter",
+                mediaUrl: seed ? (seed.mediaUrl || "") : "",
+                mediaName: seed ? (seed.mediaName || "") : ""
+            };
+        } else if (pType === "Flash Card") {
+            return {
+                front: seed ? (seed.front || seed.desc || "") : "Trias Politika",
+                back: seed ? (seed.back || seed.flashcardBack || "") : "Trias Politika membagi kekuasaan menjadi: Legislatif (Pembuat UU), Eksekutif (Pelaksana UU), dan Yudikatif (Pengawas Kehakiman).",
+                mediaUrl: seed ? (seed.mediaUrl || "") : "",
+                mediaName: seed ? (seed.mediaName || "") : ""
+            };
+        }
+        return {
+            petunjuk: seed ? (seed.petunjuk || seed.desc || "") : "Susun naskah advokasi publik untuk isu lingkungan hidup dan transparansi anggaran daerah berdasarkan peraturan perundangan terkait.",
+            rubrik: seed ? (seed.rubrik || "") : "Kriteria 1: Pemahaman Teori (40%), Kriteria 2: Analisis Kritis Solusi (40%), Kriteria 3: Kerapihan Laporan (20%)",
+            formatPDF: seed ? (seed.formatPDF !== false) : true,
+            formatLink: seed ? (seed.formatLink !== false) : true,
+            formatEsai: seed ? !!seed.formatEsai : false,
+            mediaUrl: seed ? (seed.mediaUrl || "") : "",
+            mediaName: seed ? (seed.mediaName || "") : ""
+        };
+    }
+
+    function syncFormToActiveMentorItem() {
+        const pType = document.getElementById("mentorBuilderCurrentType")?.value || "Pilihan Ganda";
+        const item = mentorBuilderItems[mentorBuilderActiveIdx];
+        if (!item) return;
+
+        if (pType === "Pilihan Ganda") {
+            item.question = document.getElementById("inputMentorPGPertanyaan")?.value || "";
+            item.nilai = parseInt(document.getElementById("inputMentorPGNilai")?.value || "50", 10) || 50;
+            item.options = currentMentorBuilderPGOptions.map(o => ({ text: o.text, isCorrect: o.isCorrect }));
+            item.explanation = document.getElementById("inputMentorPGPembahasan")?.value || "";
+        } else if (pType === "Checkpoint") {
+            item.question = document.getElementById("inputMentorCPPertanyaan")?.value || "";
+            item.nilai = parseInt(document.getElementById("inputMentorCPNilai")?.value || "50", 10) || 50;
+            item.rubrik = document.getElementById("inputMentorCPRubrik")?.value || "";
+            item.minChars = document.getElementById("inputMentorCPMinChars")?.value || "150 Karakter";
+        } else if (pType === "Flash Card") {
+            item.front = document.getElementById("inputMentorFCFront")?.value || "";
+            item.back = document.getElementById("inputMentorFCBack")?.value || "";
+        } else if (pType === "Tugas") {
+            item.petunjuk = document.getElementById("inputMentorTGPetunjuk")?.value || "";
+            item.rubrik = document.getElementById("inputMentorTGRubrik")?.value || "";
+            item.formatPDF = !!document.getElementById("chkMentorFormatPDF")?.checked;
+            item.formatLink = !!document.getElementById("chkMentorFormatLink")?.checked;
+            item.formatEsai = !!document.getElementById("chkMentorFormatEsai")?.checked;
+        }
+    }
+
+    function updateMentorBuilderMediaUI(item) {
+        const previewBox = document.getElementById("mentorBuilderMediaPreviewBox");
+        const thumbImg = document.getElementById("mentorBuilderMediaThumbImg");
+        const thumbName = document.getElementById("mentorBuilderMediaThumbName");
+        const lbl = document.getElementById("mentorBuilderMediaFileLabel");
+
+        if (item && item.mediaUrl) {
+            if (previewBox) previewBox.style.display = "flex";
+            if (thumbImg) thumbImg.src = item.mediaUrl;
+            if (thumbName) thumbName.textContent = item.mediaName || "Lampiran Gambar";
+            if (lbl) lbl.textContent = `📎 ${item.mediaName || "Lampiran Tersimpan"}`;
+        } else {
+            if (previewBox) previewBox.style.display = "none";
+            if (thumbImg) thumbImg.src = "";
+            if (lbl) lbl.textContent = "Format JPG/PNG (Maks. 2MB)";
+        }
+    }
+
+    function renderMentorBuilderItemsBar(pType) {
+        const bar = document.getElementById("mentorBuilderItemsBar");
+        if (!bar) return;
+
+        const unitName = pType === "Flash Card" ? "Kartu" : (pType === "Tugas" ? "Kriteria" : "Butir");
+        if (mentorBuilderItems.length <= 1 && !mentorBuilderItems[0]?.isExtra) {
+            bar.style.display = "flex";
+        } else {
+            bar.style.display = "flex";
+        }
+
+        let html = `<span style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-right:4px;">Daftar ${unitName} (${mentorBuilderItems.length}):</span>`;
+        mentorBuilderItems.forEach((_, idx) => {
+            html += `<button type="button" class="builder-item-pill ${idx === mentorBuilderActiveIdx ? 'active' : ''}" onclick="switchMentorBuilderItem(${idx})">${unitName} #${idx + 1}</button>`;
+        });
+        bar.innerHTML = html;
+    }
+
+    window.switchMentorBuilderItem = function(targetIdx) {
+        if (targetIdx < 0 || targetIdx >= mentorBuilderItems.length) return;
+        syncFormToActiveMentorItem();
+        mentorBuilderActiveIdx = targetIdx;
+        loadActiveMentorItemToForm();
+    };
+
+    function loadActiveMentorItemToForm() {
+        const pType = document.getElementById("mentorBuilderCurrentType")?.value || "Pilihan Ganda";
+        const item = mentorBuilderItems[mentorBuilderActiveIdx];
+        if (!item) return;
+
+        if (pType === "Pilihan Ganda") {
+            const inpQ = document.getElementById("inputMentorPGPertanyaan");
+            const inpN = document.getElementById("inputMentorPGNilai");
+            const inpExp = document.getElementById("inputMentorPGPembahasan");
+            if (inpQ) inpQ.value = item.question || "";
+            if (inpN) inpN.value = item.nilai || 50;
+            if (inpExp) inpExp.value = item.explanation || "";
+            currentMentorBuilderPGOptions = (item.options || []).map(o => ({ text: o.text, isCorrect: o.isCorrect }));
+            renderMentorPGOpsiList();
+        } else if (pType === "Checkpoint") {
+            const inpQ = document.getElementById("inputMentorCPPertanyaan");
+            const inpN = document.getElementById("inputMentorCPNilai");
+            const inpRubrik = document.getElementById("inputMentorCPRubrik");
+            const inpMin = document.getElementById("inputMentorCPMinChars");
+            if (inpQ) inpQ.value = item.question || "";
+            if (inpN) inpN.value = item.nilai || 50;
+            if (inpRubrik) inpRubrik.value = item.rubrik || "";
+            if (inpMin) inpMin.value = item.minChars || "150 Karakter";
+        } else if (pType === "Flash Card") {
+            const inpFront = document.getElementById("inputMentorFCFront");
+            const inpBack = document.getElementById("inputMentorFCBack");
+            if (inpFront) inpFront.value = item.front || "";
+            if (inpBack) inpBack.value = item.back || "";
+        } else if (pType === "Tugas") {
+            const inpPetunjuk = document.getElementById("inputMentorTGPetunjuk");
+            const inpRubrik = document.getElementById("inputMentorTGRubrik");
+            const chkPDF = document.getElementById("chkMentorFormatPDF");
+            const chkLink = document.getElementById("chkMentorFormatLink");
+            const chkEsai = document.getElementById("chkMentorFormatEsai");
+            if (inpPetunjuk) inpPetunjuk.value = item.petunjuk || "";
+            if (inpRubrik) inpRubrik.value = item.rubrik || "";
+            if (chkPDF) chkPDF.checked = item.formatPDF !== false;
+            if (chkLink) chkLink.checked = item.formatLink !== false;
+            if (chkEsai) chkEsai.checked = !!item.formatEsai;
+        }
+
+        const itemNum = mentorBuilderActiveIdx + 1;
+        const pgLbl = document.getElementById("mentorBuilderPGItemLabel");
+        const cpLbl = document.getElementById("mentorBuilderCPItemLabel");
+        const fcLbl = document.getElementById("mentorBuilderFCItemLabel");
+        if (pgLbl) pgLbl.textContent = `Pertanyaan (Butir #${itemNum})`;
+        if (cpLbl) cpLbl.textContent = `Butir #${itemNum}`;
+        if (fcLbl) fcLbl.textContent = `Kartu #${itemNum} (Bolak-Balik)`;
+
+        updateMentorBuilderMediaUI(item);
+        renderMentorBuilderItemsBar(pType);
+        updateLiveMentorPhonePreview();
+    }
+
+    window.openDedicatedMentorBuilderSoal = function(type, editItem = null) {
+        closeModalMentorPilihJenisPemahaman();
+        const builderView = document.getElementById("viewDedicatedMentorBuilderSoal");
+        if (!builderView) return;
+
+        navButtons.forEach(item => {
+            if (item.view) item.view.style.display = "none";
+        });
+        if (viewDetailKelasSilabus) viewDetailKelasSilabus.style.display = "none";
+        builderView.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        const pType = type || (editItem ? editItem.type : "Pilihan Ganda");
+        const typeInput = document.getElementById("mentorBuilderCurrentType");
+        const editIdInput = document.getElementById("mentorBuilderEditId");
+        const breadcrumbType = document.getElementById("mentorBuilderBreadcrumbType");
+        const pageTitle = document.getElementById("mentorBuilderPageTitle");
+        const titleInput = document.getElementById("inputMentorBuilderTitle");
+        const labelTitle = document.getElementById("labelMentorBuilderTitle");
+        const categorySelect = document.getElementById("selectMentorBuilderCategory");
+        const selectClass = document.getElementById("selectMentorBuilderTautanKelas");
+
+        if (typeInput) typeInput.value = pType;
+        if (editIdInput) editIdInput.value = editItem ? editItem.id : "";
+        if (breadcrumbType) breadcrumbType.textContent = pType;
+
+        const isEdit = !!editItem;
+        if (pageTitle) {
+            pageTitle.textContent = isEdit ? `Edit ${pType}` : `Buat ${pType} Baru`;
+        }
+
+        if (categorySelect && editItem && editItem.category) {
+            categorySelect.value = editItem.category;
+        }
+
+        // Populate kelas dropdown
+        if (selectClass) {
+            selectClass.innerHTML = `<option value="">-- Draf Bebas (Belum Tertaut ke Kelas) --</option>`;
+            const kData = getKurikulumData();
+            (kData.classes || []).forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c.id;
+                opt.textContent = `${c.name} (${c.code || 'KLS'})`;
+                if (editItem && editItem.linkedClassId === c.id) opt.selected = true;
+                else if (!editItem && mentorReturnToPartBabId && selectedClass && selectedClass.id === c.id) opt.selected = true;
+                selectClass.appendChild(opt);
+            });
+        }
+
+        // Toggle form sections
+        const secPG = document.getElementById("sectionMentorBuilderFormPG");
+        const secCP = document.getElementById("sectionMentorBuilderFormCP");
+        const secFC = document.getElementById("sectionMentorBuilderFormFC");
+        const secTG = document.getElementById("sectionMentorBuilderFormTG");
+
+        const setPG = document.getElementById("settingsMentorBoxPG");
+        const setCP = document.getElementById("settingsMentorBoxCP");
+        const setFC = document.getElementById("settingsMentorBoxFC");
+        const setTG = document.getElementById("settingsMentorBoxTG");
+
+        const btnBottomTambah = document.getElementById("btnMentorBuilderBottomTambah");
+
+        if (secPG) secPG.style.display = (pType === "Pilihan Ganda") ? "block" : "none";
+        if (secCP) secCP.style.display = (pType === "Checkpoint") ? "block" : "none";
+        if (secFC) secFC.style.display = (pType === "Flash Card") ? "block" : "none";
+        if (secTG) secTG.style.display = (pType === "Tugas") ? "block" : "none";
+
+        if (setPG) setPG.style.display = (pType === "Pilihan Ganda") ? "block" : "none";
+        if (setCP) setCP.style.display = (pType === "Checkpoint") ? "block" : "none";
+        if (setFC) setFC.style.display = (pType === "Flash Card") ? "block" : "none";
+        if (setTG) setTG.style.display = (pType === "Tugas") ? "block" : "none";
+
+        if (btnBottomTambah) {
+            btnBottomTambah.textContent = (pType === "Flash Card") ? "+ Tambah Kartu" : (pType === "Tugas" ? "+ Tambah Kriteria" : "+ Tambah Soal");
+        }
+
+        if (pType === "Pilihan Ganda") {
+            if (labelTitle) labelTitle.innerHTML = `JUDUL KUIS <span style="color:#ef4444;">*</span>`;
+            if (titleInput) titleInput.value = isEdit ? editItem.title : "Kuis Logika Demonstrasi & DPR";
+        } else if (pType === "Checkpoint") {
+            if (labelTitle) labelTitle.innerHTML = `JUDUL CHECKPOINT <span style="color:#ef4444;">*</span>`;
+            if (titleInput) titleInput.value = isEdit ? editItem.title : "Checkpoint 1 - Bab 1";
+        } else if (pType === "Flash Card") {
+            if (labelTitle) labelTitle.innerHTML = `JUDUL DECK FLASHCARD <span style="color:#ef4444;">*</span>`;
+            if (titleInput) titleInput.value = isEdit ? editItem.title : "Flash Card 3D: Istilah Konstitusi & Tata Negara";
+        } else if (pType === "Tugas") {
+            if (labelTitle) labelTitle.innerHTML = `JUDUL TUGAS & STUDI KASUS <span style="color:#ef4444;">*</span>`;
+            if (titleInput) titleInput.value = isEdit ? editItem.title : "Tugas Studi Kasus: Perancangan Draft Aspirasi Publik";
+        }
+
+        if (isEdit && Array.isArray(editItem.items) && editItem.items.length > 0) {
+            mentorBuilderItems = editItem.items.map(it => createDefaultMentorBuilderItem(pType, it));
+        } else {
+            mentorBuilderItems = [createDefaultMentorBuilderItem(pType, editItem)];
+        }
+        mentorBuilderActiveIdx = 0;
+        mentorBuilderCardFlipped = false;
+
+        setMentorBuilderDifficulty((editItem && editItem.difficulty) ? editItem.difficulty : "Sedang");
+        loadActiveMentorItemToForm();
+    };
+
+    window.closeDedicatedMentorBuilderSoal = function(createdQuizId = null) {
+        const builderView = document.getElementById("viewDedicatedMentorBuilderSoal");
+        if (builderView) builderView.style.display = "none";
+
+        if (mentorReturnToPartBabId && selectedClass) {
+            const targetBabId = mentorReturnToPartBabId;
+            mentorReturnToPartBabId = null;
+            openClassDetailSyllabus(selectedClass);
+            openModalMentorTambahPart(targetBabId);
+            if (createdQuizId && selectMentorPartLinkedQuiz) {
+                selectMentorPartLinkedQuiz.value = createdQuizId;
+            }
+        } else {
+            window.switchMentorView("viewBankSoal");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.setMentorBuilderDifficulty = function(level) {
+        currentMentorBuilderDifficulty = level;
+        const chips = document.querySelectorAll("#viewDedicatedMentorBuilderSoal .diff-chip");
+        chips.forEach(c => {
+            if (c.textContent.trim().toLowerCase() === level.toLowerCase()) {
+                c.classList.add("active");
+            } else {
+                c.classList.remove("active");
+            }
+        });
+    };
+
+    function renderMentorPGOpsiList() {
+        const container = document.getElementById("containerMentorPGOpsiList");
+        if (!container) return;
+        container.innerHTML = "";
+
+        currentMentorBuilderPGOptions.forEach((opt, idx) => {
+            const row = document.createElement("div");
+            row.className = `pg-option-row ${opt.isCorrect ? 'is-correct' : ''}`;
+            const char = String.fromCharCode(65 + idx);
+
+            row.innerHTML = `
+                <input type="radio" name="mentorRadioKunciPG" value="${idx}" ${opt.isCorrect ? 'checked' : ''} onchange="setMentorBuilderPGKunci(${idx})">
+                <span style="font-weight:800; font-size:12px; width:18px;">${char}</span>
+                <input type="text" value="${escapeHtml(opt.text)}" placeholder="Ketik pilihan jawaban ${char}..." oninput="onMentorBuilderPGOptionTextChange(${idx}, this.value)">
+                ${opt.isCorrect ? '<span class="badge-kunci-jawaban">✓ Kunci Jawaban</span>' : ''}
+                <button type="button" class="btn-remove-option" onclick="hapusMentorPGOpsi(${idx})" title="Hapus opsi">✕</button>
+            `;
+            container.appendChild(row);
+        });
+        updateLiveMentorPhonePreview();
+    }
+
+    window.setMentorBuilderPGKunci = function(targetIdx) {
+        currentMentorBuilderPGOptions.forEach((opt, idx) => {
+            opt.isCorrect = (idx === targetIdx);
+        });
+        renderMentorPGOpsiList();
+    };
+
+    window.onMentorBuilderPGOptionTextChange = function(idx, newText) {
+        if (currentMentorBuilderPGOptions[idx]) {
+            currentMentorBuilderPGOptions[idx].text = newText;
+            updateLiveMentorPhonePreview();
+        }
+    };
+
+    window.tambahMentorPGOpsiBaru = function() {
+        if (currentMentorBuilderPGOptions.length >= 6) {
+            showMentorToast("Batas Maksimal", "Maksimal 6 pilihan opsi jawaban.", "warning");
+            return;
+        }
+        currentMentorBuilderPGOptions.push({ text: "Pilihan baru", isCorrect: false });
+        renderMentorPGOpsiList();
+    };
+
+    window.hapusMentorPGOpsi = function(idx) {
+        if (currentMentorBuilderPGOptions.length <= 2) {
+            showMentorToast("Batas Minimal", "Minimal harus ada 2 opsi pilihan jawaban.", "warning");
+            return;
+        }
+        const wasCorrect = currentMentorBuilderPGOptions[idx].isCorrect;
+        currentMentorBuilderPGOptions.splice(idx, 1);
+        if (wasCorrect && currentMentorBuilderPGOptions.length > 0) {
+            currentMentorBuilderPGOptions[0].isCorrect = true;
+        }
+        renderMentorPGOpsiList();
+    };
+
+    let mentorBuilderCardFlipped = false;
+    window.testFlipMentorBuilderCard = function() {
+        mentorBuilderCardFlipped = !mentorBuilderCardFlipped;
+        const cardBox = document.querySelector("#phoneLiveMentorScreenBody .flashcard-3d-box");
+        if (cardBox) cardBox.classList.toggle("flipped", mentorBuilderCardFlipped);
+    };
+
+    function updateLiveMentorPhonePreview() {
+        const screen = document.getElementById("phoneLiveMentorScreenBody");
+        if (!screen) return;
+
+        const type = document.getElementById("mentorBuilderCurrentType")?.value || "Pilihan Ganda";
+        const title = document.getElementById("inputMentorBuilderTitle")?.value || "Judul Soal";
+        const activeItem = mentorBuilderItems[mentorBuilderActiveIdx] || {};
+        const itemNum = mentorBuilderActiveIdx + 1;
+        const totalItems = mentorBuilderItems.length || 1;
+        const mediaImgHtml = activeItem.mediaUrl
+            ? `<div style="margin-bottom:8px; border-radius:8px; overflow:hidden; border:1px solid var(--border-color);"><img src="${activeItem.mediaUrl}" alt="Lampiran" style="width:100%; max-height:95px; object-fit:cover; display:block;"></div>`
+            : "";
+
+        if (type === "Pilihan Ganda") {
+            const question = document.getElementById("inputMentorPGPertanyaan")?.value || "Pertanyaan kuis...";
+            let optsHtml = "";
+            currentMentorBuilderPGOptions.forEach((opt, i) => {
+                const char = String.fromCharCode(65 + i);
+                optsHtml += `
+                    <div style="padding:7px 9px; border-radius:8px; border:1px solid ${opt.isCorrect ? '#10b981' : 'var(--border-color)'}; background:${opt.isCorrect ? 'rgba(16,185,129,0.1)' : 'var(--bg-card)'}; font-size:10px; font-weight:600; display:flex; align-items:center; gap:6px; margin-bottom:5px;">
+                        <span style="width:16px; height:16px; border-radius:50%; background:var(--bg-page); display:flex; align-items:center; justify-content:center; font-size:9px; border:1px solid var(--border-color); font-weight:800;">${char}</span>
+                        <span style="flex:1;">${escapeHtml(opt.text)}</span>
+                    </div>
+                `;
+            });
+
+            screen.innerHTML = `
+                <div style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase; margin-bottom:3px;">📝 Butir #${itemNum} dari ${totalItems} • Kuis PG</div>
+                ${mediaImgHtml}
+                <div style="font-size:11.5px; font-weight:900; color:var(--text-main); margin-bottom:8px; line-height:1.4;">${escapeHtml(question)}</div>
+                <div style="display:flex; flex-direction:column;">
+                    ${optsHtml}
+                </div>
+                <button type="button" style="margin-top:auto; padding:8px; border-radius:8px; background:#2563eb; color:#ffffff; font-size:10.5px; font-weight:800; border:none; cursor:pointer;">
+                    Kirim Jawaban
+                </button>
+            `;
+        } else if (type === "Checkpoint") {
+            const question = document.getElementById("inputMentorCPPertanyaan")?.value || "Jelaskan prinsip refleksi...";
+            const timerTxt = document.getElementById("inputMentorCPTimerReels")?.value || "30 Detik";
+            screen.innerHTML = `
+                <div style="font-size:9.5px; font-weight:800; color:#d97706; text-transform:uppercase; margin-bottom:3px;">📍 Checkpoint #${itemNum}/${totalItems}</div>
+                ${mediaImgHtml}
+                <div style="font-size:11.5px; font-weight:900; color:var(--text-main); margin-bottom:8px; line-height:1.4;">${escapeHtml(question)}</div>
+                <div style="font-size:9.5px; color:var(--text-muted); margin-bottom:8px;">Jawab pertanyaan refleksi di bawah ini sebelum melanjutkan bab berikutnya.</div>
+                <textarea rows="4" placeholder="Ketik jawaban refleksi Anda di sini..." style="width:100%; padding:8px; border:1px solid var(--border-color); border-radius:8px; font-size:10px; font-family:inherit; background:var(--bg-page); color:var(--text-main); margin-bottom:8px; outline:none; resize:none;"></textarea>
+                <button type="button" style="margin-top:auto; padding:8px; border-radius:8px; background:#2563eb; color:#ffffff; font-size:10.5px; font-weight:800; border:none; cursor:pointer;">
+                    Kirim Jawaban (Tunggu ${escapeHtml(timerTxt)})
+                </button>
+            `;
+        } else if (type === "Flash Card") {
+            const front = document.getElementById("inputMentorFCFront")?.value || "Istilah Kunci";
+            const back = document.getElementById("inputMentorFCBack")?.value || "Definisi konsep penting.";
+            const fcMode = document.getElementById("selectMentorFCMode")?.value || "Acak";
+            screen.innerHTML = `
+                <div style="font-size:9.5px; font-weight:800; color:#7c3aed; text-transform:uppercase; margin-bottom:6px;">🎴 Flash Card 3D (${itemNum}/${totalItems})</div>
+                ${mediaImgHtml}
+                <div class="flashcard-3d-scene" style="height:${activeItem.mediaUrl ? '155px' : '210px'}; margin:0;" onclick="this.querySelector('.flashcard-3d-box').classList.toggle('flipped')">
+                    <div class="flashcard-3d-box ${mentorBuilderCardFlipped ? 'flipped' : ''}">
+                        <div class="flashcard-face front" style="padding:16px;">
+                            <span style="font-size:24px; margin-bottom:6px;">💡</span>
+                            <div style="font-size:13px; font-weight:900; line-height:1.3;">${escapeHtml(front)}</div>
+                            <span style="margin-top:10px; font-size:9px; opacity:0.85; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px;">🔄 Ketuk untuk membalik</span>
+                        </div>
+                        <div class="flashcard-face back" style="padding:16px;">
+                            <span style="font-size:22px; margin-bottom:4px;">🎯</span>
+                            <div style="font-size:10.5px; line-height:1.4; color:var(--text-main); font-weight:600;">${escapeHtml(back)}</div>
+                            <span style="margin-top:8px; font-size:9px; color:var(--text-muted);">🔄 Ketuk lagi untuk balik muka</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-size:9px; color:var(--text-muted); text-align:center; margin-top:auto;">Mode: ${escapeHtml(fcMode)} • ${totalItems} Kartu</div>
+            `;
+        } else if (type === "Tugas") {
+            const petunjuk = document.getElementById("inputMentorTGPetunjuk")?.value || "Petunjuk tugas mandiri...";
+            const allowPDF = document.getElementById("chkMentorFormatPDF")?.checked;
+            const allowLink = document.getElementById("chkMentorFormatLink")?.checked;
+            const formatLabel = [allowPDF ? "PDF" : "", allowLink ? "Link" : ""].filter(Boolean).join(" / ") || "Teks Esai";
+            screen.innerHTML = `
+                <div style="font-size:9.5px; font-weight:800; color:#059669; text-transform:uppercase; margin-bottom:3px;">📋 Tugas Studi Kasus (${itemNum}/${totalItems})</div>
+                ${mediaImgHtml}
+                <div style="font-size:11.5px; font-weight:900; color:var(--text-main); margin-bottom:6px;">${escapeHtml(title)}</div>
+                <div style="font-size:9.5px; color:var(--text-muted); line-height:1.4; margin-bottom:10px; max-height:80px; overflow-y:auto;">${escapeHtml(petunjuk)}</div>
+                <div style="border:1.5px dashed var(--border-color); border-radius:8px; padding:12px; text-align:center; background:var(--bg-page); margin-bottom:8px;">
+                    <span style="font-size:20px;">📤</span>
+                    <div style="font-size:10px; font-weight:800; color:var(--primary); margin-top:2px;">Upload Tugas (${escapeHtml(formatLabel)})</div>
+                    <div style="font-size:8.5px; color:var(--text-muted);">Maks. 15MB</div>
+                </div>
+                <button type="button" style="margin-top:auto; padding:8px; border-radius:8px; background:#10b981; color:#ffffff; font-size:10.5px; font-weight:800; border:none; cursor:pointer;">
+                    Kirim Tugas Mahasiswa
+                </button>
+            `;
+        }
+    }
+
+    window.saveDedicatedMentorBuilderSoal = function(isDraft = false) {
+        syncFormToActiveMentorItem();
+
+        const type = document.getElementById("mentorBuilderCurrentType")?.value || "Pilihan Ganda";
+        const editId = document.getElementById("mentorBuilderEditId")?.value || "";
+        const title = (document.getElementById("inputMentorBuilderTitle")?.value || "").trim();
+        const category = document.getElementById("selectMentorBuilderCategory")?.value || "Advokasi & Kebijakan";
+        const selectClass = document.getElementById("selectMentorBuilderTautanKelas");
+
+        if (!title) {
+            showMentorToast("Validasi Formulir", "Judul butir evaluasi wajib diisi!", "warning");
+            return;
+        }
+
+        const primaryItem = mentorBuilderItems[0] || {};
+        let desc = "";
+        let options = [];
+        let correctIndex = 0;
+        let flashcardBack = "";
+
+        if (type === "Pilihan Ganda") {
+            desc = (primaryItem.question || "").trim();
+            if (!desc) {
+                showMentorToast("Validasi Formulir", "Pertanyaan kuis wajib diisi!", "warning");
+                return;
+            }
+            const opts = primaryItem.options || currentMentorBuilderPGOptions;
+            options = opts.map(o => o.text);
+            const foundIdx = opts.findIndex(o => o.isCorrect);
+            correctIndex = foundIdx !== -1 ? foundIdx : 0;
+        } else if (type === "Checkpoint") {
+            desc = (primaryItem.question || "").trim();
+            if (!desc) {
+                showMentorToast("Validasi Formulir", "Pertanyaan checkpoint refleksi wajib diisi!", "warning");
+                return;
+            }
+        } else if (type === "Flash Card") {
+            desc = (primaryItem.front || "").trim();
+            flashcardBack = (primaryItem.back || "").trim();
+            if (!desc || !flashcardBack) {
+                showMentorToast("Validasi Formulir", "Sisi muka dan sisi belakang flashcard wajib diisi!", "warning");
+                return;
+            }
+        } else if (type === "Tugas") {
+            desc = (primaryItem.petunjuk || "").trim();
+            if (!desc) {
+                showMentorToast("Validasi Formulir", "Petunjuk pengerjaan tugas wajib diisi!", "warning");
+                return;
+            }
+        }
+
+        let linkedClassId = "";
+        let linkedClassName = "";
+        let linkedBab = "";
+        if (selectClass && selectClass.value) {
+            linkedClassId = selectClass.value;
+            const kData = getKurikulumData();
+            const foundCls = (kData.classes || []).find(c => c.id === linkedClassId);
+            if (foundCls) {
+                linkedClassName = foundCls.name;
+                linkedBab = "Bab 1";
+            }
+        }
+
+        const pemDB = getPemahamanDB();
+        let savedId = editId;
+
+        if (editId) {
+            const idx = pemDB.findIndex(i => i.id === editId);
+            if (idx !== -1) {
+                pemDB[idx].title = title;
+                pemDB[idx].desc = desc;
+                pemDB[idx].category = category;
+                pemDB[idx].linkedClassId = linkedClassId;
+                pemDB[idx].linkedClassName = linkedClassName;
+                pemDB[idx].linkedBab = linkedBab;
+                if (options.length > 0) pemDB[idx].options = options;
+                pemDB[idx].correctIndex = correctIndex;
+                if (flashcardBack) pemDB[idx].flashcardBack = flashcardBack;
+                pemDB[idx].difficulty = currentMentorBuilderDifficulty;
+                pemDB[idx].isDraft = isDraft;
+                pemDB[idx].items = mentorBuilderItems.map(it => ({ ...it }));
+                pemDB[idx].mediaUrl = primaryItem.mediaUrl || "";
+            }
+            showMentorToast("Perubahan Disimpan!", `Perubahan butir soal '${type}' (${mentorBuilderItems.length} item) berhasil disimpan.`, "success");
+        } else {
+            savedId = "pm_" + Date.now();
+            const newObj = {
+                id: savedId,
+                type: type,
+                title: title,
+                desc: desc,
+                category: category,
+                linkedClassId: linkedClassId,
+                linkedClassName: linkedClassName,
+                linkedBab: linkedBab,
+                options: options,
+                correctIndex: correctIndex,
+                flashcardBack: flashcardBack,
+                difficulty: currentMentorBuilderDifficulty,
+                isDraft: isDraft,
+                items: mentorBuilderItems.map(it => ({ ...it })),
+                mediaUrl: primaryItem.mediaUrl || "",
+                date: "Hari ini"
+            };
+            pemDB.unshift(newObj);
+            showMentorToast("Soal Ditambahkan!", `Butir soal '${type}' (${mentorBuilderItems.length} item) berhasil ditambahkan ke Bank Soal.`, "success");
+        }
+
+        savePemahamanDB(pemDB);
+        closeDedicatedMentorBuilderSoal(savedId);
+        renderMentorPemahamanCards();
+    };
+
+    window.handleMentorBuilderTambahItem = function() {
+        syncFormToActiveMentorItem();
+        const pType = document.getElementById("mentorBuilderCurrentType")?.value || "Pilihan Ganda";
+        const newItem = createDefaultMentorBuilderItem(pType, null);
+        // Clear sample text on newly appended items so user gets a clean new item
+        if (pType === "Pilihan Ganda") newItem.question = `Pertanyaan Butir #${mentorBuilderItems.length + 1}`;
+        else if (pType === "Checkpoint") newItem.question = `Pertanyaan Refleksi #${mentorBuilderItems.length + 1}`;
+        else if (pType === "Flash Card") { newItem.front = `Istilah #${mentorBuilderItems.length + 1}`; newItem.back = "Penjelasan definisi istilah..."; }
+        else if (pType === "Tugas") newItem.petunjuk = `Kriteria / Tahapan #${mentorBuilderItems.length + 1}: Uraikan langkah analisis...`;
+
+        mentorBuilderItems.push(newItem);
+        mentorBuilderActiveIdx = mentorBuilderItems.length - 1;
+        loadActiveMentorItemToForm();
+        const unitLabel = pType === "Flash Card" ? "Kartu" : (pType === "Tugas" ? "Kriteria" : "Butir");
+        showMentorToast(`${unitLabel} #${mentorBuilderItems.length} Ditambahkan`, `Anda sekarang mengedit ${unitLabel} #${mentorBuilderItems.length}.`, "success");
+    };
+
+    window.handleMentorBuilderDuplicate = function() {
+        syncFormToActiveMentorItem();
+        const pType = document.getElementById("mentorBuilderCurrentType")?.value || "Pilihan Ganda";
+        const current = mentorBuilderItems[mentorBuilderActiveIdx];
+        if (!current) return;
+
+        const cloned = JSON.parse(JSON.stringify(current));
+        if (pType === "Pilihan Ganda" || pType === "Checkpoint") cloned.question = (cloned.question || "") + " (Salinan)";
+        else if (pType === "Flash Card") cloned.front = (cloned.front || "") + " (Salinan)";
+        else if (pType === "Tugas") cloned.petunjuk = (cloned.petunjuk || "") + " (Salinan)";
+
+        mentorBuilderItems.splice(mentorBuilderActiveIdx + 1, 0, cloned);
+        mentorBuilderActiveIdx = mentorBuilderActiveIdx + 1;
+        loadActiveMentorItemToForm();
+        showMentorToast("Butir Diduplikasi", `Salinan berhasil dibuat pada posisi #${mentorBuilderActiveIdx + 1}.`, "success");
+    };
+
+    window.handleMentorBuilderHapus = function() {
+        const pType = document.getElementById("mentorBuilderCurrentType")?.value || "Pilihan Ganda";
+        if (mentorBuilderItems.length > 1) {
+            confirmMentorAction({
+                title: `Hapus Item #${mentorBuilderActiveIdx + 1}?`,
+                message: `Item ini akan dihapus dari daftar ${pType} (sisa ${mentorBuilderItems.length - 1} item).`,
+                okText: "Ya, Hapus Item",
+                isDanger: true,
+                onConfirm: () => {
+                    mentorBuilderItems.splice(mentorBuilderActiveIdx, 1);
+                    if (mentorBuilderActiveIdx >= mentorBuilderItems.length) {
+                        mentorBuilderActiveIdx = mentorBuilderItems.length - 1;
+                    }
+                    loadActiveMentorItemToForm();
+                    showMentorToast("Item Dihapus", "Item berhasil dihapus dari builder.", "warning");
+                }
+            });
+            return;
+        }
+
+        confirmMentorAction({
+            title: "Reset Builder Soal?",
+            message: "Apakah Anda yakin ingin mengosongkan seluruh isian & lampiran gambar pada builder ini?",
+            okText: "Ya, Reset Isian",
+            isDanger: true,
+            onConfirm: () => {
+                const titleInput = document.getElementById("inputMentorBuilderTitle");
+                if (titleInput) titleInput.value = "";
+                const blank = createDefaultMentorBuilderItem(pType, { question: "", front: "", back: "", petunjuk: "", rubrik: "", explanation: "", mediaUrl: "", mediaName: "" });
+                if (pType === "Pilihan Ganda") {
+                    blank.question = "";
+                    blank.options = [
+                        { text: "", isCorrect: true },
+                        { text: "", isCorrect: false },
+                        { text: "", isCorrect: false },
+                        { text: "", isCorrect: false }
+                    ];
+                }
+                mentorBuilderItems = [blank];
+                mentorBuilderActiveIdx = 0;
+                loadActiveMentorItemToForm();
+                showMentorToast("Builder Direset", "Seluruh isian soal & gambar telah dikosongkan.", "info");
+            }
+        });
+    };
+
+    window.clearMentorBuilderMedia = function() {
+        const activeItem = mentorBuilderItems[mentorBuilderActiveIdx];
+        if (activeItem) {
+            activeItem.mediaUrl = "";
+            activeItem.mediaName = "";
+        }
+        const fileInp = document.getElementById("inputMentorBuilderMediaFile");
+        if (fileInp) fileInp.value = "";
+        updateMentorBuilderMediaUI(activeItem);
+        updateLiveMentorPhonePreview();
+        showMentorToast("Lampiran Dihapus", "Gambar lampiran telah dihapus dari butir ini.", "info");
+    };
+
+    window.handleMentorBuilderMediaUpload = function(input) {
+        if (!input || !input.files || input.files.length === 0) return;
+        const file = input.files[0];
+        if (file.size > 2 * 1024 * 1024) {
+            showMentorToast("Ukuran Terlalu Besar", "Maksimal ukuran gambar/lampiran adalah 2MB.", "warning");
+            return;
+        }
+        const activeItem = mentorBuilderItems[mentorBuilderActiveIdx];
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            if (activeItem) {
+                activeItem.mediaUrl = ev.target.result;
+                activeItem.mediaName = file.name;
+            }
+            updateMentorBuilderMediaUI(activeItem);
+            updateLiveMentorPhonePreview();
+            showMentorToast("Gambar Ditambahkan", `Lampiran '${file.name}' tampil di pratinjau peserta.`, "success");
+        };
+        reader.readAsDataURL(file);
+    };
+
+    // Compatibility alias agar caller lama tetap menuju dedicated builder
+    window.openModalMentorFormPemahaman = function(data) {
+        openDedicatedMentorBuilderSoal(data && data.type ? data.type : "Pilihan Ganda", data && data.id ? data : null);
+    };
+
+    window.editMentorPemahamanItem = function(id) {
+        const pemDB = getPemahamanDB();
+        const item = pemDB.find(i => i.id === id);
+        if (item) openDedicatedMentorBuilderSoal(item.type, item);
+    };
+
+    window.deleteMentorPemahamanItem = function(id) {
+        confirmMentorAction({
+            title: "Hapus Butir Soal?",
+            message: "Apakah Anda yakin ingin menghapus butir soal ini dari Bank Soal?",
+            okText: "Ya, Hapus Soal",
+            isDanger: true,
+            onConfirm: () => {
+                let pemDB = getPemahamanDB();
+                pemDB = pemDB.filter(i => i.id !== id);
+                savePemahamanDB(pemDB);
+                showMentorToast("Soal Dihapus", "Butir soal berhasil dihapus dari Bank Soal.", "success");
+                renderMentorPemahamanCards();
+            }
+        });
+    };
+
+    // Modal Preview Pemahaman Interaktif
+    const modalMentorPreviewPemahaman = document.getElementById("modalMentorPreviewPemahaman");
+    window.previewMentorPemahamanItem = function(id) {
+        const pemDB = getPemahamanDB();
+        const item = pemDB.find(i => i.id === id);
+        if (!item || !modalMentorPreviewPemahaman) return;
+
+        const titleEl = document.getElementById("previewMentorPemahamanTitle");
+        const iconEl = document.getElementById("previewMentorPemahamanIcon");
+        const tagEl = document.getElementById("previewMentorPemahamanTag");
+        const bodyEl = document.getElementById("previewMentorPemahamanBody");
+        if (!bodyEl) return;
+
+        titleEl.textContent = item.title;
+        tagEl.textContent = item.linkedClassName ? `🔗 Terkait di ${item.linkedClassName}` : `📄 Draf Bebas (Belum Tertaut)`;
+
+        if (item.type === "Flash Card") {
+            iconEl.textContent = "🎴";
+            bodyEl.innerHTML = `
+                <div class="flashcard-3d-scene" onclick="this.querySelector('.flashcard-3d-box').classList.toggle('flipped')">
+                    <div class="flashcard-3d-box">
+                        <div class="flashcard-face front">
+                            <span style="font-size:32px; margin-bottom:8px;">💡</span>
+                            <h3 style="font-size:16px; font-weight:900; margin:0 0 6px 0;">${escapeHtml(item.title)}</h3>
+                            <p style="font-size:12.5px; opacity:0.9; margin:0;">${escapeHtml(item.desc)}</p>
+                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px;">🔄 Ketuk Kartu Untuk Membalik</span>
+                        </div>
+                        <div class="flashcard-face back">
+                            <span style="font-size:32px; margin-bottom:8px;">🎯</span>
+                            <h4 style="font-size:14px; font-weight:900; margin:0 0 6px 0; color:var(--primary);">Penjelasan &amp; Definisi:</h4>
+                            <p style="font-size:12.5px; line-height:1.5; margin:0; white-space:pre-line;">${escapeHtml(item.flashcardBack || 'Definisi konsep penting.')}</p>
+                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; color:var(--text-muted);">🔄 Ketuk Lagi Untuk Membalik Sisi Muka</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (item.type === "Pilihan Ganda") {
+            iconEl.textContent = "📝";
+            const options = item.options || ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"];
+            let optHtml = "";
+            options.forEach((opt, idx) => {
+                const isCorrect = (idx === (item.correctIndex || 0));
+                optHtml += `
+                    <div class="quiz-preview-option" onclick="this.parentElement.querySelectorAll('.quiz-preview-option').forEach(el=>el.style.borderColor='var(--border-color)'); this.style.borderColor='${isCorrect ? '#10b981' : '#ef4444'}'; showMentorToast('${isCorrect ? 'Jawaban Benar! ✔' : 'Kurang Tepat ✖'}', '${isCorrect ? 'Pilihan Anda sudah tepat sesuai kunci jawaban.' : 'Opsi ini bukan jawaban yang benar, silakan tinjau kembali.'}', '${isCorrect ? 'success' : 'error'}')" style="display:flex; align-items:center; gap:10px; padding:10px 14px; border:1.5px solid var(--border-color); border-radius:10px; background:var(--bg-page); cursor:pointer; font-size:12.5px; font-weight:700; transition:all 0.15s ease; margin-bottom:8px;">
+                        <span style="width:22px; height:22px; border-radius:50%; background:var(--bg-card); display:flex; align-items:center; justify-content:center; font-size:11px; border:1px solid var(--border-color);">${String.fromCharCode(65 + idx)}</span>
+                        <span>${escapeHtml(opt)}</span>
+                    </div>
+                `;
+            });
+            bodyEl.innerHTML = `
+                <div style="font-size:13px; font-weight:800; color:var(--text-main); margin-bottom:12px; line-height:1.5;">${escapeHtml(item.desc)}</div>
+                <div style="display:flex; flex-direction:column;">${optHtml}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:6px; font-style:italic;">💡 Simulasi kuis interaktif: Klik salah satu opsi di atas untuk menguji penilaian langsung.</div>
+            `;
+        } else if (item.type === "Checkpoint") {
+            iconEl.textContent = "📍";
+            bodyEl.innerHTML = `
+                <div style="background:var(--bg-page); border:1.5px solid rgba(245, 158, 11, 0.3); border-radius:14px; padding:18px;">
+                    <span style="font-size:11px; font-weight:800; color:#d97706; text-transform:uppercase;">📍 Checkpoint Evaluasi Syarat Kelulusan Bab</span>
+                    <h4 style="font-size:15px; font-weight:900; color:var(--text-main); margin:6px 0 10px 0;">${escapeHtml(item.title)}</h4>
+                    <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${escapeHtml(item.desc)}</p>
+                    <div style="margin-top:14px; padding:10px; border-radius:8px; background:rgba(245, 158, 11, 0.08); font-size:11.5px; font-weight:700; color:#b45309;">
+                        Mahasiswa wajib menyelesaikan dan mencapai nilai ambang batas pada checkpoint ini sebelum gembok bab berikutnya terbuka.
+                    </div>
+                </div>
+            `;
+        } else {
+            iconEl.textContent = "📋";
+            bodyEl.innerHTML = `
+                <div style="background:var(--bg-page); border:1.5px solid rgba(16, 185, 129, 0.3); border-radius:14px; padding:18px;">
+                    <span style="font-size:11px; font-weight:800; color:#059669; text-transform:uppercase;">📋 Tugas Praktik &amp; Analisis Kasus</span>
+                    <h4 style="font-size:15px; font-weight:900; color:var(--text-main); margin:6px 0 10px 0;">${escapeHtml(item.title)}</h4>
+                    <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${escapeHtml(item.desc)}</p>
+                    <div style="margin-top:14px; padding:10px; border-radius:8px; background:rgba(16, 185, 129, 0.08); font-size:11.5px; font-weight:700; color:#047857;">
+                        Mahasiswa mengumpulkan dokumen PDF atau tautan analisis mandiri untuk dinilai langsung oleh mentor pengampu (Bobot: 30% OBE).
+                    </div>
+                </div>
+            `;
+        }
+
+        modalMentorPreviewPemahaman.style.display = "flex";
+    };
+
+    window.closeModalMentorPreviewPemahaman = function() {
+        if (modalMentorPreviewPemahaman) modalMentorPreviewPemahaman.style.display = "none";
+    };
+
+    // ================= 9. TAMBAH MATERI UNGGAHAN =================
+    const selectMentorTargetKelas = document.getElementById("selectMentorTargetKelas");
+    const inputMentorVideoTitle = document.getElementById("inputMentorVideoTitle");
+    const inputMentorVideoDesc = document.getElementById("inputMentorVideoDesc");
+    const btnMentorUploadVideo = document.getElementById("btnMentorUploadVideo");
+
+    function populateClassSelectDropdown() {
+        if (!selectMentorTargetKelas) return;
+        selectMentorTargetKelas.innerHTML = "";
+        db = getKurikulumData();
+        (db.classes || []).forEach(c => {
+            const opt = document.createElement("option");
+            opt.value = c.id;
+            opt.textContent = `${c.name} (Kode: ${c.code || 'KLS'})`;
+            selectMentorTargetKelas.appendChild(opt);
+        });
+    }
+
+    if (btnMentorUploadVideo) {
+        btnMentorUploadVideo.addEventListener("click", () => {
+            const title = (inputMentorVideoTitle ? inputMentorVideoTitle.value : "").trim();
+            if (!title) {
+                showMentorToast("Validasi Formulir", "Mohon masukkan judul video materi.", "warning");
+                return;
+            }
+
+            const targetClassId = selectMentorTargetKelas.value;
+            db = getKurikulumData();
+            const targetClass = (db.classes || []).find(c => c.id === targetClassId);
+            if (!targetClass) return;
+
+            if (!targetClass.chapters || targetClass.chapters.length === 0) {
+                targetClass.chapters = [{ id: "bab_1", title: "Bab 1: Materi Awal", parts: [] }];
+            }
+
+            const fileInput = document.getElementById("inputMentorFileVideo");
+            const fileUrl = (fileInput && fileInput.files && fileInput.files[0])
+                ? URL.createObjectURL(fileInput.files[0])
+                : "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+
+            targetClass.chapters[0].parts.push({
+                id: "p_" + Date.now(),
+                type: "video",
+                title: title,
+                desc: (inputMentorVideoDesc ? inputMentorVideoDesc.value : "").trim(),
+                duration: "1:15",
+                videoUrl: fileUrl
+            });
+
+            saveKurikulumData(db);
+            showMentorToast("Video Berhasil Diunggah!", `Video "${title}" berhasil diunggah ke kelas "${targetClass.name}"!`, "success");
+            inputMentorVideoTitle.value = "";
+            inputMentorVideoDesc.value = "";
+            if (fileInput) fileInput.value = "";
+            selectedClass = targetClass;
+            openClassDetailSyllabus(targetClass);
+        });
+    }
+
+    // ================= 10. EXPLORE & MODERASI REELS MICROLEARNING (FASE 4) =================
+    let currentMentorReelsFilter = "all_approved";
+    let currentMentorReelsSearchQuery = "";
+
+    window.switchMentorUploadMode = function(mode) {
+        const tabReels = document.getElementById("tabModeUnggahReels");
+        const tabKurikulum = document.getElementById("tabModeUnggahKurikulum");
+        const paneReels = document.getElementById("paneUploadReelsContainer");
+        const paneKurikulum = document.getElementById("paneUploadKurikulumContainer");
+
+        if (mode === "reels") {
+            if (tabReels) tabReels.classList.add("active");
+            if (tabKurikulum) tabKurikulum.classList.remove("active");
+            if (paneReels) paneReels.style.display = "block";
+            if (paneKurikulum) paneKurikulum.style.display = "none";
+        } else {
+            if (tabKurikulum) tabKurikulum.classList.add("active");
+            if (tabReels) tabReels.classList.remove("active");
+            if (paneKurikulum) paneKurikulum.style.display = "block";
+            if (paneReels) paneReels.style.display = "none";
+            populateClassSelectDropdown();
+        }
+    };
+
+    window.filterMentorReelsCategory = function(cat) {
+        currentMentorReelsFilter = cat;
+        const chipsContainer = document.getElementById("containerFilterReelsChips");
+        if (chipsContainer) {
+            chipsContainer.querySelectorAll(".pemahaman-filter-tag").forEach(b => {
+                if (b.getAttribute("data-filter") === cat) b.classList.add("active");
+                else b.classList.remove("active");
+            });
+        }
+        renderMentorExplore();
+    };
+
+    window.onMentorReelsSearchChange = function() {
+        const input = document.getElementById("inputSearchMentorReels");
+        currentMentorReelsSearchQuery = input ? input.value.trim().toLowerCase() : "";
+        renderMentorExplore();
+    };
+
+    window.handleMentorReelsFileUpload = function(input) {
+        if (!input || !input.files || input.files.length === 0) return;
+        const file = input.files[0];
+        const urlInput = document.getElementById("inputReelsVideoUrl");
+        if (urlInput) {
+            urlInput.value = URL.createObjectURL(file);
+        }
+        showMentorToast("Berkas Video Terpilih", "File '" + file.name + "' siap diunggah ke antrean moderasi.", "info");
+    };
+
+    window.submitMentorReelsVideo = function() {
+        const titleInput = document.getElementById("inputReelsTitle");
+        const catSelect = document.getElementById("selectReelsCategory");
+        const descInput = document.getElementById("inputReelsDesc");
+        const tagInput = document.getElementById("inputReelsHashtag");
+        const urlInput = document.getElementById("inputReelsVideoUrl");
+
+        const title = (titleInput?.value || "").trim();
+        if (!title) {
+            showMentorToast("Validasi Formulir", "Judul konten reels wajib diisi!", "warning");
+            return;
+        }
+
+        const category = catSelect?.value || "Advokasi & Kebijakan";
+        const desc = (descInput?.value || "").trim();
+        const hashtag = (tagInput?.value || "").trim() || "#hhiacademy #edukasi";
+        let videoUrl = (urlInput?.value || "").trim();
+        if (!videoUrl) {
+            videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+        }
+
+        const mentorName = syncCurrentMentorProfile();
+
+        const rawReels = JSON.parse(localStorage.getItem(VIDEOS_KEY) || localStorage.getItem("HHI_SHARED_VIDEOS") || "[]");
+        const newReel = {
+            id: "vid_" + Date.now(),
+            title: title,
+            description: desc || "Konten video pembelajaran microlearning format 9:16 Hilal Hilmawan Institute.",
+            category: category,
+            hashtag: hashtag,
+            videoUrl: videoUrl,
+            mentor: mentorName,
+            mentorName: mentorName,
+            mentorHandle: "@" + mentorName.toLowerCase().replace(/[^a-z0-9]/g, "_"),
+            status: "pending", // Masuk antrean moderasi Super Admin!
+            alasanTolak: "",
+            likes: 0,
+            comments: [],
+            created_at: new Date().toISOString()
+        };
+
+        rawReels.unshift(newReel);
+        localStorage.setItem(VIDEOS_KEY, JSON.stringify(rawReels));
+        localStorage.setItem("HHI_SHARED_VIDEOS", JSON.stringify(rawReels));
+
+        // Reset form
+        if (titleInput) titleInput.value = "";
+        if (descInput) descInput.value = "";
+        if (tagInput) tagInput.value = "";
+        if (urlInput) urlInput.value = "";
+
+        showMentorToast("Reels Dikirim ke Moderasi!", "Video berhasil dikirim ke Super Admin untuk proses kurasi dan verifikasi.", "success");
+
+        // Alihkan tampilan ke viewExplore tab mine_pending
+        switchMentorView("viewExplore");
+        filterMentorReelsCategory("mine_pending");
+    };
+
+    const mentorExploreVideoGrid = document.getElementById("mentorExploreVideoGrid");
+    function renderMentorExplore() {
+        if (!mentorExploreVideoGrid) return;
+        const currentMentorName = syncCurrentMentorProfile();
+        const allReels = getMentorVideosDB();
+
+        const norm = s => (s || "").toLowerCase().replace(/\./g, "").trim();
+        const myNormName = norm(currentMentorName);
+        const myVideos = allReels.filter(v => norm(v.mentor) === myNormName || norm(v.mentorName) === myNormName);
+        const myPending = myVideos.filter(v => v.status === "pending");
+        const myApproved = myVideos.filter(v => (v.status || "approved") === "approved");
+        const myRejected = myVideos.filter(v => v.status === "rejected");
+
+        const elTotal = document.getElementById("statMentorReelsTotal");
+        const elPending = document.getElementById("statMentorReelsPending");
+        const elApproved = document.getElementById("statMentorReelsApproved");
+        const elRejected = document.getElementById("statMentorReelsRejected");
+
+        if (elTotal) elTotal.textContent = myVideos.length;
+        if (elPending) elPending.textContent = myPending.length;
+        if (elApproved) elApproved.textContent = myApproved.length;
+        if (elRejected) elRejected.textContent = myRejected.length;
+
+        // Filter data berdasarkan chip aktif
+        let filtered = [];
+        if (currentMentorReelsFilter === "all_approved") {
+            filtered = allReels.filter(v => (v.status || "approved") === "approved");
+        } else if (currentMentorReelsFilter === "mine_all") {
+            filtered = myVideos;
+        } else if (currentMentorReelsFilter === "mine_pending") {
+            filtered = myPending;
+        } else if (currentMentorReelsFilter === "mine_approved") {
+            filtered = myApproved;
+        } else if (currentMentorReelsFilter === "mine_rejected") {
+            filtered = myRejected;
+        } else {
+            filtered = allReels;
+        }
+
+        // Filter search query
+        if (currentMentorReelsSearchQuery) {
+            const q = currentMentorReelsSearchQuery;
+            filtered = filtered.filter(v => 
+                (v.title && v.title.toLowerCase().includes(q)) ||
+                (v.description && v.description.toLowerCase().includes(q)) ||
+                (v.category && v.category.toLowerCase().includes(q)) ||
+                (v.alasanTolak && v.alasanTolak.toLowerCase().includes(q))
+            );
+        }
+
+        if (filtered.length === 0) {
+            mentorExploreVideoGrid.innerHTML = `
+                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px 20px; text-align:center; color:var(--text-muted); grid-column:1/-1;">
+                    <span style="font-size:32px; display:block; margin-bottom:8px;">🎬</span>
+                    <b style="font-size:14px; color:var(--text-main); display:block; margin-bottom:4px;">Tidak Ada Video yang Sesuai</b>
+                    <span style="font-size:12px;">Belum ada video microlearning yang cocok dengan kriteria filter saat ini.</span>
+                </div>
+            `;
+            return;
+        }
+
+        mentorExploreVideoGrid.innerHTML = "";
+        filtered.forEach(v => {
+            const card = document.createElement("div");
+            card.className = "mentor-reel-card";
+
+            const status = v.status || "approved";
+            let statusBadge = "";
+            if (status === "approved") {
+                statusBadge = '<span class="reels-status-badge approved">🟢 Tayang Publik</span>';
+            } else if (status === "pending") {
+                statusBadge = '<span class="reels-status-badge pending">🟡 Menunggu Review</span>';
+            } else if (status === "rejected") {
+                statusBadge = '<span class="reels-status-badge rejected">🔴 Ditolak Admin</span>';
+            }
+
+            const reasonText = v.alasanTolak || v.rejectReason || "";
+            const rejectionBoxHtml = (status === "rejected" && reasonText) ? `
+                <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:9px 12px; margin-top:10px; font-size:11px; color:#b91c1c;">
+                    <b>⚠️ Catatan Kurasi Admin:</b>
+                    <div style="margin-top:2px; font-weight:600;">"${escapeHtml(reasonText)}"</div>
+                </div>
+            ` : "";
+
+            const isMine = norm(v.mentor) === myNormName || norm(v.mentorName) === myNormName;
+
+            card.innerHTML = `
+                <div style="height:200px; background:#000000; border-radius:14px; overflow:hidden; position:relative; cursor:pointer;" onclick="openModalMentorPreviewVideoReel('${v.id}')">
+                    <video src="${v.videoUrl}" style="width:100%; height:100%; object-fit:cover;" muted playsinline></video>
+                    <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.35); color:#ffffff; font-size:30px; transition:all 0.2s ease;">
+                        ▶
+                    </div>
+                    <span style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.65); color:#ffffff; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800;">⏱ 1:17</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+                    <span style="font-size:10.5px; font-weight:800; color:var(--primary); background:var(--primary-soft); padding:2px 8px; border-radius:6px;">${escapeHtml(v.category || 'Advokasi')}</span>
+                    ${statusBadge}
+                </div>
+                <h4 style="font-size:14px; font-weight:800; margin:8px 0 4px 0; color:var(--text-main); line-height:1.4;">${escapeHtml(v.title)}</h4>
+                <p style="font-size:11.5px; color:var(--text-muted); margin:0; flex:1; line-height:1.4;">${escapeHtml(v.description || '-')}</p>
+                ${rejectionBoxHtml}
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:11px; color:var(--text-muted); font-weight:700; border-top:1px solid var(--border-color); padding-top:10px;">
+                    <span>${isMine ? '👤 Video Anda' : '🎓 ' + escapeHtml(v.mentor || v.mentorName || 'Mentor')}</span>
+                    <span>❤️ ${v.likes || 0} Suka</span>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                    <button type="button" class="btn-action-sm" onclick="openModalMentorPreviewVideoReel('${v.id}')" style="flex:1; background:var(--primary); color:#ffffff; border:none; padding:8px 12px; border-radius:8px; font-weight:800; font-size:11.5px; cursor:pointer;">
+                        ▶ Putar Video
+                    </button>
+                    ${status === 'rejected' ? `
+                    <button type="button" class="btn-action-sm" onclick="reviseMentorReel('${v.id}')" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; padding:8px 12px; border-radius:8px; font-weight:800; font-size:11px; cursor:pointer;" title="Edit & Unggah Ulang Video">
+                        ✏️ Revisi
+                    </button>
+                    ` : ''}
+                </div>
+            `;
+            mentorExploreVideoGrid.appendChild(card);
+        });
+    }
+
+    window.reviseMentorReel = function(vidId) {
+        const allReels = getMentorVideosDB();
+        const vid = allReels.find(v => v.id === vidId);
+        if (!vid) return;
+        switchMentorUploadMode("reels");
+        const tEl = document.getElementById("inputReelsTitle");
+        const dEl = document.getElementById("inputReelsDesc");
+        const uEl = document.getElementById("inputReelsVideoUrl");
+        if (tEl) tEl.value = vid.title || "";
+        if (dEl) dEl.value = vid.description || "";
+        if (uEl) uEl.value = vid.videoUrl || "";
+        switchMentorView("viewTambah");
+        showMentorToast("Mode Revisi", "Silakan perbaiki data dan unggah kembali video yang direvisi.", "info");
+    };
+
+    // Modal Pratinjau Video Reels
+    window.openModalMentorPreviewVideoReel = function(vidId) {
+        const modal = document.getElementById("modalMentorPreviewVideoReel");
+        const player = document.getElementById("mentorPreviewReelVideoPlayer");
+        const titleEl = document.getElementById("mentorPreviewReelTitle");
+        const authorEl = document.getElementById("mentorPreviewReelAuthor");
+        const descEl = document.getElementById("mentorPreviewReelDesc");
+        const badgeEl = document.getElementById("mentorPreviewReelStatusBadge");
+        const rejectBox = document.getElementById("mentorPreviewReelRejectionBox");
+        const rejectMsg = document.getElementById("mentorPreviewReelRejectionMsg");
+
+        if (!modal) return;
+        const allReels = getMentorVideosDB();
+        const vid = allReels.find(v => v.id === vidId);
+        if (!vid) return;
+
+        if (titleEl) titleEl.textContent = vid.title;
+        if (authorEl) authorEl.textContent = "Oleh: " + (vid.mentor || vid.mentorName || 'Mentor HHI') + " (" + (vid.category || 'Umum') + ")";
+        if (descEl) descEl.textContent = vid.description || '-';
+
+        const status = vid.status || "approved";
+        if (badgeEl) {
+            badgeEl.className = "reels-status-badge " + status;
+            badgeEl.textContent = status === "approved" ? "🟢 Tayang Publik" : status === "pending" ? "🟡 Menunggu Review" : "🔴 Ditolak Admin";
+        }
+
+        const reasonTxt = vid.alasanTolak || vid.rejectReason || "";
+        if (rejectBox && rejectMsg) {
+            if (status === "rejected" && reasonTxt) {
+                rejectBox.style.display = "block";
+                rejectMsg.textContent = reasonTxt;
+            } else {
+                rejectBox.style.display = "none";
+            }
+        }
+
+        if (player) {
+            player.src = vid.videoUrl;
+            player.currentTime = 0;
+            player.play().catch(() => {});
+        }
+
+        modal.style.display = "flex";
+    };
+
+    window.closeModalMentorPreviewVideoReel = function() {
+        const modal = document.getElementById("modalMentorPreviewVideoReel");
+        const player = document.getElementById("mentorPreviewReelVideoPlayer");
+        if (player) {
+            player.pause();
+            player.src = "";
+        }
+        if (modal) modal.style.display = "none";
+    };
+
+    const inputMentorSearchGlobal = document.getElementById("inputMentorSearchGlobal");
+    const mentorSearchResultsContainer = document.getElementById("mentorSearchResultsContainer");
+
+    if (inputMentorSearchGlobal && mentorSearchResultsContainer) {
+        inputMentorSearchGlobal.addEventListener("input", (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            mentorSearchResultsContainer.innerHTML = "";
+            if (!query) return;
+
+            db = getKurikulumData();
+            const pemDB = getPemahamanDB();
+            const reelsDB = getMentorVideosDB();
+            let totalFound = 0;
+
+            // 1. Cari di Kelas Bimbingan
+            (db.classes || []).filter(c =>
+                (c.name || "").toLowerCase().includes(query) ||
+                (c.code || "").toLowerCase().includes(query) ||
+                (c.desc || "").toLowerCase().includes(query)
+            ).forEach(c => {
+                totalFound++;
+                const item = document.createElement("div");
+                item.className = "mentor-course-card";
+                item.style.cursor = "pointer";
+                item.innerHTML = `
+                    <div>
+                        <span class="mentor-course-badge">📚 KELAS • ${escapeHtml(c.code || 'KLS')}</span>
+                        <h3 class="mentor-course-name">${escapeHtml(c.name)}</h3>
+                        <p class="mentor-course-desc">${escapeHtml(c.desc || '-')}</p>
+                    </div>
+                    <button type="button" class="mentor-btn-masuk" style="margin-top:8px;">Buka Silabus Bab ›</button>
+                `;
+                item.addEventListener("click", () => {
+                    selectedClass = c;
+                    openClassDetailSyllabus(c);
+                });
+                mentorSearchResultsContainer.appendChild(item);
+            });
+
+            // 2. Cari di Bank Soal & Pemahaman
+            pemDB.filter(p =>
+                (p.title || "").toLowerCase().includes(query) ||
+                (p.desc || "").toLowerCase().includes(query) ||
+                (p.type || "").toLowerCase().includes(query)
+            ).forEach(p => {
+                totalFound++;
+                const item = document.createElement("div");
+                item.className = "mentor-course-card";
+                item.style.cursor = "pointer";
+                item.innerHTML = `
+                    <div>
+                        <span class="mentor-course-badge" style="background:rgba(245,158,11,0.14); color:#d97706;">📝 ${escapeHtml(p.type || 'Soal')}</span>
+                        <h3 class="mentor-course-name">${escapeHtml(p.title)}</h3>
+                        <p class="mentor-course-desc">${escapeHtml(p.desc || '-')}</p>
+                    </div>
+                    <button type="button" class="mentor-btn-masuk" style="margin-top:8px;">Pratinjau Soal ›</button>
+                `;
+                item.addEventListener("click", () => previewMentorPemahamanItem(p.id));
+                mentorSearchResultsContainer.appendChild(item);
+            });
+
+            // 3. Cari di Reels Microlearning
+            reelsDB.filter(v =>
+                (v.title || "").toLowerCase().includes(query) ||
+                (v.description || "").toLowerCase().includes(query) ||
+                (v.category || "").toLowerCase().includes(query)
+            ).forEach(v => {
+                totalFound++;
+                const item = document.createElement("div");
+                item.className = "mentor-course-card";
+                item.style.cursor = "pointer";
+                item.innerHTML = `
+                    <div>
+                        <span class="mentor-course-badge">🎬 REELS • ${escapeHtml(v.category || 'Umum')}</span>
+                        <h3 class="mentor-course-name">${escapeHtml(v.title)}</h3>
+                        <p class="mentor-course-desc">${escapeHtml(v.description || '-')}</p>
+                    </div>
+                    <button type="button" class="mentor-btn-masuk" style="margin-top:8px;">▶ Putar Video</button>
+                `;
+                item.addEventListener("click", () => openModalMentorPreviewVideoReel(v.id));
+                mentorSearchResultsContainer.appendChild(item);
+            });
+
+            if (totalFound === 0) {
+                mentorSearchResultsContainer.innerHTML = `
+                    <div style="grid-column:1/-1; background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
+                        🔍 Tidak ada kelas, soal, atau video yang cocok dengan "<b>${escapeHtml(query)}</b>".
+                    </div>
+                `;
+            }
+        });
+    }
+
+    // Helper escape HTML
+    function escapeHtml(str) {
+        if (!str) return "";
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // ================= 11. SUPABASE REALTIME SUBSCRIPTIONS =================
+    if (typeof CloudService !== "undefined" && typeof CloudService.subscribeToTable === "function") {
+        CloudService.subscribeToTable("chapter_assessments", () => {
+            mentorChapterAssessmentLoadedClass = "";
+            if (selectedClass?.id) {
+                mentorChapterAssessmentLoadingClass = "";
+                ensureMentorChapterAssessments(selectedClass.id);
+            }
+        });
+        CloudService.subscribeToTable("student_enrollments", () => {
+            mentorChapterAssessmentLoadedClass = "";
+            mentorChapterAssessmentLoadingClass = "";
+            if (selectedClass?.id) ensureMentorChapterAssessments(selectedClass.id);
+        });
+        CloudService.subscribeToTable("classes", () => {
+            console.log("⚡ Realtime: Perubahan kelas terdeteksi di Supabase!");
+            renderMentorClasses();
+        });
+        CloudService.subscribeToTable("curriculum_modules", () => {
+            console.log("⚡ Realtime: Perubahan silabus modul terdeteksi di Supabase!");
+            if (selectedClass) renderChaptersListWithLocks(selectedClass);
+        });
+    }
+
+    // ================= SINKRONISASI REALTIME ANTAR-TAB BROWSER =================
+    window.addEventListener("storage", (e) => {
+        if (e.key === "hhi_pemahaman_db_v2") {
+            console.log("⚡ Mentor Realtime Inter-Tab: Terdeteksi perubahan pada Bank Soal & Evaluasi!");
+            if (typeof renderMentorPemahamanCards === "function") renderMentorPemahamanCards();
+        }
+        if (e.key === "hhi_kurikulum_db_v4") {
+            console.log("⚡ Mentor Realtime Inter-Tab: Terdeteksi perubahan pada Kurikulum / Kelas!");
+            if (typeof renderMentorClasses === "function") renderMentorClasses();
+            if (selectedClass && typeof renderChaptersListWithLocks === "function") renderChaptersListWithLocks(selectedClass);
+        }
+        if (e.key === "hhi_videos_db_v3" || e.key === "HHI_SHARED_VIDEOS") {
+            console.log("⚡ Mentor Realtime Inter-Tab: Terdeteksi perubahan status Moderasi Video Reels!");
+            if (typeof renderMentorExplore === "function") renderMentorExplore();
+        }
+    });
+
+    // Inisialisasi awal
+    switchMentorView("viewKelas");
+});

@@ -1,0 +1,38 @@
+{
+  "name": "hhi-academy",
+  "version": "3.0.0",
+  "description": "HHI Academy - Ekosistem Microlearning Reels Vertikal & Kurikulum OBE Berbasis Partisipasi",
+  "main": "login.html",
+  "scripts": {
+    "dev": "vite --config vite.config.mjs",
+    "build:react": "vite build --config vite.config.mjs",
+    "preview:react": "vite preview --config vite.config.mjs",
+    "start": "npx serve www",
+    "build": "node build.js && npm run build:react",
+    "cap:android": "npm run build && npx cap add android",
+    "cap:sync": "npm run build && npx cap sync",
+    "cap:open": "npx cap open android"
+  },
+  "keywords": [
+    "hhi-academy",
+    "microlearning",
+    "reels",
+    "capacitor",
+    "supabase",
+    "cloudinary"
+  ],
+  "author": "Hilal Hilmawan",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "bootstrap": "^5.3.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.3.8"
+  }
+}

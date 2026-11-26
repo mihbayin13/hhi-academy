@@ -1,0 +1,3164 @@
+/* ================= RESET & DASAR ================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: #09090b;
+    background: radial-gradient(circle at 50% 15%, #1e293b 0%, #09090b 70%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 16px;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+/* ================= BINGKAI HP PORTRAIT RESPONSIF (9:16) ================= */
+.phone {
+    width: 100%;
+    max-width: 420px;
+    height: min(840px, calc(100vh - 28px));
+    height: min(840px, calc(100dvh - 28px));
+    background: #0f172a;
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 8px #1e293b;
+    display: flex;
+    flex-direction: column;
+    color: #f8fafc;
+    margin: auto;
+    transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1), height 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Mode Responsif Ketika di Layar HP Asli (< 600px) */
+@media (max-width: 600px) {
+    body {
+        padding: 0 !important;
+        align-items: stretch !important;
+    }
+    .phone {
+        max-width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+}
+
+/* Mode Tampilan Responsif: Web Desktop (Proporsional & Tidak Ketarik) */
+body.web-mode {
+    padding: 16px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: radial-gradient(circle at 50% 12%, #1e293b 0%, #09090b 75%) !important;
+}
+
+body.web-mode .phone {
+    max-width: 880px !important;
+    height: min(880px, calc(100vh - 28px)) !important;
+    height: min(880px, calc(100dvh - 28px)) !important;
+    border-radius: 32px !important;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 8px #1e293b !important;
+    border: none !important;
+}
+
+/* Base Layar Kurikulum */
+.curriculum-screen {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #0b1120;
+}
+
+.curriculum-screen.hide {
+    display: none !important;
+}
+
+.hide {
+    display: none !important;
+}
+
+.scrollable-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 14px 80px 14px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.scrollable-content::-webkit-scrollbar {
+    width: 4px;
+}
+.scrollable-content::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 4px;
+}
+
+/* ================= HEADER KELOLA KURIKULUM (Foto 3) ================= */
+.curriculum-header {
+    padding: 14px 14px 8px 14px;
+    background: #0b1120;
+    z-index: 10;
+}
+
+.header-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e293b;
+    padding: 6px 10px;
+    border-radius: 30px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    border: 1px solid #334155;
+}
+
+.header-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #f1f5f9;
+}
+
+.icon-btn-round {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #334155;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.icon-btn-round svg {
+    width: 18px;
+    height: 18px;
+}
+
+.icon-btn-round:active {
+    transform: scale(0.92);
+    background: #475569;
+}
+
+/* ================= SUB TAB NAVIGASI (Pemahaman | Kelas | Video) ================= */
+.sub-tab-nav {
+    display: flex;
+    background: #0f172a;
+    padding: 6px 12px;
+    gap: 6px;
+    border-bottom: 1px solid #1e293b;
+}
+
+.sub-tab-btn {
+    flex: 1;
+    padding: 8px 6px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.sub-tab-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+}
+
+.sub-tab-btn:active {
+    transform: scale(0.96);
+}
+
+/* Tab Panes */
+.tab-pane {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+.tab-pane.active {
+    display: flex;
+}
+
+/* ================= SEARCH BAR ================= */
+.search-box-wrapper {
+    margin-bottom: 10px;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 8px 12px;
+    border: 1px solid #334155;
+    gap: 8px;
+}
+
+.search-icon {
+    width: 16px;
+    height: 16px;
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.search-box input {
+    background: transparent;
+    border: none;
+    color: #f8fafc;
+    font-size: 12px;
+    width: 100%;
+    outline: none;
+}
+
+.search-box input::placeholder {
+    color: #64748b;
+}
+
+.btn-clear-search {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* ================= CATEGORY PILLS (Foto 3) ================= */
+.category-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+}
+
+.category-pills::-webkit-scrollbar {
+    display: none;
+}
+
+.pill-btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.pill-btn.active {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 600;
+    border-color: #f1f5f9;
+}
+
+.pill-btn:active {
+    transform: scale(0.95);
+}
+
+/* ================= DAFTAR KARTU PEMAHAMAN (Foto 3) ================= */
+.comprehension-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.category-group-block {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.category-tag-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.category-tag-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.tag-pilihan-ganda {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.tag-flash-card {
+    background: rgba(236, 72, 153, 0.15);
+    color: #f472b6;
+    border: 1px solid rgba(236, 72, 153, 0.3);
+}
+
+.tag-checkpoint {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+    border: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+.tag-tugas {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+/* Kartu Dalam (Inner Item Card) */
+.inner-item-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.inner-item-card:hover {
+    background: #273549;
+    border-color: #475569;
+}
+
+.inner-item-card:active {
+    transform: scale(0.98);
+}
+
+.item-info-text {
+    flex: 1;
+    padding-right: 8px;
+}
+
+.item-main-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f8fafc;
+    margin-bottom: 2px;
+}
+
+.item-sub-desc {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.3;
+}
+
+.item-arrow-icon {
+    color: #64748b;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Tombol Buat Lagi / Aksi Cepat di bawah kartu */
+.card-bottom-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.btn-buat-lagi {
+    background: transparent;
+    border: none;
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.btn-buat-lagi:hover {
+    background: rgba(96, 165, 250, 0.1);
+}
+
+.btn-buat-lagi:active {
+    transform: scale(0.95);
+}
+
+/* ================= FLOATING ACTION BUTTON (+) ================= */
+.floating-fab {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: none;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.5);
+    z-index: 20;
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.floating-fab svg {
+    width: 26px;
+    height: 26px;
+}
+
+.floating-fab:hover {
+    transform: scale(1.08) rotate(90deg);
+}
+
+.floating-fab:active {
+    transform: scale(0.92);
+}
+
+/* ================= MODAL BOTTOM SHEET (Pilihan Jenis Pemahaman) ================= */
+.modal-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.modal-backdrop.hide {
+    display: none !important;
+}
+
+.modal-sheet-bottom {
+    background: #1e293b;
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+    padding: 16px 16px 24px 16px;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
+    border-top: 1px solid #334155;
+    animation: slideUpSheet 0.25s ease-out;
+}
+
+@keyframes slideUpSheet {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+.sheet-handle {
+    width: 38px;
+    height: 4px;
+    background: #64748b;
+    border-radius: 4px;
+    margin: 0 auto 12px auto;
+}
+
+.sheet-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.sheet-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.sheet-opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: #f1f5f9;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+}
+
+.sheet-opt-btn:hover {
+    background: #1e293b;
+    border-color: #3b82f6;
+}
+
+.sheet-opt-btn:active {
+    transform: scale(0.97);
+}
+
+.sheet-opt-icon {
+    font-size: 24px;
+}
+
+.sheet-opt-text strong {
+    display: block;
+    font-size: 13px;
+    color: #f8fafc;
+}
+
+.sheet-opt-text small {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.sheet-btn-cancel {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ================= SUB-SCREEN HEADER & FORMS ================= */
+.sub-screen-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 14px 10px 14px;
+    background: #0b1120;
+    border-bottom: 1px solid #1e293b;
+    z-index: 10;
+}
+
+.header-back-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.header-back-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.header-back-btn:active {
+    transform: scale(0.9);
+}
+
+.sub-screen-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.header-text-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.editor-tabs {
+    display: flex;
+    background: #0f172a;
+    padding: 6px 12px;
+    gap: 6px;
+    border-bottom: 1px solid #1e293b;
+}
+
+.editor-tab-btn {
+    flex: 1;
+    padding: 6px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.editor-tab-btn.active {
+    background: #1e293b;
+    color: #60a5fa;
+    border: 1px solid #334155;
+}
+
+.editor-body-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 80px 14px;
+}
+
+.editor-body-area.hide {
+    display: none !important;
+}
+
+/* Form Styles */
+.form-card-box {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-bottom: 4px;
+}
+
+.form-input-text,
+.form-input-textarea {
+    width: 100%;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #f8fafc;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-input-text:focus,
+.form-input-textarea:focus {
+    border-color: #3b82f6;
+}
+
+.section-divider-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin: 12px 0 8px 0;
+}
+
+.badge-count {
+    background: #334155;
+    color: #93c5fd;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+/* ================= QUESTION CARDS (Foto 4) ================= */
+.questions-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.question-item-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.question-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.question-num-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #60a5fa;
+}
+
+.question-top-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-icon-tiny {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.btn-icon-tiny:hover {
+    color: #ef4444;
+    border-color: #ef4444;
+}
+
+.options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.option-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 6px 8px;
+}
+
+.option-row.is-correct {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.08);
+}
+
+.option-radio {
+    accent-color: #22c55e;
+    cursor: pointer;
+}
+
+.option-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #f8fafc;
+    font-size: 12px;
+    outline: none;
+}
+
+.btn-outline-action {
+    width: 100%;
+    padding: 10px;
+    border: 1px dashed #3b82f6;
+    background: rgba(59, 130, 246, 0.08);
+    color: #60a5fa;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+}
+
+.btn-outline-action:hover {
+    background: rgba(59, 130, 246, 0.16);
+}
+
+.editor-footer-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.btn-primary-action {
+    flex: 1;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-primary-action:hover {
+    background: #1d4ed8;
+}
+
+.btn-primary-action:active {
+    transform: scale(0.97);
+}
+
+.btn-secondary-action {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-secondary-action:active {
+    transform: scale(0.97);
+}
+
+/* ================= 3D FLASHCARD STYLES (Foto 5) ================= */
+.flash-cards-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.flash-item-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+/* Interactive 3D Player */
+.flashcard-player-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    perspective: 1000px;
+}
+
+.player-progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #1e293b;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #3b82f6;
+    transition: width 0.3s ease;
+}
+
+.player-counter {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 16px;
+}
+
+/* 3D Flip Card Container */
+.flip-card-wrapper {
+    width: 100%;
+    height: 340px;
+    perspective: 1000px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+}
+
+.flip-card-inner.flipped {
+    transform: rotateY(180deg);
+}
+
+.flip-card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border: 1px solid #334155;
+}
+
+.flip-card-front {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border-color: #3b82f6;
+}
+
+.flip-card-back {
+    background: linear-gradient(145deg, #1e1b4b, #0f172a);
+    border-color: #8b5cf6;
+    transform: rotateY(180deg);
+}
+
+.card-side-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #94a3b8;
+}
+
+.card-face-content {
+    margin: auto 0;
+}
+
+.card-face-content h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 8px;
+    line-height: 1.35;
+}
+
+.card-face-content p {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.5;
+}
+
+.card-flip-prompt {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.player-nav-controls {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+    align-items: center;
+}
+
+.player-btn-nav {
+    flex: 1;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    padding: 10px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.player-btn-nav:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.player-btn-flip {
+    flex: 1.2;
+    background: #3b82f6;
+    border: none;
+    color: #ffffff;
+    padding: 10px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.player-btn-flip:active {
+    transform: scale(0.96);
+}
+
+/* ================= MODAL CENTER ================= */
+.modal-box-center {
+    margin: auto;
+    background: #1e293b;
+    border-radius: 20px;
+    padding: 20px;
+    width: 90%;
+    max-width: 320px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+    border: 1px solid #334155;
+    text-align: center;
+}
+
+.modal-finish-icon {
+    font-size: 40px;
+    margin-bottom: 8px;
+}
+
+.modal-box-center h3 {
+    font-size: 16px;
+    color: #f8fafc;
+    margin-bottom: 6px;
+}
+
+.modal-box-center p {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 16px;
+}
+
+.finish-btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal-box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.modal-box-header h4 {
+    font-size: 14px;
+    color: #f8fafc;
+}
+
+.modal-close-x {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.modal-form {
+    text-align: left;
+}
+
+/* ================= STATS & RESPONDEN LIST (Foto 4) ================= */
+.stat-grid-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.stat-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+}
+
+.stat-num {
+    font-size: 16px;
+    font-weight: 800;
+    color: #3b82f6;
+}
+
+.stat-lbl {
+    font-size: 9px;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.responden-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.responden-row {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.responden-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f8fafc;
+}
+
+.responden-time {
+    font-size: 10px;
+    color: #64748b;
+}
+
+.responden-score-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.score-high {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+
+.score-mid {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+
+/* ================= BANNER & CLASS LIST ================= */
+.section-banner {
+    background: linear-gradient(135deg, #1e3a8a, #1e293b);
+    border: 1px solid #3b82f6;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+
+.banner-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.banner-desc {
+    font-size: 11px;
+    color: #bfdbfe;
+    margin-top: 4px;
+    line-height: 1.4;
+}
+
+.class-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.class-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.class-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.class-meta {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+
+/* ================= SIDEBAR DRAWER (SAMA DENGAN INDEX.HTML) ================= */
+.sidebar-drawer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    display: flex;
+}
+
+.sidebar-drawer.hide {
+    display: none !important;
+}
+
+.sidebar-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(2px);
+}
+
+.sidebar-content {
+    position: relative;
+    width: 82%;
+    max-width: 310px;
+    height: 100%;
+    background: #0f172a;
+    border-right: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    animation: drawerSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
+    z-index: 2;
+}
+
+@keyframes drawerSlideIn {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    padding: 20px 16px 16px 16px;
+    border-bottom: 1px solid #1e293b;
+    gap: 12px;
+}
+
+.drawer-user-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #3b82f6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border: 2px solid #38bdf8;
+}
+
+.drawer-user-info {
+    flex: 1;
+}
+
+.drawer-user-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.drawer-user-badge {
+    font-size: 10px;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-top: 2px;
+}
+
+.sidebar-menu {
+    flex: 1;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+}
+
+.drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+}
+
+.drawer-link:hover {
+    background: #1e293b;
+    color: #ffffff;
+}
+
+.drawer-link.active {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.drawer-link-icon {
+    font-size: 18px;
+    width: 24px;
+    text-align: center;
+}
+
+.drawer-link-badge {
+    margin-left: auto;
+    background: #22c55e;
+    color: #ffffff;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.sidebar-footer {
+    padding: 12px 16px;
+    border-top: 1px solid #1e293b;
+}
+
+.cloud-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.cloud-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 6px #22c55e;
+}
+
+/* ================= GRADING & PENILAIAN SISWA (Foto Checkpoint & Tugas) ================= */
+.grading-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.grading-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.grading-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.grading-student-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.grading-submit-time {
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+.grading-submission-preview {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1.4;
+}
+
+.grading-score-action {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.grading-input-score {
+    width: 80px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 8px;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+}
+
+.grading-input-score:focus {
+    border-color: #22c55e;
+}
+
+.grading-comment-input {
+    flex: 1;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: #f8fafc;
+    font-size: 11px;
+    outline: none;
+}
+
+.grading-comment-input:focus {
+    border-color: #3b82f6;
+}
+
+.status-badge-ontime {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+
+.status-badge-late {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+/* ================= DETAIL KELAS & MATERI (Foto 3) ================= */
+.class-hero-card {
+    background: linear-gradient(135deg, #1e3a8a, #0f172a);
+    border: 1px solid #3b82f6;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 10px 14px 4px 14px;
+}
+
+.class-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.class-hero-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.class-hero-desc {
+    font-size: 11px;
+    color: #bfdbfe;
+    margin-top: 2px;
+}
+
+.class-hero-code {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid #38bdf8;
+    color: #38bdf8;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+/* Hero Start Course Reels Button */
+.materi-hero-action-box {
+    margin-bottom: 14px;
+}
+
+.btn-start-reels-course {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: 1px solid #60a5fa;
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-align: left;
+}
+
+.btn-start-reels-course:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.5);
+}
+
+.btn-start-reels-course:active {
+    transform: scale(0.97);
+}
+
+.btn-start-icon {
+    font-size: 26px;
+    background: rgba(255, 255, 255, 0.15);
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.btn-start-text {
+    flex: 1;
+}
+
+.btn-start-text strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.btn-start-text small {
+    display: block;
+    font-size: 10px;
+    color: #bfdbfe;
+    margin-top: 2px;
+}
+
+.btn-start-arrow {
+    font-size: 14px;
+    color: #bfdbfe;
+    background: rgba(255, 255, 255, 0.2);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Modul Materi & Playlist Cards */
+.materi-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.materi-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.materi-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.materi-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.playlist-video-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.playlist-video-item:hover {
+    border-color: #3b82f6;
+    background: #1e293b;
+}
+
+.playlist-video-thumb {
+    width: 38px;
+    height: 48px;
+    border-radius: 6px;
+    background: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.playlist-video-info {
+    flex: 1;
+}
+
+.playlist-video-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f8fafc;
+}
+
+.playlist-video-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.playlist-video-play-btn {
+    font-size: 11px;
+    font-weight: 700;
+    color: #60a5fa;
+    padding: 4px 8px;
+    background: rgba(59, 130, 246, 0.15);
+    border-radius: 6px;
+}
+
+/* Students in Class Detail */
+.class-students-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.student-card-row {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.student-info-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.student-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.student-name-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f8fafc;
+}
+
+.student-progress-text {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.student-score-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+/* Vertical Video Player */
+.video-player-floating-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 20;
+}
+
+.materi-player-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.materi-video-viewport {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+}
+
+.materi-video-viewport video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ================= 1. VIDEO SOURCE TOGGLE & UPLOAD DROPZONE ================= */
+.video-source-segmented {
+    display: flex;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.source-tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.source-tab-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+}
+
+.source-content-box {
+    margin-top: 4px;
+}
+
+.upload-dropzone-box {
+    border: 2px dashed #3b82f6;
+    background: rgba(59, 130, 246, 0.05);
+    border-radius: 14px;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.upload-dropzone-box:hover {
+    background: rgba(59, 130, 246, 0.12);
+    border-color: #60a5fa;
+}
+
+.dropzone-icon {
+    font-size: 28px;
+    margin-bottom: 2px;
+}
+
+.dropzone-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.dropzone-sub {
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+.dropzone-btn-pill {
+    margin-top: 6px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #38bdf8;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.file-chosen-badge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e293b;
+    border: 1px solid #22c55e;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: #4ade80;
+    font-weight: 600;
+}
+
+.upload-progress-wrapper {
+    margin-top: 8px;
+}
+
+.progress-bar-track {
+    width: 100%;
+    height: 6px;
+    background: #1e293b;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #22c55e);
+    transition: width 0.25s ease;
+}
+
+.progress-text-label {
+    font-size: 10px;
+    color: #38bdf8;
+    margin-top: 4px;
+    text-align: right;
+    font-weight: 600;
+}
+
+/* ================= 2. SUB-ACTIVITY PILLS (TABEL vs MENTORING) ================= */
+.sub-activity-pills {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0 10px 0;
+}
+
+.activity-pill-btn {
+    flex: 1;
+    background: #111827;
+    border: 1px solid #1f2937;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.activity-pill-btn.active {
+    background: #1e3a8a;
+    border-color: #3b82f6;
+    color: #93c5fd;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.4);
+}
+
+.activity-pane {
+    display: flex;
+    flex-direction: column;
+}
+
+.activity-pane.hide {
+    display: none !important;
+}
+
+/* ================= 3. HORIZONTAL SWIPEABLE ANALYTICS TABLE ================= */
+.table-swipe-hint {
+    background: rgba(30, 58, 138, 0.2);
+    border: 1px dashed rgba(59, 130, 246, 0.4);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    font-size: 10px;
+    color: #93c5fd;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.table-scroll-container {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    background: #111827;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.table-scroll-container::-webkit-scrollbar {
+    height: 6px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 4px;
+}
+
+.analytic-matrix-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    font-size: 11px;
+    color: #f8fafc;
+    text-align: left;
+}
+
+.analytic-matrix-table th {
+    background: #0f172a;
+    padding: 10px 12px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #1f2937;
+    white-space: nowrap;
+}
+
+.analytic-matrix-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #1e293b;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.analytic-matrix-table tr:hover td {
+    background: rgba(30, 41, 59, 0.5);
+}
+
+/* Sticky first column agar nama siswa tetap kelihatan saat di-geser horizontal */
+.sticky-col {
+    position: sticky;
+    left: 0;
+    background: #0f172a !important;
+    z-index: 5;
+    font-weight: 700;
+    border-right: 1px solid #1f2937;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.4);
+}
+
+.score-cell-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.score-green {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+
+.score-yellow {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+
+.score-red {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.btn-table-mentor {
+    background: #1e3a8a;
+    border: 1px solid #3b82f6;
+    color: #bfdbfe;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-table-mentor:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* ================= 4. TAB MENTORING PESERTA ================= */
+.mentoring-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mentoring-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.mentoring-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mentoring-student-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mentoring-status-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+}
+
+.badge-status-selesai {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.badge-status-bimbingan {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.badge-status-perlu-ulang {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+    border: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+.mentoring-notes-content {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1.4;
+}
+
+.mentor-student-card-brief {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.mentor-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #1e3a8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+/* ================= 5. LIVE VIDEO PREVIEW IN MODAL (PORTRAIT 9:16) ================= */
+.materi-preview-container {
+    background: #090e17;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 10px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.materi-preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.preview-badge-live {
+    font-size: 9px;
+    font-weight: 700;
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.15);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.preview-duration-text {
+    font-size: 9px;
+    color: #94a3b8;
+}
+
+.btn-preview-size-toggle {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #93c5fd;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-preview-size-toggle:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* Bingkai Pratinjau Vertikal 9:16 Pas Layar Reels */
+.materi-preview-screen {
+    width: 100%;
+    max-width: 190px;
+    height: 338px;
+    margin: 6px auto;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+    border: 2px solid #2563eb;
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.materi-preview-screen.expanded {
+    max-width: 250px;
+    height: 444px;
+    border-color: #60a5fa;
+    box-shadow: 0 15px 35px rgba(37, 99, 235, 0.4);
+}
+
+.materi-preview-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Pas penuh 9:16 tanpa letterbox samping hitam */
+    border-radius: 14px;
+    background: #000000;
+    display: block;
+}
+
+.preview-helper-hint {
+    font-size: 10px;
+    color: #64748b;
+    line-height: 1.3;
+    text-align: center;
+}
+
+/* ================= 6. SHORTCUT KUIS / PEMAHAMAN ================= */
+.btn-tiny-action {
+    background: #1e3a8a;
+    border: 1px solid #3b82f6;
+    color: #93c5fd;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-tiny-action:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.materi-part-chip {
+    background: #1e3a8a;
+    color: #93c5fd;
+    border: 1px solid #3b82f6;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+}
+
+.materi-desc-summary {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.4;
+    margin: 4px 0 6px 0;
+}
+
+.pemahaman-shortcut-card {
+    background: #0f172a;
+    border: 1px solid #3b82f6;
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: fadeIn 0.2s ease;
+}
+
+.shortcut-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.shortcut-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.shortcut-badge {
+    font-size: 9px;
+    font-weight: 700;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    width: fit-content;
+}
+
+.shortcut-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.btn-shortcut-action {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-shortcut-action:hover {
+    background: #3b82f6;
+}
+
+.shortcut-desc {
+    font-size: 10px;
+    color: #94a3b8;
+    line-height: 1.3;
+}
+
+/* Modal Quick Quiz Preview */
+.quick-preview-q-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+}
+
+.quick-preview-q-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 6px;
+}
+
+.quick-preview-option {
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    margin-top: 4px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    color: #cbd5e1;
+}
+
+.quick-preview-option.correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: #22c55e;
+    color: #4ade80;
+    font-weight: 600;
+}
+
+/* Modal Galeri Video Pustaka */
+.gallery-video-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.gallery-video-card:hover {
+    border-color: #3b82f6;
+    background: #172033;
+}
+
+.gallery-video-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.gallery-video-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.gallery-video-desc {
+    font-size: 10px;
+    color: #94a3b8;
+    line-height: 1.3;
+}
+
+.gallery-video-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(59, 130, 246, 0.15);
+    color: #93c5fd;
+    white-space: nowrap;
+}
+
+.gallery-video-badge.cloud {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+}
+
+.gallery-video-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid #1e293b;
+}
+
+/* ================= TOMBOL MEKANISME PENILAIAN & CRUD NILAI ================= */
+.btn-grade-mechanism-pill {
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.btn-grade-mechanism-pill:hover {
+    background: rgba(59, 130, 246, 0.3);
+    color: #ffffff;
+    border-color: #60a5fa;
+}
+
+.btn-edit-score-quick {
+    background: #1e293b;
+    border: 1px solid #3b82f6;
+    color: #93c5fd;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-right: 4px;
+}
+
+.btn-edit-score-quick:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* ================= GROUP CHAT MENTORING KELAS (/tanya & /jawab) ================= */
+.chat-mentoring-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 480px;
+}
+
+.chat-mentoring-header {
+    background: #131d2e;
+    border-bottom: 1px solid #1e293b;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-header-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #f8fafc;
+}
+
+.chat-header-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.chat-filter-bar {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #0a0f1d;
+    border-bottom: 1px solid #1e293b;
+    overflow-x: auto;
+}
+
+.chat-filter-btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.chat-filter-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #3b82f6;
+}
+
+.chat-messages-box {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    max-height: 330px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #090d16;
+}
+
+.chat-msg-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-width: 90%;
+}
+
+.chat-msg-row.from-mentor {
+    align-self: flex-end;
+}
+
+.chat-msg-row.from-student {
+    align-self: flex-start;
+}
+
+.chat-sender-info {
+    font-size: 10px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chat-bubble {
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.chat-bubble.bubble-normal {
+    background: #1e293b;
+    color: #f1f5f9;
+    border: 1px solid #334155;
+}
+
+.chat-bubble.bubble-tanya {
+    background: #281e05;
+    color: #fef08a;
+    border: 1px solid #ca8a04;
+    box-shadow: 0 0 10px rgba(234, 179, 8, 0.15);
+}
+
+.chat-bubble.bubble-jawab {
+    background: #0b2518;
+    color: #bbf7d0;
+    border: 1px solid #16a34a;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.15);
+}
+
+.chat-badge-tanya {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    background: #ca8a04;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+}
+
+.chat-badge-jawab {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    background: #16a34a;
+    color: #ffffff;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+}
+
+.chat-input-wrapper {
+    background: #0f172a;
+    border-top: 1px solid #1e293b;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.chat-command-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.command-chip-btn {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #f8fafc;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.command-chip-btn:hover {
+    border-color: #3b82f6;
+    background: #2563eb;
+}
+
+.command-chip-hint {
+    font-size: 9px;
+    color: #64748b;
+    margin-left: 4px;
+}
+
+.chat-input-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+/* ================= 14. TAB LEADERBOARD KELAS (TOP 10 KOTAK KHUSUS) ================= */
+.leaderboard-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.leaderboard-header {
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+}
+
+.leaderboard-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.leaderboard-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 2px;
+    line-height: 1.4;
+}
+
+.btn-export-pill {
+    background: #1e293b;
+    border: 1px solid #3b82f6;
+    color: #93c5fd;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.btn-export-pill:hover {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+}
+
+.leaderboard-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.leaderboard-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #131c31;
+    border: 1px solid #1e293b;
+    transition: transform 0.15s, border-color 0.15s;
+}
+
+.leaderboard-item:hover {
+    transform: translateY(-1px);
+    border-color: #3b82f6;
+}
+
+/* Highlight Top 1 - 3 */
+.leaderboard-item.top-1 {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.15) 0%, #131c31 70%);
+    border: 1px solid #eab308;
+    box-shadow: 0 0 12px rgba(234, 179, 8, 0.18);
+}
+
+.leaderboard-item.top-2 {
+    background: linear-gradient(135deg, rgba(148, 163, 184, 0.15) 0%, #131c31 70%);
+    border: 1px solid #94a3b8;
+}
+
+.leaderboard-item.top-3 {
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.15) 0%, #131c31 70%);
+    border: 1px solid #b45309;
+}
+
+/* Highlight Top 4 - 10 Khusus Kotak & Badge */
+.leaderboard-item.top-10-special {
+    border-left: 3px solid #3b82f6;
+    background: #111e38;
+}
+
+.leaderboard-rank-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #f8fafc;
+    background: #1e293b;
+    flex-shrink: 0;
+}
+
+.top-1 .leaderboard-rank-badge {
+    background: #eab308;
+    color: #000;
+    font-size: 14px;
+}
+
+.top-2 .leaderboard-rank-badge {
+    background: #94a3b8;
+    color: #000;
+    font-size: 13px;
+}
+
+.top-3 .leaderboard-rank-badge {
+    background: #d97706;
+    color: #fff;
+    font-size: 13px;
+}
+
+.top-10-badge-tag {
+    font-size: 9px;
+    font-weight: 700;
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-left: 4px;
+}
+
+.leaderboard-score-pill {
+    font-size: 12px;
+    font-weight: 800;
+    color: #60a5fa;
+    background: #0f172a;
+    padding: 4px 10px;
+    border-radius: 14px;
+    border: 1px solid #1e293b;
+    white-space: nowrap;
+}
+
+/* ================= 15. SPOTIFY-STYLE MODUL PLAYLIST BAB MATERI (MODERN LMS) ================= */
+.spotify-chapter-card {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 14px 14px 8px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.spotify-chapter-card:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.spotify-chapter-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.spotify-chapter-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.spotify-chapter-kicker {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #60a5fa;
+    text-transform: uppercase;
+    display: inline-block;
+    margin-bottom: 2px;
+}
+
+.spotify-chapter-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.35;
+    margin: 0 0 3px 0;
+    word-break: break-word;
+}
+
+.spotify-chapter-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.spotify-chapter-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.btn-spotify-play-chapter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn-spotify-play-chapter:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.5);
+}
+
+.btn-spotify-play-chapter:active {
+    transform: scale(0.94);
+}
+
+.btn-chapter-menu-trigger {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+}
+
+.btn-chapter-menu-trigger:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.spotify-chapter-desc {
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Spotify Tracklist Rows */
+.spotify-tracklist {
+    display: flex;
+    flex-direction: column;
+}
+
+.spotify-track-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.spotify-track-row:last-child {
+    border-bottom: none;
+}
+
+.spotify-track-row:hover {
+    background: rgba(59, 130, 246, 0.08);
+}
+
+.spotify-track-row:active {
+    background: rgba(59, 130, 246, 0.15);
+}
+
+.spotify-track-col-index {
+    width: 22px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.track-play-hover {
+    display: none;
+    color: #60a5fa;
+    font-size: 12px;
+}
+
+.spotify-track-row:hover .track-number {
+    display: none;
+}
+
+.spotify-track-row:hover .track-play-hover {
+    display: inline-block;
+}
+
+.spotify-track-col-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.spotify-track-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f8fafc;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.spotify-track-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.spotify-track-col-trailing {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.track-duration-text {
+    font-size: 10px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.badge-track-done {
+    font-size: 11px;
+    color: #34d399;
+}
+
+.btn-track-del-inline {
+    background: transparent;
+    border: none;
+    color: #ef4444;
+    font-size: 11px;
+    cursor: pointer;
+    opacity: 0.6;
+    padding: 2px 4px;
+    transition: opacity 0.15s, transform 0.15s;
+}
+
+.btn-track-del-inline:hover {
+    opacity: 1;
+    transform: scale(1.15);
+}
+
+/* Checkpoint Row in Tracklist */
+.spotify-checkpoint-track-row {
+    background: rgba(59, 130, 246, 0.05);
+    border: 1px dashed rgba(59, 130, 246, 0.25);
+    border-radius: 8px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    padding: 7px 8px;
+}
+
+.spotify-checkpoint-track-row:hover {
+    background: rgba(59, 130, 246, 0.12);
+    border-color: #3b82f6;
+}
+
+.badge-checkpoint-tag {
+    font-size: 9px;
+    font-weight: 700;
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* Bottom Add Video Link Button */
+.spotify-chapter-footer {
+    padding-top: 8px;
+    margin-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.btn-spotify-add-track {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn-spotify-add-track:hover {
+    border-color: #3b82f6;
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.05);
+}
+
+/* Chapter Menu Modal Options (Action Sheet) */
+.chapter-menu-btn {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #131c31;
+    border: 1px solid #1e293b;
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+}
+
+.chapter-menu-btn:hover {
+    background: #1e293b;
+    border-color: #3b82f6;
+    color: #60a5fa;
+    transform: translateX(2px);
+}
+
+.chapter-menu-btn-danger {
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.chapter-menu-btn-danger:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+
+.btn-add-subvideo:hover {
+    border-color: #3b82f6;
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.05);
+}
+
+/* ================= 16. MODAL TRANSKRIP & RINCIAN AKTIVITAS ================= */
+.transcript-card {
+    background: #131c31;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.transcript-badge-done {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+    border: 1px solid #10b981;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.transcript-badge-pending {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    border: 1px solid #ef4444;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* ================= 17. CETAK RAPOR & EXPORT MEDIA PRINT ================= */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #modalStudentTranscript,
+    #modalStudentTranscript *,
+    #paneLeaderboard,
+    #paneLeaderboard *,
+    #screenRaporPeserta,
+    #screenRaporPeserta * {
+        visibility: visible;
+    }
+    #modalStudentTranscript,
+    #screenRaporPeserta {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    .modal-close-x,
+    .btn-secondary-action,
+    .btn-primary-action,
+    .btn-export-pill,
+    .topbar-back-btn {
+        display: none !important;
+    }
+}
+
+
+
+
+
+
+
+/* MVP: ringkas dashboard mentoring */
+#comprehensionStatsGrid { display: none !important; }

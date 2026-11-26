@@ -1,0 +1,509 @@
+/**
+ * HHI ACADEMY & HILAL HILMAWAN INSTITUTE
+ * LOGIKA AUTENTIKASI MULTI-ROLE & REGISTRASI TERPISAH (LOGIN.JS)
+ */
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const USERS_KEY = "HHI_USERS_DATABASE";
+
+    // Pastikan database default users siap
+    function ensureDefaultUsers() {
+        try {
+            const raw = localStorage.getItem(USERS_KEY);
+            if (!raw) {
+                const defaultUsers = [
+                    { id: "usr_admin", nama: "Super Admin", username: "admin", password: "admin123", email: "admin@hilal.institute", role: "Admin", status: "Aktif", joinedAt: "2026-01-01", angkatan: "Master" },
+                    { id: "usr_mentor_1", nama: "Ir. H Badra", username: "mentor", password: "mentor123", email: "mentor@hilal.institute", role: "Mentor", status: "Aktif", alamat: "Indramayu, Jawa Barat", noTlp: "0812-3456-7890", cvLink: "https://drive.google.com/portofolio-badra", joinedAt: "2026-02-15", angkatan: "Pengampu" },
+                    { id: "usr_student_1", nama: "Hilal Hilmawan", username: "peserta", password: "peserta123", email: "hilal@student.hilal.institute", role: "Peserta", status: "Aktif", alamat: "Indramayu, Jawa Barat", noTlp: "0813-9876-5432", joinedAt: "2026-03-01", angkatan: "Angkatan 7" }
+                ];
+                localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
+            }
+        } catch (e) {}
+    }
+    ensureDefaultUsers();
+
+    // DOM Elements
+    const splashLayer = document.getElementById("splashLayer");
+    const splashProgressBar = document.getElementById("splashProgressBar");
+    const splashStatusText = document.getElementById("splashStatusText");
+    const authContainer = document.getElementById("authContainer");
+
+    // Fast Demo Buttons
+    const btnDemoAdmin = document.getElementById("btnDemoAdmin");
+    const btnDemoMentor = document.getElementById("btnDemoMentor");
+    const btnDemoPeserta = document.getElementById("btnDemoPeserta");
+
+    // Tab Switcher
+    const tabBtnLogin = document.getElementById("tabBtnLogin");
+    const tabBtnRegister = document.getElementById("tabBtnRegister");
+    const formLogin = document.getElementById("formLogin");
+    const formRegister = document.getElementById("formRegister");
+
+    // Login Form Elements
+    const loginUsername = document.getElementById("loginUsername");
+    const loginPassword = document.getElementById("loginPassword");
+    const toggleLoginPass = document.getElementById("toggleLoginPass");
+    const btnSubmitLogin = document.getElementById("btnSubmitLogin");
+    const loginErrorMessage = document.getElementById("loginErrorMessage");
+
+    // Register Form Elements
+    const labelRolePeserta = document.getElementById("labelRolePeserta");
+    const labelRoleMentor = document.getElementById("labelRoleMentor");
+    const mentorCvSection = document.getElementById("mentorCvSection");
+    const btnToggleCvLink = document.getElementById("btnToggleCvLink");
+    const btnToggleCvFile = document.getElementById("btnToggleCvFile");
+    const boxCvLink = document.getElementById("boxCvLink");
+    const boxCvFile = document.getElementById("boxCvFile");
+    const regCvLink = document.getElementById("regCvLink");
+    const regCvFile = document.getElementById("regCvFile");
+
+    const regFullName = document.getElementById("regFullName");
+    const regUsername = document.getElementById("regUsername");
+    const regAngkatan = document.getElementById("regAngkatan");
+    const regEmail = document.getElementById("regEmail");
+    const regPhone = document.getElementById("regPhone");
+    const regAlamat = document.getElementById("regAlamat");
+    const regPassword = document.getElementById("regPassword");
+    const toggleRegPass = document.getElementById("toggleRegPass");
+    const btnSubmitRegister = document.getElementById("btnSubmitRegister");
+    const regErrorMessage = document.getElementById("regErrorMessage");
+
+    let selectedRole = "peserta";
+    let cvUploadMode = "link";
+
+    // ================= 1. SPLASH SCREEN & AUTO-LOGIN CHECK =================
+    async function runSplashScreen() {
+        if (!splashProgressBar) return;
+
+        // Motion Graphics pada Logo Splash Screen (GSAP Entrance & Floating)
+        if (typeof gsap !== "undefined") {
+            gsap.fromTo("#splashLogo", 
+                { scale: 0.65, opacity: 0, y: 15 }, 
+                { scale: 1, opacity: 1, y: 0, duration: 0.9, ease: "back.out(1.8)" }
+            );
+            gsap.to("#splashLogo", {
+                y: -8,
+                scale: 1.03,
+                duration: 2.2,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+        }
+
+        // Animasi progress bar halus
+        splashProgressBar.style.width = "40%";
+        await new Promise((r) => setTimeout(r, 220));
+
+        const existingUser = AuthGuard.getCurrentUser();
+        splashProgressBar.style.width = "85%";
+        await new Promise((r) => setTimeout(r, 220));
+
+        if (existingUser) {
+            const role = (existingUser.role || "").toLowerCase();
+            if (splashStatusText) splashStatusText.textContent = `Menyiapkan portal ${role.toUpperCase()}...`;
+            splashProgressBar.style.width = "100%";
+            await new Promise((r) => setTimeout(r, 300));
+
+            if (role === "admin") {
+                window.location.replace("Admin/admin.html");
+            } else if (role === "mentor") {
+                window.location.replace("Mentor/mentor.html");
+            } else {
+                window.location.replace("Peserta/peserta.html");
+            }
+            return;
+        }
+
+        splashProgressBar.style.width = "100%";
+        if (splashStatusText) splashStatusText.textContent = "Pengalaman siap!";
+        await new Promise((r) => setTimeout(r, 180));
+
+        // Transisi Halus dari Splash Screen ke Halaman Login (Stagger Cards Animation)
+        if (typeof gsap !== "undefined") {
+            gsap.to(splashLayer, {
+                opacity: 0,
+                duration: 0.45,
+                ease: "power2.inOut",
+                onComplete: () => {
+                    splashLayer.style.display = "none";
+                    authContainer.style.opacity = "1";
+
+                    gsap.from("#authContainer > *", {
+                        y: 18,
+                        opacity: 0,
+                        duration: 0.55,
+                        stagger: 0.08,
+                        ease: "power3.out"
+                    });
+                }
+            });
+        } else {
+            splashLayer.style.opacity = "0";
+            setTimeout(() => {
+                splashLayer.style.display = "none";
+                authContainer.style.opacity = "1";
+            }, 300);
+        }
+    }
+    runSplashScreen();
+
+    // ================= 2. FAST DEMO 1-CLICK LOGIN =================
+    function fastLogin(u, p) {
+        if (loginUsername) loginUsername.value = u;
+        if (loginPassword) loginPassword.value = p;
+        if (formLogin) {
+            formLogin.dispatchEvent(new Event("submit", { cancelable: true }));
+        }
+    }
+
+    if (btnDemoAdmin) btnDemoAdmin.addEventListener("click", () => fastLogin("admin", "admin123"));
+    if (btnDemoMentor) btnDemoMentor.addEventListener("click", () => fastLogin("mentor", "mentor123"));
+    if (btnDemoPeserta) btnDemoPeserta.addEventListener("click", () => fastLogin("peserta", "peserta123"));
+
+    // Micro-interaction pada Tombol Tema Interaktif
+    const btnThemeToggle = document.getElementById("btnThemeToggle");
+    if (btnThemeToggle) {
+        btnThemeToggle.addEventListener("click", () => {
+            if (typeof gsap !== "undefined") {
+                gsap.timeline()
+                    .to(btnThemeToggle, { scale: 0.9, duration: 0.1, ease: "power2.in" })
+                    .to(btnThemeToggle, { scale: 1.06, duration: 0.2, ease: "back.out(2)" })
+                    .to(btnThemeToggle, { scale: 1, duration: 0.15 });
+            }
+        });
+    }
+
+    // ================= 3. TAB SWITCHER (MASUK VS DAFTAR) =================
+    if (tabBtnLogin && tabBtnRegister) {
+        tabBtnLogin.addEventListener("click", () => {
+            tabBtnLogin.className = "flex-1 py-2.5 rounded-xl text-xs font-black transition text-white bg-blue-600 shadow-md shadow-blue-500/20 cursor-pointer";
+            tabBtnRegister.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer";
+            formLogin.classList.remove("hidden");
+            formRegister.classList.add("hidden");
+            if (loginErrorMessage) loginErrorMessage.classList.add("hidden");
+        });
+
+        tabBtnRegister.addEventListener("click", () => {
+            tabBtnRegister.className = "flex-1 py-2.5 rounded-xl text-xs font-black transition text-white bg-blue-600 shadow-md shadow-blue-500/20 cursor-pointer";
+            tabBtnLogin.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer";
+            formRegister.classList.remove("hidden");
+            formLogin.classList.add("hidden");
+            if (regErrorMessage) regErrorMessage.classList.add("hidden");
+        });
+    }
+
+    // ================= 4. TOGGLE ROLE DAFTAR (PESERTA VS MENTOR) =================
+    const roleRadios = document.querySelectorAll('input[name="regRole"]');
+    roleRadios.forEach(radio => {
+        radio.addEventListener("change", (e) => {
+            selectedRole = e.target.value;
+            if (selectedRole === "peserta") {
+                labelRolePeserta.className = "p-2.5 rounded-xl border border-blue-500/60 bg-blue-600/15 flex items-center gap-2 cursor-pointer transition";
+                labelRoleMentor.className = "p-2.5 rounded-xl border border-white/10 bg-slate-900 flex items-center gap-2 cursor-pointer transition";
+                if (mentorCvSection) mentorCvSection.classList.add("hidden");
+            } else {
+                labelRoleMentor.className = "p-2.5 rounded-xl border border-amber-500/60 bg-amber-600/15 flex items-center gap-2 cursor-pointer transition";
+                labelRolePeserta.className = "p-2.5 rounded-xl border border-white/10 bg-slate-900 flex items-center gap-2 cursor-pointer transition";
+                if (mentorCvSection) mentorCvSection.classList.remove("hidden");
+            }
+        });
+    });
+
+    // ================= 5. TOGGLE GESER UNGGAH CV MENTOR =================
+    if (btnToggleCvLink && btnToggleCvFile) {
+        btnToggleCvLink.addEventListener("click", () => {
+            cvUploadMode = "link";
+            btnToggleCvLink.className = "flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition shadow";
+            btnToggleCvFile.className = "flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white transition";
+            boxCvLink.classList.remove("hidden");
+            boxCvFile.classList.add("hidden");
+        });
+
+        btnToggleCvFile.addEventListener("click", () => {
+            cvUploadMode = "file";
+            btnToggleCvFile.className = "flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition shadow";
+            btnToggleCvLink.className = "flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white transition";
+            boxCvFile.classList.remove("hidden");
+            boxCvLink.classList.add("hidden");
+        });
+    }
+
+    // ================= 6. FORM LOGIN SUBMIT =================
+    if (formLogin) {
+        formLogin.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (loginErrorMessage) loginErrorMessage.classList.add("hidden");
+
+            const uInput = loginUsername.value.trim().toLowerCase();
+            const pInput = loginPassword.value.trim();
+
+            if (!uInput || !pInput) {
+                showError(loginErrorMessage, "Username/Email dan kata sandi wajib diisi!");
+                return;
+            }
+
+            btnSubmitLogin.disabled = true;
+            btnSubmitLogin.innerHTML = `<span>Memeriksa Akun...</span>`;
+
+            // 1. Coba Autentikasi Cloud Supabase
+            if (typeof CloudService !== "undefined" && typeof CloudService.loginUser === "function") {
+                try {
+                    const cloudRes = await CloudService.loginUser(uInput, pInput);
+                    if (cloudRes && cloudRes.success && cloudRes.user) {
+                        const roleLower = (cloudRes.user.role || "").toLowerCase();
+                        if (roleLower === "mentor" && cloudRes.user.status === "Pending") {
+                            btnSubmitLogin.disabled = false;
+                            btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                            showError(loginErrorMessage, "⏳ Akun Calon Mentor Anda sedang menunggu verifikasi & persetujuan Super Admin di Supabase.");
+                            return;
+                        }
+                        btnSubmitLogin.innerHTML = `<span>✅ Berhasil Masuk (Cloud)!</span>`;
+                        setTimeout(() => {
+                            if (roleLower === "admin") window.location.replace("Admin/admin.html");
+                            else if (roleLower === "mentor") window.location.replace("Mentor/mentor.html");
+                            else window.location.replace("Peserta/peserta.html");
+                        }, 250);
+                        return;
+                    }
+                } catch (e) {
+                    console.warn("Cloud login check failed, falling back to local:", e);
+                }
+            }
+
+            // 2. Fallback Autentikasi Pengguna Lokal
+            let users = [];
+            try {
+                const raw = localStorage.getItem(USERS_KEY);
+                if (raw) users = JSON.parse(raw);
+            } catch (err) {}
+
+            const found = users.find(u => 
+                (u.username.toLowerCase() === uInput || (u.email && u.email.toLowerCase() === uInput)) &&
+                u.password === pInput
+            );
+
+            if (found) {
+                // Periksa Role dan Status Approval Khusus Mentor
+                const roleLower = (found.role || "").toLowerCase();
+
+                if (roleLower === "mentor") {
+                    if (found.status === "pending_approval") {
+                        btnSubmitLogin.disabled = false;
+                        btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                        showError(loginErrorMessage, "⏳ Akun Calon Mentor Anda sedang menunggu verifikasi & persetujuan Super Admin. Harap tunggu.");
+                        return;
+                    }
+                    if (found.status === "Ditolak") {
+                        btnSubmitLogin.disabled = false;
+                        btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                        showError(loginErrorMessage, "❌ Pendaftaran Mentor Anda telah ditolak oleh Super Admin.");
+                        return;
+                    }
+                }
+
+                // Set user session
+                const sessionUser = {
+                    id: found.id,
+                    full_name: found.nama || found.name,
+                    username: found.username,
+                    email: found.email,
+                    role: roleLower,
+                    avatar: found.avatar || (roleLower === "admin" ? "👑" : (roleLower === "mentor" ? "👨‍🏫" : "👨‍🎓"))
+                };
+                localStorage.setItem("hhi_auth_user", JSON.stringify(sessionUser));
+
+                btnSubmitLogin.innerHTML = `<span>✅ Berhasil Masuk!</span>`;
+
+                setTimeout(() => {
+                    if (roleLower === "admin") {
+                        window.location.replace("Admin/admin.html");
+                    } else if (roleLower === "mentor") {
+                        window.location.replace("Mentor/mentor.html");
+                    } else {
+                        window.location.replace("Peserta/peserta.html");
+                    }
+                }, 300);
+            } else {
+                btnSubmitLogin.disabled = false;
+                btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                showError(loginErrorMessage, "Username atau kata sandi tidak cocok. Silakan coba akun demo atau periksa kembali.");
+            }
+        });
+    }
+
+    // ================= 7. FORM REGISTER SUBMIT =================
+    if (formRegister) {
+        formRegister.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (regErrorMessage) regErrorMessage.classList.add("hidden");
+
+            const fullName = regFullName.value.trim();
+            const username = regUsername.value.trim().toLowerCase();
+            const email = regEmail.value.trim().toLowerCase();
+            const phone = regPhone.value.trim();
+            const alamat = regAlamat.value.trim();
+            const angkatan = regAngkatan.value.trim() || "Angkatan 7";
+            const password = regPassword.value.trim();
+
+            if (!fullName || !username || !email || !password || !phone || !alamat) {
+                showError(regErrorMessage, "Mohon lengkapi seluruh kolom formulir!");
+                return;
+            }
+
+            if (password.length < 6) {
+                showError(regErrorMessage, "Kata sandi minimal 6 karakter!");
+                return;
+            }
+
+            btnSubmitRegister.disabled = true;
+            btnSubmitRegister.innerHTML = `<span>Memproses Pendaftaran...</span>`;
+
+            // Ambil CV jika mentor
+            let finalCv = "";
+            if (selectedRole === "mentor") {
+                if (cvUploadMode === "link") {
+                    finalCv = (regCvLink ? regCvLink.value : "").trim();
+                    if (!finalCv) {
+                        btnSubmitRegister.disabled = false;
+                        btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran ✨</span>`;
+                        showError(regErrorMessage, "Calon mentor wajib menyertakan link portofolio / CV!");
+                        return;
+                    }
+                } else {
+                    const fileObj = regCvFile && regCvFile.files ? regCvFile.files[0] : null;
+                    if (!fileObj) {
+                        btnSubmitRegister.disabled = false;
+                        btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran ✨</span>`;
+                        showError(regErrorMessage, "Calon mentor wajib mengunggah dokumen CV!");
+                        return;
+                    }
+                    try {
+                        btnSubmitRegister.innerHTML = `<span>Mengunggah CV ke Cloudinary CDN...</span>`;
+                        finalCv = await CloudService.uploadToCloudinary(fileObj);
+                    } catch (uploadErr) {
+                        console.warn("Cloudinary CV upload fallback:", uploadErr);
+                        finalCv = `Dokumen: ${fileObj.name} (File Lokal)`;
+                    }
+                }
+            }
+
+            // Kirim ke CloudService (Supabase & Sync)
+            const isMentor = selectedRole === "mentor";
+            const userPayload = {
+                id: "usr_" + Date.now(),
+                full_name: fullName,
+                username: username,
+                email: email,
+                password: password,
+                role: isMentor ? "mentor" : "peserta",
+                status: isMentor ? "Pending" : "Aktif",
+                angkatan: angkatan,
+                phone: phone,
+                portfolio_url: finalCv
+            };
+
+            if (typeof CloudService !== "undefined" && typeof CloudService.registerUser === "function") {
+                try {
+                    await CloudService.registerUser(userPayload);
+                } catch (e) {
+                    console.warn("CloudService register error:", e);
+                }
+            }
+
+            let users = [];
+            try {
+                const raw = localStorage.getItem(USERS_KEY);
+                if (raw) users = JSON.parse(raw);
+            } catch (err) {}
+
+            // Cek duplikasi username di lokal
+            if (users.some(u => u.username.toLowerCase() === username)) {
+                btnSubmitRegister.disabled = false;
+                btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran ✨</span>`;
+                showError(regErrorMessage, `Username @${username} sudah digunakan, silakan pilih username lain.`);
+                return;
+            }
+
+            const newUser = {
+                id: userPayload.id,
+                nama: fullName,
+                username: username,
+                email: email,
+                password: password,
+                role: isMentor ? "Mentor" : "Peserta",
+                status: isMentor ? "pending_approval" : "Aktif",
+                angkatan: angkatan,
+                noTlp: phone,
+                alamat: alamat,
+                cvLink: finalCv,
+                joinedAt: new Date().toISOString().split("T")[0]
+            };
+
+            users.push(newUser);
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+            btnSubmitRegister.disabled = false;
+            btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran ✨</span>`;
+
+            if (isMentor) {
+                alert(`🎉 Pendaftaran Calon Mentor Berhasil!\n\nNama: ${fullName}\nCV/Portofolio: ${finalCv ? 'Tersimpan di Cloudinary' : '-'}\nAkun Anda kini berada di antrean VERIFIKASI Super Admin.`);
+                tabBtnLogin.click();
+            } else {
+                localStorage.setItem("hhi_auth_user", JSON.stringify({
+                    id: newUser.id,
+                    full_name: newUser.nama,
+                    username: newUser.username,
+                    email: newUser.email,
+                    role: "peserta",
+                    avatar: "👨‍🎓"
+                }));
+                alert(`Selamat Datang, ${fullName}! Pendaftaran berhasil dan akun Anda telah aktif.`);
+                window.location.replace("Peserta/peserta.html");
+            }
+        });
+    }
+
+    // ================= 8. TOGGLE PASSWORD VISIBILITY =================
+    if (toggleLoginPass && loginPassword) {
+        toggleLoginPass.addEventListener("click", () => {
+            const isPass = loginPassword.type === "password";
+            loginPassword.type = isPass ? "text" : "password";
+            toggleLoginPass.textContent = isPass ? "🙈" : "👁️";
+        });
+    }
+
+    if (toggleRegPass && regPassword) {
+        toggleRegPass.addEventListener("click", () => {
+            const isPass = regPassword.type === "password";
+            regPassword.type = isPass ? "text" : "password";
+            toggleRegPass.textContent = isPass ? "🙈" : "👁️";
+        });
+    }
+
+    // Modal Lupa Sandi
+    const btnForgotPass = document.getElementById("btnForgotPass");
+    const modalForgotPass = document.getElementById("modalForgotPass");
+    const btnCloseForgotModal = document.getElementById("btnCloseForgotModal");
+    const btnUseDefaultPass = document.getElementById("btnUseDefaultPass");
+
+    if (btnForgotPass && modalForgotPass) {
+        btnForgotPass.addEventListener("click", () => modalForgotPass.classList.remove("hidden"));
+    }
+    if (btnCloseForgotModal && modalForgotPass) {
+        btnCloseForgotModal.addEventListener("click", () => modalForgotPass.classList.add("hidden"));
+    }
+    if (btnUseDefaultPass && modalForgotPass) {
+        btnUseDefaultPass.addEventListener("click", () => {
+            modalForgotPass.classList.add("hidden");
+            loginUsername.value = "admin";
+            loginPassword.value = "admin123";
+        });
+    }
+
+    function showError(elem, msg) {
+        if (!elem) return;
+        elem.textContent = msg;
+        elem.classList.remove("hidden");
+    }
+});
