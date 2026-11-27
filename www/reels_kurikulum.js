@@ -505,7 +505,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 btnSubmit.addEventListener("click", () => {
                     const ans = (textarea.value || "").trim();
-                    if (!ans) return alert("Harap tulis jawaban kamu terlebih dahulu sebelum mengumpulkan!");
+                    if (!ans) {
+                        showReelsToast("Harap tulis jawaban kamu terlebih dahulu!", "⚠️");
+                        if (textarea) textarea.focus();
+                        return;
+                    }
 
                     saveStudentCheckpointAnswer(item.quizId, ans);
 

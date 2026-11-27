@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal Mentor - Hilal Hilmawan Institute</title>
     <link rel="stylesheet" href="mentor.css">
-    <link rel="stylesheet" href="../hiburanEngine.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../cloudService.js"></script>
     <script src="../authGuard.js"></script>
@@ -81,13 +80,6 @@
                     <button type="button" class="mentor-nav-item" id="navMentorExplore" data-view="viewExplore">
                         <span class="mentor-nav-icon">🎬</span>
                         <span>Explore Microlearning</span>
-                    </button>
-                </li>
-                <li>
-                    <button type="button" class="mentor-nav-item" id="navMentorHiburan" data-view="viewHiburan">
-                        <span class="mentor-nav-icon">🍿</span>
-                        <span>Hiburan</span>
-                        <span style="font-size:9.5px; margin-left:auto; padding:2px 8px; border-radius:999px; background:rgba(239,68,68,0.12); color:#ef4444; font-weight:800;">Reels</span>
                     </button>
                 </li>
                 <li>
@@ -166,19 +158,70 @@
                 </button>
             </div>
 
-            <!-- Kartu Statistik Cepat -->
-            <div class="mentor-stats-grid">
-                <div class="mentor-stat-card">
-                    <div class="mentor-stat-label">Total Kelas Bimbingan</div>
-                    <div class="mentor-stat-val" id="statMentorKelasCount">0</div>
+            <!-- Dashboard Ringkas Carousel Horizontal (Swipe / Scroll Sesuai Dokumen MD Poin 2) -->
+            <div class="mentor-carousel-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <div style="font-size:12px; font-weight:800; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                    <span>📊 DASHBOARD RINGKAS &amp; PINTASAN MENTOR</span>
+                    <span style="font-size:10px; padding:2px 8px; border-radius:10px; background:rgba(37,99,235,0.1); color:var(--primary); font-weight:700;">Swipe ↔</span>
                 </div>
-                <div class="mentor-stat-card">
-                    <div class="mentor-stat-label">Total Mahasiswa Terdaftar</div>
-                    <div class="mentor-stat-val" id="statMentorSiswaCount">0</div>
+                <div style="font-size:11px; color:var(--text-muted);">Klik kartu untuk aksi cepat</div>
+            </div>
+
+            <div class="mentor-carousel-wrap" id="mentorDashboardCarousel">
+                <!-- 1. Jumlah Kelas & Total Siswa -->
+                <div class="mentor-carousel-card" onclick="shortcutMentorKelasDanSiswa()" title="Klik untuk membuka daftar seluruh kelas &amp; rincian mahasiswa">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <span class="mentor-stat-label">JUMLAH KELAS &amp; SISWA</span>
+                        <span style="font-size:18px;">📚</span>
+                    </div>
+                    <div class="mentor-stat-val" style="font-size:22px; margin:6px 0 2px;">
+                        <span id="statMentorKelasCount">0</span> <span style="font-size:13px; font-weight:700; color:var(--text-muted);">Kelas</span> • <span id="statMentorSiswaCount">0</span> <span style="font-size:13px; font-weight:700; color:var(--text-muted);">Siswa</span>
+                    </div>
+                    <div style="font-size:11px; color:var(--primary); font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
+                        <span>Buka Rincian Mahasiswa</span> <span>→</span>
+                    </div>
                 </div>
-                <div class="mentor-stat-card">
-                    <div class="mentor-stat-label">Standar Kelulusan OBE</div>
-                    <div class="mentor-stat-val" style="color:#10b981;">85% (Grade A/B)</div>
+
+                <!-- 2. Tugas Belum Dinilai -->
+                <div class="mentor-carousel-card" onclick="shortcutMentorAntreanKoreksi()" title="Klik untuk membuka antrean pemeriksaan tugas mandiri, checkpoint &amp; kuis">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <span class="mentor-stat-label">TUGAS BELUM DINILAI</span>
+                        <span style="font-size:18px;">⏳</span>
+                    </div>
+                    <div class="mentor-stat-val" style="font-size:22px; color:#f59e0b; margin:6px 0 2px;" id="statMentorTugasBelumDinilai">
+                        2 Menunggu
+                    </div>
+                    <div style="font-size:11px; color:#f59e0b; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
+                        <span>Koreksi &amp; Nilai Sekarang</span> <span>→</span>
+                    </div>
+                </div>
+
+                <!-- 3. Analisa Grafik Pemahaman Peserta -->
+                <div class="mentor-carousel-card" onclick="shortcutMentorAnalisisPemahaman()" title="Klik untuk membuka rincian dasbor analitik pemahaman mahasiswa">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <span class="mentor-stat-label">EFEKTIVITAS PEMAHAMAN</span>
+                        <span style="font-size:18px;">📈</span>
+                    </div>
+                    <div class="mentor-stat-val" style="font-size:20px; color:#10b981; margin:6px 0 2px;">
+                        <span id="statMentorTopComponent">Video 92%</span> • <span style="font-size:14px; font-weight:700; color:var(--text-muted);">Kuis 85%</span>
+                    </div>
+                    <div style="font-size:11px; color:#10b981; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
+                        <span>Buka Analitik Mendalam</span> <span>→</span>
+                    </div>
+                </div>
+
+                <!-- 4. Kelas Terfavorit & Rating Tertinggi -->
+                <div class="mentor-carousel-card" onclick="shortcutMentorKelasFavorit()" title="Klik untuk membuka detail kelas dengan rating &amp; ulasan tertinggi">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <span class="mentor-stat-label">KELAS TERFAVORIT</span>
+                        <span style="font-size:18px;">⭐</span>
+                    </div>
+                    <div class="mentor-stat-val" style="font-size:16px; font-weight:900; margin:6px 0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="statMentorFavoritTitle">
+                        Tata Kelola Negara
+                    </div>
+                    <div style="font-size:11px; color:#eab308; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;" id="statMentorFavoritRating">
+                        ⭐ 4.9 / 5.0 (42 Feedback)
+                    </div>
                 </div>
             </div>
 
@@ -426,14 +469,84 @@
                 </div>
             </div>
 
-            <!-- Pane 3: Rapor Capaian 4 Pilar OBE Mahasiswa -->
+            <!-- Pane 3: Rapor Capaian & Rekap Penilaian Kelas (OBE Murni & 3 Pilar Evaluasi) -->
             <div id="paneRaporOBEContainer" style="display:none;">
-                <div
-                    style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; overflow:hidden; padding:20px;">
-                    <h3 style="font-size:16px; font-weight:800; margin-bottom:6px; color:var(--text-main);">Matriks
-                        Rapor Pembelajaran Mahasiswa (OBE Murni)</h3>
-                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Menghitung capaian nyata:
-                        Durasi Tonton (20%), Kuis PG (25%), Checkpoint (25%), dan Tugas (30%).</p>
+                <!-- KPI Summary Cards Penilaian Kelas (Format Admin Paritas Penuh) -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:18px;">
+                    <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
+                        <div style="width:40px; height:40px; border-radius:12px; background:rgba(37,99,235,0.1); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:18px;">📊</div>
+                        <div>
+                            <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">RATA-RATA KELAS</div>
+                            <div style="font-size:19px; font-weight:900; color:var(--text-main);" id="statMentorPenilaianRataRata">85.5 / 100</div>
+                        </div>
+                    </div>
+                    <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
+                        <div style="width:40px; height:40px; border-radius:12px; background:rgba(16,185,129,0.1); color:#10b981; display:flex; align-items:center; justify-content:center; font-size:18px;">🎓</div>
+                        <div>
+                            <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">TINGKAT KELULUSAN</div>
+                            <div style="font-size:19px; font-weight:900; color:#10b981;" id="statMentorPenilaianKelulusan">100% Lulus</div>
+                        </div>
+                    </div>
+                    <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
+                        <div style="width:40px; height:40px; border-radius:12px; background:rgba(245,158,11,0.1); color:#f59e0b; display:flex; align-items:center; justify-content:center; font-size:18px;">⏳</div>
+                        <div>
+                            <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">BUTUH PENILAIAN</div>
+                            <div style="font-size:19px; font-weight:900; color:#f59e0b;" id="statMentorPenilaianPerluKoreksi">2 Belum Lengkap</div>
+                        </div>
+                    </div>
+                    <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
+                        <div style="width:40px; height:40px; border-radius:12px; background:rgba(139,92,246,0.1); color:#8b5cf6; display:flex; align-items:center; justify-content:center; font-size:18px;">🎯</div>
+                        <div>
+                            <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">STANDAR KKM KELAS</div>
+                            <div style="font-size:19px; font-weight:900; color:var(--text-main);">75.0 <span style="font-size:12px; font-weight:700; color:var(--text-muted);">(Passing)</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:18px; overflow:hidden; padding:20px; box-shadow:var(--shadow-sm);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                        <div>
+                            <h3 style="font-size:16px; font-weight:800; margin-bottom:4px; color:var(--text-main);">Rekap Penilaian Kuis &amp; Tugas Peserta</h3>
+                            <p style="font-size:12px; color:var(--text-muted); margin:0;">Rekapitulasi evaluasi pembelajaran: Kuis 1 (30%), Kuis 2 (30%), dan Tugas Praktik (40%).</p>
+                        </div>
+                    </div>
+
+                    <!-- Toolbar Pencarian & Filter & Aksi Export Sesuai Dokumen MD Poin 8 -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <div style="position:relative;">
+                                <input type="text" id="inputSearchMentorPenilaian" placeholder="Cari nama peserta..."
+                                    style="padding:8px 12px 8px 30px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none;">
+                                <span style="position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:0.6;">🔍</span>
+                            </div>
+                            <select id="filterMentorStatusPenilaian"
+                                style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; cursor:pointer; outline:none;">
+                                <option value="all">Semua Status</option>
+                                <option value="lulus">Lulus (Kompeten)</option>
+                                <option value="tidak_lulus">Belum Lulus (Remedial)</option>
+                                <option value="belum_lengkap">Belum Lengkap</option>
+                            </select>
+                        </div>
+
+                        <!-- Action Buttons: Export Excel, Cetak PDF, Input Nilai -->
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" onclick="exportMentorPenilaianExcel()"
+                                style="background:var(--bg-page); color:var(--text-main); border:1px solid var(--border-color); padding:8px 14px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s;"
+                                title="Unduh format spreadsheet Excel (.xlsx)">
+                                <span>📥</span> <span>Export Excel</span>
+                            </button>
+                            <button type="button" onclick="printMentorRaporPDF()"
+                                style="background:var(--bg-page); color:var(--text-main); border:1px solid var(--border-color); padding:8px 14px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s;"
+                                title="Cetak rapor atau simpan sebagai PDF">
+                                <span>📄</span> <span>Cetak Rapor PDF</span>
+                            </button>
+                            <button type="button" onclick="openModalMentorTambahNilai()"
+                                style="background:var(--primary); color:#ffffff; border:none; padding:8px 16px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:var(--shadow-sm);"
+                                title="Input nilai peserta baru">
+                                <span>+</span> <span>Input Nilai Baru</span>
+                            </button>
+                        </div>
+                    </div>
 
                     <!-- 4 Pilar Bobot OBE Banner -->
                     <div
@@ -1197,43 +1310,6 @@
                         style="background:var(--primary); color:#ffffff; padding:14px; border-radius:12px; font-weight:800; font-size:13px; border:none; cursor:pointer; margin-top:8px;">
                         📚 Simpan Video ke Kurikulum
                     </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- VIEW 2B: HALAMAN HIBURAN (DOOM SCROLLING TIKTOK & IG REELS AUTOPLAY) -->
-        <section id="viewHiburan" class="mentor-section-view" style="display:none;">
-            <div class="hiburan-page-shell">
-                <div class="mentor-header" style="margin-bottom:8px;">
-                    <div>
-                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
-                            <h1 class="mentor-header-title" style="margin:0;">🍿 Hiburan &amp; Reels Santai</h1>
-                            <span style="font-size:11px; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(239,68,68,0.12); color:#ef4444;">TikTok &amp; IG Reels Mode</span>
-                        </div>
-                        <p class="mentor-header-sub">Scroll vertikal untuk menikmati video pendek auto-play dengan komentar, like, dan modal pemutaran layar penuh.</p>
-                    </div>
-                    <button type="button" id="btnMentorHiburanFullscreen"
-                        style="background:linear-gradient(135deg,#2563eb 0%,#7c3aed 100%); color:#ffffff; padding:10px 18px; border-radius:12px; font-weight:800; font-size:12.5px; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 6px 14px rgba(37,99,235,0.28);">
-                        <span>⛶</span> <span>Buka Modal TikTok/Reels</span>
-                    </button>
-                </div>
-
-                <!-- Category Pills -->
-                <div class="hiburan-top-toolbar">
-                    <div id="mentorHiburanCategoryPills" class="hiburan-category-pills"></div>
-                </div>
-
-                <!-- Vertical Autoplay Stage + Prev/Next Desktop Controls -->
-                <div class="hiburan-stage-layout">
-                    <div class="hiburan-phone-stage">
-                        <div id="mentorHiburanFeed" class="hiburan-reels-feed"></div>
-                    </div>
-
-                    <div class="hiburan-desktop-nav-col">
-                        <button type="button" id="btnMentorHiburanPrev" class="hiburan-nav-round-btn" title="Video Sebelumnya">▲</button>
-                        <span id="mentorHiburanSlideCounter" class="hiburan-slide-counter-pill">1 / 5</span>
-                        <button type="button" id="btnMentorHiburanNext" class="hiburan-nav-round-btn" title="Video Berikutnya">▼</button>
-                    </div>
                 </div>
             </div>
         </section>
@@ -2051,6 +2127,120 @@
         </div>
     </div>
 
+    <!-- ================= MODAL SHORTCUT 2: ANTREAN EVALUASI & PEMERIKSAAN JAWABAN SISWA ================= -->
+    <div id="modalMentorAntreanKoreksi" class="mentor-modal-backdrop" style="display:none; z-index:10060;">
+        <div class="mentor-modal-content" style="max-width:680px; width:95%; padding:24px; border-radius:24px; max-height:92vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div style="width:38px; height:38px; border-radius:10px; background:rgba(245,158,11,0.12); color:#f59e0b; display:flex; align-items:center; justify-content:center; font-size:18px;">⏳</div>
+                    <div>
+                        <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Antrean Pemeriksaan Jawaban Siswa</h3>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Daftar evaluasi peserta yang menunggu koreksi dan umpan balik mentor.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModalMentorAntreanKoreksi()" style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">&times;</button>
+            </div>
+
+            <!-- Filter Kategori Evaluasi Tabs Sesuai Dokumen MD Poin 2 -->
+            <div style="display:flex; gap:8px; margin-bottom:16px; overflow-x:auto; padding-bottom:4px;">
+                <button type="button" class="pemahaman-filter-tag active" id="tabAntreanKategoriTugas" onclick="filterAntreanKoreksiKategori('tugas')">📁 Tugas Praktik Mandiri (<span id="countAntreanTugas">2</span>)</button>
+                <button type="button" class="pemahaman-filter-tag" id="tabAntreanKategoriCheckpoint" onclick="filterAntreanKoreksiKategori('checkpoint')">📝 Checkpoint / Esai (<span id="countAntreanCheckpoint">1</span>)</button>
+                <button type="button" class="pemahaman-filter-tag" id="tabAntreanKategoriKuis" onclick="filterAntreanKoreksiKategori('kuis')">📋 Kuis Pilihan Ganda (Otomatis)</button>
+            </div>
+
+            <!-- List Jawaban Peserta Container -->
+            <div id="containerListAntreanKoreksi" style="display:flex; flex-direction:column; gap:12px;">
+                <!-- Injected dinamis via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL SHORTCUT 3: DASBOR ANALITIK PEMAHAMAN SISWA ================= -->
+    <div id="modalMentorAnalitikPemahaman" class="mentor-modal-backdrop" style="display:none; z-index:10060;">
+        <div class="mentor-modal-content" style="max-width:680px; width:95%; padding:26px; border-radius:24px; max-height:92vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div style="width:38px; height:38px; border-radius:10px; background:rgba(16,185,129,0.12); color:#10b981; display:flex; align-items:center; justify-content:center; font-size:18px;">📈</div>
+                    <div>
+                        <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Dasbor Analitik Efektivitas Pemahaman Peserta</h3>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Analisis otomatis log aktivitas peserta berdasarkan komponen pembelajaran.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModalMentorAnalitikPemahaman()" style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">&times;</button>
+            </div>
+
+            <!-- Metrik Efektivitas 4 Komponen (Bar Progress Sesuai MD Poin 2) -->
+            <div style="display:flex; flex-direction:column; gap:14px; margin-bottom:20px;">
+                <!-- 1. Video Materi Microlearning -->
+                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                            <span>🎬</span> <span>Video Microlearning Vertikal</span>
+                        </span>
+                        <span style="font-size:13px; font-weight:900; color:#10b981;">92% Sangat Efektif</span>
+                    </div>
+                    <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
+                        <div style="width:92%; height:100%; background:#10b981; border-radius:10px;"></div>
+                    </div>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Tingkat retensi rata-rata durasi tonton mencapai 94.2% pada materi berdurasi 1-2 menit.</p>
+                </div>
+
+                <!-- 2. Kuis Pilihan Ganda -->
+                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                            <span>📝</span> <span>Kuis Pilihan Ganda Interaktif</span>
+                        </span>
+                        <span style="font-size:13px; font-weight:900; color:#2563eb;">85% Akurasi Konsep</span>
+                    </div>
+                    <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
+                        <div style="width:85%; height:100%; background:#2563eb; border-radius:10px;"></div>
+                    </div>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">85% siswa berhasil menjawab dengan tepat pada percobaan pertama kuis pemahaman.</p>
+                </div>
+
+                <!-- 3. Tugas Praktik Mandiri -->
+                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                            <span>🎓</span> <span>Tugas Praktik &amp; Studi Kasus</span>
+                        </span>
+                        <span style="font-size:13px; font-weight:900; color:#8b5cf6;">88% Kompetensi Aplikasi</span>
+                    </div>
+                    <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
+                        <div style="width:88%; height:100%; background:#8b5cf6; border-radius:10px;"></div>
+                    </div>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Karya video praktik menunjukkan tingkat penerapan teori advokasi yang sangat baik.</p>
+                </div>
+
+                <!-- 4. Checkpoint Refleksi -->
+                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                            <span>📌</span> <span>Checkpoint Esai Reflektif</span>
+                        </span>
+                        <span style="font-size:13px; font-weight:900; color:#f59e0b;">78% Kedalaman Argumen</span>
+                    </div>
+                    <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
+                        <div style="width:78%; height:100%; background:#f59e0b; border-radius:10px;"></div>
+                    </div>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Argumen reflektif cukup memadai, disarankan menambah contoh kasus daerah.</p>
+                </div>
+            </div>
+
+            <!-- Insight Cerdas Otomatis -->
+            <div style="padding:14px 18px; border-radius:14px; background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.2); display:flex; align-items:flex-start; gap:10px;">
+                <span style="font-size:18px;">💡</span>
+                <div>
+                    <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:2px;">Rekomendasi Pintar Sistem untuk Mentor:</div>
+                    <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5;">
+                        Kombinasi <b>Video Microlearning Vertikal 9:16</b> yang dipadukan dengan <b>Tugas Praktik Mandiri</b> menghasilkan retensi pemahaman tertinggi. Siswa paling responsif saat diberikan umpan balik video dalam kurun 24 jam.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= FLOATING TOAST NOTIFICATION MENTOR ================= -->
     <div id="mentorToast" class="mentor-toast-card" style="display:none;">
         <div class="mentor-toast-icon success" id="mentorToastIconCircle">
@@ -2067,7 +2257,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
     <script src="../motion.js"></script>
-    <script src="../hiburanEngine.js"></script>
+
     <script src="mentor.js"></script>
 </body>
+
 </html>

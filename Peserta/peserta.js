@@ -47,6 +47,69 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     } catch (e) {}
 
+    // ================= FLOATING TOAST NOTIFICATION PESERTA =================
+    let pesertaToastTimer = null;
+    window.showPesertaToast = function(title, desc = "", type = "success") {
+        const toast = document.getElementById("pesertaToast");
+        const icon = document.getElementById("pesertaToastIcon");
+        const titleEl = document.getElementById("pesertaToastTitle");
+        const descEl = document.getElementById("pesertaToastDesc");
+
+        if (!toast) return;
+
+        if (arguments.length === 2 && (desc === "success" || desc === "error" || desc === "warning" || desc === "info")) {
+            type = desc;
+            desc = "";
+        } else if (arguments.length === 1) {
+            desc = "";
+            type = "success";
+        }
+
+        if (titleEl) titleEl.textContent = title;
+        if (descEl) {
+            descEl.textContent = desc || "";
+            descEl.style.display = desc ? "block" : "none";
+        }
+
+        if (icon) {
+            if (type === "success") {
+                icon.className = "peserta-toast-icon success";
+                icon.textContent = "✔";
+            } else if (type === "warning") {
+                icon.className = "peserta-toast-icon warning";
+                icon.textContent = "⚠️";
+            } else if (type === "info") {
+                icon.className = "peserta-toast-icon info";
+                icon.textContent = "ℹ️";
+            } else {
+                icon.className = "peserta-toast-icon error";
+                icon.textContent = "✖";
+            }
+        }
+
+        toast.style.display = "flex";
+        if (typeof gsap !== "undefined") {
+            gsap.fromTo(toast, { opacity: 0, y: 30, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.4)" });
+        } else {
+            toast.style.display = "flex";
+        }
+
+        if (pesertaToastTimer) clearTimeout(pesertaToastTimer);
+        pesertaToastTimer = setTimeout(() => {
+            hidePesertaToast();
+        }, 3800);
+    };
+
+    window.hidePesertaToast = function() {
+        const toast = document.getElementById("pesertaToast");
+        if (!toast) return;
+        if (typeof gsap !== "undefined") {
+            gsap.to(toast, { opacity: 0, y: 20, duration: 0.2, ease: "power2.in", onComplete: () => { toast.style.display = "none"; } });
+        } else {
+            toast.style.display = "none";
+        }
+    };
+
     const DB_STORAGE_KEY = "hhi_kurikulum_db_v4";
     const VIDEO_FEED_KEY = "video_explorer_mvp_v4_videos";
     let activeStudentClass = null;
@@ -757,7 +820,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (btnStudentStartReels) {
         btnStudentStartReels.addEventListener("click", () => {
             if (!activeStudentClass || !activeStudentClass.materi || activeStudentClass.materi.length === 0) {
-                return alert("Kelas ini belum memiliki materi pembelajaran.");
+                return showPesertaToast("Materi Belum Tersedia", "Kelas ini belum memiliki materi pembelajaran.", "warning");
             }
             startReelsPlayer(activeStudentClass, null, 0);
         });
@@ -1037,7 +1100,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             slide.querySelector(".btn-share-reels").addEventListener("click", () => {
                 if (navigator.clipboard) {
                     navigator.clipboard.writeText(window.location.href);
-                    alert("🔗 Tautan video berhasil disalin!");
+                    showPesertaToast("Tautan Disalin", "Tautan video berhasil disalin ke clipboard!", "success");
                 }
             });
 
@@ -1243,7 +1306,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (e.target.files && e.target.files[0]) {
                 const file = e.target.files[0];
                 if (!file.type.startsWith("video/")) {
-                    alert("⚠️ Format file tidak didukung! Harap pilih file video (.mp4, .webm).");
+                    showPesertaToast("Format Tidak Didukung", "Harap pilih file video (.mp4, .webm).", "warning");
                     return;
                 }
 
@@ -1261,12 +1324,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (btnGoToPreviewStep) {
         btnGoToPreviewStep.addEventListener("click", () => {
             if (!pendingUploadStudentFile) {
-                alert("⚠️ Harap pilih file video terlebih dahulu melalui dropzone!");
+                showPesertaToast("Video Belum Dipilih", "Harap pilih file video terlebih dahulu melalui dropzone!", "warning");
                 return;
             }
             const title = (inputStudentVideoTitle?.value || "").trim();
             if (!title) {
-                alert("⚠️ Judul video wajib diisi!");
+                showPesertaToast("Judul Wajib Diisi", "Harap isi judul video pembelajaran terlebih dahulu!", "warning");
                 inputStudentVideoTitle?.focus();
                 return;
             }
@@ -1406,7 +1469,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             closeUploadModalWithReset();
 
             // Notifikasi Sukses Ramah Pengguna
-            alert(`🎉 Video Berhasil Diunggah!\n\nVideo "${title}" telah dikirim ke Cloudinary CDN dan masuk ke antrean Moderasi Super Admin.\n${isTugas ? '✅ Otomatis tersambung ke lembar Penilaian Kelas Mentor!' : ''}`);
+            showPesertaToast(
+                "Video Berhasil Diunggah! 🎉",
+                isTugas ? `"${title}" tersambung ke Penilaian Kelas Mentor.` : `"${title}" masuk antrean Moderasi Super Admin.`,
+                "success"
+            );
 
             // Refresh tampilan
             renderStudentMyVideos();
@@ -1604,7 +1671,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (btnExploreNotif) {
         btnExploreNotif.addEventListener("click", () => {
-            alert("🔔 Notifikasi: Anda telah menyelesaikan presensi microlearning. Tetap semangat!");
+            showPesertaToast("Presensi Microlearning", "Anda telah menyelesaikan presensi microlearning. Tetap semangat!", "info");
         });
     }
 
@@ -1662,7 +1729,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             saveStudentProfile(currentStudent);
             updateProfileUI();
             modalEditProfile.classList.add("hidden");
-            alert("✅ Profil berhasil diperbarui!");
+            showPesertaToast("Profil Diperbarui", "Data profil Anda berhasil disimpan.", "success");
         });
     }
 
@@ -1754,7 +1821,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function quickEnrollStudent(clsId) {
         const db = getLocalDatabase();
         const target = (db.classes || []).find((c) => c.id === clsId);
-        if (!target) return alert("Kelas tidak ditemukan!");
+        if (!target) return showPesertaToast("Kelas Tidak Ditemukan", "Data kelas yang dipilih tidak valid.", "error");
 
         if (!target.students) target.students = [];
         if (!target.students.some((s) => s.name === currentStudent.name)) {
@@ -1775,7 +1842,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             saveLocalDatabase(db);
         }
 
-        alert(`🎉 Selamat! Anda telah berhasil bergabung ke kelas "${target.name}".`);
+        showPesertaToast("Berhasil Bergabung", `Selamat! Anda berhasil bergabung ke "${target.name}".`, "success");
         renderMateriClasses();
         openStudentClassDetail(target);
     }
@@ -1796,11 +1863,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (btnSubmitJoinClass) {
         btnSubmitJoinClass.addEventListener("click", () => {
             const code = (inputClassCode.value || "").trim().toUpperCase();
-            if (!code) return alert("Harap masukkan kode kelas!");
+            if (!code) return showPesertaToast("Kode Kelas Kosong", "Harap masukkan kode kelas terlebih dahulu!", "warning");
 
             const db = getLocalDatabase();
             const target = (db.classes || []).find((c) => (c.code || "").toUpperCase() === code);
-            if (!target) return alert(`Kode kelas "${code}" tidak ditemukan.`);
+            if (!target) return showPesertaToast("Kode Tidak Valid", `Kode kelas "${code}" tidak ditemukan.`, "error");
 
             if (!target.students) target.students = [];
             if (!target.students.some((s) => s.name === currentStudent.name)) {
@@ -1822,7 +1889,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
 
             modalJoinClass.classList.add("hidden");
-            alert(`🎉 Berhasil bergabung ke kelas "${target.name}"!`);
+            showPesertaToast("Berhasil Bergabung", `Selamat! Anda berhasil bergabung ke "${target.name}".`, "success");
             renderMateriClasses();
             openStudentClassDetail(target);
         });
@@ -1854,7 +1921,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (btnSubmitEvalAnswers) {
         btnSubmitEvalAnswers.addEventListener("click", () => {
             modalEvaluationPlay.classList.add("hidden");
-            alert("✅ Jawaban checkpoint berhasil dikirim ke mentor!");
+            showPesertaToast("Jawaban Terkirim", "Jawaban checkpoint Anda berhasil dikirim ke mentor!", "success");
         });
     }
 
@@ -2271,7 +2338,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (btnSendReplyComment && inputReplyText) {
         btnSendReplyComment.addEventListener("click", async () => {
             const text = (inputReplyText.value || "").trim();
-            if (!text) return alert("Balasan komentar tidak boleh kosong!");
+            if (!text) return showPesertaToast("Komentar Kosong", "Balasan komentar tidak boleh kosong!", "warning");
             if (!currentReplyingVideo) return;
 
             const newComment = {
@@ -2298,7 +2365,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 inputReplyText.value = "";
                 renderReplyCommentsList(currentReplyingVideo);
                 renderStudentMyVideos();
-                alert("✅ Balasan komentar berhasil dipublikasikan!");
+                showPesertaToast("Komentar Dipublikasikan", "Balasan komentar berhasil dikirim!", "success");
             }
         });
     }
@@ -2341,7 +2408,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         btnSaveEditVideo.addEventListener("click", async () => {
             const vidId = editVideoTargetId.value;
             const newTitle = (editVideoInputTitle.value || "").trim();
-            if (!newTitle) return alert("Judul video tidak boleh kosong!");
+            if (!newTitle) return showPesertaToast("Judul Kosong", "Judul video tidak boleh kosong!", "warning");
 
             const newTags = (editVideoInputTags.value || "").trim();
             const newDesc = (editVideoInputDesc.value || "").trim();
@@ -2361,7 +2428,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 saveSharedVideos(allVideos);
                 modalEditVideoPeserta.classList.add("hidden");
-                alert("✅ Video berhasil diperbarui!");
+                showPesertaToast("Video Diperbarui", "Perubahan video berhasil disimpan.", "success");
                 renderStudentMyVideos();
                 renderExploreReels();
                 renderSearchGrid();
@@ -2429,7 +2496,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderStudentMyVideos();
         renderExploreReels();
         renderSearchGrid();
-        alert("✅ Video berhasil dihapus.");
+        showPesertaToast("Video Dihapus", "Video berhasil dihapus dari sistem.", "info");
     }
 
     function escapeHtml(str) {

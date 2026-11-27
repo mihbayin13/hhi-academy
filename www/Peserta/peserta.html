@@ -27,7 +27,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="peserta.css">
     <link rel="stylesheet" href="../theme.css">
-    <link rel="stylesheet" href="../hiburanEngine.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../cloudService.js"></script>
     <script src="../authGuard.js"></script>
@@ -226,46 +225,51 @@
                 </div>
             </section>
 
-            <!-- ================= 2. TAB EXPLORE (SESI SCROLLING VIDEO REELS CLEAN - PERSIS FOTO 2) ================= -->
+            <!-- ================= 2. TAB EXPLORE (SESI SCROLLING VIDEO REELS CLEAN & KATALOG) ================= -->
             <section id="screenExplore" class="app-screen flex-1 flex flex-col relative hidden h-full">
-                <!-- Clean Top Bar (Persis Foto 2: Hamburger, Reels, Bell) -->
-                <div class="explore-top-clean absolute top-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/80 via-black/30 to-transparent">
+                <!-- Clean Top Bar: Hamburger, Reels/Katalog Toggle, Bell -->
+                <div class="explore-top-clean absolute top-0 left-0 right-0 z-40 px-3 py-2.5 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/90 via-black/40 to-transparent">
                     <button type="button" id="btnExploreSideMenu" class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white text-sm border border-white/10 hover:bg-black/60 transition active:scale-95" title="Kembali ke Beranda Materi">
                         ☰
                     </button>
-                    <div class="text-sm font-extrabold text-white tracking-wider drop-shadow-md">
-                        Reels
+                    
+                    <!-- Segmented Dual View Switcher (Reels vs Katalog) -->
+                    <div class="inline-flex p-0.5 bg-black/60 backdrop-blur-md rounded-full border border-white/15 shadow-inner">
+                        <button type="button" id="tabExploreReels" class="px-3 py-1 rounded-full text-xs font-extrabold transition text-white bg-blue-600 shadow-sm active:scale-95">
+                            🔥 Reels
+                        </button>
+                        <button type="button" id="tabExploreKatalog" class="px-3 py-1 rounded-full text-xs font-bold transition text-slate-300 hover:text-white active:scale-95">
+                            📚 Katalog
+                        </button>
                     </div>
-                    <button type="button" id="btnExploreNotif" class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white text-xs border border-white/10 hover:bg-black/60 transition active:scale-95 relative" title="Notifikasi">
+
+                    <button type="button" id="btnExploreNotif" class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white text-xs border border-white/10 hover:bg-black/60 transition active:scale-95 relative" title="Notifikasi Interaksi">
                         🔔
                         <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rose-500 rounded-full animate-ping"></span>
                         <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rose-500 rounded-full"></span>
                     </button>
                 </div>
 
-                <!-- Reels Feed Container (Vertical Snap Scroll) -->
+                <!-- 2A. Reels Feed Container (Vertical Snap Scroll Imersif) -->
                 <div id="exploreReelsFeed" class="explore-reels-feed w-full h-[calc(100vh-125px)] overflow-y-scroll snap-y snap-mandatory relative bg-black">
                     <!-- Reels video slides injected via JS -->
                 </div>
-            </section>
 
-            <!-- ================= 2B. TAB HIBURAN (DOOM SCROLLING TIKTOK & IG REELS AUTOPLAY) ================= -->
-            <section id="screenHiburan" class="app-screen p-3 flex flex-col gap-2.5 hidden h-full">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-base">🍿</span>
-                        <h2 class="text-xs font-extrabold text-white">Hiburan &amp; Reels</h2>
-                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30">Autoplay</span>
+                <!-- 2B. Katalog Grid Container (Katalog Materi & Kategori Topik) -->
+                <div id="exploreKatalogContainer" class="hidden flex-1 overflow-y-auto px-3 pt-14 pb-20 bg-darkBg">
+                    <!-- Quick Tag Chips -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-2 pt-1 scrollbar-none" id="katalogFilterChips">
+                        <button type="button" class="katalog-chip active px-3 py-1 rounded-full text-[11px] font-bold bg-blue-600 text-white border border-blue-500 transition" data-filter="all">#Semua</button>
+                        <button type="button" class="katalog-chip px-3 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition" data-filter="tugas">🎓 Tugas Praktik</button>
+                        <button type="button" class="katalog-chip px-3 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition" data-filter="advokasi">⚖️ Advokasi</button>
+                        <button type="button" class="katalog-chip px-3 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition" data-filter="kebijakan">🏛️ Kebijakan Publik</button>
+                        <button type="button" class="katalog-chip px-3 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition" data-filter="komunikasi">📢 Komunikasi</button>
                     </div>
-                    <button type="button" id="btnPesertaHiburanFullscreen" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold shadow-sm transition">
-                        ⛶ Modal Reels
-                    </button>
-                </div>
 
-                <div id="pesertaHiburanCategoryPills" class="hiburan-category-pills"></div>
-
-                <div class="hiburan-phone-stage peserta-full">
-                    <div id="pesertaHiburanFeed" class="hiburan-reels-feed"></div>
+                    <!-- Katalog Grid 2-Kolom -->
+                    <div id="katalogVideoGrid" class="grid grid-cols-2 gap-2.5 mt-3">
+                        <!-- Injected via JS -->
+                    </div>
                 </div>
             </section>
 
@@ -631,12 +635,6 @@
                 <span class="text-[10px] font-bold">Explore</span>
             </button>
 
-            <!-- 2B. Hiburan (TikTok & IG Reels Autoplay) -->
-            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-white transition" data-nav="screenHiburan">
-                <span class="text-lg leading-none">🍿</span>
-                <span class="text-[10px] font-bold">Hiburan</span>
-            </button>
-
             <!-- 3. Tombol + (Upload Video Peserta) -->
             <button type="button" id="btnBottomUploadVideo" class="w-11 h-11 -mt-4 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 hover:from-blue-500 hover:to-indigo-400 text-white font-extrabold text-xl flex items-center justify-center shadow-lg shadow-blue-600/40 border-2 border-darkBg active:scale-90 transition" title="Upload Video dari Peserta">
                 <span>+</span>
@@ -655,50 +653,138 @@
             </button>
         </nav>
 
-        <!-- ================= MODAL UPLOAD VIDEO PESERTA (TOMBOL +) ================= -->
-        <div id="modalUploadVideoPeserta" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-            <div class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-2xl p-4 shadow-2xl flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
+        <!-- ================= MODAL UPLOAD VIDEO PESERTA (TOMBOL +: FORM & PRATINJAU DUA LANGKAH) ================= -->
+        <div id="modalUploadVideoPeserta" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 hidden">
+            <!-- STEP 1: FORMULIR UNGGAH VIDEO -->
+            <div id="uploadStepForm" class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-2xl p-4 shadow-2xl flex flex-col gap-3 max-h-[92vh] overflow-y-auto">
                 <div class="flex items-center justify-between border-b border-darkBorder pb-2">
-                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
-                        <span>📹</span>
-                        <span>Upload Video dari Peserta</span>
-                    </h3>
-                    <button type="button" id="btnCloseUploadModal" class="text-slate-400 hover:text-white text-base leading-none">&times;</button>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-base">📹</span>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-white">Unggah Video Microlearning</h3>
+                            <p class="text-[9.5px] text-slate-400">Langkah 1 dari 2: Isi Detail Video</p>
+                        </div>
+                    </div>
+                    <button type="button" id="btnCloseUploadModal" class="text-slate-400 hover:text-white text-base leading-none p-1">&times;</button>
+                </div>
+
+                <!-- Pilihan Jenis Video: Tugas Kelas vs Publik -->
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Tujuan Pengunggahan Video</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex flex-col items-center p-2 rounded-xl border border-blue-500/50 bg-blue-900/20 text-center cursor-pointer transition hover:bg-blue-900/30" id="labelTypeTugas">
+                            <input type="radio" name="radioStudentVideoType" value="tugas" class="sr-only" checked>
+                            <span class="text-lg">🎓</span>
+                            <span class="text-[11px] font-extrabold text-blue-300 mt-0.5">Tugas Praktik</span>
+                            <span class="text-[9px] text-slate-400 mt-0.5">Masuk ke Buku Nilai</span>
+                        </label>
+                        <label class="flex flex-col items-center p-2 rounded-xl border border-slate-700 bg-slate-900/50 text-center cursor-pointer transition hover:bg-slate-800" id="labelTypePublik">
+                            <input type="radio" name="radioStudentVideoType" value="publik" class="sr-only">
+                            <span class="text-lg">💡</span>
+                            <span class="text-[11px] font-extrabold text-slate-300 mt-0.5">Aspirasi Publik</span>
+                            <span class="text-[9px] text-slate-400 mt-0.5">Feed Reels Kreatif</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dropdown Pilih Kelas & Tugas (Muncul untuk Tugas Praktik) -->
+                <div id="containerSelectClassAssignment" class="flex flex-col gap-1">
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider">Kaitkan ke Mata Kuliah & Bab</label>
+                    <select id="selectStudentEnrolledClass" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500 transition">
+                        <option value="KLS-9495">Tata Kelola Negara - Tugas Praktik Bab 1</option>
+                        <option value="KLS-2024">Hukum Tata Negara & Advokasi - Uji Pemahaman</option>
+                        <option value="KLS-UMUM">-- Draf Bebas / Lainnya --</option>
+                    </select>
                 </div>
                 
                 <!-- Dropzone / File Picker -->
-                <div id="dropzoneStudentVideo" class="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-4 text-center cursor-pointer bg-slate-900/60 transition">
+                <div id="dropzoneStudentVideo" class="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-3.5 text-center cursor-pointer bg-slate-900/60 transition">
                     <input type="file" id="inputStudentVideoFile" accept="video/mp4,video/webm,video/quicktime" class="hidden">
                     <span class="text-2xl">📤</span>
-                    <div class="text-xs font-bold text-white mt-1">Pilih File Video</div>
+                    <div class="text-xs font-bold text-white mt-1">Pilih File Video (Format 9:16)</div>
                     <div class="text-[10px] text-slate-400 mt-0.5">Format .mp4, .webm (Maks 100MB)</div>
-                    <div id="studentVideoFileName" class="text-[10px] text-emerald-400 font-bold mt-1.5 hidden"></div>
-                </div>
-
-                <!-- Video Preview -->
-                <div id="studentVideoPreviewBox" class="rounded-xl overflow-hidden bg-black max-h-40 flex items-center justify-center hidden border border-white/10">
-                    <video id="studentVideoPreviewEl" class="max-h-40 w-auto" controls playsinline></video>
+                    <div id="studentVideoFileName" class="text-[10px] text-emerald-400 font-bold mt-1.5 hidden break-all"></div>
                 </div>
 
                 <!-- Form Inputs -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Judul Video Pembelajaran / Tugas</label>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Judul Video <span class="text-rose-500">*</span></label>
                     <input type="text" id="inputStudentVideoTitle" placeholder="Contoh: Praktik Advokasi Kasus Perda Lingkungan" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
                 </div>
 
                 <div>
                     <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Tagar Video (#hashtag)</label>
-                    <input type="text" id="inputStudentVideoTags" placeholder="Contoh: #TugasPraktik #Advokasi #KebijakanPublik" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                    <input type="text" id="inputStudentVideoTags" placeholder="#TugasPraktik #Advokasi #HHI" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Deskripsi Tambahan</label>
-                    <textarea id="inputStudentVideoDesc" rows="2" placeholder="Tuliskan catatan singkat mengenai video ini..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"></textarea>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Deskripsi & Poin Inti</label>
+                    <textarea id="inputStudentVideoDesc" rows="2" placeholder="Jelaskan ringkasan temuan, argumen hukum, atau refleksi belajar..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"></textarea>
                 </div>
 
+                <div class="flex items-center gap-2 pt-2 border-t border-darkBorder">
+                    <button type="button" id="btnCancelUploadVideo" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">Batal</button>
+                    <button type="button" id="btnGoToPreviewStep" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/30 transition flex items-center justify-center gap-1.5">
+                        <span>Lihat Preview</span>
+                        <span>👁️</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: PRATINJAU (PREVIEW SIMULASI REELS 9:16 SEBELUM TERBIT) -->
+            <div id="uploadStepPreview" class="w-full max-w-sm bg-darkCard border border-darkBorder rounded-2xl p-4 shadow-2xl flex flex-col gap-3 max-h-[92vh] overflow-y-auto hidden">
+                <div class="flex items-center justify-between border-b border-darkBorder pb-2">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-base">👁️</span>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-white">Pratinjau Tampilan Reels</h3>
+                            <p class="text-[9.5px] text-slate-400">Langkah 2 dari 2: Simulasi Sebelum Terbit</p>
+                        </div>
+                    </div>
+                    <button type="button" id="btnClosePreviewModal" class="text-slate-400 hover:text-white text-base leading-none p-1">&times;</button>
+                </div>
+
+                <!-- Phone Frame Simulation Mini (9:16 Reels Viewport) -->
+                <div class="relative w-full aspect-[9/14] bg-black rounded-xl overflow-hidden border border-white/10 flex items-center justify-center shadow-inner">
+                    <video id="previewPlayerVideoEl" class="w-full h-full object-cover" loop playsinline autoplay muted></video>
+                    <div class="reels-bottom-gradient"></div>
+
+                    <!-- Overlay Info Preview -->
+                    <div class="reels-overlay-info">
+                        <div class="reels-creator-pill">
+                            <span id="previewCreatorHandle">@peserta.hhi</span>
+                            <span class="text-blue-400 font-bold">✓</span>
+                            <span id="previewBadgeType" class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-blue-500/30 text-blue-200 border border-blue-400/30 font-bold">🎓 Tugas Praktik</span>
+                        </div>
+                        <div class="reels-title-text" id="previewTitleText">Judul Video Preview</div>
+                        <div class="reels-desc-text line-clamp-2" id="previewDescText">Deskripsi konten video pembelajaran...</div>
+                    </div>
+
+                    <!-- Mock Action Sidebar -->
+                    <div class="reels-actions-bar">
+                        <div class="reels-action-btn opacity-80 pointer-events-none">
+                            <div class="reels-icon-circle">❤️</div>
+                            <span class="like-counter-val">0</span>
+                        </div>
+                        <div class="reels-action-btn opacity-80 pointer-events-none">
+                            <div class="reels-icon-circle">💬</div>
+                            <span class="comment-counter-val">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Moderasi Notice Box -->
+                <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2">
+                    <span class="text-sm">🛡️</span>
+                    <p class="text-[10px] text-amber-200 leading-relaxed">
+                        <b>Alur Moderasi:</b> Video akan diunggah ke <b>Cloudinary CDN</b> dan masuk ke antrean <b>Moderasi Reels Super Admin</b> & siap dinilai oleh Mentor pengampu.
+                    </p>
+                </div>
+
+                <!-- Progress Bar Upload Container -->
                 <div id="uploadProgressContainer" class="hidden flex flex-col gap-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold">
-                        <span id="uploadProgressLabel">Sedang mengunggah video Anda...</span>
+                        <span id="uploadProgressLabel">Sedang mengunggah video ke CDN...</span>
                         <span id="uploadProgressPct" class="text-blue-400">0%</span>
                     </div>
                     <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -706,9 +792,15 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 pt-2 border-t border-darkBorder">
-                    <button type="button" id="btnCancelUploadVideo" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">Batal</button>
-                    <button type="button" id="btnSubmitUploadVideo" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/30 transition">Unggah Sekarang 🚀</button>
+                <!-- Action Buttons Preview -->
+                <div class="flex items-center gap-2 pt-1 border-t border-darkBorder">
+                    <button type="button" id="btnBackToFormStep" class="flex-1 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition flex items-center justify-center gap-1">
+                        <span>← Kembali</span>
+                    </button>
+                    <button type="button" id="btnSubmitUploadVideo" class="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-600/30 transition flex items-center justify-center gap-1.5">
+                        <span>Upload Sekarang</span>
+                        <span>🚀</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -958,12 +1050,20 @@
 
     </div>
 
+    <!-- ================= FLOATING TOAST NOTIFICATION PESERTA ================= -->
+    <div id="pesertaToast" class="peserta-toast-card" style="display:none;">
+        <div class="peserta-toast-icon success" id="pesertaToastIcon">✔</div>
+        <div class="peserta-toast-body">
+            <div class="peserta-toast-title" id="pesertaToastTitle">Notifikasi Peserta</div>
+            <div class="peserta-toast-desc" id="pesertaToastDesc">Aksi berhasil dilakukan.</div>
+        </div>
+    </div>
+
     <!-- GSAP, ScrollTrigger, Lenis & Interactive Motion Engine -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
     <script src="../motion.js"></script>
-    <script src="../hiburanEngine.js"></script>
     <script src="peserta.js"></script>
 </body>
 </html>

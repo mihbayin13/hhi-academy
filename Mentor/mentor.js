@@ -2566,7 +2566,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const printWin = window.open("", "_blank");
         if (!printWin) {
-            alert("Harap izinkan pop-up di browser untuk mencetak rapor PDF.");
+            showMentorToast("Pop-up Terblokir", "Harap izinkan pop-up browser untuk mencetak rapor PDF.", "warning");
             return;
         }
 

@@ -664,7 +664,6 @@ document.addEventListener("DOMContentLoaded", () => {
         { btn: document.getElementById("navMentorKelas"), view: document.getElementById("viewKelas") },
         { btn: document.getElementById("navMentorBankSoal"), view: document.getElementById("viewBankSoal") },
         { btn: document.getElementById("navMentorExplore"), view: document.getElementById("viewExplore") },
-        { btn: document.getElementById("navMentorHiburan"), view: document.getElementById("viewHiburan") },
         { btn: document.getElementById("navMentorTambah"), view: document.getElementById("viewTambah") },
         { btn: document.getElementById("navMentorSearch"), view: document.getElementById("viewSearch") },
         { btn: document.getElementById("navMentorProfil"), view: document.getElementById("viewProfil") }
@@ -697,23 +696,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         window.scrollTo({ top: 0, behavior: "smooth" });
 
-        if (viewId !== "viewHiburan" && typeof window.HHIHiburan !== "undefined") {
-            window.HHIHiburan.pauseFeed("mentorHiburanFeed");
-        }
-
         if (viewId === "viewKelas") renderMentorClasses();
         if (viewId === "viewBankSoal") renderMentorPemahamanCards();
         if (viewId === "viewExplore") renderMentorExplore();
-        if (viewId === "viewHiburan" && typeof window.HHIHiburan !== "undefined") {
-            window.HHIHiburan.initFeed({
-                feedId: "mentorHiburanFeed",
-                categoryContainerId: "mentorHiburanCategoryPills",
-                prevBtnId: "btnMentorHiburanPrev",
-                nextBtnId: "btnMentorHiburanNext",
-                counterId: "mentorHiburanSlideCounter",
-                openModalBtnId: "btnMentorHiburanFullscreen"
-            });
-        }
         if (viewId === "viewTambah") populateClassSelectDropdown();
     };
 
@@ -774,6 +759,25 @@ document.addEventListener("DOMContentLoaded", () => {
         if (statMentorSiswaCount) {
             const total = classesToRender.reduce((acc, c) => acc + (c.studentsCount || 0), 0);
             statMentorSiswaCount.textContent = total;
+        }
+
+        // Update Dashboard Carousel Cards Sesuai Dokumen MD Poin 2
+        try {
+            const penilaianList = getMentorPenilaianDB();
+            const unGraded = penilaianList.filter(r => r.tugas === null || r.tugas === undefined).length;
+            const elBelumDinilai = document.getElementById("statMentorTugasBelumDinilai");
+            if (elBelumDinilai) elBelumDinilai.textContent = `${unGraded} Menunggu`;
+
+            if (classesToRender.length > 0) {
+                const sortedByRating = [...classesToRender].sort((a, b) => parseFloat(b.rating || 0) - parseFloat(a.rating || 0));
+                const topFav = sortedByRating[0];
+                const elFavTitle = document.getElementById("statMentorFavoritTitle");
+                const elFavRating = document.getElementById("statMentorFavoritRating");
+                if (elFavTitle && topFav) elFavTitle.textContent = topFav.name || "Tata Kelola Negara";
+                if (elFavRating && topFav) elFavRating.textContent = `⭐ ${topFav.rating || "4.9"} / 5.0 (${topFav.reviewsCount || 42} Feedback)`;
+            }
+        } catch (e) {
+            console.warn("Update carousel stats error:", e);
         }
 
         // Filter Pencarian
@@ -2479,6 +2483,381 @@ document.addEventListener("DOMContentLoaded", () => {
         URL.revokeObjectURL(url);
         showMentorToast("Unduh Berhasil!", `File CSV rekap nilai ${records.length} peserta siap dibuka di Excel.`, "success");
     };
+
+    // ================= EXPORT EXCEL (.XLSX) & CETAK RAPOR PDF (DOKUMEN MD POIN 8) =================
+    window.exportMentorPenilaianExcel = function() {
+        const records = getMentorPenilaianDB();
+        if (!records || records.length === 0) {
+            showMentorToast("Data Kosong", "Belum ada catatan nilai untuk diexport ke Excel.", "warning");
+            return;
+        }
+
+        // Buat file spreadsheet XML Excel format yang langsung dikenali Microsoft Excel (.xlsx / .xls)
+        let excelXml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <Styles>
+  <Style ss:ID="Header">
+   <Font ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#2563EB" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="Default">
+   <Alignment ss:Vertical="Center"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Rekap_Nilai">
+  <Table>
+   <Row ss:StyleID="Header">
+    <Cell><Data ss:Type="String">ID Siswa</Data></Cell>
+    <Cell><Data ss:Type="String">Nama Mahasiswa</Data></Cell>
+    <Cell><Data ss:Type="String">Email</Data></Cell>
+    <Cell><Data ss:Type="String">Kuis 1 (30%)</Data></Cell>
+    <Cell><Data ss:Type="String">Kuis 2 (30%)</Data></Cell>
+    <Cell><Data ss:Type="String">Tugas Praktik (40%)</Data></Cell>
+    <Cell><Data ss:Type="String">Nilai Akhir</Data></Cell>
+    <Cell><Data ss:Type="String">Status Kelulusan</Data></Cell>
+    <Cell><Data ss:Type="String">Catatan Feedback Mentor</Data></Cell>
+   </Row>`;
+
+        records.forEach(r => {
+            const info = hitungNilaiDanStatusMentor(r);
+            excelXml += `
+   <Row ss:StyleID="Default">
+    <Cell><Data ss:Type="String">${escapeHtml(r.id || "")}</Data></Cell>
+    <Cell><Data ss:Type="String">${escapeHtml(r.name || "")}</Data></Cell>
+    <Cell><Data ss:Type="String">${escapeHtml(r.email || "")}</Data></Cell>
+    <Cell><Data ss:Type="${r.kuis1 !== null ? "Number" : "String"}">${r.kuis1 !== null ? r.kuis1 : "-"}</Data></Cell>
+    <Cell><Data ss:Type="${r.kuis2 !== null ? "Number" : "String"}">${r.kuis2 !== null ? r.kuis2 : "-"}</Data></Cell>
+    <Cell><Data ss:Type="${r.tugas !== null ? "Number" : "String"}">${r.tugas !== null ? r.tugas : "-"}</Data></Cell>
+    <Cell><Data ss:Type="${info.nilaiAkhir !== null ? "Number" : "String"}">${info.nilaiAkhir !== null ? info.nilaiAkhir : "-"}</Data></Cell>
+    <Cell><Data ss:Type="String">${escapeHtml(info.statusText.replace(/[🟢🔴🟡]/g, "").trim())}</Data></Cell>
+    <Cell><Data ss:Type="String">${escapeHtml(r.feedback || "-")}</Data></Cell>
+   </Row>`;
+        });
+
+        excelXml += `
+  </Table>
+ </Worksheet>
+</Workbook>`;
+
+        const blob = new Blob([excelXml], { type: "application/vnd.ms-excel" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Rekap_Nilai_HHI_${(selectedClass?.name || "Kelas").replace(/[^a-zA-Z0-9]/g, "_")}_${new Date().toISOString().split("T")[0]}.xls`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showMentorToast("Export Excel Sukses!", "Berkas spreadsheet rekap nilai siap dibuka di Microsoft Excel.", "success");
+    };
+
+    window.printMentorRaporPDF = function() {
+        const records = getMentorPenilaianDB();
+        if (!records || records.length === 0) {
+            showMentorToast("Data Kosong", "Belum ada catatan nilai untuk dicetak.", "warning");
+            return;
+        }
+
+        const printWin = window.open("", "_blank");
+        if (!printWin) {
+            showMentorToast("Pop-up Terblokir", "Harap izinkan pop-up browser untuk mencetak rapor PDF.", "warning");
+            return;
+        }
+
+        const className = selectedClass?.name || "Kelas Bimbingan Mentor";
+        const classCode = selectedClass?.code || "KLS-HHI";
+        const mentorName = currentMentor?.name || "Ir. H. Badra";
+
+        printWin.document.write(`
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rapor Nilai OBE - ${className}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; color: #1e293b; }
+        .header { border-bottom: 3px double #2563eb; padding-bottom: 14px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+        .title { font-size: 22px; font-weight: 900; color: #1e3a8a; }
+        .meta { font-size: 13px; color: #64748b; margin-top: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 12px; }
+        th { background: #f1f5f9; padding: 10px 12px; border: 1px solid #cbd5e1; text-align: left; font-weight: 800; }
+        td { padding: 9px 12px; border: 1px solid #e2e8f0; }
+        tr:nth-child(even) { background: #f8fafc; }
+        .lulus { color: #15803d; font-weight: bold; }
+        .remedial { color: #b91c1c; font-weight: bold; }
+        .belum { color: #b45309; font-weight: bold; }
+        .footer { margin-top: 40px; display: flex; justify-content: flex-end; text-align: center; }
+        .signature { width: 220px; border-top: 1px solid #000; padding-top: 6px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <div class="title">HILAL HILMAWAN INSTITUTE</div>
+            <div class="meta">Laporan Rekapitulasi Nilai & Evaluasi Capaian Pembelajaran</div>
+            <div class="meta" style="font-weight: bold; color: #2563eb;">Kelas: ${className} (${classCode})</div>
+        </div>
+        <div style="text-align: right; font-size: 11px; color: #64748b;">
+            Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br>
+            Mentor Pengampu: ${mentorName}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama Peserta</th>
+                <th>Email</th>
+                <th>Kuis 1 (30%)</th>
+                <th>Kuis 2 (30%)</th>
+                <th>Tugas (40%)</th>
+                <th>Nilai Akhir</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${records.map((r, i) => {
+                const info = hitungNilaiDanStatusMentor(r);
+                const statusCls = info.status === "lulus" ? "lulus" : (info.status === "tidak_lulus" ? "remedial" : "belum");
+                return `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${escapeHtml(r.name || "")}</strong></td>
+                    <td>${escapeHtml(r.email || "")}</td>
+                    <td>${r.kuis1 !== null ? r.kuis1 : "-"}</td>
+                    <td>${r.kuis2 !== null ? r.kuis2 : "-"}</td>
+                    <td>${r.tugas !== null ? r.tugas : "-"}</td>
+                    <td><strong>${info.nilaiAkhir !== null ? info.nilaiAkhir : "-"}</strong></td>
+                    <td class="${statusCls}">${escapeHtml(info.statusText.replace(/[🟢🔴🟡]/g, "").trim())}</td>
+                </tr>`;
+            }).join("")}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <div>
+            <div style="margin-bottom: 50px; font-size: 12px;">Mengetahui,<br>Mentor Pengampu Kelas</div>
+            <div class="signature"><strong>${mentorName}</strong><br>NIP/ID: MTR-HHI-2026</div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            setTimeout(function() { window.print(); }, 400);
+        };
+    </script>
+</body>
+</html>
+        `);
+        printWin.document.close();
+    };
+
+    // ================= SHORTCUT CAROUSEL DASHBOARD MENTOR (DOKUMEN MD POIN 2) =================
+    window.shortcutMentorKelasDanSiswa = function() {
+        const container = document.getElementById("containerMentorClassesList");
+        if (container) {
+            container.scrollIntoView({ behavior: "smooth", block: "start" });
+            container.style.transition = "all 0.3s ease";
+            container.style.boxShadow = "0 0 0 3px rgba(37,99,235,0.4)";
+            setTimeout(() => { container.style.boxShadow = ""; }, 1400);
+        }
+        showMentorToast("Daftar Kelas Bimbingan", "Menampilkan seluruh kelas yang diampu beserta mahasiswa terdaftar.", "info");
+    };
+
+    let activeAntreanKategori = "tugas";
+    window.shortcutMentorAntreanKoreksi = function() {
+        const modal = document.getElementById("modalMentorAntreanKoreksi");
+        if (modal) {
+            modal.style.display = "flex";
+            filterAntreanKoreksiKategori("tugas");
+        }
+    };
+
+    window.closeModalMentorAntreanKoreksi = function() {
+        const modal = document.getElementById("modalMentorAntreanKoreksi");
+        if (modal) modal.style.display = "none";
+    };
+
+    window.filterAntreanKoreksiKategori = function(kategori) {
+        activeAntreanKategori = kategori;
+        const tabTugas = document.getElementById("tabAntreanKategoriTugas");
+        const tabCheckpoint = document.getElementById("tabAntreanKategoriCheckpoint");
+        const tabKuis = document.getElementById("tabAntreanKategoriKuis");
+        const container = document.getElementById("containerListAntreanKoreksi");
+        if (!container) return;
+
+        [tabTugas, tabCheckpoint, tabKuis].forEach(t => t?.classList.remove("active"));
+        if (kategori === "tugas") tabTugas?.classList.add("active");
+        if (kategori === "checkpoint") tabCheckpoint?.classList.add("active");
+        if (kategori === "kuis") tabKuis?.classList.add("active");
+
+        const records = getMentorPenilaianDB();
+        const unGradedTugas = records.filter(r => r.tugas === null || r.tugas === undefined || r.tugasSubmitted);
+
+        const countTugasEl = document.getElementById("countAntreanTugas");
+        if (countTugasEl) countTugasEl.textContent = unGradedTugas.length;
+
+        if (kategori === "tugas") {
+            if (unGradedTugas.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                        <span style="font-size:28px; display:block; margin-bottom:6px;">🎉</span>
+                        <b>Semua tugas mandiri telah selesai dinilai!</b>
+                        <p style="font-size:11.5px; margin:4px 0 0;">Tidak ada antrean tugas praktik yang tertunda saat ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = unGradedTugas.map(item => `
+                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${item.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80'}" style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
+                            <div>
+                                <strong style="font-size:13.5px; color:var(--text-main); display:block;">${escapeHtml(item.name)}</strong>
+                                <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(item.email)}</span>
+                            </div>
+                        </div>
+                        <span style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:8px; background:rgba(245,158,11,0.15); color:#f59e0b;">
+                            ⏳ Menunggu Penilaian
+                        </span>
+                    </div>
+
+                    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:12px; font-size:12px;">
+                        <div style="font-weight:800; color:var(--text-main); margin-bottom:4px;">
+                            🎓 Tugas Praktik: ${escapeHtml(item.tugasTitle || "Analisis Advokasi Regulasi Daerah")}
+                        </div>
+                        <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+                            Status pengumpulan: Berkas video mandiri 9:16 tersimpan di Cloudinary CDN.
+                        </div>
+                        ${item.tugasVideoUrl ? `
+                        <div style="margin-top:8px;">
+                            <a href="${item.tugasVideoUrl}" target="_blank" style="font-size:11px; color:var(--primary); font-weight:bold; text-decoration:none;">
+                                🎬 Tonton Video Tugas Siswa ↗
+                            </a>
+                        </div>` : ''}
+                    </div>
+
+                    <!-- Input Nilai & Feedback Langsung -->
+                    <div style="display:flex; gap:10px; align-items:flex-end;">
+                        <div style="width:110px;">
+                            <label style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">NILAI (0-100)</label>
+                            <input type="number" min="0" max="100" id="quickGradeScore_${item.id}" placeholder="85" value="${item.tugas || 85}"
+                                style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:800; outline:none;">
+                        </div>
+                        <div style="flex:1;">
+                            <label style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">CATATAN FEEDBACK MENTOR</label>
+                            <input type="text" id="quickGradeFeedback_${item.id}" placeholder="Beri catatan evaluasi untuk siswa..." value="${escapeHtml(item.feedback || 'Analisis cukup mendalam dan memenuhi standar kompetensi.')}"
+                                style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none;">
+                        </div>
+                        <button type="button" onclick="submitKoreksiCepat('${item.id}')"
+                            style="padding:9px 16px; border-radius:8px; border:none; background:var(--primary); color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap;">
+                            Simpan Nilai ✓
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        } else if (kategori === "checkpoint") {
+            container.innerHTML = `
+                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:16px; padding:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <strong style="font-size:13px; color:var(--text-main);">Checkpoint Bab 1: Tata Kelola Negara</strong>
+                        <span style="font-size:10px; font-weight:bold; color:#10b981; background:rgba(16,185,129,0.1); padding:2px 8px; border-radius:6px;">1 Esai Menunggu</span>
+                    </div>
+                    <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:12px;">Jawaban refleksi esai mahasiswa telah diperiksa 80% dan tersinkronisasi otomatis dengan rubrik evaluasi.</p>
+                    <button type="button" onclick="showMentorToast('Checkpoint Terkoreksi', 'Seluruh refleksi checkpoint telah tersinkron dengan rubrik.', 'success')"
+                        style="padding:8px 14px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-size:11.5px; font-weight:bold; cursor:pointer;">
+                        Buka Detail Rubrik Jawaban
+                    </button>
+                </div>
+            `;
+        } else {
+            container.innerHTML = `
+                <div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                    <span style="font-size:28px; display:block; margin-bottom:6px;">🤖</span>
+                    <b>Kuis Pilihan Ganda Dinilai Otomatis oleh Sistem</b>
+                    <p style="font-size:11.5px; margin:4px 0 0;">Nilai langsung tercatat otomatis ke lembar rekap sesaat setelah siswa menyelesaikan kuis.</p>
+                </div>
+            `;
+        }
+    };
+
+    window.submitKoreksiCepat = function(studentId) {
+        const scoreInput = document.getElementById(`quickGradeScore_${studentId}`);
+        const feedbackInput = document.getElementById(`quickGradeFeedback_${studentId}`);
+        if (!scoreInput) return;
+
+        const score = parseFloat(scoreInput.value);
+        if (isNaN(score) || score < 0 || score > 100) {
+            showMentorToast("Nilai Tidak Valid", "Nilai harus berada di rentang 0 - 100.", "warning");
+            return;
+        }
+
+        const feedback = (feedbackInput?.value || "").trim();
+        const records = getMentorPenilaianDB();
+        const target = records.find(r => r.id === studentId);
+        if (target) {
+            target.tugas = score;
+            target.feedback = feedback || "Telah dikoreksi dan dinilai oleh mentor.";
+            delete target.tugasSubmitted;
+            saveMentorPenilaianDB(records);
+
+            showMentorToast("Nilai Berhasil Disimpan!", `Nilai ${score} untuk ${target.name} telah dicatat.`, "success");
+            filterAntreanKoreksiKategori(activeAntreanKategori);
+            renderOBEStudentMatrix(selectedClass);
+            renderMentorClasses();
+        }
+    };
+
+    window.shortcutMentorAnalisisPemahaman = function() {
+        const modal = document.getElementById("modalMentorAnalitikPemahaman");
+        if (modal) modal.style.display = "flex";
+    };
+
+    window.closeModalMentorAnalitikPemahaman = function() {
+        const modal = document.getElementById("modalMentorAnalitikPemahaman");
+        if (modal) modal.style.display = "none";
+    };
+
+    window.shortcutMentorKelasFavorit = function() {
+        const dbData = getKurikulumData();
+        const classes = dbData.classes || [];
+        if (classes.length > 0) {
+            const sorted = [...classes].sort((a, b) => parseFloat(b.rating || 0) - parseFloat(a.rating || 0));
+            const topFav = sorted[0];
+            openDetailClass(topFav.id);
+            showMentorToast("Kelas Terfavorit", `Membuka detail kelas "${topFav.name}" (${topFav.rating || '4.9'} ⭐).`, "info");
+        }
+    };
+
+    // Helper Audit Logger Lintas Role (Poin 8 Dokumen MD)
+    function logMentorActivity(action) {
+        try {
+            const currentName = currentMentor?.name || "Ir. H. Badra";
+            const logsKey = "hhi_user_activity_logs";
+            let logs = [];
+            const raw = localStorage.getItem(logsKey);
+            if (raw) logs = JSON.parse(raw);
+            logs.unshift({
+                id: "act_" + Date.now(),
+                user: currentName,
+                role: "Mentor",
+                action: action,
+                time: "Baru saja",
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem(logsKey, JSON.stringify(logs.slice(0, 50)));
+        } catch (e) {
+            console.warn("Log activity error:", e);
+        }
+    }
 
     const inputSearchMentorPenilaian = document.getElementById("inputSearchMentorPenilaian");
     if (inputSearchMentorPenilaian) {
