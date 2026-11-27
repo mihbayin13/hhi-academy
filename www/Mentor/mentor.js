@@ -14,6 +14,18 @@ document.addEventListener("DOMContentLoaded", () => {
         AuthGuard.applyTheme();
     }
 
+    // Auto-repair LocalStorage dari URL video usang (commondatastorage -> Cloudinary CDN)
+    try {
+        const cloudFallback = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        ["hhi_kurikulum_db_v4", "hhi_videos_db_v3", "HHI_SHARED_VIDEOS"].forEach(k => {
+            const raw = localStorage.getItem(k);
+            if (raw && raw.includes("commondatastorage.googleapis.com")) {
+                const repaired = raw.replace(/https:\/\/commondatastorage\.googleapis\.com\/gtv-videos-bucket\/sample\/[A-Za-z0-9_]+\.mp4/g, cloudFallback);
+                localStorage.setItem(k, repaired);
+            }
+        });
+    } catch (e) {}
+
     // ================= 1.1 FLOATING TOAST NOTIFICATION MENTOR =================
     let mentorToastTimer = null;
     window.showMentorToast = function(title, desc, type = "success") {
@@ -216,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: "bab_" + Date.now(),
                 title: title,
                 parts: [
-                    { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengantar Materi", duration: "1:00", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+                    { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengantar Materi", duration: "1:00", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                     { id: "p_" + (Date.now() + 1), type: "checkpoint", title: "Checkpoint Pemahaman Kasus", duration: "0:45", linkedQuizId: "pm_1", linkedQuizTitle: "Checkpoint Evaluasi Bab 1: Logika Advokasi" }
                 ]
             };
@@ -252,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 1: Konstitusi & Lembaga Tinggi Negara",
                     desc: "Memahami peran legislatif, eksekutif, dan yudikatif.",
                     parts: [
-                        { id: "p_tk1", title: "01 Pengantar Konstitusi Dasar", type: "video", duration: "1:20", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+                        { id: "p_tk1", title: "01 Pengantar Konstitusi Dasar", type: "video", duration: "1:20", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                         { id: "p_tk2", title: "Evaluasi: Checkpoint Tata Negara", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
                     ]
                 }
@@ -279,7 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 1: Logika Demonstrasi & Partisipasi Sipil",
                     desc: "Pengantar kerangka strategis advokasi dan tata kelola kebijakan publik.",
                     parts: [
-                        { id: "p1", title: "01 Video Perdana Cloudinary", type: "video", duration: "1:17", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+                        { id: "p1", title: "01 Video Perdana Cloudinary", type: "video", duration: "1:17", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                         { id: "p2", title: "Evaluasi: Kuis Logika Demonstrasi & DPR", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
                     ]
                 },
@@ -288,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 2: Desain Komunikasi Aspirasi",
                     desc: "Tata cara menyusun draft rekomendasi kebijakan pemerintah.",
                     parts: [
-                        { id: "p3", title: "01 Desain UI Mobile Reels", type: "video", duration: "1:17", locked: true, videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" },
+                        { id: "p3", title: "01 Desain UI Mobile Reels", type: "video", duration: "1:17", locked: true, videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                         { id: "p4", title: "Evaluasi: Checkpoint Bab 1: Tata Kelola Negara", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
                     ]
                 }
@@ -315,7 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 1: Narasi & Framing Publik",
                     desc: "Membangun pesan yang efektif bagi pemilih dan publik.",
                     parts: [
-                        { id: "p_pol1", title: "Strategi Komunikasi Digital", type: "video", duration: "06:30", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" }
+                        { id: "p_pol1", title: "Strategi Komunikasi Digital", type: "video", duration: "06:30", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                     ]
                 }
             ]
@@ -341,7 +353,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Materi 1 : Etika & Karakter Pemimpin",
                     desc: "Fondasi integritas dan pengambilan keputusan berbobot.",
                     parts: [
-                        { id: "p_kep1", title: "Integritas dalam Kepemimpinan", type: "video", duration: "07:15", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyBlazes.mp4" }
+                        { id: "p_kep1", title: "Integritas dalam Kepemimpinan", type: "video", duration: "07:15", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                     ]
                 }
             ]
@@ -367,7 +379,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Materi 1 : Sejarah Demokrasi & Partisipasi",
                     desc: "Menelusuri sejarah kebebasan berpendapat dan pemilu berkala.",
                     parts: [
-                        { id: "p_dmk1", title: "Materi Ringkasan Demokrasi", type: "video", duration: "05:50", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" }
+                        { id: "p_dmk1", title: "Materi Ringkasan Demokrasi", type: "video", duration: "05:50", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                     ]
                 }
             ]
@@ -556,7 +568,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Eksplorasi ikon SVG modern, bottom sheet komentar, dan integrasi autoplay video di HTML.",
                 mentor: "Hilal Institute",
                 mentorName: "Hilal Institute",
-                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 856,
                 category: "Animasi & Interaktivitas",
                 status: "approved"
@@ -589,7 +601,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Strategi public speaking dan penyampaian argumen rasional di hadapan audiens publik.",
                 mentor: "Ahmad Subari",
                 mentorName: "Ahmad Subari",
-                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 180,
                 category: "Advokasi & Kebijakan",
                 status: "pending"
@@ -600,7 +612,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Ulasan kritis terhadap kebijakan fiskal dan suku bunga pinjaman daerah.",
                 mentor: "Ir. H. Badra",
                 mentorName: "Ir. H. Badra",
-                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 45,
                 category: "Microlearning",
                 status: "rejected",
@@ -3257,7 +3269,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         id: "bab_" + Date.now(),
                         title: "Pengantar & Dasar Konsep",
                         parts: [
-                            { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengenalan Silabus", duration: "1:00", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+                            { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengenalan Silabus", duration: "1:00", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                             { id: "p_" + (Date.now() + 1), type: "checkpoint", title: "Checkpoint Pemahaman Awal", duration: "0:45", linkedQuizId: "pm_1", linkedQuizTitle: "Checkpoint Evaluasi Bab 1: Logika Pembahasan" }
                         ]
                     }
@@ -3472,7 +3484,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // Default fallback sample
             if (reels.length === 0) {
                 const optSample = document.createElement("option");
-                optSample.value = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+                optSample.value = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
                 optSample.textContent = "Tips Animasi Like & Komentar (Sample Vertical)";
                 optSample.setAttribute("data-duration", "1:17");
                 optSample.selected = true;
@@ -3644,7 +3656,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (!videoUrl) {
-                videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+                videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
             }
 
             // Linked quiz jika dipilih dari Bank Soal
@@ -4678,7 +4690,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const fileInput = document.getElementById("inputMentorFileVideo");
             const fileUrl = (fileInput && fileInput.files && fileInput.files[0])
                 ? URL.createObjectURL(fileInput.files[0])
-                : "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+                : "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
 
             targetClass.chapters[0].parts.push({
                 id: "p_" + Date.now(),
@@ -4769,7 +4781,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const hashtag = (tagInput?.value || "").trim() || "#hhiacademy #edukasi";
         let videoUrl = (urlInput?.value || "").trim();
         if (!videoUrl) {
-            videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+            videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
         }
 
         const mentorName = syncCurrentMentorProfile();
@@ -4981,8 +4993,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (player) {
-            player.src = vid.videoUrl;
+            const fallbackCdn = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            player.onerror = () => {
+                console.warn("[MentorPreview] Video gagal dimuat, beralih ke Cloudinary CDN fallback.");
+                if (player.src !== fallbackCdn) {
+                    player.src = fallbackCdn;
+                    player.load();
+                    player.play().catch(() => {});
+                }
+            };
+            let targetUrl = vid.videoUrl;
+            if (!targetUrl || targetUrl.includes("commondatastorage.googleapis.com")) {
+                targetUrl = fallbackCdn;
+            }
+            player.src = targetUrl;
             player.currentTime = 0;
+            player.load();
             player.play().catch(() => {});
         }
 

@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: "mat_3",
                 title: "Bab 3: Pembuatan Konten Edukasi Publik",
                 videoTitle: "Tips Animasi Like & Komentar",
-                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 linkedQuizId: "flash_1",
                 linkedQuizTitle: "Flash Card: Istilah Hukum & Konstitusi",
                 likes: 35,
@@ -414,6 +414,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Listener Presensi Video Otomatis (≥95%)
                 const videoEl = slide.querySelector("video");
                 if (videoEl) {
+                    const fallbackCdn = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+                    videoEl.onerror = () => {
+                        console.warn("[ReelsVideo] Gagal memuat video, beralih ke Cloudinary CDN...");
+                        if (videoEl.src !== fallbackCdn) {
+                            videoEl.src = fallbackCdn;
+                            videoEl.load();
+                            videoEl.play().catch(() => {});
+                        }
+                    };
                     let watchAwarded = isDone;
                     videoEl.addEventListener("timeupdate", () => {
                         if (!watchAwarded && videoEl.duration > 0) {

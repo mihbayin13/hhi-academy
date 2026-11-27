@@ -268,7 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         id: "mat_3",
                         title: "Bab 1: Algoritma Media & Resonansi Publik",
                         videoTitle: "Tips Animasi Like & Komentar",
-                        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                        videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                         linkedQuizId: "flash_1",
                         linkedQuizTitle: "Flash Card: Istilah Kunci"
                     }
@@ -2496,7 +2496,7 @@ document.addEventListener("DOMContentLoaded", () => {
             videos = [
                 { title: "Video Perdana Cloudinary", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                 { title: "Desain UI Mobile Reels", videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4" },
-                { title: "Tips Animasi Like & Komentar", videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" }
+                { title: "Tips Animasi Like & Komentar", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
             ];
         }
 

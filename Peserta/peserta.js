@@ -47,6 +47,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     } catch (e) {}
 
+    // Auto-repair LocalStorage dari URL video usang (commondatastorage -> Cloudinary CDN)
+    try {
+        const cloudFallback = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        ["hhi_kurikulum_db_v4", "hhi_videos_db_v3", "HHI_SHARED_VIDEOS"].forEach(k => {
+            const raw = localStorage.getItem(k);
+            if (raw && raw.includes("commondatastorage.googleapis.com")) {
+                const repaired = raw.replace(/https:\/\/commondatastorage\.googleapis\.com\/gtv-videos-bucket\/sample\/[A-Za-z0-9_]+\.mp4/g, cloudFallback);
+                localStorage.setItem(k, repaired);
+            }
+        });
+    } catch (e) {}
+
     // ================= FLOATING TOAST NOTIFICATION PESERTA =================
     let pesertaToastTimer = null;
     window.showPesertaToast = function(title, desc = "", type = "success") {
@@ -411,7 +423,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                     title: "Bab 2: Mekanisme Perancangan Undang-Undang",
                                     part: "Part 2",
                                     videoTitle: "Mekanisme Perancangan UU & Kebijakan",
-                                    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                                    videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                                     linkedQuizId: "cp_1",
                                     linkedQuizTitle: "Checkpoint: Refleksi Kasus Advokasi"
                                 }
@@ -432,7 +444,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                     title: "Bab 1: Algoritma Media & Resonansi Publik",
                                     part: "Part 1",
                                     videoTitle: "Algoritma Media & Resonansi Publik",
-                                    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                                    videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                                     linkedQuizId: "flash_1",
                                     linkedQuizTitle: "Flash Card: Istilah Kunci"
                                 }
@@ -517,7 +529,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     id: "vid_2",
                     title: "Strategi Komunikasi Massa & Media Digital",
                     description: "Teknik kampanye positif dan resonansi isu publik #Komunikasi #Media",
-                    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                    videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                     author: "Hilal Institute",
                     category: "Komunikasi Publik",
                     hashtag: "#Komunikasi #Media",
@@ -1051,6 +1063,15 @@ document.addEventListener("DOMContentLoaded", async () => {
             const progressTrack = slide.querySelector(".reels-progress-track");
 
             if (videoEl) {
+                const fallbackCdn = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+                videoEl.onerror = () => {
+                    console.warn("[PesertaReels] Video gagal dimuat, beralih ke Cloudinary CDN...");
+                    if (videoEl.src !== fallbackCdn) {
+                        videoEl.src = fallbackCdn;
+                        videoEl.load();
+                        videoEl.play().catch(() => {});
+                    }
+                };
                 videoEl.addEventListener("timeupdate", () => {
                     if (!videoEl.duration) return;
                     const pct = (videoEl.currentTime / videoEl.duration) * 100;
