@@ -252,10 +252,17 @@ document.addEventListener("DOMContentLoaded", async () => {
                     const cloudRes = await CloudService.loginUser(uInput, pInput);
                     if (cloudRes && cloudRes.success && cloudRes.user) {
                         const roleLower = (cloudRes.user.role || "").toLowerCase();
-                        if (roleLower === "mentor" && cloudRes.user.status === "Pending") {
+                        const stLower = (cloudRes.user.status || "").toLowerCase();
+                        if (roleLower === "mentor" && (stLower === "pending" || stLower === "pending_approval")) {
                             btnSubmitLogin.disabled = false;
                             btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
                             showError(loginErrorMessage, "⏳ Akun Calon Mentor Anda sedang menunggu verifikasi & persetujuan Super Admin di Supabase.");
+                            return;
+                        }
+                        if (roleLower === "mentor" && (stLower === "ditolak" || stLower === "nonaktif")) {
+                            btnSubmitLogin.disabled = false;
+                            btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                            showError(loginErrorMessage, "❌ Pendaftaran Mentor Anda telah ditolak atau dinonaktifkan oleh Super Admin.");
                             return;
                         }
                         btnSubmitLogin.innerHTML = `<span>✅ Berhasil Masuk (Cloud)!</span>`;
@@ -288,13 +295,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const roleLower = (found.role || "").toLowerCase();
 
                 if (roleLower === "mentor") {
-                    if (found.status === "pending_approval") {
+                    const stLower = (found.status || "").toLowerCase();
+                    if (stLower === "pending_approval" || stLower === "pending") {
                         btnSubmitLogin.disabled = false;
                         btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
                         showError(loginErrorMessage, "⏳ Akun Calon Mentor Anda sedang menunggu verifikasi & persetujuan Super Admin. Harap tunggu.");
                         return;
                     }
-                    if (found.status === "Ditolak") {
+                    if (stLower === "ditolak" || stLower === "nonaktif") {
                         btnSubmitLogin.disabled = false;
                         btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
                         showError(loginErrorMessage, "❌ Pendaftaran Mentor Anda telah ditolak oleh Super Admin.");

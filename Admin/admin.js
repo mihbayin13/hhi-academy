@@ -176,9 +176,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
-    // Listener tombol tema desktop dan mobile
+    // Listener tombol tema desktop dan mobile (hindari double-bind bila AuthGuard aktif)
     const btnAdminThemeToggle = document.getElementById("btnAdminThemeToggle");
-    if (btnAdminThemeToggle) {
+    if (btnAdminThemeToggle && typeof AuthGuard === "undefined") {
         btnAdminThemeToggle.addEventListener("click", () => {
             window.toggleThemeGlobal();
         });
@@ -263,7 +263,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // ================= 4. DASHBOARD STATS REFRESH =================
     function refreshDashboardStats() {
         const users = getUsersDB();
-        const pendingMentors = users.filter(u => u.role === "Mentor" && u.status === "pending_approval");
+        const isMentorPending = (u) => (u.role || "").toLowerCase() === "mentor" && ["pending_approval", "pending"].includes((u.status || "").toLowerCase());
+        const pendingMentors = users.filter(isMentorPending);
 
         let classes = [];
         try {
@@ -388,7 +389,8 @@ document.addEventListener("DOMContentLoaded", () => {
         tbodyApprovalMentor.innerHTML = "";
 
         const users = getUsersDB();
-        const pendingMentors = users.filter(u => u.role === "Mentor" && u.status === "pending_approval");
+        const isMentorPending = (u) => (u.role || "").toLowerCase() === "mentor" && ["pending_approval", "pending"].includes((u.status || "").toLowerCase());
+        const pendingMentors = users.filter(isMentorPending);
 
         const headerBadge = document.getElementById("badgeApprovalHeaderCount");
         if (headerBadge) {
@@ -6683,6 +6685,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function saveVideosDB(reels) {
         localStorage.setItem(VIDEOS_KEY, JSON.stringify(reels));
+        localStorage.setItem("HHI_SHARED_VIDEOS", JSON.stringify(reels));
     }
 
     function updateReelsModerationBadges() {
@@ -7520,11 +7523,15 @@ document.addEventListener("DOMContentLoaded", () => {
                             if (uploadReelPercent) uploadReelPercent.textContent = pct + "%";
                         });
                     } else {
-                        finalVideoUrl = URL.createObjectURL(file);
+                        throw new Error("CloudService Cloudinary belum siap");
                     }
                 } catch (err) {
                     console.error("Gagal upload Cloudinary:", err);
-                    finalVideoUrl = URL.createObjectURL(file);
+                    btnAdminSubmitUploadVideo.disabled = false;
+                    btnAdminSubmitUploadVideo.textContent = "☁️ Unggah & Simpan";
+                    if (uploadReelProgressWrap) uploadReelProgressWrap.style.display = "none";
+                    showAdminToast("Gagal Upload ke Cloudinary", err.message || "Periksa koneksi internet Anda lalu coba lagi.", "error");
+                    return;
                 }
             }
 
@@ -7695,12 +7702,18 @@ document.addEventListener("DOMContentLoaded", () => {
                             if (editReelPercent) editReelPercent.textContent = pct + "%";
                         });
                     } else {
-                        finalVideoUrl = URL.createObjectURL(newFile);
+                        throw new Error("CloudService Cloudinary belum siap");
                     }
                 } catch (err) {
-                    console.warn("Upload Cloudinary gagal, menggunakan blob preview lokal:", err);
-                    finalVideoUrl = URL.createObjectURL(newFile);
+                    console.error("Upload Cloudinary gagal:", err);
+                    btnAdminSaveEditVideo.disabled = false;
+                    btnAdminSaveEditVideo.innerHTML = '<span>💾</span><span>Simpan Perubahan</span>';
+                    if (editReelProgressWrap) editReelProgressWrap.style.display = "none";
+                    showAdminToast("Gagal Upload Cloudinary", err.message || "Gagal mengganti video ke Cloudinary CDN.", "error");
+                    return;
                 }
+                btnAdminSaveEditVideo.disabled = false;
+                btnAdminSaveEditVideo.innerHTML = '<span>💾</span><span>Simpan Perubahan</span>';
             } else if (newDirectUrl && newDirectUrl !== vid.videoUrl) {
                 // Jika admin mengganti URL video secara manual
                 finalVideoUrl = newDirectUrl;

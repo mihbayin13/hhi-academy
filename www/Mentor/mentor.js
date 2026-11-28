@@ -1100,11 +1100,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const activePayload = {
             classId: selectedClass.id,
+            className: selectedClass.name,
             classTitle: selectedClass.name,
+            classCode: selectedClass.code || "KLS",
             mentor: selectedClass.mentor || currentMentor.name,
+            startIndex: 0,
+            returnUrl: "Mentor/mentor.html",
+            materi: compiledParts.map((p, idx) => ({
+                id: p.id || `mat_${idx + 1}`,
+                title: p.chapterTitle || p.title,
+                videoTitle: p.title,
+                videoUrl: p.videoUrl,
+                desc: p.desc || ""
+            })),
             parts: compiledParts
         };
         localStorage.setItem("HHI_ACTIVE_COURSE_REELS", JSON.stringify(activePayload));
+        localStorage.setItem("hhi_active_reels_course", JSON.stringify(activePayload));
         showMentorToast("Membuka Reels Kurikulum", `Memuat ${compiledParts.length} video microlearning vertikal...`, "info");
         window.open("../reels_kurikulum.html", "_blank");
     };
@@ -1393,7 +1405,34 @@ document.addEventListener("DOMContentLoaded", () => {
         const search = (inputSearchMentorAktivitas?.value || "").toLowerCase().trim();
         const status = filterMentorAktivitasStatus?.value || "all";
 
-        let students = mockStudentsMentorAktivitas;
+        // Gabungkan siswa aktual dari kelas (cls.students) + data aktivitas bimbingan
+        let students = [];
+        if (cls && Array.isArray(cls.students) && cls.students.length > 0) {
+            cls.students.forEach((s, idx) => {
+                const pct = parseInt(String(s.progress || "0").replace(/[^\d]/g, ""), 10) || 0;
+                const doneVids = Array.isArray(s.completedVideos) ? s.completedVideos.length : 0;
+                students.push({
+                    id: s.id || `cls_st_${idx}`,
+                    name: s.name || "Peserta",
+                    email: s.email || `${(s.name || "peserta").toLowerCase().replace(/[^a-z0-9]/g, "")}@academy.id`,
+                    phone: s.phone || "-",
+                    progress: pct,
+                    progressText: `${pct}% Selesai (${doneVids} video tuntas)`,
+                    lastActive: doneVids > 0 ? "Baru saja" : "Baru bergabung",
+                    status: pct >= 70 ? "Sangat Aktif" : (pct >= 30 ? "Cukup Aktif" : "Butuh Perhatian"),
+                    quizAvg: Number(s.avgScore || s.quizScore || 0),
+                    avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+                    logs: [
+                        { time: "Terbaru", desc: `- Progres kelas ${pct}% • Nilai rata-rata ${s.avgScore || 0}`, muted: false }
+                    ]
+                });
+            });
+        }
+        mockStudentsMentorAktivitas.forEach((ms) => {
+            if (!students.some(s => (s.name || "").toLowerCase() === (ms.name || "").toLowerCase())) {
+                students.push(ms);
+            }
+        });
         if (search) {
             students = students.filter(s => s.name.toLowerCase().includes(search) || s.email.toLowerCase().includes(search));
         }
@@ -2059,22 +2098,60 @@ document.addEventListener("DOMContentLoaded", () => {
     let mentorChapterAssessmentLoadedClass = "";
     let mentorChapterAssessmentLoadingClass = "";
 
+    const MENTOR_CHAPTER_ASSESSMENT_KEY = "hhi_chapter_assessments_v1";
+
+    function loadLocalChapterAssessments(classId) {
+        try {
+            const raw = localStorage.getItem(MENTOR_CHAPTER_ASSESSMENT_KEY);
+            const all = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(all)) return [];
+            return classId ? all.filter(r => r.class_id === classId) : all;
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveLocalChapterAssessment(payload) {
+        try {
+            const raw = localStorage.getItem(MENTOR_CHAPTER_ASSESSMENT_KEY);
+            const all = raw ? JSON.parse(raw) : [];
+            const filtered = Array.isArray(all)
+                ? all.filter(r => !(r.class_id === payload.class_id && r.student_email === payload.student_email && r.student_name === payload.student_name && r.chapter_id === payload.chapter_id))
+                : [];
+            filtered.push({ ...payload, updated_at: new Date().toISOString() });
+            localStorage.setItem(MENTOR_CHAPTER_ASSESSMENT_KEY, JSON.stringify(filtered));
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
     function getMentorAssessmentChapters(cls) {
         return (cls?.chapters || []).map((chapter, index) => ({ id: chapter.id || `bab_${index + 1}`, title: chapter.title || `Bab ${index + 1}` }));
     }
 
     function ensureMentorChapterAssessments(classId) {
         if (!classId || mentorChapterAssessmentLoadedClass === classId || mentorChapterAssessmentLoadingClass === classId) return;
-        if (typeof CloudService === "undefined" || !CloudService.fetchChapterAssessments) return;
+        mentorChapterAssessmentCache = loadLocalChapterAssessments(classId);
+        if (typeof CloudService === "undefined" || !CloudService.fetchChapterAssessments) {
+            mentorChapterAssessmentLoadedClass = classId;
+            return;
+        }
         mentorChapterAssessmentLoadingClass = classId;
         Promise.all([CloudService.fetchChapterAssessments(classId), CloudService.fetchStudentEnrollments?.(classId)]).then(([rows, students]) => {
-            mentorChapterAssessmentCache = Array.isArray(rows) ? rows : [];
-            mentorChapterAssessmentRoster = Array.isArray(students) ? students.map((student, index) => ({
-                id: student.student_email || `enrolled_${index}`,
-                name: student.student_name,
-                email: student.student_email || "",
-                avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80"
-            })) : [];
+            if (Array.isArray(rows) && rows.length > 0) {
+                mentorChapterAssessmentCache = rows;
+            }
+            if (Array.isArray(students) && students.length > 0) {
+                mentorChapterAssessmentRoster = students.map((student, index) => ({
+                    id: student.student_email || `enrolled_${index}`,
+                    name: student.student_name,
+                    email: student.student_email || "",
+                    avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80"
+                }));
+            } else {
+                mentorChapterAssessmentRoster = null;
+            }
             mentorChapterAssessmentLoadedClass = classId;
             renderOBEStudentMatrix(selectedClass);
         }).finally(() => { mentorChapterAssessmentLoadingClass = ""; });
@@ -2089,13 +2166,21 @@ document.addEventListener("DOMContentLoaded", () => {
                 const score = input.value === "" ? null : Math.max(0, Math.min(100, Number(input.value)));
                 input.value = score === null ? "" : score;
                 const payload = { class_id: classId, student_name: studentName, student_email: studentEmail, chapter_id: chapter.id, chapter_title: chapter.title, score };
-                const saved = await CloudService.saveChapterAssessment(payload);
-                if (saved) {
+                const localSaved = saveLocalChapterAssessment(payload);
+                if (localSaved) {
                     mentorChapterAssessmentCache = mentorChapterAssessmentCache.filter(row => !(row.student_email === studentEmail && row.student_name === studentName && row.chapter_id === chapter.id));
                     mentorChapterAssessmentCache.push(payload);
-                    showMentorToast("Nilai Bab Tersimpan", `${studentName} · ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
+                    renderOBEStudentMatrix(selectedClass);
+                }
+                const cloudSaved = (typeof CloudService !== "undefined" && typeof CloudService.saveChapterAssessment === "function")
+                    ? await CloudService.saveChapterAssessment(payload)
+                    : false;
+                if (cloudSaved) {
+                    showMentorToast("Nilai Bab Tersimpan (Cloud)", `${studentName} · ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
+                } else if (localSaved) {
+                    showMentorToast("Nilai Bab Tersimpan (Lokal)", `${studentName} · ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
                 } else {
-                    showMentorToast("Gagal Menyimpan", "Nilai belum tersinkron. Periksa koneksi dan migrasi Supabase.", "warning");
+                    showMentorToast("Gagal Menyimpan", "Tidak dapat menyimpan nilai bab.", "error");
                 }
             });
         });
@@ -2132,12 +2217,35 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!tbody) return;
 
         const chapters = getMentorAssessmentChapters(cls);
-        if (mentorChapterAssessmentLoadedClass !== cls?.id) { mentorChapterAssessmentCache = []; mentorChapterAssessmentRoster = null; }
+        if (mentorChapterAssessmentLoadedClass !== cls?.id) {
+            mentorChapterAssessmentCache = loadLocalChapterAssessments(cls?.id);
+            mentorChapterAssessmentRoster = null;
+        }
         ensureMentorChapterAssessments(cls?.id);
         const headerRow = tbody.closest("table")?.querySelector("thead tr");
         if (headerRow && chapters.length) headerRow.innerHTML = `<th>Peserta</th>${chapters.map(ch => `<th>${escapeHtml(ch.title)}</th>`).join("")}<th>Nilai Akhir Bab</th><th style="text-align:right;">Aksi</th>`;
 
-        let records = mentorChapterAssessmentRoster !== null ? mentorChapterAssessmentRoster : getMentorPenilaianDB();
+        let baseRecords = mentorChapterAssessmentRoster !== null ? [...mentorChapterAssessmentRoster] : [...getMentorPenilaianDB()];
+        if (cls && Array.isArray(cls.students)) {
+            cls.students.forEach((cs, idx) => {
+                const exists = baseRecords.some(r =>
+                    (cs.email && r.email && r.email.toLowerCase() === cs.email.toLowerCase()) ||
+                    (r.name && cs.name && r.name.toLowerCase() === cs.name.toLowerCase())
+                );
+                if (!exists) {
+                    baseRecords.push({
+                        id: cs.id || `cls_st_${idx}`,
+                        name: cs.name,
+                        email: cs.email || `${(cs.name || "siswa").toLowerCase().replace(/[^a-z0-9]/g, "")}@academy.id`,
+                        avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+                        kuis1: cs.quizScore ?? null,
+                        kuis2: cs.checkpointScore ?? null,
+                        tugas: cs.tugasScore ?? null
+                    });
+                }
+            });
+        }
+        let records = baseRecords;
 
         if (mentorPenilaianSearchQuery.trim()) {
             const q = mentorPenilaianSearchQuery.toLowerCase();
@@ -2158,7 +2266,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Update KPI Cards secara realtime
-        const allRecords = mentorChapterAssessmentRoster !== null ? mentorChapterAssessmentRoster : getMentorPenilaianDB();
+        const allRecords = baseRecords;
         let totalNilai = 0;
         let countLengkap = 0;
         let countLulus = 0;
@@ -2187,7 +2295,7 @@ document.addEventListener("DOMContentLoaded", () => {
             countPerluKoreksi = allRecords.filter(student => chapters.some(ch => !mentorChapterAssessmentCache.some(row => row.student_email === student.email && row.student_name === student.name && row.chapter_id === ch.id && row.score !== null && row.score !== undefined))).length;
             const statusFilterEl = document.getElementById("filterMentorStatusPenilaian");
             if (statusFilterEl) statusFilterEl.style.display = "none";
-            document.querySelectorAll('button[onclick="exportMentorPenilaianCSV()"], button[onclick="openModalMentorTambahNilai()"]').forEach(button => { button.style.display = "none"; });
+            document.querySelectorAll('button[onclick="openModalMentorTambahNilai()"]').forEach(button => { button.style.display = "none"; });
         } else {
             const statusFilterEl = document.getElementById("filterMentorStatusPenilaian");
             if (statusFilterEl) statusFilterEl.style.display = "";
@@ -3458,6 +3566,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnSubmitMentorPart = document.getElementById("btnSubmitMentorPart");
 
     let currentMentorVideoSource = "library";
+    let pendingMentorPartFile = null;
+    let pendingMentorReelsFile = null;
 
     window.openModalMentorTambahPart = function(babId) {
         if (!modalMentorTambahPart) return;
@@ -3571,6 +3681,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.handleMentorPartVideoFileUpload = function(input) {
         if (!input || !input.files || input.files.length === 0) return;
         const file = input.files[0];
+        pendingMentorPartFile = file;
         const blobUrl = URL.createObjectURL(file);
         if (previewMentorPartModalVideo) {
             previewMentorPartModalVideo.src = blobUrl;
@@ -3579,6 +3690,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (inputMentorPartTitle && !inputMentorPartTitle.value) {
             inputMentorPartTitle.value = file.name.replace(/\.[^/.]+$/, "");
         }
+        showMentorToast("File Video Siap", `"${file.name}" akan diunggah ke Cloudinary saat disimpan.`, "info");
     };
 
     window.togglePlayMentorPartModalVideo = function() {
@@ -3625,7 +3737,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     if (btnSubmitMentorPart) {
-        btnSubmitMentorPart.addEventListener("click", () => {
+        btnSubmitMentorPart.addEventListener("click", async () => {
             const title = (inputMentorPartTitle ? inputMentorPartTitle.value : "").trim();
             if (!title) {
                 showMentorToast("Validasi Formulir", "Judul materi video wajib diisi!", "warning");
@@ -3653,6 +3765,30 @@ document.addEventListener("DOMContentLoaded", () => {
                 duration = sel ? (sel.getAttribute("data-duration") || "1:15") : "1:15";
             } else {
                 videoUrl = inputMentorPartVideoUrl ? inputMentorPartVideoUrl.value.trim() : "";
+                if (pendingMentorPartFile) {
+                    btnSubmitMentorPart.disabled = true;
+                    btnSubmitMentorPart.textContent = "⏳ Mengunggah ke Cloudinary...";
+                    try {
+                        if (typeof CloudService !== "undefined" && typeof CloudService.uploadToCloudinary === "function") {
+                            videoUrl = await CloudService.uploadToCloudinary(pendingMentorPartFile);
+                            pendingMentorPartFile = null;
+                        } else {
+                            throw new Error("CloudService Cloudinary belum aktif.");
+                        }
+                    } catch (err) {
+                        btnSubmitMentorPart.disabled = false;
+                        btnSubmitMentorPart.textContent = "Simpan Materi Part";
+                        showMentorToast("Gagal Upload Cloudinary", err.message || "Video gagal diunggah ke Cloudinary CDN.", "error");
+                        return;
+                    }
+                    btnSubmitMentorPart.disabled = false;
+                    btnSubmitMentorPart.textContent = "Simpan Materi Part";
+                }
+            }
+
+            if (videoUrl && videoUrl.startsWith("blob:")) {
+                showMentorToast("URL Sementara Ditolak", "Gunakan berkas video Cloudinary atau URL MP4 yang valid.", "warning");
+                return;
             }
 
             if (!videoUrl) {
@@ -4671,7 +4807,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (btnMentorUploadVideo) {
-        btnMentorUploadVideo.addEventListener("click", () => {
+        btnMentorUploadVideo.addEventListener("click", async () => {
             const title = (inputMentorVideoTitle ? inputMentorVideoTitle.value : "").trim();
             if (!title) {
                 showMentorToast("Validasi Formulir", "Mohon masukkan judul video materi.", "warning");
@@ -4688,9 +4824,25 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const fileInput = document.getElementById("inputMentorFileVideo");
-            const fileUrl = (fileInput && fileInput.files && fileInput.files[0])
-                ? URL.createObjectURL(fileInput.files[0])
-                : "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            let fileUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            if (fileInput && fileInput.files && fileInput.files[0]) {
+                btnMentorUploadVideo.disabled = true;
+                btnMentorUploadVideo.textContent = "⏳ Mengunggah ke Cloudinary...";
+                try {
+                    if (typeof CloudService !== "undefined" && typeof CloudService.uploadToCloudinary === "function") {
+                        fileUrl = await CloudService.uploadToCloudinary(fileInput.files[0]);
+                    } else {
+                        throw new Error("CloudService Cloudinary belum aktif.");
+                    }
+                } catch (err) {
+                    btnMentorUploadVideo.disabled = false;
+                    btnMentorUploadVideo.textContent = "Unggah & Simpan ke Kelas";
+                    showMentorToast("Upload Gagal", err.message || "Gagal mengunggah video ke Cloudinary CDN.", "error");
+                    return;
+                }
+                btnMentorUploadVideo.disabled = false;
+                btnMentorUploadVideo.textContent = "Unggah & Simpan ke Kelas";
+            }
 
             targetClass.chapters[0].parts.push({
                 id: "p_" + Date.now(),
@@ -4756,14 +4908,16 @@ document.addEventListener("DOMContentLoaded", () => {
     window.handleMentorReelsFileUpload = function(input) {
         if (!input || !input.files || input.files.length === 0) return;
         const file = input.files[0];
+        pendingMentorReelsFile = file;
         const urlInput = document.getElementById("inputReelsVideoUrl");
         if (urlInput) {
-            urlInput.value = URL.createObjectURL(file);
+            urlInput.value = "";
+            urlInput.placeholder = `File dipilih: ${file.name} (akan diunggah ke Cloudinary)`;
         }
-        showMentorToast("Berkas Video Terpilih", "File '" + file.name + "' siap diunggah ke antrean moderasi.", "info");
+        showMentorToast("Berkas Video Terpilih", "File '" + file.name + "' siap diunggah ke Cloudinary & antrean moderasi.", "info");
     };
 
-    window.submitMentorReelsVideo = function() {
+    window.submitMentorReelsVideo = async function() {
         const titleInput = document.getElementById("inputReelsTitle");
         const catSelect = document.getElementById("selectReelsCategory");
         const descInput = document.getElementById("inputReelsDesc");
@@ -4780,6 +4934,27 @@ document.addEventListener("DOMContentLoaded", () => {
         const desc = (descInput?.value || "").trim();
         const hashtag = (tagInput?.value || "").trim() || "#hhiacademy #edukasi";
         let videoUrl = (urlInput?.value || "").trim();
+
+        if (pendingMentorReelsFile) {
+            showMentorToast("Mengunggah ke Cloudinary...", "Mohon tunggu proses unggah video selesai.", "info");
+            try {
+                if (typeof CloudService !== "undefined" && typeof CloudService.uploadToCloudinary === "function") {
+                    videoUrl = await CloudService.uploadToCloudinary(pendingMentorReelsFile);
+                    pendingMentorReelsFile = null;
+                } else {
+                    throw new Error("CloudService Cloudinary belum siap.");
+                }
+            } catch (err) {
+                showMentorToast("Gagal Upload Cloudinary", err.message || "Video gagal diunggah ke Cloudinary CDN.", "error");
+                return;
+            }
+        }
+
+        if (videoUrl && videoUrl.startsWith("blob:")) {
+            showMentorToast("URL Sementara Ditolak", "Harap unggah file atau gunakan URL video Cloudinary valid.", "warning");
+            return;
+        }
+
         if (!videoUrl) {
             videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
         }
@@ -4807,6 +4982,9 @@ document.addEventListener("DOMContentLoaded", () => {
         rawReels.unshift(newReel);
         localStorage.setItem(VIDEOS_KEY, JSON.stringify(rawReels));
         localStorage.setItem("HHI_SHARED_VIDEOS", JSON.stringify(rawReels));
+        if (typeof CloudService !== "undefined" && typeof CloudService.saveVideoToSupabase === "function") {
+            await CloudService.saveVideoToSupabase(newReel);
+        }
 
         // Reset form
         if (titleInput) titleInput.value = "";

@@ -50,9 +50,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function loadActiveCourse() {
         try {
-            const raw = localStorage.getItem(STORAGE_COURSE_KEY);
+            const raw = localStorage.getItem(STORAGE_COURSE_KEY) || localStorage.getItem("HHI_ACTIVE_COURSE_REELS");
             if (!raw) return DEFAULT_COURSE;
             const parsed = JSON.parse(raw);
+            if ((!parsed.materi || parsed.materi.length === 0) && Array.isArray(parsed.parts) && parsed.parts.length > 0) {
+                parsed.materi = parsed.parts.map((p, idx) => ({
+                    id: p.id || `mat_${idx + 1}`,
+                    title: p.chapterTitle || p.title || `Bab ${idx + 1}`,
+                    videoTitle: p.title || `Part ${idx + 1}`,
+                    videoUrl: p.videoUrl || "",
+                    desc: p.desc || ""
+                }));
+            }
+            if (!parsed.className && parsed.classTitle) parsed.className = parsed.classTitle;
             if (!parsed.materi || parsed.materi.length === 0) return DEFAULT_COURSE;
             return parsed;
         } catch (e) {
@@ -115,61 +125,162 @@ document.addEventListener("DOMContentLoaded", () => {
     if (courseHeaderClassName) courseHeaderClassName.textContent = courseData.className;
     if (playlistSheetClassDesc) playlistSheetClassDesc.textContent = `${courseData.className} (${courseData.classCode || "KLS"}) - ${courseData.materi.length} Bab Materi`;
 
-    // Helper Database Pemahaman untuk Checkpoint Slide
-    function getCheckpointQuestions(quizId) {
+    // Helper Database Pemahaman untuk Checkpoint Slide (cek hhi_pemahaman_db_v2 lalu hhi_kurikulum_db_v4)
+    function findQuizObject(quizId) {
         try {
+            const rawV2 = localStorage.getItem("hhi_pemahaman_db_v2");
+            if (rawV2) {
+                const list = JSON.parse(rawV2);
+                if (Array.isArray(list)) {
+                    const f = list.find((p) => p.id === quizId);
+                    if (f) return f;
+                }
+            }
             const raw = localStorage.getItem("hhi_kurikulum_db_v4");
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (parsed.pemahaman) {
-                    const found = parsed.pemahaman.find((p) => p.id === quizId);
-                    if (found) {
-                        if (found.questions && found.questions.length > 0) return found.questions;
-                        if (found.cards && found.cards.length > 0) return found.cards.map((c) => ({ text: c.front, guide: c.back }));
-                    }
+                if (Array.isArray(parsed.pemahaman)) {
+                    const f = parsed.pemahaman.find((p) => p.id === quizId);
+                    if (f) return f;
                 }
             }
         } catch (e) {}
+        return null;
+    }
+
+    function getCheckpointQuestions(quizId) {
+        const found = findQuizObject(quizId);
+        if (found) {
+            if (found.options && found.options.length > 0) {
+                return [{ text: found.desc || found.title, options: found.options, correctIndex: found.correctIndex || 0, type: found.type || "Pilihan Ganda" }];
+            }
+            if (found.questions && found.questions.length > 0) return found.questions;
+            if (found.cards && found.cards.length > 0) return found.cards.map((c) => ({ text: c.front, guide: c.back }));
+            if (found.desc) return [{ text: found.desc, guide: found.flashcardBack || "" }];
+        }
         return [
             { text: "Tuliskan 2 poin inti penting yang kamu pahami dari video modul di atas!", guide: "Jawaban mencakup pemahaman konsep dasar." }
         ];
     }
 
-    function getActiveStudentName() {
+    function getActiveStudentInfo() {
         try {
             const rawAuth = localStorage.getItem("hhi_auth_user");
             if (rawAuth) {
                 const u = JSON.parse(rawAuth);
-                if (u && u.full_name) return u.full_name;
+                if (u && (u.full_name || u.username)) {
+                    return { name: u.full_name || u.username, email: u.email || "" };
+                }
             }
             const rawProf = localStorage.getItem("hhi_student_profile");
             if (rawProf) {
                 const p = JSON.parse(rawProf);
-                if (p && p.name) return p.name;
+                if (p && p.name) return { name: p.name, email: p.email || "" };
             }
         } catch (e) {}
-        return "Hilal Hilmawan";
+        return { name: "Hilal Hilmawan", email: "hilal@hhiacademy.id" };
     }
 
-    function saveStudentCheckpointAnswer(quizId, answerText) {
+    function getActiveStudentName() {
+        return getActiveStudentInfo().name;
+    }
+
+    function normalizeStr(s) {
+        return (s || "").toLowerCase().replace(/\./g, "").trim();
+    }
+
+    function findStudentInClass(cls, info) {
+        if (!cls || !Array.isArray(cls.students)) return null;
+        const em = (info.email || "").toLowerCase().trim();
+        const nm = normalizeStr(info.name);
+        return cls.students.find((s) =>
+            (em && s.email && s.email.toLowerCase().trim() === em) ||
+            (nm && normalizeStr(s.name) === nm)
+        ) || null;
+    }
+
+    function saveStudentCheckpointAnswer(quizId, answerText, autoScore = null) {
+        const studentInfo = getActiveStudentInfo();
+        const now = new Date();
+        const timeStr = `Hari ini ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const quizObj = findQuizObject(quizId);
+        const submission = {
+            studentName: studentInfo.name,
+            time: timeStr,
+            answer: answerText,
+            score: autoScore,
+            comment: autoScore !== null ? "Jawaban Kuis PG tercatat otomatis via Reels." : "Jawaban baru masuk via Reels. Menunggu penilaian mentor...",
+            status: "ontime"
+        };
+
+        try {
+            const rawV2 = localStorage.getItem("hhi_pemahaman_db_v2");
+            const pemList = rawV2 ? JSON.parse(rawV2) : [];
+            if (Array.isArray(pemList)) {
+                let targetPem = pemList.find((p) => p.id === quizId);
+                if (!targetPem) {
+                    targetPem = {
+                        id: quizId || ("cp_" + Date.now()),
+                        type: quizObj?.type || "Checkpoint",
+                        title: quizObj?.title || "Checkpoint Reels Kurikulum",
+                        desc: quizObj?.desc || "",
+                        submissions: []
+                    };
+                    pemList.unshift(targetPem);
+                }
+                if (!Array.isArray(targetPem.submissions)) targetPem.submissions = [];
+                targetPem.submissions.unshift(submission);
+                localStorage.setItem("hhi_pemahaman_db_v2", JSON.stringify(pemList));
+            }
+        } catch (e) {}
+
+        // Catat ke progres & skor siswa pada kelas aktif di hhi_kurikulum_db_v4
         try {
             const raw = localStorage.getItem("hhi_kurikulum_db_v4");
-            if (!raw) return;
-            const db = JSON.parse(raw);
-            if (!db.pemahaman) return;
-            const found = db.pemahaman.find((p) => p.id === quizId);
-            if (found) {
-                if (!found.submissions) found.submissions = [];
-                const now = new Date();
-                const timeStr = `Hari ini ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-                found.submissions.unshift({
-                    studentName: getActiveStudentName(),
-                    time: timeStr,
-                    answer: answerText,
-                    score: null,
-                    comment: "Jawaban baru masuk via Reels. Menunggu penilaian mentor...",
-                    status: "ontime"
-                });
+            if (raw) {
+                const db = JSON.parse(raw);
+                if (Array.isArray(db.pemahaman)) {
+                    const found = db.pemahaman.find((p) => p.id === quizId);
+                    if (found) {
+                        if (!found.submissions) found.submissions = [];
+                        found.submissions.unshift(submission);
+                    }
+                }
+                const targetClass = (db.classes || []).find((c) => c.id === courseData.classId || c.name === courseData.className);
+                if (targetClass) {
+                    if (!Array.isArray(targetClass.students)) targetClass.students = [];
+                    let std = findStudentInClass(targetClass, studentInfo);
+                    if (!std) {
+                        std = {
+                            name: studentInfo.name,
+                            email: studentInfo.email,
+                            progress: "0%",
+                            status: "Aktif",
+                            videoPresensiScore: 0,
+                            quizScore: 0,
+                            checkpointScore: 0,
+                            tugasScore: 0,
+                            avgScore: 0,
+                            completedVideos: [],
+                            completedEvaluations: []
+                        };
+                        targetClass.students.push(std);
+                    }
+                    if (!Array.isArray(std.completedEvaluations)) std.completedEvaluations = [];
+                    std.completedEvaluations.unshift({
+                        quizId: quizId,
+                        title: quizObj?.title || "Checkpoint Reels",
+                        type: quizObj?.type || "Checkpoint",
+                        score: autoScore,
+                        submittedAt: new Date().toISOString()
+                    });
+                    if (autoScore !== null) {
+                        const isPG = quizObj && (quizObj.type === "Pilihan Ganda" || Array.isArray(quizObj.options));
+                        if (isPG) std.quizScore = autoScore;
+                        else std.checkpointScore = autoScore;
+                    }
+                    std.avgScore = Math.round((0.20 * (std.videoPresensiScore || 0)) + (0.25 * (std.quizScore || 0)) + (0.25 * (std.checkpointScore || 0)) + (0.30 * (std.tugasScore || 0)));
+                }
                 localStorage.setItem("hhi_kurikulum_db_v4", JSON.stringify(db));
             }
         } catch (e) {}
@@ -192,6 +303,26 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 3200);
     }
 
+    function countClassTotalVideos(targetClass) {
+        if (!targetClass) return (courseData.materi || []).length || 1;
+        if (Array.isArray(targetClass.materi) && targetClass.materi.length > 0) {
+            let count = 0;
+            targetClass.materi.forEach((m) => {
+                count += (Array.isArray(m.videos) && m.videos.length > 0) ? m.videos.length : 1;
+            });
+            return Math.max(1, count);
+        }
+        if (Array.isArray(targetClass.chapters) && targetClass.chapters.length > 0) {
+            let count = 0;
+            targetClass.chapters.forEach((ch) => {
+                const vParts = (ch.parts || []).filter((p) => p.type === "video" || (p.videoUrl && p.type !== "quiz" && p.type !== "checkpoint"));
+                count += vParts.length;
+            });
+            return Math.max(1, count);
+        }
+        return Math.max(1, (courseData.materi || []).length);
+    }
+
     function checkVideoAlreadyCompleted(videoId, videoTitle) {
         try {
             const raw = localStorage.getItem("hhi_kurikulum_db_v4");
@@ -199,14 +330,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const db = JSON.parse(raw);
             if (!db.classes) return false;
             let targetClass = db.classes.find((c) => c.id === courseData.classId || c.name === courseData.className);
-            if (!targetClass && db.classes.length > 0) targetClass = db.classes[0];
-            if (!targetClass || !targetClass.students) return false;
+            if (!targetClass || !Array.isArray(targetClass.students)) return false;
 
-            const activeName = getActiveStudentName();
-            const student = targetClass.students.find((s) => s.name === activeName) || targetClass.students[0];
-            if (!student || !student.completedVideos) return false;
+            const student = findStudentInClass(targetClass, getActiveStudentInfo());
+            if (!student || !Array.isArray(student.completedVideos)) return false;
 
-            return student.completedVideos.some((v) => v.videoId === videoId || v.videoTitle === videoTitle);
+            return student.completedVideos.some((v) =>
+                typeof v === "string" ? (v === videoId || v === videoTitle) : (v.videoId === videoId || v.videoTitle === videoTitle)
+            );
         } catch (e) {
             return false;
         }
@@ -221,13 +352,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             let targetClass = db.classes.find((c) => c.id === courseData.classId || c.name === courseData.className);
             if (!targetClass && db.classes.length > 0) targetClass = db.classes[0];
-            if (!targetClass || !targetClass.students) return;
+            if (!targetClass) return;
+            if (!Array.isArray(targetClass.students)) targetClass.students = [];
 
-            const activeName = getActiveStudentName();
-            let student = targetClass.students.find((s) => s.name === activeName);
+            const activeInfo = getActiveStudentInfo();
+            let student = findStudentInClass(targetClass, activeInfo);
             if (!student) {
                 student = {
-                    name: activeName,
+                    name: activeInfo.name,
+                    email: activeInfo.email,
                     progress: "0%",
                     status: "Aktif",
                     videoPresensiScore: 0,
@@ -240,8 +373,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 targetClass.students.push(student);
             }
 
-            if (!student.completedVideos) student.completedVideos = [];
-            const alreadyDone = student.completedVideos.some((v) => v.videoId === videoId || v.videoTitle === videoTitle);
+            if (!Array.isArray(student.completedVideos)) student.completedVideos = [];
+            const alreadyDone = student.completedVideos.some((v) =>
+                typeof v === "string" ? (v === videoId || v === videoTitle) : (v.videoId === videoId || v.videoTitle === videoTitle)
+            );
 
             if (!alreadyDone) {
                 student.completedVideos.push({
@@ -252,8 +387,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             }
 
-            // Hitung skor presensi video (Bobot 20%): (Video Tuntas / Total Materi Kelas) * 100
-            const totalMateriCount = Math.max(1, (targetClass.materi || []).length || (courseData.materi || []).length);
+            // Hitung skor presensi video (Bobot 20%): (Video Tuntas / Total Video Kelas) * 100
+            const totalMateriCount = countClassTotalVideos(targetClass);
             const compCount = student.completedVideos.length;
             const presensiScore = Math.min(100, Math.round((compCount / totalMateriCount) * 100));
             student.videoPresensiScore = presensiScore;
@@ -476,26 +611,40 @@ document.addEventListener("DOMContentLoaded", () => {
                 btnPlaylist.addEventListener("click", openPlaylistSheet);
 
             } else {
-                // ================= TAMPILAN SLIDE CHECKPOINT INTERAKTIF =================
+                // ================= TAMPILAN SLIDE CHECKPOINT / KUIS PG INTERAKTIF =================
                 slide.className = "reel-course-slide checkpoint-course-slide";
                 const questions = getCheckpointQuestions(item.quizId);
-                const qText = questions[0] ? questions[0].text : "Tuliskan rangkuman dan poin pemahaman kamu dari materi video tadi!";
+                const q0 = questions[0] || { text: "Tuliskan rangkuman dan poin pemahaman kamu dari materi video tadi!" };
+                const qText = q0.text || "Jawab evaluasi pemahaman bab berikut:";
+                const isPG = Array.isArray(q0.options) && q0.options.length > 0;
+                const radioName = `pg_opt_${slideIdx}_${item.quizId || 'q'}`;
+
+                const inputAreaHtml = isPG
+                    ? `<div class="checkpoint-pg-options" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                        ${q0.options.map((opt, oIdx) => `
+                            <label style="display:flex; align-items:flex-start; gap:8px; padding:10px 12px; border-radius:10px; background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.12); cursor:pointer; font-size:12px; color:#f8fafc;">
+                                <input type="radio" name="${radioName}" value="${oIdx}" style="margin-top:2px; accent-color:#3b82f6;">
+                                <span><b style="color:#60a5fa;">${String.fromCharCode(65 + oIdx)}.</b> ${escapeHtml(opt)}</span>
+                            </label>
+                        `).join("")}
+                       </div>`
+                    : `<textarea class="checkpoint-slide-textarea" rows="4" placeholder="Tuliskan jawaban kamu di sini secara jelas dan lengkap..."></textarea>`;
 
                 slide.innerHTML = `
                     <div class="checkpoint-slide-card">
                         <div class="checkpoint-slide-header">
-                            <span class="checkpoint-slide-badge">📝 Checkpoint Evaluasi Bab ${item.materiIdx + 1}</span>
+                            <span class="checkpoint-slide-badge">${isPG ? `📝 Kuis Pilihan Ganda Bab ${item.materiIdx + 1}` : `📝 Checkpoint Evaluasi Bab ${item.materiIdx + 1}`}</span>
                             <div class="checkpoint-slide-title">${escapeHtml(item.quizTitle)}</div>
-                            <div class="checkpoint-slide-desc">Jawab pertanyaan pemahaman berikut untuk direview dan dinilai oleh mentor di tab Checkpoint.</div>
+                            <div class="checkpoint-slide-desc">${isPG ? "Pilih satu jawaban yang paling tepat untuk langsung memperoleh skor evaluasi." : "Jawab pertanyaan pemahaman berikut untuk direview dan dinilai oleh mentor."}</div>
                         </div>
 
                         <div class="checkpoint-q-box">
                             <div class="checkpoint-q-text">❓ ${escapeHtml(qText)}</div>
-                            <textarea class="checkpoint-slide-textarea" rows="4" placeholder="Tuliskan jawaban kamu di sini secara jelas dan lengkap..."></textarea>
+                            ${inputAreaHtml}
                         </div>
 
                         <div class="checkpoint-action-box">
-                            <button class="checkpoint-slide-btn-submit" type="button">Kumpulkan Jawaban Checkpoint 🚀</button>
+                            <button class="checkpoint-slide-btn-submit" type="button">${isPG ? "Kirim Jawaban Kuis 🚀" : "Kumpulkan Jawaban Checkpoint 🚀"}</button>
                         </div>
                     </div>
 
@@ -513,21 +662,40 @@ document.addEventListener("DOMContentLoaded", () => {
                 const card = slide.querySelector(".checkpoint-slide-card");
 
                 btnSubmit.addEventListener("click", () => {
-                    const ans = (textarea.value || "").trim();
-                    if (!ans) {
-                        showReelsToast("Harap tulis jawaban kamu terlebih dahulu!", "⚠️");
-                        if (textarea) textarea.focus();
-                        return;
+                    let ans = "";
+                    let autoScore = null;
+                    let resultSummary = "Jawabanmu sudah masuk ke sistem dan akan dinilai serta diberi masukan oleh mentor.";
+
+                    if (isPG) {
+                        const checked = slide.querySelector(`input[name="${radioName}"]:checked`);
+                        if (!checked) {
+                            showReelsToast("Pilih salah satu opsi jawaban terlebih dahulu!", "⚠️");
+                            return;
+                        }
+                        const pickedIdx = parseInt(checked.value, 10);
+                        const correctIdx = Number(q0.correctIndex || 0);
+                        const isRight = pickedIdx === correctIdx;
+                        autoScore = isRight ? 100 : 40;
+                        ans = `Opsi ${String.fromCharCode(65 + pickedIdx)}: ${q0.options[pickedIdx] || ""}`;
+                        resultSummary = isRight
+                            ? `Tepat sekali! Skor Kuis: 100/100.`
+                            : `Kurang tepat (Skor: ${autoScore}/100). Jawaban benar: Opsi ${String.fromCharCode(65 + correctIdx)}.`;
+                    } else {
+                        ans = (textarea.value || "").trim();
+                        if (!ans) {
+                            showReelsToast("Harap tulis jawaban kamu terlebih dahulu!", "⚠️");
+                            if (textarea) textarea.focus();
+                            return;
+                        }
                     }
 
-                    saveStudentCheckpointAnswer(item.quizId, ans);
+                    saveStudentCheckpointAnswer(item.quizId, ans, autoScore);
 
-                    // Ganti form dengan kartu sukses konfirmasi
                     card.innerHTML = `
                         <div class="checkpoint-success-box">
-                            <div style="font-size:36px; margin-bottom:4px;">🎉</div>
-                            <h4>Jawaban Checkpoint Terkirim!</h4>
-                            <p>Jawabanmu sudah masuk ke sistem dan akan dinilai serta diberi masukan oleh mentor di tab Checkpoint.</p>
+                            <div style="font-size:36px; margin-bottom:4px;">${autoScore === 40 ? "💡" : "🎉"}</div>
+                            <h4>${isPG ? "Kuis Selesai Dinilai!" : "Jawaban Checkpoint Terkirim!"}</h4>
+                            <p>${escapeHtml(resultSummary)}</p>
                             <button class="checkpoint-slide-btn-submit btn-go-next" type="button" style="background:#22c55e; color:#fff;">
                                 ${isLast ? "Lihat Kelulusan Kelas 🎓" : "Lanjut ke Bab Berikutnya ▶"}
                             </button>
