@@ -4092,18 +4092,46 @@
                         </div>
                     </div>
 
-                    <!-- Row 5: Berkas CV & Portofolio (Khusus Mentor) -->
-                    <div id="editUserCvSection" style="grid-column: span 2; display: none; background: rgba(37, 99, 235, 0.05); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 12px 14px; margin-top: 4px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <label style="font-size: 10px; font-weight: 800; color: #2563eb; text-transform: uppercase; margin:0;">
-                                📄 BERKAS CV &amp; PORTOFOLIO PENGAJAR
+                    <!-- Row 5: Berkas CV & Portofolio Pengajar (Khusus Mentor) -->
+                    <div id="editUserCvSection" style="grid-column: span 2; margin-top: 4px; padding: 12px 14px; background: var(--bg-page); border: 1.5px solid var(--border-color); border-radius: 14px; display: none;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+                            <label style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin:0; display:flex; align-items:center; gap:5px;">
+                                <span>📄</span>
+                                <span>BERKAS CV &amp; PORTOFOLIO PENGAJAR</span>
                             </label>
-                            <span id="editUserCvStatusBadge" style="font-size: 9px; font-weight: 800; background: rgba(37, 99, 235, 0.12); color: #2563eb; padding: 2px 8px; border-radius: 999px;">
-                                Dokumen Mentor
+                            <span id="editUserCvStatusBadge" style="font-size: 10px; font-weight: 800; color: #10b981; background: rgba(16,185,129,0.1); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(16,185,129,0.25);">
+                                🟢 Terverifikasi
                             </span>
                         </div>
-                        <div id="editUserCvContent" style="display:flex; flex-direction:column; gap:8px;">
-                            <!-- Diisi dinamis oleh JS -->
+
+                        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; padding:10px 14px; gap:12px;">
+                            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                                <div style="width:36px; height:36px; border-radius:10px; background:rgba(37,99,235,0.1); color:#2563eb; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">
+                                    📄
+                                </div>
+                                <div style="min-width:0;">
+                                    <div id="editUserCvFileName" style="font-size:12px; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                        CV_Mentor.pdf
+                                    </div>
+                                    <div id="editUserCvMeta" style="font-size:10px; color:var(--text-muted); margin-top:1px;">
+                                        Dokumen Curriculum Vitae • Terlampir
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                <button type="button" onclick="previewCurrentUserCv()" style="padding:6px 12px; border-radius:8px; border:1px solid rgba(37,99,235,0.3); background:var(--primary-soft); color:var(--primary); font-size:11px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px;" title="Lihat dan buka berkas CV">
+                                    <span>👁️</span>
+                                    <span>Buka CV</span>
+                                </button>
+                                <button type="button" onclick="downloadCurrentUserCv()" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-size:11px; font-weight:800; cursor:pointer;" title="Unduh berkas CV">
+                                    <span>📥</span>
+                                </button>
+                                <button type="button" onclick="document.getElementById('inputEditUserChangeCv').click()" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-muted); font-size:11px; font-weight:800; cursor:pointer;" title="Ganti berkas CV baru">
+                                    <span>🔄 Ganti</span>
+                                </button>
+                                <input type="file" id="inputEditUserChangeCv" accept=".pdf,.doc,.docx,application/pdf" style="display:none;" onchange="handleEditUserCvFileChange(event)">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -4272,40 +4300,52 @@
                     </div>
                 </div>
 
-                <!-- KHUSUS CALON MENTOR: UNGGAH BERKAS CV & PORTOFOLIO -->
-                <div id="addModalMentorCvSection" style="grid-column: span 2; display: none; background: rgba(245, 158, 11, 0.08); border: 1.5px dashed rgba(245, 158, 11, 0.5); border-radius: 12px; padding: 14px; margin-top: 4px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <label style="font-size: 10px; font-weight: 800; color: #b45309; text-transform: uppercase; margin:0;">
-                            📄 BERKAS CV &amp; PORTOFOLIO PENGAJAR
+                <!-- Bagian Unggah Berkas CV Khusus Calon Mentor -->
+                <div id="adminAddMentorCvSection" style="grid-column: span 2; display: none; background: rgba(245, 158, 11, 0.06); border: 1.5px dashed #f59e0b; border-radius: 14px; padding: 12px 14px; margin-top: 4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+                        <label style="font-size: 10px; font-weight: 800; color: #b45309; text-transform: uppercase; margin:0; display:flex; align-items:center; gap:5px;">
+                            <span>📄</span>
+                            <span>BERKAS CV &amp; PORTOFOLIO PENGAJAR</span>
                         </label>
-                        <span style="font-size: 9px; font-weight: 800; background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 999px;">
-                            Wajib Calon Mentor
+                        <span style="font-size: 9.5px; font-weight: 800; color: #b45309; background: rgba(245, 158, 11, 0.15); padding: 2px 7px; border-radius: 999px;">
+                            Wajib untuk Calon Mentor
                         </span>
                     </div>
 
-                    <!-- Tombol Switch Mode: File vs Link -->
-                    <div style="display:flex; gap:6px; margin-bottom:10px;">
-                        <button type="button" id="btnAdminAddCvFileMode" onclick="setAdminAddCvMode('file')"
-                            style="flex:1; padding:7px 10px; border-radius:8px; border:none; background:#f59e0b; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">
-                            📤 Unggah File (PDF/DOCX)
+                    <!-- Switcher: Upload File vs Link Portofolio -->
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom: 10px;">
+                        <button type="button" id="btnAddCvModeUpload" onclick="setAddUserCvMode('upload')" style="padding: 7px 10px; border-radius: 8px; border: none; background: #f59e0b; color: #ffffff; font-weight: 800; font-size: 11px; cursor: pointer; display:flex; align-items:center; justify-content:center; gap:4px;">
+                            <span>📤</span> <span>Upload File (PDF/DOC)</span>
                         </button>
-                        <button type="button" id="btnAdminAddCvLinkMode" onclick="setAdminAddCvMode('link')"
-                            style="flex:1; padding:7px 10px; border-radius:8px; border:1px solid rgba(245, 158, 11, 0.4); background:var(--bg-card); color:var(--text-main); font-size:11px; font-weight:800; cursor:pointer;">
-                            🔗 Link Portofolio / CV
+                        <button type="button" id="btnAddCvModeLink" onclick="setAddUserCvMode('link')" style="padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); font-weight: 800; font-size: 11px; cursor: pointer; display:flex; align-items:center; justify-content:center; gap:4px;">
+                            <span>🔗</span> <span>Link Portofolio</span>
                         </button>
                     </div>
 
-                    <!-- Input Mode File -->
-                    <div id="boxAdminAddCvFile">
-                        <input type="file" id="addModalCvFile" accept=".pdf,.doc,.docx"
-                            style="width:100%; font-size:11px; color:var(--text-main); background:var(--input-bg); padding:6px 10px; border-radius:8px; border:1px solid var(--border-color);">
-                        <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">Pilih berkas resume/CV calon mentor dari perangkat Anda (.pdf, .doc, .docx).</div>
+                    <!-- Mode 1: Upload File Box / Dropzone -->
+                    <div id="boxAddUserCvUpload">
+                        <input type="file" id="inputAddUserCvFile" accept=".pdf,.doc,.docx,application/pdf" style="display:none;" onchange="handleNewMentorCvFileChange(event)">
+                        <div id="dropzoneAddUserCv" onclick="document.getElementById('inputAddUserCvFile').click()" style="cursor: pointer; border: 1.5px dashed var(--border-color); background: var(--bg-card); border-radius: 10px; padding: 14px; text-align: center; transition: all 0.15s ease;">
+                            <div style="font-size: 24px; margin-bottom: 4px;">📄</div>
+                            <div style="font-size: 12px; font-weight: 800; color: var(--text-main);" id="textAddUserCvLabel">Klik untuk Pilih File CV Mentor</div>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">Format PDF, DOC, atau DOCX (Maks 10 MB)</div>
+                        </div>
+
+                        <!-- Preview Chip jika File Dipilih -->
+                        <div id="previewAddUserCvChip" style="display: none; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; margin-top: 8px;">
+                            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                <span style="font-size:16px;">📄</span>
+                                <span id="labelAddUserCvFileName" style="font-size: 11.5px; font-weight: 800; color: var(--primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">CV_Mentor.pdf</span>
+                                <span id="labelAddUserCvFileSize" style="font-size: 10px; color: var(--text-muted);">(1.2 MB)</span>
+                            </div>
+                            <button type="button" onclick="clearNewMentorCvFile(event)" style="background:none; border:none; color:#ef4444; font-size:14px; font-weight:900; cursor:pointer;" title="Batalkan berkas">✕</button>
+                        </div>
                     </div>
 
-                    <!-- Input Mode Link -->
-                    <div id="boxAdminAddCvLink" style="display:none;">
-                        <input type="url" id="addModalCvLink" placeholder="https://drive.google.com/... atau tautan LinkedIn/Web"
-                            style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
+                    <!-- Mode 2: Link Portofolio / Drive / LinkedIn -->
+                    <div id="boxAddUserCvLink" style="display: none;">
+                        <input type="url" id="inputAddUserCvLinkUrl" placeholder="https://drive.google.com/... atau tautan LinkedIn" style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
+                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">Masukkan link Google Drive publik, Notion, atau LinkedIn resume.</div>
                     </div>
                 </div>
             </div>

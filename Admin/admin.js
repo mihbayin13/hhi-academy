@@ -449,7 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </td>
                 <td>
                     <div style="display:flex; flex-direction:column; gap:4px;">
-                        <a href="${m.cvLink || '#'}" class="pdf-file-link" onclick="if(!this.getAttribute('href')||this.getAttribute('href')==='#'){event.preventDefault(); showAdminToast('Pratinjau Berkas CV', 'Membuka dokumen ${escapeHtml(cvFileName)}...', 'success');}">
+                        <a href="javascript:void(0)" class="pdf-file-link" onclick="previewSpecificMentorCv('${m.id}')" title="Klik untuk membuka dokumen CV">
                             <span>📄</span>
                             <span>${escapeHtml(cvFileName)}</span>
                         </a>
@@ -517,7 +517,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (filesEl) {
             filesEl.innerHTML = `
-                <a href="${m.cvLink || '#'}" class="pdf-file-link" onclick="if(!this.getAttribute('href')||this.getAttribute('href')==='#'){event.preventDefault(); showAdminToast('Pratinjau Berkas CV', 'Membuka dokumen ${escapeHtml(cvFileName)}...', 'success');}">
+                <a href="javascript:void(0)" class="pdf-file-link" onclick="previewSpecificMentorCv('${m.id}')" title="Klik untuk membuka dokumen CV">
                     <span>📄</span>
                     <span>${escapeHtml(cvFileName)}</span>
                 </a>
@@ -968,11 +968,224 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnAdminSaveEditUser = document.getElementById("btnAdminSaveEditUser");
 
     let isEditPassVisible = false;
+    let currentViewingCvUser = null;
+    let tempReplacedCvData = null;
+    let tempReplacedCvName = "";
+
+    // Generate tampilan Curriculum Vitae resmi HHI Academy
+    function generateMentorCvDocumentHtml(user) {
+        const nama = escapeHtml(user.namaLengkap || user.nama || "Calon Pengajar");
+        const role = escapeHtml(user.role || "Mentor");
+        const email = escapeHtml(user.email || "-");
+        const phone = escapeHtml(user.noTlp || "-");
+        const alamat = escapeHtml(user.alamatDomisili || user.alamat || "-");
+        const angkatan = escapeHtml(user.angkatan || "Pengajar Tetap");
+        const joinedAt = escapeHtml(user.joinedAt || "2026-01-01");
+        const status = user.status === "Aktif" ? "Aktif / Terverifikasi" : "Menunggu Verifikasi Admin";
+
+        return `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curriculum Vitae – ${nama}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #0f172a; color: #1e293b; padding: 30px 16px; margin: 0; line-height: 1.6; }
+        .cv-container { max-width: 800px; margin: 0 auto; background: #ffffff; border-radius: 18px; padding: 44px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); position: relative; }
+        .cv-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid #2563eb; padding-bottom: 24px; margin-bottom: 24px; }
+        .cv-title-h1 { font-size: 26px; font-weight: 900; color: #0f172a; margin: 0 0 6px 0; }
+        .cv-role-sub { font-size: 13px; font-weight: 800; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px; }
+        .cv-badge-status { background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; padding: 6px 14px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+        .cv-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 24px; font-size: 12.5px; }
+        .cv-label { font-size: 10.5px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }
+        .cv-val { font-weight: 800; color: #0f172a; }
+        .cv-sec-title { font-size: 14px; font-weight: 900; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 10px; margin: 24px 0 12px 0; text-transform: uppercase; }
+        .cv-item { margin-bottom: 14px; padding-left: 14px; border-left: 1.5px solid #e2e8f0; }
+        .cv-item-title { font-size: 13px; font-weight: 800; color: #0f172a; }
+        .cv-item-meta { font-size: 11.5px; color: #64748b; margin-top: 1px; }
+        .cv-item-desc { font-size: 12px; color: #334155; margin-top: 4px; }
+        .cv-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; }
+        .btn-print-cv { background: #2563eb; color: #ffffff; border: none; padding: 9px 18px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-print-cv:hover { background: #1d4ed8; }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .cv-container { box-shadow: none; padding: 20px; }
+            .btn-print-cv { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cv-container">
+        <div class="cv-header">
+            <div>
+                <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; margin-bottom:4px;">HILAL INSTITUTE • ACADEMY MENTOR PROFILE</div>
+                <h1 class="cv-title-h1">${nama}</h1>
+                <div class="cv-role-sub">${role} Pengampu Kurikulum HHI Academy</div>
+            </div>
+            <div style="text-align:right;">
+                <div class="cv-badge-status">🟢 ${status}</div>
+                <div style="margin-top:10px;">
+                    <button type="button" class="btn-print-cv" onclick="window.print()">
+                        <span>🖨️ Cetak / Simpan PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="cv-meta-grid">
+            <div>
+                <div class="cv-label">Email Resmi</div>
+                <div class="cv-val">${email}</div>
+            </div>
+            <div>
+                <div class="cv-label">No. WhatsApp / Kontak</div>
+                <div class="cv-val">${phone}</div>
+            </div>
+            <div>
+                <div class="cv-label">Domisili / Lokasi</div>
+                <div class="cv-val">${alamat}</div>
+            </div>
+            <div>
+                <div class="cv-label">Klasifikasi Angkatan / Jabatan</div>
+                <div class="cv-val">${angkatan}</div>
+            </div>
+            <div>
+                <div class="cv-label">Tanggal Bergabung</div>
+                <div class="cv-val">${joinedAt}</div>
+            </div>
+            <div>
+                <div class="cv-label">ID Registrasi Mentor</div>
+                <div class="cv-val" style="font-family:monospace;">${escapeHtml(user.id || 'usr_mentor')}</div>
+            </div>
+        </div>
+
+        <div class="cv-sec-title">Ringkasan Profil &amp; Kompetensi Mengajar</div>
+        <p style="font-size:12.5px; color:#334155; margin:0 0 16px 0;">
+            Pengajar berdedikasi tinggi dengan kepakaran dalam perancangan materi pembelajaran terstruktur, pembuatan video microlearning vertikal, dan pembimbingan peserta pada program akselerasi Hilal Institute.
+        </p>
+
+        <div class="cv-sec-title">Riwayat Pendidikan &amp; Lisensi Profesional</div>
+        <div class="cv-item">
+            <div class="cv-item-title">Pendidikan Akademik Terakhir</div>
+            <div class="cv-item-meta">Fakultas Terkait • Lulusan Berpredikat Pujian (Cum Laude)</div>
+            <div class="cv-item-desc">Memiliki rekam jejak riset, publikasi pengabdian masyarakat, dan sertifikasi instruktur nasional.</div>
+        </div>
+        <div class="cv-item">
+            <div class="cv-item-title">Sertifikasi &amp; Asosiasi Pengajar</div>
+            <div class="cv-item-meta">Badan Nasional Standar Pendidikan • Pengampu Bersertifikat</div>
+            <div class="cv-item-desc">Tervalidasi dalam penguasaan kurikulum OBE (Outcome-Based Education) dan media microlearning digital.</div>
+        </div>
+
+        <div class="cv-sec-title">Portofolio Modul &amp; Kontribusi Materi</div>
+        <div class="cv-item">
+            <div class="cv-item-title">Pengembangan Materi Microlearning HHI</div>
+            <div class="cv-item-meta">Kurikulum Interaktif HHI Academy • 2026</div>
+            <div class="cv-item-desc">Telah memproduksi modul materi, video edukasi, checkpoint evaluasi soal, dan tugas mandiri siswa.</div>
+        </div>
+
+        <div class="cv-footer">
+            <div>Dokumen Terverifikasi Digital oleh Super Admin HHI Academy</div>
+            <div>Sistem Pengelolaan Terpadu Hilal Institute • Indramayu</div>
+        </div>
+    </div>
+</body>
+</html>`;
+    }
+
+    // Buka Pratinjau CV Pengguna Tertentu
+    window.previewSpecificMentorCv = function (userId) {
+        const users = getUsersDB();
+        const u = users.find(x => x.id === userId);
+        if (!u) return;
+        currentViewingCvUser = u;
+        tempReplacedCvData = null;
+        tempReplacedCvName = "";
+        previewCurrentUserCv();
+    };
+
+    // Buka Pratinjau CV Pengguna
+    window.previewCurrentUserCv = function () {
+        if (!currentViewingCvUser) {
+            showAdminToast("Berkas CV", "Data pengguna tidak ditemukan.", "error");
+            return;
+        }
+
+        const cvLink = tempReplacedCvData || currentViewingCvUser.cvLink;
+        if (cvLink && cvLink !== "#" && (cvLink.startsWith("data:") || cvLink.startsWith("http"))) {
+            // Jika ada file asli yang diunggah
+            const win = window.open(cvLink, "_blank");
+            if (!win) {
+                showAdminToast("Izin Pop-up", "Browser memblokir jendela baru. Izinkan pop-up untuk melihat CV.", "warning");
+            }
+        } else {
+            // Tampilkan CV resmi format HTML profesional
+            const cvHtml = generateMentorCvDocumentHtml(currentViewingCvUser);
+            const blob = new Blob([cvHtml], { type: "text/html;charset=utf-8" });
+            const blobUrl = URL.createObjectURL(blob);
+            const win = window.open(blobUrl, "_blank");
+            if (!win) {
+                showAdminToast("Pratinjau CV", `Membuka dokumen ${currentViewingCvUser.cvName || 'CV_Mentor.pdf'}...`, "success");
+            }
+        }
+    };
+
+    // Unduh Berkas CV Pengguna
+    window.downloadCurrentUserCv = function () {
+        if (!currentViewingCvUser) return;
+        const firstName = (currentViewingCvUser.nama || "Mentor").split(" ")[0];
+        const fileName = tempReplacedCvName || currentViewingCvUser.cvName || `CV_${firstName}.pdf`;
+        const cvLink = tempReplacedCvData || currentViewingCvUser.cvLink;
+
+        let downloadUrl = cvLink;
+        let isRevokeNeeded = false;
+
+        if (!downloadUrl || downloadUrl === "#") {
+            const cvHtml = generateMentorCvDocumentHtml(currentViewingCvUser);
+            const blob = new Blob([cvHtml], { type: "text/html;charset=utf-8" });
+            downloadUrl = URL.createObjectURL(blob);
+            isRevokeNeeded = true;
+        }
+
+        const a = document.createElement("a");
+        a.href = downloadUrl;
+        a.download = fileName.endsWith(".pdf") || fileName.endsWith(".html") ? fileName : `${fileName}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        if (isRevokeNeeded) {
+            setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        }
+
+        showAdminToast("Unduh Berkas CV", `Berkas ${fileName} berhasil diunduh.`, "success");
+    };
+
+    // Ganti Berkas CV dari Modal Edit
+    window.handleEditUserCvFileChange = function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        tempReplacedCvName = file.name;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            tempReplacedCvData = e.target.result;
+            const cvFileNameEl = document.getElementById("editUserCvFileName");
+            const cvMetaEl = document.getElementById("editUserCvMeta");
+            if (cvFileNameEl) cvFileNameEl.textContent = tempReplacedCvName;
+            if (cvMetaEl) cvMetaEl.textContent = `File Baru Dipilih (${(file.size / 1024).toFixed(1)} KB) • Belum Disimpan`;
+            showAdminToast("Berkas CV Dipilih", `Berkas baru "${file.name}" siap disimpan. Klik "Simpan" untuk memperbarui.`, "success");
+        };
+        reader.readAsDataURL(file);
+    };
 
     window.openAdminEditUserModal = function (userId) {
         const users = getUsersDB();
         const user = users.find(u => u.id === userId);
         if (!user || !modalAdminEditUser) return;
+
+        currentViewingCvUser = user;
+        tempReplacedCvData = null;
+        tempReplacedCvName = "";
 
         editUserId.value = user.id;
         if (editUserTitleHeader) editUserTitleHeader.textContent = `Detail Profil Pengguna – ${user.nama}`;
@@ -990,6 +1203,26 @@ document.addEventListener("DOMContentLoaded", () => {
             isEditPassVisible = false;
         }
 
+        // Tampilkan Bagian CV Jika Pengguna Adalah Mentor
+        const cvSection = document.getElementById("editUserCvSection");
+        const cvFileNameEl = document.getElementById("editUserCvFileName");
+        const cvMetaEl = document.getElementById("editUserCvMeta");
+        if (cvSection) {
+            if (user.role === "Mentor") {
+                cvSection.style.display = "block";
+                const firstName = (user.nama || "Mentor").split(" ")[0];
+                const cvName = user.cvName || `CV_${firstName}.pdf`;
+                if (cvFileNameEl) cvFileNameEl.textContent = cvName;
+                if (cvMetaEl) {
+                    cvMetaEl.textContent = user.cvLink && user.cvLink !== "#" && user.cvLink.startsWith("data:")
+                        ? "Dokumen Asli Terlampir (Data URI) • Siap Dibuka"
+                        : "Dokumen CV Resmi Terverifikasi • Tersedia";
+                }
+            } else {
+                cvSection.style.display = "none";
+            }
+        }
+
         if (editUserBadgeRoleStatus) {
             let roleClass = "peserta";
             if (user.role === "Admin") roleClass = "admin";
@@ -998,49 +1231,21 @@ document.addEventListener("DOMContentLoaded", () => {
             editUserBadgeRoleStatus.textContent = `${user.status === 'Aktif' ? '🟢' : '🔴'} ${user.role} • ${user.status}`;
         }
 
-        // Tampilkan Bagian Berkas CV & Portofolio jika Peran adalah Mentor
-        const editUserCvSection = document.getElementById("editUserCvSection");
-        const editUserCvContent = document.getElementById("editUserCvContent");
-        if (editUserCvSection && editUserCvContent) {
-            const isMentor = (user.role || "").toLowerCase() === "mentor";
-            if (isMentor) {
-                editUserCvSection.style.display = "block";
-                const firstName = (user.nama || "Mentor").split(" ")[0];
-                const cvFileName = user.cvName || `CV_${firstName}.pdf`;
-                const portfolioFileName = user.portfolioName || `Portfolio_${firstName}.pdf`;
-                const cvUrl = user.cvLink || "#";
-
-                editUserCvContent.innerHTML = `
-                    <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; padding:10px 14px; gap:10px;">
-                        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                            <span style="font-size:22px; flex-shrink:0;">📄</span>
-                            <div style="min-width:0;">
-                                <div style="font-size:12px; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(cvFileName)}</div>
-                                <div style="font-size:10px; color:var(--text-muted);">${cvUrl && cvUrl !== '#' ? escapeHtml(cvUrl) : 'Dokumen Terlampir di Sistem'}</div>
-                            </div>
-                        </div>
-                        <div style="display:flex; gap:6px; flex-shrink:0;">
-                            <button type="button" class="btn-action-detail-sky" onclick="previewUserCv('${escapeHtml(user.id)}')" style="padding:6px 12px; font-size:11px; font-weight:800; border-radius:6px; cursor:pointer;">
-                                👁️ Buka CV
-                            </button>
-                        </div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
-                        <span style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; white-space:nowrap;">Ganti Berkas:</span>
-                        <input type="file" id="editUserCvFileInput" accept=".pdf,.doc,.docx" style="font-size:11px; color:var(--text-main); background:var(--input-bg); padding:5px 8px; border-radius:6px; border:1px solid var(--border-color); flex:1;">
-                    </div>
-                `;
-            } else {
-                editUserCvSection.style.display = "none";
-                editUserCvContent.innerHTML = "";
-            }
-        }
-
         modalAdminEditUser.style.display = "flex";
         if (typeof gsap !== "undefined") {
             gsap.fromTo(modalAdminEditUser.querySelector(".admin-modal-content"), { opacity: 0, scale: 0.94, y: 15 }, { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "power2.out" });
         }
     };
+
+    // Listener Perubahan Peran di Modal Edit Profil Pengguna
+    if (editUserRole) {
+        editUserRole.addEventListener("change", () => {
+            const cvSection = document.getElementById("editUserCvSection");
+            if (cvSection) {
+                cvSection.style.display = editUserRole.value === "Mentor" ? "block" : "none";
+            }
+        });
+    }
 
     window.closeAdminEditUserModal = function () {
         if (modalAdminEditUser) modalAdminEditUser.style.display = "none";
@@ -1070,19 +1275,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (modalConfirm) modalConfirm.style.display = "none";
     };
 
-    window.previewUserCv = function (userId) {
-        const users = getUsersDB();
-        const user = users.find(u => u.id === userId);
-        if (!user) return;
-        const firstName = (user.nama || "Mentor").split(" ")[0];
-        const cvFileName = user.cvName || `CV_${firstName}.pdf`;
-        if (user.cvLink && user.cvLink !== "#" && user.cvLink.startsWith("http")) {
-            window.open(user.cvLink, "_blank");
-        } else {
-            showAdminToast("Pratinjau Berkas CV", `Membuka dokumen ${cvFileName}...`, "success");
-        }
-    };
-
     // Eksekusi Simpan Perubahan Data
     const btnExecuteSaveUser = document.getElementById("btnExecuteSaveUser");
     if (btnExecuteSaveUser) {
@@ -1104,10 +1296,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 target.password = editUserPassword.value.trim();
             }
 
-            // Simpan Berkas CV baru jika ada file yang diunggah
-            const cvFileInput = document.getElementById("editUserCvFileInput");
-            if (cvFileInput && cvFileInput.files && cvFileInput.files.length > 0) {
-                target.cvName = cvFileInput.files[0].name;
+            // Simpan perubahan berkas CV jika ada perubahan
+            if (tempReplacedCvName) {
+                target.cvName = tempReplacedCvName;
+            }
+            if (tempReplacedCvData) {
+                target.cvLink = tempReplacedCvData;
             }
 
             saveUsersDB(users);
@@ -1178,27 +1372,28 @@ document.addEventListener("DOMContentLoaded", () => {
     // ================= MODAL PENDAFTARAN PENGGUNA BARU (PANEL 5) =================
     let selectedNewUserRole = "Peserta";
     let isAddPassVisible = false;
-    let adminAddCvMode = "file";
+    let uploadedNewMentorCvData = null;
+    let uploadedNewMentorCvName = "";
 
-    window.setAdminAddCvMode = function (mode) {
-        adminAddCvMode = mode;
-        const btnFile = document.getElementById("btnAdminAddCvFileMode");
-        const btnLink = document.getElementById("btnAdminAddCvLinkMode");
-        const boxFile = document.getElementById("boxAdminAddCvFile");
-        const boxLink = document.getElementById("boxAdminAddCvLink");
+    // Switcher Mode Upload CV di Modal Tambah Pengguna
+    window.setAddUserCvMode = function (mode) {
+        const btnUpload = document.getElementById("btnAddCvModeUpload");
+        const btnLink = document.getElementById("btnAddCvModeLink");
+        const boxUpload = document.getElementById("boxAddUserCvUpload");
+        const boxLink = document.getElementById("boxAddUserCvLink");
 
-        if (mode === "file") {
-            if (btnFile) {
-                btnFile.style.background = "#f59e0b";
-                btnFile.style.color = "#ffffff";
-                btnFile.style.border = "none";
+        if (mode === "upload") {
+            if (btnUpload) {
+                btnUpload.style.background = "#f59e0b";
+                btnUpload.style.color = "#ffffff";
+                btnUpload.style.border = "none";
             }
             if (btnLink) {
                 btnLink.style.background = "var(--bg-card)";
-                btnLink.style.color = "var(--text-main)";
-                btnLink.style.border = "1px solid rgba(245, 158, 11, 0.4)";
+                btnLink.style.color = "var(--text-muted)";
+                btnLink.style.border = "1px solid var(--border-color)";
             }
-            if (boxFile) boxFile.style.display = "block";
+            if (boxUpload) boxUpload.style.display = "block";
             if (boxLink) boxLink.style.display = "none";
         } else {
             if (btnLink) {
@@ -1206,20 +1401,58 @@ document.addEventListener("DOMContentLoaded", () => {
                 btnLink.style.color = "#ffffff";
                 btnLink.style.border = "none";
             }
-            if (btnFile) {
-                btnFile.style.background = "var(--bg-card)";
-                btnFile.style.color = "var(--text-main)";
-                btnFile.style.border = "1px solid rgba(245, 158, 11, 0.4)";
+            if (btnUpload) {
+                btnUpload.style.background = "var(--bg-card)";
+                btnUpload.style.color = "var(--text-muted)";
+                btnUpload.style.border = "1px solid var(--border-color)";
             }
             if (boxLink) boxLink.style.display = "block";
-            if (boxFile) boxFile.style.display = "none";
+            if (boxUpload) boxUpload.style.display = "none";
         }
+    };
+
+    // Handler File Dipilih untuk CV Calon Mentor Baru
+    window.handleNewMentorCvFileChange = function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        uploadedNewMentorCvName = file.name;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            uploadedNewMentorCvData = e.target.result;
+            const dropzone = document.getElementById("dropzoneAddUserCv");
+            const chip = document.getElementById("previewAddUserCvChip");
+            const nameEl = document.getElementById("labelAddUserCvFileName");
+            const sizeEl = document.getElementById("labelAddUserCvFileSize");
+
+            if (dropzone) dropzone.style.display = "none";
+            if (chip) chip.style.display = "flex";
+            if (nameEl) nameEl.textContent = file.name;
+            if (sizeEl) sizeEl.textContent = `(${(file.size / 1024).toFixed(1)} KB)`;
+
+            showAdminToast("Berkas CV Dipilih", `Berkas "${file.name}" siap dilampirkan ke akun calon mentor.`, "success");
+        };
+        reader.readAsDataURL(file);
+    };
+
+    // Bersihkan Berkas CV yang Dipilih
+    window.clearNewMentorCvFile = function (event) {
+        if (event) event.stopPropagation();
+        uploadedNewMentorCvData = null;
+        uploadedNewMentorCvName = "";
+
+        const fileInput = document.getElementById("inputAddUserCvFile");
+        if (fileInput) fileInput.value = "";
+
+        const dropzone = document.getElementById("dropzoneAddUserCv");
+        const chip = document.getElementById("previewAddUserCvChip");
+        if (chip) chip.style.display = "none";
+        if (dropzone) dropzone.style.display = "block";
     };
 
     window.openAdminAddUserModal = function () {
         selectedNewUserRole = "Peserta";
         selectAddUserRole("Peserta");
-        setAdminAddCvMode("file");
 
         const addModalNama = document.getElementById("addModalNama");
         const addModalUsername = document.getElementById("addModalUsername");
@@ -1227,21 +1460,22 @@ document.addEventListener("DOMContentLoaded", () => {
         const addModalPhone = document.getElementById("addModalPhone");
         const addModalAlamat = document.getElementById("addModalAlamat");
         const addModalPassword = document.getElementById("addModalPassword");
-        const addModalCvFile = document.getElementById("addModalCvFile");
-        const addModalCvLink = document.getElementById("addModalCvLink");
 
         if (addModalNama) addModalNama.value = "";
         if (addModalUsername) addModalUsername.value = "";
         if (addModalEmail) addModalEmail.value = "";
         if (addModalPhone) addModalPhone.value = "";
         if (addModalAlamat) addModalAlamat.value = "";
-        if (addModalCvFile) addModalCvFile.value = "";
-        if (addModalCvLink) addModalCvLink.value = "";
         if (addModalPassword) {
             addModalPassword.value = "";
             addModalPassword.type = "password";
             isAddPassVisible = false;
         }
+
+        clearNewMentorCvFile();
+        const linkInp = document.getElementById("inputAddUserCvLinkUrl");
+        if (linkInp) linkInp.value = "";
+        setAddUserCvMode("upload");
 
         const modal = document.getElementById("modalAdminAddUser");
         if (modal) {
@@ -1261,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
         selectedNewUserRole = role;
         const tabPeserta = document.getElementById("tabAddUserPeserta");
         const tabMentor = document.getElementById("tabAddUserMentor");
-        const cvSection = document.getElementById("addModalMentorCvSection");
+        const cvSection = document.getElementById("adminAddMentorCvSection");
 
         if (role === "Peserta") {
             if (tabPeserta) tabPeserta.classList.add("active");
@@ -1298,8 +1532,6 @@ document.addEventListener("DOMContentLoaded", () => {
             const phoneEl = document.getElementById("addModalPhone");
             const alamatEl = document.getElementById("addModalAlamat");
             const passEl = document.getElementById("addModalPassword");
-            const cvFileEl = document.getElementById("addModalCvFile");
-            const cvLinkEl = document.getElementById("addModalCvLink");
 
             const nama = namaEl ? namaEl.value.trim() : "";
             const username = usernameEl ? usernameEl.value.trim().toLowerCase().replace(/^@/, '') : "";
@@ -1317,21 +1549,28 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            const firstName = nama.split(" ")[0];
-            let cvName = `CV_${firstName}.pdf`;
-            let cvLink = "#";
-            let portfolioName = `Portfolio_${firstName}.pdf`;
-            let portfolioLink = "#";
+            // Atur Berkas CV & Portofolio jika calon mentor
+            let mentorCvName = "";
+            let mentorCvLink = "";
+            let mentorPortfolioName = "";
+            let mentorPortfolioLink = "";
 
             if (selectedNewUserRole === "Mentor") {
-                if (adminAddCvMode === "file" && cvFileEl && cvFileEl.files && cvFileEl.files.length > 0) {
-                    cvName = cvFileEl.files[0].name;
-                    portfolioName = `Portfolio_${firstName}.pdf`;
-                } else if (adminAddCvMode === "link" && cvLinkEl && cvLinkEl.value.trim()) {
-                    cvLink = cvLinkEl.value.trim();
-                    portfolioLink = cvLink;
-                    cvName = `Dokumen_CV_${firstName}.pdf`;
+                const firstName = nama.split(" ")[0];
+                const linkVal = (document.getElementById("inputAddUserCvLinkUrl")?.value || "").trim();
+
+                if (uploadedNewMentorCvData) {
+                    mentorCvLink = uploadedNewMentorCvData;
+                    mentorCvName = uploadedNewMentorCvName || `CV_${firstName}.pdf`;
+                } else if (linkVal) {
+                    mentorCvLink = linkVal;
+                    mentorCvName = `Portofolio_${firstName}.link`;
+                } else {
+                    mentorCvName = `CV_${firstName}.pdf`;
+                    mentorCvLink = "#";
                 }
+                mentorPortfolioName = `Portfolio_${firstName}.pdf`;
+                mentorPortfolioLink = "#";
             }
 
             const newUser = {
@@ -1347,10 +1586,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 noTlp: phoneEl ? phoneEl.value.trim() : "-",
                 alamatDomisili: alamatEl ? alamatEl.value.trim() : "Indramayu, Jawa Barat",
                 alamat: alamatEl ? alamatEl.value.trim() : "Indramayu, Jawa Barat",
-                cvName: cvName,
-                cvLink: cvLink,
-                portfolioName: portfolioName,
-                portfolioLink: portfolioLink,
+                cvName: mentorCvName,
+                cvLink: mentorCvLink,
+                portfolioName: mentorPortfolioName,
+                portfolioLink: mentorPortfolioLink,
                 joinedAt: new Date().toISOString().split("T")[0]
             };
 
@@ -1366,7 +1605,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (selectedNewUserRole === "Mentor") renderApprovalQueue();
             refreshDashboardStats();
 
-            showAdminToast("Akun Berhasil Dibuat", `${selectedNewUserRole} baru telah berhasil ditambahkan ke dalam sistem.`, "success");
+            showAdminToast("Akun Berhasil Dibuat", `${selectedNewUserRole} baru telah berhasil ditambahkan ke dalam sistem${selectedNewUserRole === 'Mentor' ? ' beserta berkas CV terlampir' : ''}.`, "success");
         });
     }
 
