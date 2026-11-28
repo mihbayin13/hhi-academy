@@ -998,6 +998,44 @@ document.addEventListener("DOMContentLoaded", () => {
             editUserBadgeRoleStatus.textContent = `${user.status === 'Aktif' ? '🟢' : '🔴'} ${user.role} • ${user.status}`;
         }
 
+        // Tampilkan Bagian Berkas CV & Portofolio jika Peran adalah Mentor
+        const editUserCvSection = document.getElementById("editUserCvSection");
+        const editUserCvContent = document.getElementById("editUserCvContent");
+        if (editUserCvSection && editUserCvContent) {
+            const isMentor = (user.role || "").toLowerCase() === "mentor";
+            if (isMentor) {
+                editUserCvSection.style.display = "block";
+                const firstName = (user.nama || "Mentor").split(" ")[0];
+                const cvFileName = user.cvName || `CV_${firstName}.pdf`;
+                const portfolioFileName = user.portfolioName || `Portfolio_${firstName}.pdf`;
+                const cvUrl = user.cvLink || "#";
+
+                editUserCvContent.innerHTML = `
+                    <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; padding:10px 14px; gap:10px;">
+                        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                            <span style="font-size:22px; flex-shrink:0;">📄</span>
+                            <div style="min-width:0;">
+                                <div style="font-size:12px; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(cvFileName)}</div>
+                                <div style="font-size:10px; color:var(--text-muted);">${cvUrl && cvUrl !== '#' ? escapeHtml(cvUrl) : 'Dokumen Terlampir di Sistem'}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-shrink:0;">
+                            <button type="button" class="btn-action-detail-sky" onclick="previewUserCv('${escapeHtml(user.id)}')" style="padding:6px 12px; font-size:11px; font-weight:800; border-radius:6px; cursor:pointer;">
+                                👁️ Buka CV
+                            </button>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                        <span style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; white-space:nowrap;">Ganti Berkas:</span>
+                        <input type="file" id="editUserCvFileInput" accept=".pdf,.doc,.docx" style="font-size:11px; color:var(--text-main); background:var(--input-bg); padding:5px 8px; border-radius:6px; border:1px solid var(--border-color); flex:1;">
+                    </div>
+                `;
+            } else {
+                editUserCvSection.style.display = "none";
+                editUserCvContent.innerHTML = "";
+            }
+        }
+
         modalAdminEditUser.style.display = "flex";
         if (typeof gsap !== "undefined") {
             gsap.fromTo(modalAdminEditUser.querySelector(".admin-modal-content"), { opacity: 0, scale: 0.94, y: 15 }, { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "power2.out" });
@@ -1032,6 +1070,19 @@ document.addEventListener("DOMContentLoaded", () => {
         if (modalConfirm) modalConfirm.style.display = "none";
     };
 
+    window.previewUserCv = function (userId) {
+        const users = getUsersDB();
+        const user = users.find(u => u.id === userId);
+        if (!user) return;
+        const firstName = (user.nama || "Mentor").split(" ")[0];
+        const cvFileName = user.cvName || `CV_${firstName}.pdf`;
+        if (user.cvLink && user.cvLink !== "#" && user.cvLink.startsWith("http")) {
+            window.open(user.cvLink, "_blank");
+        } else {
+            showAdminToast("Pratinjau Berkas CV", `Membuka dokumen ${cvFileName}...`, "success");
+        }
+    };
+
     // Eksekusi Simpan Perubahan Data
     const btnExecuteSaveUser = document.getElementById("btnExecuteSaveUser");
     if (btnExecuteSaveUser) {
@@ -1051,6 +1102,12 @@ document.addEventListener("DOMContentLoaded", () => {
             target.angkatan = editUserAngkatan.value.trim() || target.angkatan;
             if (editUserPassword.value.trim()) {
                 target.password = editUserPassword.value.trim();
+            }
+
+            // Simpan Berkas CV baru jika ada file yang diunggah
+            const cvFileInput = document.getElementById("editUserCvFileInput");
+            if (cvFileInput && cvFileInput.files && cvFileInput.files.length > 0) {
+                target.cvName = cvFileInput.files[0].name;
             }
 
             saveUsersDB(users);
@@ -1121,10 +1178,48 @@ document.addEventListener("DOMContentLoaded", () => {
     // ================= MODAL PENDAFTARAN PENGGUNA BARU (PANEL 5) =================
     let selectedNewUserRole = "Peserta";
     let isAddPassVisible = false;
+    let adminAddCvMode = "file";
+
+    window.setAdminAddCvMode = function (mode) {
+        adminAddCvMode = mode;
+        const btnFile = document.getElementById("btnAdminAddCvFileMode");
+        const btnLink = document.getElementById("btnAdminAddCvLinkMode");
+        const boxFile = document.getElementById("boxAdminAddCvFile");
+        const boxLink = document.getElementById("boxAdminAddCvLink");
+
+        if (mode === "file") {
+            if (btnFile) {
+                btnFile.style.background = "#f59e0b";
+                btnFile.style.color = "#ffffff";
+                btnFile.style.border = "none";
+            }
+            if (btnLink) {
+                btnLink.style.background = "var(--bg-card)";
+                btnLink.style.color = "var(--text-main)";
+                btnLink.style.border = "1px solid rgba(245, 158, 11, 0.4)";
+            }
+            if (boxFile) boxFile.style.display = "block";
+            if (boxLink) boxLink.style.display = "none";
+        } else {
+            if (btnLink) {
+                btnLink.style.background = "#f59e0b";
+                btnLink.style.color = "#ffffff";
+                btnLink.style.border = "none";
+            }
+            if (btnFile) {
+                btnFile.style.background = "var(--bg-card)";
+                btnFile.style.color = "var(--text-main)";
+                btnFile.style.border = "1px solid rgba(245, 158, 11, 0.4)";
+            }
+            if (boxLink) boxLink.style.display = "block";
+            if (boxFile) boxFile.style.display = "none";
+        }
+    };
 
     window.openAdminAddUserModal = function () {
         selectedNewUserRole = "Peserta";
         selectAddUserRole("Peserta");
+        setAdminAddCvMode("file");
 
         const addModalNama = document.getElementById("addModalNama");
         const addModalUsername = document.getElementById("addModalUsername");
@@ -1132,12 +1227,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const addModalPhone = document.getElementById("addModalPhone");
         const addModalAlamat = document.getElementById("addModalAlamat");
         const addModalPassword = document.getElementById("addModalPassword");
+        const addModalCvFile = document.getElementById("addModalCvFile");
+        const addModalCvLink = document.getElementById("addModalCvLink");
 
         if (addModalNama) addModalNama.value = "";
         if (addModalUsername) addModalUsername.value = "";
         if (addModalEmail) addModalEmail.value = "";
         if (addModalPhone) addModalPhone.value = "";
         if (addModalAlamat) addModalAlamat.value = "";
+        if (addModalCvFile) addModalCvFile.value = "";
+        if (addModalCvLink) addModalCvLink.value = "";
         if (addModalPassword) {
             addModalPassword.value = "";
             addModalPassword.type = "password";
@@ -1162,13 +1261,16 @@ document.addEventListener("DOMContentLoaded", () => {
         selectedNewUserRole = role;
         const tabPeserta = document.getElementById("tabAddUserPeserta");
         const tabMentor = document.getElementById("tabAddUserMentor");
+        const cvSection = document.getElementById("addModalMentorCvSection");
 
         if (role === "Peserta") {
             if (tabPeserta) tabPeserta.classList.add("active");
             if (tabMentor) tabMentor.classList.remove("active");
+            if (cvSection) cvSection.style.display = "none";
         } else {
             if (tabMentor) tabMentor.classList.add("active");
             if (tabPeserta) tabPeserta.classList.remove("active");
+            if (cvSection) cvSection.style.display = "block";
         }
     };
 
@@ -1196,6 +1298,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const phoneEl = document.getElementById("addModalPhone");
             const alamatEl = document.getElementById("addModalAlamat");
             const passEl = document.getElementById("addModalPassword");
+            const cvFileEl = document.getElementById("addModalCvFile");
+            const cvLinkEl = document.getElementById("addModalCvLink");
 
             const nama = namaEl ? namaEl.value.trim() : "";
             const username = usernameEl ? usernameEl.value.trim().toLowerCase().replace(/^@/, '') : "";
@@ -1213,6 +1317,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            const firstName = nama.split(" ")[0];
+            let cvName = `CV_${firstName}.pdf`;
+            let cvLink = "#";
+            let portfolioName = `Portfolio_${firstName}.pdf`;
+            let portfolioLink = "#";
+
+            if (selectedNewUserRole === "Mentor") {
+                if (adminAddCvMode === "file" && cvFileEl && cvFileEl.files && cvFileEl.files.length > 0) {
+                    cvName = cvFileEl.files[0].name;
+                    portfolioName = `Portfolio_${firstName}.pdf`;
+                } else if (adminAddCvMode === "link" && cvLinkEl && cvLinkEl.value.trim()) {
+                    cvLink = cvLinkEl.value.trim();
+                    portfolioLink = cvLink;
+                    cvName = `Dokumen_CV_${firstName}.pdf`;
+                }
+            }
+
             const newUser = {
                 id: "usr_" + Date.now(),
                 nama: nama,
@@ -1226,6 +1347,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 noTlp: phoneEl ? phoneEl.value.trim() : "-",
                 alamatDomisili: alamatEl ? alamatEl.value.trim() : "Indramayu, Jawa Barat",
                 alamat: alamatEl ? alamatEl.value.trim() : "Indramayu, Jawa Barat",
+                cvName: cvName,
+                cvLink: cvLink,
+                portfolioName: portfolioName,
+                portfolioLink: portfolioLink,
                 joinedAt: new Date().toISOString().split("T")[0]
             };
 
