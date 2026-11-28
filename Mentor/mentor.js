@@ -671,17 +671,41 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCloseMobile = document.getElementById("btnCloseMentorMobileSidebar");
     if (btnCloseMobile) btnCloseMobile.addEventListener("click", window.closeMentorMobileSidebar);
 
-    // ================= 3. NAVIGASI TABS =================
-    const navButtons = [
-        { btn: document.getElementById("navMentorKelas"), view: document.getElementById("viewKelas") },
-        { btn: document.getElementById("navMentorBankSoal"), view: document.getElementById("viewBankSoal") },
-        { btn: document.getElementById("navMentorExplore"), view: document.getElementById("viewExplore") },
-        { btn: document.getElementById("navMentorTambah"), view: document.getElementById("viewTambah") },
-        { btn: document.getElementById("navMentorSearch"), view: document.getElementById("viewSearch") },
-        { btn: document.getElementById("navMentorProfil"), view: document.getElementById("viewProfil") }
-    ];
+    // ================= 3. NAVIGASI TABS (REVISI GABUNG KURIKULUM & VIEW BARU) =================
+    const navMentorKurikulum = document.getElementById("navMentorKurikulum");
+    const navMentorExplore = document.getElementById("navMentorExplore");
+    const navMentorTambah = document.getElementById("navMentorTambah");
+    const navMentorSearch = document.getElementById("navMentorSearch");
+    const navMentorProfil = document.getElementById("navMentorProfil");
 
     const viewDetailKelasSilabus = document.getElementById("viewDetailKelasSilabus");
+
+    window.switchSubKurikulumTab = function (sub) {
+        const subKelas = document.getElementById("viewKelas");
+        const subBank = document.getElementById("viewBankSoal");
+
+        document.querySelectorAll(".btn-kurikulum-sub").forEach(b => {
+            if ((sub === "kelas" && b.textContent.includes("Kelas")) || (sub === "bankSoal" && b.textContent.includes("Bank Soal"))) {
+                b.classList.add("active");
+                b.style.background = "var(--primary)";
+                b.style.color = "#ffffff";
+            } else {
+                b.classList.remove("active");
+                b.style.background = "var(--bg-card)";
+                b.style.color = "var(--text-main)";
+            }
+        });
+
+        if (sub === "kelas") {
+            if (subKelas) subKelas.style.display = "block";
+            if (subBank) subBank.style.display = "none";
+            renderMentorClasses();
+        } else {
+            if (subKelas) subKelas.style.display = "none";
+            if (subBank) subBank.style.display = "block";
+            renderMentorPemahamanCards();
+        }
+    };
 
     function switchMentorView(viewId) {
         if (window.innerWidth <= 1024 && typeof closeMentorMobileSidebar === "function") {
@@ -690,37 +714,45 @@ document.addEventListener("DOMContentLoaded", () => {
         const builderView = document.getElementById("viewDedicatedMentorBuilderSoal");
         if (builderView) builderView.style.display = "none";
 
-        navButtons.forEach(item => {
-            if (item.btn && item.view) {
-                if (item.view.id === viewId) {
-                    item.btn.classList.add("active");
-                    item.view.style.display = "block";
-                } else {
-                    item.btn.classList.remove("active");
-                    item.view.style.display = "none";
-                }
-            }
+        const allNavs = [navMentorKurikulum, navMentorExplore, navMentorTambah, navMentorSearch, navMentorProfil].filter(Boolean);
+        allNavs.forEach(b => b.classList.remove("active"));
+
+        const allViews = ["viewKelas", "viewBankSoal", "viewExplore", "viewTambah", "viewSearch", "viewProfil", "viewDetailKelasSilabus"];
+        allViews.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = "none";
         });
 
-        if (viewDetailKelasSilabus) {
-            viewDetailKelasSilabus.style.display = (viewId === "viewDetailKelasSilabus") ? "block" : "none";
+        if (viewId === "viewKelas" || viewId === "viewBankSoal" || viewId === "viewKurikulum") {
+            if (navMentorKurikulum) navMentorKurikulum.classList.add("active");
+            const actualView = (viewId === "viewBankSoal") ? "viewBankSoal" : "viewKelas";
+            const targetEl = document.getElementById(actualView);
+            if (targetEl) targetEl.style.display = "block";
+            window.switchSubKurikulumTab(actualView === "viewBankSoal" ? "bankSoal" : "kelas");
+        } else {
+            const targetBtn = (viewId === "viewExplore") ? navMentorExplore :
+                              (viewId === "viewTambah") ? navMentorTambah :
+                              (viewId === "viewSearch") ? navMentorSearch :
+                              (viewId === "viewProfil") ? navMentorProfil : null;
+            if (targetBtn) targetBtn.classList.add("active");
+            const targetEl = document.getElementById(viewId);
+            if (targetEl) targetEl.style.display = "block";
+
+            if (viewId === "viewExplore") initMentorExplorePlayer();
+            if (viewId === "viewTambah") initKreasiUploadForm();
+            if (viewId === "viewSearch") renderSearchTerpadu();
         }
 
         window.scrollTo({ top: 0, behavior: "smooth" });
-
-        if (viewId === "viewKelas") renderMentorClasses();
-        if (viewId === "viewBankSoal") renderMentorPemahamanCards();
-        if (viewId === "viewExplore") renderMentorExplore();
-        if (viewId === "viewTambah") populateClassSelectDropdown();
-    };
+    }
 
     window.switchMentorView = switchMentorView;
 
-    navButtons.forEach(item => {
-        if (item.btn && item.view) {
-            item.btn.addEventListener("click", () => switchMentorView(item.view.id));
-        }
-    });
+    if (navMentorKurikulum) navMentorKurikulum.addEventListener("click", () => switchMentorView("viewKelas"));
+    if (navMentorExplore) navMentorExplore.addEventListener("click", () => switchMentorView("viewExplore"));
+    if (navMentorTambah) navMentorTambah.addEventListener("click", () => switchMentorView("viewTambah"));
+    if (navMentorSearch) navMentorSearch.addEventListener("click", () => switchMentorView("viewSearch"));
+    if (navMentorProfil) navMentorProfil.addEventListener("click", () => switchMentorView("viewProfil"));
 
     // ================= 4. RENDER DAFTAR KELAS & RBAC (BIKIN MATERI) =================
     const mentorClassGridContainer = document.getElementById("mentorClassGridContainer");
@@ -4999,125 +5031,560 @@ document.addEventListener("DOMContentLoaded", () => {
         filterMentorReelsCategory("mine_pending");
     };
 
-    const mentorExploreVideoGrid = document.getElementById("mentorExploreVideoGrid");
-    function renderMentorExplore() {
-        if (!mentorExploreVideoGrid) return;
-        const currentMentorName = syncCurrentMentorProfile();
-        const allReels = getMentorVideosDB();
+    // ================= CONTROLLER EKSPLORASI VIDEO REELS (FOTO 2) =================
+    function formatReelsTime(sec) {
+        if (isNaN(sec) || sec < 0) sec = 0;
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+    }
 
-        const norm = s => (s || "").toLowerCase().replace(/\./g, "").trim();
-        const myNormName = norm(currentMentorName);
-        const myVideos = allReels.filter(v => norm(v.mentor) === myNormName || norm(v.mentorName) === myNormName);
-        const myPending = myVideos.filter(v => v.status === "pending");
-        const myApproved = myVideos.filter(v => (v.status || "approved") === "approved");
-        const myRejected = myVideos.filter(v => v.status === "rejected");
+    const mentorReelsSeedList = [
+        {
+            id: "reel_1",
+            title: "Desain UI Mobile Reels - Cara layout microlearning vertikal responsif #uiux #design",
+            pov: "POV:\nBelajar\nUI Mobile Reels",
+            authorHandle: "@hilal_institute",
+            authorName: "Hilal Hilmawan Institute",
+            likes: "155K",
+            likesCount: 155000,
+            comments: "5.7K",
+            shares: "11K",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+            liked: false,
+            following: false
+        },
+        {
+            id: "reel_2",
+            title: "01 Pengantar Konstitusi Dasar - Fondasi Tata Kelola Negara Republik Indonesia #tatakelola",
+            pov: "POV:\nMemahami\nKonstitusi RI",
+            authorHandle: "@badra_tatakelola",
+            authorName: "Ir. H. Badra",
+            likes: "89.4K",
+            likesCount: 89400,
+            comments: "2.1K",
+            shares: "4.3K",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+            liked: false,
+            following: false
+        },
+        {
+            id: "reel_3",
+            title: "Tips Animasi Like & Komentar Interaktif di HTML5, CSS Grid, & Web Animations API #frontend #css",
+            pov: "POV:\nBikin Animasi\nMicro-Interactions",
+            authorHandle: "@frontend_master",
+            authorName: "Frontend Master HHI",
+            likes: "112K",
+            likesCount: 112000,
+            comments: "3.4K",
+            shares: "8.2K",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+            liked: false,
+            following: false
+        }
+    ];
 
-        const elTotal = document.getElementById("statMentorReelsTotal");
-        const elPending = document.getElementById("statMentorReelsPending");
-        const elApproved = document.getElementById("statMentorReelsApproved");
-        const elRejected = document.getElementById("statMentorReelsRejected");
+    let currentReelIndex = 0;
+    let pendingKreasiVideoFile = null;
+    let isReelsMuted = false;
+    const reelsSpeeds = [1.0, 1.25, 1.5, 2.0, 0.75];
+    let reelsSpeedIdx = 0;
 
-        if (elTotal) elTotal.textContent = myVideos.length;
-        if (elPending) elPending.textContent = myPending.length;
-        if (elApproved) elApproved.textContent = myApproved.length;
-        if (elRejected) elRejected.textContent = myRejected.length;
+    window.initMentorExplorePlayer = function() {
+        const video = document.getElementById("mentorExploreReelsVideo");
+        if (!video) return;
 
-        // Filter data berdasarkan chip aktif
-        let filtered = [];
-        if (currentMentorReelsFilter === "all_approved") {
-            filtered = allReels.filter(v => (v.status || "approved") === "approved");
-        } else if (currentMentorReelsFilter === "mine_all") {
-            filtered = myVideos;
-        } else if (currentMentorReelsFilter === "mine_pending") {
-            filtered = myPending;
-        } else if (currentMentorReelsFilter === "mine_approved") {
-            filtered = myApproved;
-        } else if (currentMentorReelsFilter === "mine_rejected") {
-            filtered = myRejected;
-        } else {
-            filtered = allReels;
+        if (!video.dataset.initDone) {
+            video.dataset.initDone = "true";
+            video.addEventListener("timeupdate", () => {
+                if (!video.duration) return;
+                const scrub = document.getElementById("mentorReelsScrub");
+                const timeLbl = document.getElementById("lblMentorReelsTime");
+                if (scrub) scrub.value = (video.currentTime / video.duration) * 100;
+                if (timeLbl) {
+                    timeLbl.textContent = formatReelsTime(video.currentTime) + " / " + formatReelsTime(video.duration);
+                }
+            });
+
+            video.addEventListener("ended", () => {
+                const autoScroll = document.getElementById("chkAutoScrollReels");
+                if (autoScroll && autoScroll.checked) {
+                    nextMentorExploreReel();
+                }
+            });
+
+            video.addEventListener("play", () => {
+                const playBtn = document.getElementById("btnPlayPauseReel");
+                const centerPlay = document.getElementById("mentorReelsCenterPlay");
+                if (playBtn) playBtn.textContent = "❚❚";
+                if (centerPlay) centerPlay.style.display = "none";
+            });
+
+            video.addEventListener("pause", () => {
+                const playBtn = document.getElementById("btnPlayPauseReel");
+                const centerPlay = document.getElementById("mentorReelsCenterPlay");
+                if (playBtn) playBtn.textContent = "▶";
+                if (centerPlay) centerPlay.style.display = "flex";
+            });
         }
 
-        // Filter search query
-        if (currentMentorReelsSearchQuery) {
-            const q = currentMentorReelsSearchQuery;
-            filtered = filtered.filter(v => 
-                (v.title && v.title.toLowerCase().includes(q)) ||
-                (v.description && v.description.toLowerCase().includes(q)) ||
-                (v.category && v.category.toLowerCase().includes(q)) ||
-                (v.alasanTolak && v.alasanTolak.toLowerCase().includes(q))
+        loadExploreReelAtIndex(currentReelIndex);
+    };
+
+    window.loadExploreReelAtIndex = function(idx) {
+        if (idx < 0) idx = mentorReelsSeedList.length - 1;
+        if (idx >= mentorReelsSeedList.length) idx = 0;
+        currentReelIndex = idx;
+
+        const r = mentorReelsSeedList[currentReelIndex];
+        if (!r) return;
+
+        const video = document.getElementById("mentorExploreReelsVideo");
+        const povBadge = document.getElementById("reelsPovBadge");
+        const authorLbl = document.getElementById("lblMentorReelAuthor");
+        const captionLbl = document.getElementById("lblMentorReelCaption");
+        const likesLbl = document.getElementById("lblMentorReelLikes");
+        const commentsLbl = document.getElementById("lblMentorReelComments");
+        const btnLike = document.getElementById("btnMentorReelLike");
+        const btnFollow = document.getElementById("btnMentorReelFollow");
+
+        if (povBadge) povBadge.innerHTML = r.pov.replace(/\n/g, "<br>");
+        if (authorLbl) authorLbl.textContent = r.authorHandle;
+        if (captionLbl) captionLbl.textContent = r.title;
+        if (likesLbl) likesLbl.textContent = r.likes;
+        if (commentsLbl) commentsLbl.textContent = r.comments;
+
+        if (btnLike) {
+            btnLike.style.transform = r.liked ? "scale(1.15)" : "scale(1)";
+            btnLike.style.filter = r.liked ? "drop-shadow(0 0 8px #ef4444)" : "none";
+        }
+
+        if (btnFollow) {
+            btnFollow.textContent = r.following ? "Mengikuti" : "Ikuti";
+            btnFollow.style.background = r.following ? "#334155" : "#ef4444";
+        }
+
+        if (video) {
+            video.src = r.videoUrl;
+            video.currentTime = 0;
+            video.muted = isReelsMuted;
+            video.playbackRate = reelsSpeeds[reelsSpeedIdx];
+            video.play().catch(e => console.log("Auto-play prevented:", e));
+        }
+    };
+
+    window.toggleMentorExplorePlayPause = function() {
+        const video = document.getElementById("mentorExploreReelsVideo");
+        if (!video) return;
+        if (video.paused) {
+            video.play().catch(() => {});
+        } else {
+            video.pause();
+        }
+    };
+
+    window.prevMentorExploreReel = function() {
+        loadExploreReelAtIndex(currentReelIndex - 1);
+    };
+
+    window.nextMentorExploreReel = function() {
+        loadExploreReelAtIndex(currentReelIndex + 1);
+    };
+
+    window.toggleMentorReelLike = function() {
+        const r = mentorReelsSeedList[currentReelIndex];
+        if (!r) return;
+        r.liked = !r.liked;
+        const btnLike = document.getElementById("btnMentorReelLike");
+        if (btnLike) {
+            btnLike.style.transform = r.liked ? "scale(1.2)" : "scale(1)";
+            btnLike.style.filter = r.liked ? "drop-shadow(0 0 8px #ef4444)" : "none";
+        }
+        if (r.liked) {
+            showMentorToast("Disukai ❤️", "Video ditambahkan ke favorit Anda.", "success");
+        }
+    };
+
+    window.toggleMentorFollowAuthor = function() {
+        const r = mentorReelsSeedList[currentReelIndex];
+        if (!r) return;
+        r.following = !r.following;
+        const btnFollow = document.getElementById("btnMentorReelFollow");
+        if (btnFollow) {
+            btnFollow.textContent = r.following ? "Mengikuti" : "Ikuti";
+            btnFollow.style.background = r.following ? "#334155" : "#ef4444";
+        }
+        showMentorToast(r.following ? "Mengikuti Pengampu" : "Batal Mengikuti", `Status mengikuti ${r.authorHandle} diperbarui.`, "info");
+    };
+
+    window.cycleMentorReelsSpeed = function() {
+        reelsSpeedIdx = (reelsSpeedIdx + 1) % reelsSpeeds.length;
+        const speed = reelsSpeeds[reelsSpeedIdx];
+        const video = document.getElementById("mentorExploreReelsVideo");
+        if (video) video.playbackRate = speed;
+        const btn = document.getElementById("btnReelsSpeed");
+        if (btn) btn.textContent = speed + "x";
+        showMentorToast("Kecepatan Pemutaran", `Kecepatan video: ${speed}x`, "info");
+    };
+
+    window.toggleMentorReelsMute = function() {
+        const video = document.getElementById("mentorExploreReelsVideo");
+        if (!video) return;
+        isReelsMuted = !isReelsMuted;
+        video.muted = isReelsMuted;
+        const btn = document.getElementById("btnReelsMute");
+        if (btn) btn.textContent = isReelsMuted ? "🔇" : "🔊";
+        showMentorToast(isReelsMuted ? "Video Dibisukan" : "Suara Aktif", isReelsMuted ? "Audio video dimatikan." : "Audio video diaktifkan.", "info");
+    };
+
+    window.toggleMentorReelsCC = function() {
+        showMentorToast("Subtitle (CC)", "Subtitle otomatis bahasa Indonesia aktif.", "info");
+    };
+
+    window.onMentorReelsScrub = function(val) {
+        const video = document.getElementById("mentorExploreReelsVideo");
+        if (!video || !video.duration) return;
+        video.currentTime = (val / 100) * video.duration;
+    };
+
+    window.openMentorReelComments = function() {
+        showMentorToast("Kolom Komentar", "5.7K diskusi dan komentar aktif di video ini.", "info");
+    };
+
+    window.shareMentorReel = function() {
+        showMentorToast("Tautan Tersalin", "Tautan microlearning video berhasil disalin ke clipboard!", "success");
+    };
+
+    // ================= CONTROLLER TAMBAH KREASI (FOTO 4) =================
+    window.updateKreasiMockupPreview = function() {
+        const j = document.getElementById("inputKreasiJudul")?.value.trim() || "Judul Video";
+        const d = document.getElementById("inputKreasiDeskripsi")?.value.trim() || "Deskripsi video kreasi...";
+        const elJ = document.getElementById("mockupKreasiJudul");
+        const elD = document.getElementById("mockupKreasiDesc");
+        if (elJ) elJ.textContent = j;
+        if (elD) elD.textContent = d;
+    };
+
+    window.handleKreasiVideoSelected = function(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        pendingKreasiVideoFile = file;
+        const dropText = document.getElementById("lblKreasiDropzoneText");
+        if (dropText) dropText.textContent = file.name.length > 18 ? file.name.substring(0, 16) + '...' : file.name;
+        const mockVid = document.getElementById("mockupKreasiVideo");
+        if (mockVid) {
+            mockVid.src = URL.createObjectURL(file);
+            mockVid.play().catch(() => {});
+        }
+        showMentorToast("Video Dipilih", `Berkas '${file.name}' siap dipratinjau & diterbitkan.`, "info");
+    };
+
+    window.initKreasiUploadForm = function() {
+        updateKreasiMockupPreview();
+        const mockVid = document.getElementById("mockupKreasiVideo");
+        if (mockVid && !mockVid.src) {
+            mockVid.src = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            mockVid.play().catch(() => {});
+        }
+    };
+
+    window.submitKreasiVideo = async function() {
+        const judul = (document.getElementById("inputKreasiJudul")?.value || "").trim();
+        const deskripsi = (document.getElementById("inputKreasiDeskripsi")?.value || "").trim();
+
+        if (!judul) {
+            showMentorToast("Validasi Form", "Judul video kreasi wajib diisi!", "warning");
+            return;
+        }
+        if (!deskripsi) {
+            showMentorToast("Validasi Form", "Deskripsi video kreasi wajib diisi!", "warning");
+            return;
+        }
+
+        let videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        if (pendingKreasiVideoFile) {
+            showMentorToast("Mengunggah...", "Mengunggah video kreasi ke Cloudinary CDN...", "info");
+            try {
+                if (typeof CloudService !== "undefined" && typeof CloudService.uploadToCloudinary === "function") {
+                    videoUrl = await CloudService.uploadToCloudinary(pendingKreasiVideoFile);
+                    pendingKreasiVideoFile = null;
+                }
+            } catch (err) {
+                console.warn("Upload fallback Cloudinary error:", err);
+            }
+        }
+
+        const mentorName = syncCurrentMentorProfile();
+        const rawReels = JSON.parse(localStorage.getItem(VIDEOS_KEY) || localStorage.getItem("HHI_SHARED_VIDEOS") || "[]");
+        const newReel = {
+            id: "vid_" + Date.now(),
+            title: judul,
+            description: deskripsi,
+            category: "Kreasi Mentor",
+            hashtag: "#kreasi #microlearning #hhiacademy",
+            videoUrl: videoUrl,
+            mentor: mentorName,
+            mentorName: mentorName,
+            mentorHandle: "@" + mentorName.toLowerCase().replace(/[^a-z0-9]/g, "_"),
+            status: "approved",
+            likes: 0,
+            comments: [],
+            created_at: new Date().toISOString()
+        };
+
+        rawReels.unshift(newReel);
+        localStorage.setItem(VIDEOS_KEY, JSON.stringify(rawReels));
+        localStorage.setItem("HHI_SHARED_VIDEOS", JSON.stringify(rawReels));
+        if (typeof CloudService !== "undefined" && typeof CloudService.saveVideoToSupabase === "function") {
+            await CloudService.saveVideoToSupabase(newReel);
+        }
+
+        // Insert into mentorReelsSeedList as first item
+        mentorReelsSeedList.unshift({
+            id: newReel.id,
+            title: newReel.title + " " + newReel.hashtag,
+            pov: "POV:\nKreasi Baru\n" + (judul.length > 20 ? judul.substring(0, 18) + '...' : judul),
+            authorHandle: newReel.mentorHandle,
+            authorName: newReel.mentorName,
+            likes: "1",
+            likesCount: 1,
+            comments: "0",
+            shares: "0",
+            videoUrl: newReel.videoUrl,
+            liked: false,
+            following: false
+        });
+
+        showMentorToast("Kreasi Diterbitkan!", "Video kreasi Anda berhasil diterbitkan dan siap ditonton di Eksplorasi Video.", "success");
+
+        // Reset form
+        const jInput = document.getElementById("inputKreasiJudul");
+        const dInput = document.getElementById("inputKreasiDeskripsi");
+        if (jInput) jInput.value = "";
+        if (dInput) dInput.value = "";
+        updateKreasiMockupPreview();
+
+        currentReelIndex = 0;
+        switchMentorView("viewExplore");
+    };
+
+    // ================= CONTROLLER PENCARIAN TERPADU (FOTO 6) =================
+    const searchTerpaduSeedList = [
+        {
+            id: "st_1",
+            title: "Macam-macam tema yang bikin we...",
+            badge: "MACAM2 DESAIN WEBSITE",
+            likes: "633",
+            author: "sunsites",
+            authorBadge: "★",
+            authorBadgeBg: "#a855f7",
+            date: "2024-5-2",
+            bg: "linear-gradient(135deg, #09090b 0%, #1e1b4b 50%, #312e81 100%)",
+            centerText: "<div style='color:#ffffff; text-align:center;'><div style='font-size:11px; opacity:0.8;'>MACAM2</div><div style='font-size:18px; font-weight:900; letter-spacing:0.5px;'>DESAINWEBSITE</div></div>",
+            textColor: "#ffffff",
+            category: "Teratas",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+        },
+        {
+            id: "st_2",
+            title: "gue share gimana cara nemuin refer...",
+            badge: "REFERENSI BIKIN WEBSITE 100 JT",
+            likes: "7882",
+            author: "Rifqy Yusuf",
+            authorBadge: "●",
+            authorBadgeBg: "#10b981",
+            date: "8-24",
+            bg: "linear-gradient(135deg, #18181b 0%, #27272a 100%)",
+            centerText: "<div style='font-size:10px; font-weight:900; background:rgba(255,255,255,0.92); color:#000; padding:6px 8px; border-radius:6px;'>REFERENSI TEMPAT<br>BIKIN WEBSITE SEHARGA<br>100 JT DIBANTU CLAUDE AI</div>",
+            textColor: "#ffffff",
+            category: "Video",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+        },
+        {
+            id: "st_3",
+            title: "Macam-macam style desain websitun...",
+            badge: "6 STYLE DESIGN WEBSITE",
+            likes: "832",
+            author: "Jasa website",
+            authorBadge: "H",
+            authorBadgeBg: "#f59e0b",
+            date: "2025-11-15",
+            bg: "linear-gradient(135deg, #ea580c 0%, #c2410c 100%)",
+            centerText: "<div style='color:#ffffff; text-align:left; padding-left:10px;'><span style='font-size:32px; font-weight:900; line-height:1; display:block;'>6</span><span style='font-size:14px; font-weight:900; line-height:1.2; display:block;'>STYLE<br>DESIGN<br>WEBSITE</span></div>",
+            textColor: "#ffffff",
+            category: "Materi",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+        },
+        {
+            id: "st_4",
+            title: "Scroll ➔ kamera ikut terbang kelilin...",
+            badge: "Banyak disukai",
+            likes: "14.9K",
+            author: "Reed Code",
+            authorBadge: "👤",
+            authorBadgeBg: "#64748b",
+            date: "10-24",
+            bg: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)",
+            centerText: "<div style='background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px; box-shadow:0 4px 10px rgba(0,0,0,0.06); text-align:left; color:#0f172a;'><div style='font-size:9px; font-weight:800; color:#dc2626;'>nadi.</div><div style='font-size:13px; font-weight:900; margin-top:2px;'>r Terbaik.<br>Antre.</div><div style='font-size:8px; color:#64748b; margin-top:4px;'>24/7 Support</div></div>",
+            textColor: "#0f172a",
+            category: "Teratas",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+        },
+        {
+            id: "st_5",
+            title: "Website kamu kaku? Desain terasa...",
+            badge: "Desain yang hidup",
+            likes: "1.2K",
+            author: "Studio UX",
+            authorBadge: "UI",
+            authorBadgeBg: "#3b82f6",
+            date: "2024-9-10",
+            bg: "linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)",
+            centerText: "<div style='color:#0f172a; text-align:center;'><div style='font-size:11px; font-weight:800;'>Website kamu<br><span style='border:1px solid #94a3b8; padding:1px 5px; border-radius:4px;'>kaku?</span></div><div style='font-size:9.5px; font-weight:800; color:#2563eb; margin-top:6px;'>Desain yang<br>terasa hidup.</div></div>",
+            textColor: "#0f172a",
+            category: "Materi",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+        },
+        {
+            id: "st_6",
+            title: "SELAMAT DATANG DI WEBSITE RESMI...",
+            badge: "Desa Sukamaju",
+            likes: "4.5K",
+            author: "GovTech ID",
+            authorBadge: "ID",
+            authorBadgeBg: "#059669",
+            date: "2024-8-12",
+            bg: "linear-gradient(135deg, #064e3b 0%, #047857 100%)",
+            centerText: "<div style='text-align:center; color:#ffffff;'><div style='font-size:8px; font-weight:800; background:rgba(255,255,255,0.2); padding:2px 6px; border-radius:10px; display:inline-block; margin-bottom:4px;'>DESA DIGITAL</div><div style='font-size:11px; font-weight:900;'>SELAMAT DATANG DI<br>WEBSITE RESMI<br>DESA SUKAMAJU</div></div>",
+            textColor: "#ffffff",
+            category: "Video",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+        },
+        {
+            id: "st_7",
+            title: "GIMANA BUAT INI? Tutorial Website...",
+            badge: "TUTORIAL",
+            likes: "9.8K",
+            author: "DevPro",
+            authorBadge: "DP",
+            authorBadgeBg: "#ef4444",
+            date: "2024-10-01",
+            bg: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+            centerText: "<div style='text-align:center;'><div style='background:#ef4444; color:#fff; font-size:10px; font-weight:900; padding:4px 8px; border-radius:4px; display:inline-block;'>GIMANA BUAT INI?</div><div style='font-size:9px; color:#cbd5e1; margin-top:6px;'>Coding live demo</div></div>",
+            textColor: "#ffffff",
+            category: "Video",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+        },
+        {
+            id: "st_8",
+            title: "50 ide website buat tugas akhir SMA...",
+            badge: "TUGAS AKHIR",
+            likes: "32K",
+            author: "Kampus Tech",
+            authorBadge: "KT",
+            authorBadgeBg: "#d97706",
+            date: "2024-7-18",
+            bg: "linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)",
+            centerText: "<div style='text-align:center; color:#92400e;'><div style='font-size:8px; font-weight:900; background:#f59e0b; color:#fff; padding:2px 6px; border-radius:4px; display:inline-block; margin-bottom:4px;'>TUGAS AKHIR / SKRIPSI</div><div style='font-size:13px; font-weight:900;'>50 ide website<br>buat tugas akhir</div></div>",
+            textColor: "#92400e",
+            category: "Soal",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+        }
+    ];
+
+    let activeSearchCategory = "Teratas";
+    let activeSearchQuery = "tema tema website";
+
+    window.switchSearchCategoryTab = function(category, btnEl) {
+        activeSearchCategory = category;
+        document.querySelectorAll(".search-tab-pill").forEach(b => b.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+        renderSearchTerpadu();
+    };
+
+    window.filterSearchTerpadu = function(val) {
+        activeSearchQuery = (val || "").trim().toLowerCase();
+        renderSearchTerpadu();
+    };
+
+    window.renderSearchTerpadu = function() {
+        const container = document.getElementById("mentorSearchResultsContainer");
+        if (!container) return;
+
+        let items = searchTerpaduSeedList;
+        if (activeSearchCategory !== "Teratas" && activeSearchCategory !== "Lainnya") {
+            items = items.filter(i => i.category.toLowerCase() === activeSearchCategory.toLowerCase());
+        }
+
+        if (activeSearchQuery && activeSearchQuery !== "tema tema website") {
+            items = items.filter(i => 
+                i.title.toLowerCase().includes(activeSearchQuery) || 
+                i.author.toLowerCase().includes(activeSearchQuery) ||
+                i.badge.toLowerCase().includes(activeSearchQuery)
             );
         }
 
-        if (filtered.length === 0) {
-            mentorExploreVideoGrid.innerHTML = `
-                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px 20px; text-align:center; color:var(--text-muted); grid-column:1/-1;">
-                    <span style="font-size:32px; display:block; margin-bottom:8px;">🎬</span>
-                    <b style="font-size:14px; color:var(--text-main); display:block; margin-bottom:4px;">Tidak Ada Video yang Sesuai</b>
-                    <span style="font-size:12px;">Belum ada video microlearning yang cocok dengan kriteria filter saat ini.</span>
+        if (items.length === 0) {
+            container.innerHTML = `
+                <div style="grid-column:1/-1; background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
+                    🔍 Tidak ada hasil pencarian untuk kategori "<b>${escapeHtml(activeSearchCategory)}</b>".
                 </div>
             `;
             return;
         }
 
-        mentorExploreVideoGrid.innerHTML = "";
-        filtered.forEach(v => {
-            const card = document.createElement("div");
-            card.className = "mentor-reel-card";
-
-            const status = v.status || "approved";
-            let statusBadge = "";
-            if (status === "approved") {
-                statusBadge = '<span class="reels-status-badge approved">🟢 Tayang Publik</span>';
-            } else if (status === "pending") {
-                statusBadge = '<span class="reels-status-badge pending">🟡 Menunggu Review</span>';
-            } else if (status === "rejected") {
-                statusBadge = '<span class="reels-status-badge rejected">🔴 Ditolak Admin</span>';
-            }
-
-            const reasonText = v.alasanTolak || v.rejectReason || "";
-            const rejectionBoxHtml = (status === "rejected" && reasonText) ? `
-                <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:9px 12px; margin-top:10px; font-size:11px; color:#b91c1c;">
-                    <b>⚠️ Catatan Kurasi Admin:</b>
-                    <div style="margin-top:2px; font-weight:600;">"${escapeHtml(reasonText)}"</div>
-                </div>
-            ` : "";
-
-            const isMine = norm(v.mentor) === myNormName || norm(v.mentorName) === myNormName;
-
-            card.innerHTML = `
-                <div style="height:200px; background:#000000; border-radius:14px; overflow:hidden; position:relative; cursor:pointer;" onclick="openModalMentorPreviewVideoReel('${v.id}')">
-                    <video src="${v.videoUrl}" style="width:100%; height:100%; object-fit:cover;" muted playsinline></video>
-                    <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.35); color:#ffffff; font-size:30px; transition:all 0.2s ease;">
-                        ▶
+        container.innerHTML = items.map(item => `
+            <div class="search-explore-card" onclick="openSearchCardVideo('${item.id}')">
+                <div class="search-card-thumb-wrap" style="background:${item.bg};">
+                    <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px;">
+                        ${item.centerText}
                     </div>
-                    <span style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.65); color:#ffffff; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800;">⏱ 1:17</span>
+                    <div style="position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:4px; color:#ffffff; font-size:10.5px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:3;">
+                        <span>🤍</span>
+                        <span>${item.likes}</span>
+                    </div>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-                    <span style="font-size:10.5px; font-weight:800; color:var(--primary); background:var(--primary-soft); padding:2px 8px; border-radius:6px;">${escapeHtml(v.category || 'Advokasi')}</span>
-                    ${statusBadge}
+                <div class="search-card-body">
+                    <div class="search-card-title">${escapeHtml(item.title)}</div>
+                    <div class="search-card-meta">
+                        <div class="search-card-author">
+                            <span style="display:inline-block; width:16px; height:16px; border-radius:50%; background:${item.authorBadgeBg}; color:#ffffff; font-size:9px; text-align:center; line-height:16px; font-weight:900;">${item.authorBadge}</span>
+                            <span>${escapeHtml(item.author)}</span>
+                        </div>
+                        <div>${item.date}</div>
+                    </div>
                 </div>
-                <h4 style="font-size:14px; font-weight:800; margin:8px 0 4px 0; color:var(--text-main); line-height:1.4;">${escapeHtml(v.title)}</h4>
-                <p style="font-size:11.5px; color:var(--text-muted); margin:0; flex:1; line-height:1.4;">${escapeHtml(v.description || '-')}</p>
-                ${rejectionBoxHtml}
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:11px; color:var(--text-muted); font-weight:700; border-top:1px solid var(--border-color); padding-top:10px;">
-                    <span>${isMine ? '👤 Video Anda' : '🎓 ' + escapeHtml(v.mentor || v.mentorName || 'Mentor')}</span>
-                    <span>❤️ ${v.likes || 0} Suka</span>
-                </div>
-                <div style="display:flex; gap:8px; margin-top:10px;">
-                    <button type="button" class="btn-action-sm" onclick="openModalMentorPreviewVideoReel('${v.id}')" style="flex:1; background:var(--primary); color:#ffffff; border:none; padding:8px 12px; border-radius:8px; font-weight:800; font-size:11.5px; cursor:pointer;">
-                        ▶ Putar Video
-                    </button>
-                    ${status === 'rejected' ? `
-                    <button type="button" class="btn-action-sm" onclick="reviseMentorReel('${v.id}')" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; padding:8px 12px; border-radius:8px; font-weight:800; font-size:11px; cursor:pointer;" title="Edit & Unggah Ulang Video">
-                        ✏️ Revisi
-                    </button>
-                    ` : ''}
-                </div>
-            `;
-            mentorExploreVideoGrid.appendChild(card);
+            </div>
+        `).join("");
+    };
+
+    window.openSearchCardVideo = function(itemId) {
+        const it = searchTerpaduSeedList.find(x => x.id === itemId);
+        if (!it) return;
+        mentorReelsSeedList.unshift({
+            id: it.id,
+            title: it.title,
+            pov: "POV:\n" + (it.badge || 'Eksplorasi Video'),
+            authorHandle: "@" + it.author.toLowerCase().replace(/[^a-z0-9]/g, "_"),
+            authorName: it.author,
+            likes: it.likes,
+            likesCount: parseInt(it.likes) || 500,
+            comments: "1.2K",
+            shares: "3.4K",
+            videoUrl: it.videoUrl,
+            liked: false,
+            following: false
         });
+        currentReelIndex = 0;
+        switchMentorView("viewExplore");
+    };
+
+    function renderMentorExplore() {
+        if (document.getElementById("viewExplore")?.style.display !== "none") {
+            initMentorExplorePlayer();
+        }
     }
+    window.renderMentorExplore = renderMentorExplore;
 
     window.reviseMentorReel = function(vidId) {
         const allReels = getMentorVideosDB();

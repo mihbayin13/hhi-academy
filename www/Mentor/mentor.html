@@ -61,31 +61,23 @@
             <!-- Navigasi Utama Sesuai Dokumentasi Resmi & Sinkron Role Materi/Soal -->
             <ul class="mentor-nav-list">
                 <li>
-                    <button type="button" class="mentor-nav-item active" id="navMentorKelas" data-view="viewKelas">
+                    <button type="button" class="mentor-nav-item active" id="navMentorKurikulum" data-view="viewKurikulum">
                         <span class="mentor-nav-icon">📚</span>
-                        <span>Kelas Bimbingan</span>
+                        <span>Kelola Kurikulum</span>
                         <span class="subtab-role-tag tag-materi"
-                            style="font-size:9.5px; margin-left:auto; padding:2px 8px;">Materi</span>
-                    </button>
-                </li>
-                <li>
-                    <button type="button" class="mentor-nav-item" id="navMentorBankSoal" data-view="viewBankSoal">
-                        <span class="mentor-nav-icon">📝</span>
-                        <span>Bank Soal &amp; Pemahaman</span>
-                        <span class="subtab-role-tag tag-soal"
-                            style="font-size:9.5px; margin-left:auto; padding:2px 8px;">Soal</span>
+                            style="font-size:9.5px; margin-left:auto; padding:2px 8px;">Materi &amp; Soal</span>
                     </button>
                 </li>
                 <li>
                     <button type="button" class="mentor-nav-item" id="navMentorExplore" data-view="viewExplore">
-                        <span class="mentor-nav-icon">🎬</span>
-                        <span>Explore Microlearning</span>
+                        <span class="mentor-nav-icon">📹</span>
+                        <span>Eksplorasi Video</span>
                     </button>
                 </li>
                 <li>
                     <button type="button" class="mentor-nav-item" id="navMentorTambah" data-view="viewTambah">
-                        <span class="mentor-nav-icon">➕</span>
-                        <span>Tambah Materi</span>
+                        <span class="mentor-nav-icon" style="font-weight:900; font-size:16px;">+</span>
+                        <span>Tambah Kreasi</span>
                     </button>
                 </li>
                 <li>
@@ -143,6 +135,16 @@
 
         <!-- VIEW 1: KELAS (MANAJEMEN KELAS & OBE - BIKIN MATERI) -->
         <section id="viewKelas" class="mentor-section-view">
+            <!-- SUB-TABS KELOLA KURIKULUM (GABUNGAN KELAS BIMBINGAN & BANK SOAL) -->
+            <div class="kurikulum-tabs-header" style="display:flex; gap:10px; margin-bottom:20px; border-bottom:2px solid var(--border-color); padding-bottom:12px;">
+                <button type="button" class="btn-kurikulum-sub active" onclick="switchSubKurikulumTab('kelas')">
+                    <span>📚</span> <span>Kelas Bimbingan</span>
+                </button>
+                <button type="button" class="btn-kurikulum-sub" onclick="switchSubKurikulumTab('bankSoal')">
+                    <span>📝</span> <span>Bank Soal &amp; Pemahaman</span>
+                </button>
+            </div>
+
             <div class="mentor-header">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
@@ -604,6 +606,16 @@
 
         <!-- VIEW 1C: BANK SOAL & PEMAHAMAN PENGAMPU (BIKIN SOAL) -->
         <section id="viewBankSoal" class="mentor-section-view" style="display:none;">
+            <!-- SUB-TABS KELOLA KURIKULUM (GABUNGAN KELAS BIMBINGAN & BANK SOAL) -->
+            <div class="kurikulum-tabs-header" style="display:flex; gap:10px; margin-bottom:20px; border-bottom:2px solid var(--border-color); padding-bottom:12px;">
+                <button type="button" class="btn-kurikulum-sub" onclick="switchSubKurikulumTab('kelas')">
+                    <span>📚</span> <span>Kelas Bimbingan</span>
+                </button>
+                <button type="button" class="btn-kurikulum-sub active" onclick="switchSubKurikulumTab('bankSoal')">
+                    <span>📝</span> <span>Bank Soal &amp; Pemahaman</span>
+                </button>
+            </div>
+
             <div class="mentor-header">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
@@ -1091,244 +1103,224 @@
             </div>
         </section>
 
-        <!-- VIEW 2: EXPLORE & MODERASI REELS MICROLEARNING -->
-        <section id="viewExplore" class="mentor-section-view" style="display:none;">
-            <div class="mentor-header">
-                <div>
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-                        <h1 class="mentor-header-title" style="margin:0;">Explore &amp; Moderasi Reels</h1>
-                        <span class="subtab-role-tag tag-materi" style="font-size:11px;">Microlearning 9:16</span>
+        <!-- VIEW 2: EKSPLORASI VIDEO REELS (FORMAT VERTIKAL TIKTOK / INSTAGRAM PERSIS FOTO 2) -->
+        <section id="viewExplore" class="mentor-section-view" style="display:none; padding:0; min-height:calc(100vh - 40px);">
+            <div class="mentor-reels-stage" id="mentorReelsStageWrap">
+                <!-- Center Stage: Smartphone Reels Viewport (Foto 2) -->
+                <div class="reels-viewport-box" id="mentorReelsViewport">
+                    <!-- Overlay Top: POV Title Sesuai Foto 2 -->
+                    <div class="reels-pov-badge" id="reelsPovBadge">
+                        POV:<br>Belajar UI Mobile Reels
                     </div>
-                    <p class="mentor-header-sub">Pantau status kurasi video microlearning Anda dan telusuri konten
-                        edukasi publik.</p>
-                </div>
-                <div style="display:flex; gap:10px; align-items:center;">
-                    <button type="button" onclick="switchMentorView('viewTambah')"
-                        style="background:var(--primary); color:#ffffff; padding:10px 18px; border-radius:12px; font-weight:800; font-size:12.5px; border:none; cursor:pointer; display:flex; align-items:center; gap:6px;">
-                        <span>➕</span> <span>Unggah Reels Baru</span>
-                    </button>
-                    <a href="../preview.html" class="mentor-btn-masuk"
-                        style="width:auto; padding:10px 18px; text-decoration:none; font-size:12.5px;">
-                        Player APK ↗
-                    </a>
-                </div>
-            </div>
 
-            <!-- KPI Summary Cards Moderasi Reels Mentor -->
-            <div class="mentor-stats-grid" style="margin-bottom:20px;">
-                <div class="mentor-stat-card" onclick="filterMentorReelsCategory('mine_all')" style="cursor:pointer;"
-                    title="Klik untuk memfilter video saya">
-                    <div class="mentor-stat-label">Total Video Saya</div>
-                    <div class="mentor-stat-val" id="statMentorReelsTotal">0</div>
-                </div>
-                <div class="mentor-stat-card" onclick="filterMentorReelsCategory('mine_pending')"
-                    style="cursor:pointer;" title="Klik untuk memfilter video menunggu tinjauan">
-                    <div class="mentor-stat-label">Menunggu Tinjauan</div>
-                    <div class="mentor-stat-val" style="color:#f59e0b;" id="statMentorReelsPending">0</div>
-                </div>
-                <div class="mentor-stat-card" onclick="filterMentorReelsCategory('mine_approved')"
-                    style="cursor:pointer;" title="Klik untuk memfilter video disetujui">
-                    <div class="mentor-stat-label">Tayang Publik (Disetujui)</div>
-                    <div class="mentor-stat-val" style="color:#10b981;" id="statMentorReelsApproved">0</div>
-                </div>
-                <div class="mentor-stat-card" onclick="filterMentorReelsCategory('mine_rejected')"
-                    style="cursor:pointer;" title="Klik untuk memfilter video ditolak/perlu revisi">
-                    <div class="mentor-stat-label">Perlu Revisi (Ditolak)</div>
-                    <div class="mentor-stat-val" style="color:#ef4444;" id="statMentorReelsRejected">0</div>
-                </div>
-            </div>
+                    <!-- Video Utama Vertikal -->
+                    <video id="mentorExploreReelsVideo" class="reels-video-element" playsinline loop onclick="toggleMentorExplorePlayPause()">
+                    </video>
 
-            <!-- Filter & Search Bar Reels -->
-            <div
-                style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px;">
-                <div class="pemahaman-search-box" style="flex:1; min-width:240px; max-width:400px;">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" id="inputSearchMentorReels"
-                        placeholder="Cari judul video, kategori, atau catatan..." oninput="onMentorReelsSearchChange()">
-                </div>
-                <div class="pemahaman-filter-tags-scroll" style="margin:0; padding:0; border:none;"
-                    id="containerFilterReelsChips">
-                    <button type="button" class="pemahaman-filter-tag active" data-filter="all_approved"
-                        onclick="filterMentorReelsCategory('all_approved')">🌐 Semua Publik</button>
-                    <button type="button" class="pemahaman-filter-tag" data-filter="mine_all"
-                        onclick="filterMentorReelsCategory('mine_all')">📹 Video Saya</button>
-                    <button type="button" class="pemahaman-filter-tag" data-filter="mine_pending"
-                        onclick="filterMentorReelsCategory('mine_pending')">🟡 Menunggu Review</button>
-                    <button type="button" class="pemahaman-filter-tag" data-filter="mine_approved"
-                        onclick="filterMentorReelsCategory('mine_approved')">🟢 Disetujui</button>
-                    <button type="button" class="pemahaman-filter-tag" data-filter="mine_rejected"
-                        onclick="filterMentorReelsCategory('mine_rejected')">🔴 Ditolak Admin</button>
-                </div>
-            </div>
+                    <!-- Big Play Icon Overlay saat Pause -->
+                    <div id="mentorReelsCenterPlay" onclick="toggleMentorExplorePlayPause()" style="position:absolute; width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(6px); color:#ffffff; display:none; align-items:center; justify-content:center; font-size:26px; cursor:pointer; z-index:8; border:1.5px solid rgba(255,255,255,0.3);">
+                        ▶
+                    </div>
 
-            <div id="mentorExploreVideoGrid"
-                style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:18px;">
-                <!-- Injected dinamis oleh JS -->
+                    <!-- Floating Action Column di Sisi Kanan (Foto 2) -->
+                    <div class="reels-floating-actions">
+                        <!-- Up Arrow -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" onclick="prevMentorExploreReel()" title="Video Sebelumnya (Scroll Ke Atas)">
+                                ▲
+                            </button>
+                        </div>
+
+                        <!-- Down Arrow -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" onclick="nextMentorExploreReel()" title="Video Selanjutnya (Scroll Ke Bawah)">
+                                ▼
+                            </button>
+                        </div>
+
+                        <!-- Like Button -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" id="btnMentorReelLike" onclick="toggleMentorReelLike()" title="Sukai Video">
+                                ❤️
+                            </button>
+                            <span class="reels-action-label" id="lblMentorReelLikes">155K</span>
+                        </div>
+
+                        <!-- Comment Button -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" onclick="openMentorReelComments()" title="Komentar">
+                                💬
+                            </button>
+                            <span class="reels-action-label" id="lblMentorReelComments">5.7K</span>
+                        </div>
+
+                        <!-- Bookmark / Share Button -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" id="btnMentorReelShare" onclick="shareMentorReel()" title="Simpan / Bagikan">
+                                🔖
+                            </button>
+                            <span class="reels-action-label">11K</span>
+                        </div>
+                    </div>
+
+                    <!-- Sisi Kiri Bawah: Kreator, Follow, & Deskripsi (Foto 2) -->
+                    <div class="reels-bottom-info">
+                        <div class="reels-author-row">
+                            <div style="width:34px; height:34px; border-radius:50%; background:#ffffff; overflow:hidden; border:1.5px solid #ffffff; display:flex; align-items:center; justify-content:center;">
+                                <img src="../logo_hilal_yellow.png" alt="Avatar" style="width:100%; height:100%; object-fit:cover;">
+                            </div>
+                            <span class="reels-author-handle" id="lblMentorReelAuthor">@hilal_institute</span>
+                            <button type="button" class="btn-reels-follow" id="btnMentorReelFollow" onclick="toggleMentorFollowAuthor()">Ikuti</button>
+                        </div>
+                        <div class="reels-caption-text" id="lblMentorReelCaption">
+                            Desain UI Mobile Reels - Cara layout microlearning vertikal responsif #uiux #design
+                        </div>
+                    </div>
+
+                    <!-- Scrubber Timeline & Player Controls Bawah (Foto 2) -->
+                    <div class="reels-timeline-bar-wrap">
+                        <input type="range" class="reels-scrub-input" id="mentorReelsScrub" min="0" max="100" value="12" step="0.1" oninput="onMentorReelsScrub(this.value)">
+                        <div class="reels-controls-row">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <button type="button" onclick="toggleMentorExplorePlayPause()" id="btnPlayPauseReel" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">
+                                    ❚❚
+                                </button>
+                                <span id="lblMentorReelsTime">00:09 / 01:17</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:11px;">
+                                    <span>Gulir otomatis</span>
+                                    <input type="checkbox" id="chkAutoScrollReels" checked style="accent-color:#10b981; cursor:pointer;">
+                                </label>
+                                <button type="button" onclick="cycleMentorReelsSpeed()" id="btnReelsSpeed" style="background:none; border:none; color:#ffffff; font-weight:800; cursor:pointer; font-size:11px;">1.0x</button>
+                                <button type="button" onclick="toggleMentorReelsCC()" style="background:none; border:1px solid rgba(255,255,255,0.4); border-radius:4px; padding:1px 5px; color:#ffffff; font-size:10px; cursor:pointer;">CC</button>
+                                <button type="button" onclick="toggleMentorReelsMute()" id="btnReelsMute" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">🔊</button>
+                                <button type="button" onclick="showMentorToast('Opsi Video', 'Format 9:16 Cloudinary siap pakai.', 'info')" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">•••</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- VIEW 3: TAMBAH KONTEN / MATERI & REELS BARU -->
+        <!-- VIEW 3: TAMBAH KREASI BARU (SESUAI FOTO 4) -->
         <section id="viewTambah" class="mentor-section-view" style="display:none;">
-            <div class="mentor-header">
+            <div class="mentor-header" style="margin-bottom:20px;">
                 <div>
                     <h1 class="mentor-header-title">Tambah Konten &amp; Video Baru</h1>
-                    <p class="mentor-header-sub">Unggah video microlearning 9:16 untuk antrean kurasi atau masukkan
-                        materi video langsung ke kurikulum kelas.</p>
+                    <p class="mentor-header-sub">Unggah video microlearning 9:16 untuk antrean kurasi atau masukkan materi video langsung ke kurikulum kelas.</p>
                 </div>
             </div>
 
-            <!-- Subtabs Mode Unggah -->
-            <div
-                style="display:flex; gap:12px; margin-bottom:24px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
-                <button type="button" id="tabModeUnggahReels" onclick="switchMentorUploadMode('reels')"
-                    class="mentor-nav-item active" style="width:auto; padding:9px 20px;">
-                    🎬 Unggah Video Microlearning (Reels Edukasi)
-                </button>
-                <button type="button" id="tabModeUnggahKurikulum" onclick="switchMentorUploadMode('kurikulum')"
-                    class="mentor-nav-item" style="width:auto; padding:9px 20px;">
-                    📚 Tambah Materi ke Kurikulum Kelas
-                </button>
-            </div>
+            <!-- Grid 2-Kolom: Form Unggah Kiri + Pratinjau Kanan (Foto 4) -->
+            <div class="tambah-kreasi-grid">
+                <!-- Kolom Kiri: Form Unggah Video -->
+                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:28px; box-shadow:var(--shadow-sm);">
+                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0 0 16px 0;">Form Unggah Video</h3>
+                    
+                    <div style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:12px;">Unggah Video</div>
 
-            <!-- PANE 1: UNGGAH REELS EDUKASI (MASUK KE MODERASI ADMIN) -->
-            <div id="paneUploadReelsContainer"
-                style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:32px; max-width:680px; box-shadow:var(--shadow-sm);">
-                <div
-                    style="display:flex; align-items:center; gap:10px; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
-                    <span style="font-size:20px;">🎬</span>
-                    <div>
-                        <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;">Form Unggah Video
-                            Microlearning (Reels 9:16)</h3>
-                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Video akan dikirim ke
-                            Super Admin untuk proses moderasi dan verifikasi mutu.</p>
-                    </div>
-                </div>
-
-                <div style="display:flex; flex-direction:column; gap:16px;">
-                    <div>
-                        <label
-                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">JUDUL
-                            KONTEN REELS <span style="color:#ef4444;">*</span></label>
-                        <input type="text" id="inputReelsTitle"
-                            placeholder="Contoh: 3 Tahapan Efektif Menyusun Naskah Advokasi"
-                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
-                    </div>
-                    <div>
-                        <label
-                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">KATEGORI
-                            TOPIK <span style="color:#ef4444;">*</span></label>
-                        <select id="selectReelsCategory"
-                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
-                            <option value="Advokasi &amp; Kebijakan">Advokasi &amp; Kebijakan Publik</option>
-                            <option value="Hukum &amp; Tata Negara">Hukum &amp; Tata Negara</option>
-                            <option value="Komunikasi Publik">Komunikasi Publik &amp; Retorika</option>
-                            <option value="Leadership &amp; Etika">Leadership &amp; Etika Kepemimpinan</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label
-                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">DESKRIPSI
-                            &amp; POIN UTAMA</label>
-                        <textarea id="inputReelsDesc" rows="3"
-                            placeholder="Jelaskan ringkasan materi, studi kasus, atau tips yang disampaikan dalam video..."
-                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:vertical; font-family:inherit;"></textarea>
-                    </div>
-                    <div>
-                        <label
-                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">HASHTAG
-                            (PISAH DENGAN SPASI)</label>
-                        <input type="text" id="inputReelsHashtag" placeholder="#advokasi #kebijakanpublik #hhiacademy"
-                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none;">
-                    </div>
-                    <div>
-                        <label
-                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">SUMBER
-                            VIDEO (MP4 9:16)</label>
-                        <div style="display:flex; gap:10px; margin-bottom:8px;">
-                            <input type="text" id="inputReelsVideoUrl"
-                                placeholder="https://... atau gunakan video demo bawaan"
-                                style="flex:1; padding:11px 14px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none;">
+                    <div style="display:grid; grid-template-columns: 180px 1fr; gap:18px; margin-bottom:20px; align-items:start;">
+                        <!-- Dropzone Tambah Video -->
+                        <div class="dropzone-kreasi-box" id="dropzoneKreasiVideo" onclick="document.getElementById('inputKreasiFileVideo').click()">
+                            <div style="width:48px; height:48px; border-radius:12px; border:1.5px solid var(--border-color); background:var(--bg-card); display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:10px; color:var(--primary);">
+                                ➕📁
+                            </div>
+                            <div style="font-size:12.5px; font-weight:800; color:var(--text-main);" id="lblKreasiDropzoneText">Tambah Video</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">MP4 / WebM (9:16)</div>
+                            <input type="file" id="inputKreasiFileVideo" accept="video/*" style="display:none;" onchange="handleKreasiVideoSelected(event)">
                         </div>
-                        <input type="file" id="inputReelsVideoFile" accept="video/*"
-                            onchange="handleMentorReelsFileUpload(this)"
-                            style="font-size:12px; color:var(--text-muted);">
+
+                        <!-- Form Input Kanan -->
+                        <div style="display:flex; flex-direction:column; gap:14px;">
+                            <div>
+                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Judul <span style="color:#ef4444;">*</span></label>
+                                <input type="text" id="inputKreasiJudul" placeholder="Tulis judul video kreasi Anda di sini..." oninput="updateKreasiMockupPreview()" style="width:100%; padding:12px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                            </div>
+                            <div>
+                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Deskripsi <span style="color:#ef4444;">*</span></label>
+                                <textarea id="inputKreasiDeskripsi" rows="5" placeholder="Tulis deskripsi, poin utama, atau hashtag di sini..." oninput="updateKreasiMockupPreview()" style="width:100%; padding:12px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:none; font-family:inherit;"></textarea>
+                            </div>
+                        </div>
                     </div>
-                    <button type="button" onclick="submitMentorReelsVideo()"
-                        style="background:var(--primary); color:#ffffff; padding:14px; border-radius:12px; font-weight:800; font-size:13px; border:none; cursor:pointer; margin-top:8px;">
-                        🚀 Unggah Video ke Antrean Moderasi
+
+                    <button type="button" onclick="switchMentorView('viewKurikulum')" style="padding:10px 24px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                        Kembali
                     </button>
                 </div>
-            </div>
 
-            <!-- PANE 2: TAMBAH MATERI KE KURIKULUM KELAS -->
-            <div id="paneUploadKurikulumContainer"
-                style="display:none; background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:32px; max-width:680px; box-shadow:var(--shadow-sm);">
-                <div
-                    style="display:flex; align-items:center; gap:10px; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
-                    <span style="font-size:20px;">📚</span>
-                    <div>
-                        <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;">Tambah Materi ke
-                            Silabus Kelas</h3>
-                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Materi langsung dimasukkan
-                            ke bab silabus kelas bimbingan aktif.</p>
-                    </div>
-                </div>
+                <!-- Kolom Kanan: Pratinjau Tampilan (Mockup Smartphone Foto 4) -->
+                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:28px; box-shadow:var(--shadow-sm); text-align:center;">
+                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0 0 18px 0; text-align:left;">Pratinjau Tampilan</h3>
 
-                <div style="display:flex; flex-direction:column; gap:16px;">
-                    <div>
-                        <label
-                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">TARGET
-                            KELAS</label>
-                        <select id="selectMentorTargetKelas"
-                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none;">
-                            <!-- Injected dinamis -->
-                        </select>
+                    <!-- Smartphone Mockup Frame -->
+                    <div class="phone-mockup-frame">
+                        <!-- Top Notch Mockup -->
+                        <div style="position:absolute; top:8px; width:70px; height:14px; background:#1e293b; border-radius:10px; z-index:10;"></div>
+
+                        <!-- Video Preview -->
+                        <video id="mockupKreasiVideo" src="https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" playsinline loop muted autoplay style="width:100%; height:100%; object-fit:cover;"></video>
+
+                        <!-- Sisi Kanan: Action Overlay Mockup -->
+                        <div style="position:absolute; right:8px; bottom:60px; display:flex; flex-direction:column; align-items:center; gap:10px; z-index:5;">
+                            <div style="width:26px; height:26px; border-radius:50%; background:#ffffff; overflow:hidden; border:1px solid #ffffff;">
+                                <img src="../logo_hilal_yellow.png" style="width:100%; height:100%; object-fit:cover;">
+                            </div>
+                            <div style="color:#ffffff; font-size:14px; text-shadow:0 1px 4px rgba(0,0,0,0.8);">❤️</div>
+                            <div style="font-size:8px; font-weight:800; color:#ffffff; margin-top:-6px;">Like</div>
+                            <div style="color:#ffffff; font-size:14px; text-shadow:0 1px 4px rgba(0,0,0,0.8);">💬</div>
+                            <div style="font-size:8px; font-weight:800; color:#ffffff; margin-top:-6px;">Komen</div>
+                            <div style="width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.3); border:1px solid #ffffff; display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:9px;">↗</div>
+                        </div>
+
+                        <!-- Sisi Kiri Bawah: Text Judul & Deskripsi Mockup -->
+                        <div style="position:absolute; bottom:0; left:0; right:40px; padding:12px; background:linear-gradient(transparent, rgba(0,0,0,0.85)); text-align:left; z-index:4;">
+                            <div id="mockupKreasiJudul" style="font-size:11px; font-weight:900; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Judul Video</div>
+                            <div id="mockupKreasiDesc" style="font-size:9.5px; color:rgba(255,255,255,0.85); margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">Deskripsi video kreasi...</div>
+                        </div>
                     </div>
-                    <div>
-                        <label
-                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">JUDUL
-                            MATERI VIDEO PART</label>
-                        <input type="text" id="inputMentorVideoTitle"
-                            placeholder="Contoh: Part 1 - Konsep Partisipasi Sipil"
-                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none;">
+
+                    <!-- Tombol Footer Pratinjau: Kembali & Terbitkan -->
+                    <div style="display:flex; justify-content:center; gap:12px; margin-top:14px;">
+                        <button type="button" onclick="switchMentorView('viewKurikulum')" style="padding:10px 22px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                            Kembali
+                        </button>
+                        <button type="button" onclick="submitKreasiVideo()" style="padding:10px 26px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
+                            Terbitkan
+                        </button>
                     </div>
-                    <div>
-                        <label
-                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">DESKRIPSI
-                            / RINGKASAN</label>
-                        <textarea id="inputMentorVideoDesc" rows="3" placeholder="Poin-poin pemahaman penting..."
-                            style="width:100%; padding:12px 16px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:vertical; font-family:inherit;"></textarea>
-                    </div>
-                    <div>
-                        <label
-                            style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">PILIH
-                            FILE VIDEO (MP4)</label>
-                        <input type="file" id="inputMentorFileVideo" accept="video/*"
-                            style="font-size:13px; color:var(--text-main);">
-                    </div>
-                    <button type="button" id="btnMentorUploadVideo"
-                        style="background:var(--primary); color:#ffffff; padding:14px; border-radius:12px; font-weight:800; font-size:13px; border:none; cursor:pointer; margin-top:8px;">
-                        📚 Simpan Video ke Kurikulum
-                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- VIEW 4: SEARCH -->
+        <!-- VIEW 4: PENCARIAN TERPADU (SESUAI FOTO 6) -->
         <section id="viewSearch" class="mentor-section-view" style="display:none;">
-            <div class="mentor-header">
+            <div class="mentor-header" style="margin-bottom:16px;">
                 <div>
                     <h1 class="mentor-header-title">Pencarian Terpadu</h1>
                     <p class="mentor-header-sub">Cari kelas, bab materi, atau evaluasi kuis secara cepat.</p>
                 </div>
             </div>
 
-            <div style="margin-bottom:24px;">
-                <input type="text" id="inputMentorSearchGlobal" placeholder="Ketik kata kunci pencarian..."
-                    style="width:100%; max-width:600px; padding:14px 20px; border:1px solid var(--border-color); border-radius:14px; font-size:14px; outline:none; background:var(--input-bg); color:var(--text-main);">
+            <!-- Search Input Pill (Foto 6) -->
+            <div style="position:relative; max-width:680px; margin-bottom:18px;">
+                <span style="position:absolute; left:18px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--text-muted);">🔍</span>
+                <input type="text" id="inputSearchTerpadu" value="tema tema website" placeholder="Ketik kata kunci pencarian..." oninput="filterSearchTerpadu(this.value)" style="width:100%; padding:14px 20px 14px 48px; border-radius:999px; border:1.5px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:14px; font-weight:700; outline:none; box-shadow:var(--shadow-sm);">
             </div>
-            <div id="mentorSearchResultsContainer" class="mentor-course-grid">
-                <!-- Hasil pencarian -->
+
+            <!-- Horizontal Category Tabs (Foto 6: Teratas, Pengguna, Video, Materi, Soal, Lainnya) -->
+            <div class="search-terpadu-tabs" id="containerSearchCategoryTabs">
+                <button type="button" class="search-tab-pill active" onclick="switchSearchCategoryTab('Teratas', this)">Teratas</button>
+                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Pengguna', this)">Pengguna</button>
+                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Video', this)">Video</button>
+                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Materi', this)">Materi</button>
+                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Soal', this)">Soal</button>
+                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Lainnya', this)">Lainnya</button>
+            </div>
+
+            <!-- Cards Grid (Foto 6) -->
+            <div class="search-cards-grid" id="mentorSearchResultsContainer">
+                <!-- Injected dinamis -->
             </div>
         </section>
 
