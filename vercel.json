@@ -1,15 +1,17 @@
 {
   "version": 2,
+  "buildCommand": "npm run build",
+  "outputDirectory": "www",
   "cleanUrls": true,
   "trailingSlash": false,
   "routes": [
     {
       "src": "^/$",
-      "dest": "/Index.html"
+      "dest": "/index.html"
     },
     {
       "src": "^/index(\\.html)?$",
-      "dest": "/Index.html"
+      "dest": "/index.html"
     },
     {
       "src": "^/Index(\\.html)?$",
