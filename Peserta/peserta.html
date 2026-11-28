@@ -2,7 +2,8 @@
 <html lang="id" data-theme="light" class="theme-light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.supabase.co; media-src 'self' blob: https://res.cloudinary.com https://commondatastorage.googleapis.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com https://cdn.jsdelivr.net http://localhost:* ws://localhost:*">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HHI Academy - Portal Peserta Belajar</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -28,6 +29,7 @@
     <link rel="stylesheet" href="peserta.css">
     <link rel="stylesheet" href="../theme.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../env.js"></script>
     <script src="../cloudService.js"></script>
     <script src="../authGuard.js"></script>
     <script>
@@ -35,13 +37,13 @@
         AuthGuard.protectPesertaPage();
     </script>
 </head>
-<body class="bg-[#050811] text-slate-100 min-h-screen font-['Plus_Jakarta_Sans',sans-serif] antialiased select-none flex justify-center items-center p-0 md:p-3 transition-all duration-300">
+<body class="bg-slate-50 text-slate-900 min-h-screen w-full font-['Plus_Jakarta_Sans',sans-serif] antialiased select-none m-0 p-0 overflow-x-hidden transition-colors duration-300">
 
-    <!-- APP SHELL / CONTAINER RESPONSIF (MODE HP VS MODE WEB) -->
-    <div id="pesertaAppContainer" class="phone-frame mode-hp w-full bg-darkBg border-x border-darkBorder flex flex-col relative shadow-2xl transition-all duration-300">
+    <!-- APP SHELL / CONTAINER RESPONSIF 100% NATIVE VIEWPORT -->
+    <div id="pesertaAppContainer" class="w-full min-h-screen min-h-[100dvh] bg-white flex flex-col relative m-0 p-0 border-none shadow-none">
         
         <!-- ================= TOP HEADER PESERTA ================= -->
-        <header id="pesertaMainHeader" class="sticky top-0 z-40 bg-darkBg/95 backdrop-blur-md border-b border-darkBorder px-4 py-2.5 flex items-center justify-between">
+        <header id="pesertaMainHeader" class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/60 px-4 py-2.5 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <!-- Logo Resmi Hilal Hilmawan Institute dengan Motion Interaktif -->
                 <img src="../logo_hilal_yellow.png" alt="Logo Hilal Institute" class="h-10 w-auto logo-hilal-motion object-contain">
@@ -50,69 +52,65 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-black tracking-wide text-white">HHI ACADEMY</span>
-                        <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">PESERTA</span>
+                        <span class="text-xs font-black tracking-wide text-slate-900">HHI ACADEMY</span>
+                        <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-500/10 text-blue-600 border border-blue-500/20">PESERTA</span>
                     </div>
-                    <div class="text-[10px] text-slate-400 font-medium" id="studentGreeting">Hilal Hilmawan (Siswa)</div>
+                    <div class="text-[10px] text-slate-500 font-medium" id="studentGreeting">Hilal Hilmawan (Siswa)</div>
                 </div>
             </div>
 
             <!-- Header Quick Actions -->
             <div class="flex items-center gap-1.5 flex-shrink-0">
+                <!-- Tombol Lonceng Notifikasi Peserta -->
+                <button type="button" id="btnHeaderNotif" class="btn-notification-trigger relative flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200/60 transition active:scale-95 cursor-pointer" title="Pusat Notifikasi">
+                    <span>🔔</span>
+                    <span id="badgeHeaderNotifCount" class="notif-badge-pill" style="display:none;">0</span>
+                </button>
                 <!-- Tombol Switch Tema: Clean Minimalist vs Classic Dark -->
-                <button type="button" id="btnTopThemeSwitch" class="btn-toggle-theme flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-[10px] font-bold border border-white/5 transition" title="Ubah Tema Tampilan">
+                <button type="button" id="btnTopThemeSwitch" class="btn-toggle-theme flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold border border-slate-200/60 transition" title="Ubah Tema Tampilan">
                     <span class="theme-icon">✨</span>
                 </button>
-                <button type="button" id="btnTopDeviceSwitch" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-[10px] font-bold border border-white/5 transition" title="Beralih Mode Tampilan">
+                <button type="button" id="btnTopDeviceSwitch" style="display:none;" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold border border-slate-200/60 transition" title="Beralih Mode Tampilan">
                     <span id="topDeviceIcon">📱</span>
-                </button>
-                <a href="../preview.html" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 text-blue-200 text-[10px] font-bold border border-blue-500/30 transition" title="Preview Video Microlearning">
-                    <span>🎬</span>
-                    <span class="hidden sm:inline">Preview Video</span>
-                </a>
-                <!-- Tombol Logout Satpam Header -->
-                <button type="button" id="btnPesertaLogout" class="btn-action-logout flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 text-[10px] font-bold border border-rose-500/40 transition active:scale-95 shadow-sm cursor-pointer" title="Keluar Akun" onclick="AuthGuard.logout(true)">
-                    <span>🚪</span>
-                    <span>Keluar</span>
                 </button>
             </div>
         </header>
 
         <!-- ================= MAIN VIEWPORT AREA ================= -->
-        <main class="flex-1 overflow-y-auto flex flex-col relative pb-16" id="mainContentContainer">
+        <main class="flex-1 overflow-y-auto flex flex-col relative pb-20 w-full" id="mainContentContainer">
 
             <!-- ================= 1. TAB MATERI (WELCOME DASHBOARD & SPOTIFY KURIKULUM) ================= -->
-            <section id="screenMateri" class="app-screen p-4 flex flex-col gap-4">
+            <section id="screenMateri" class="app-screen p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full flex flex-col gap-4">
                 <!-- Welcome Banner Mini Course Card -->
-                <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-950/60 via-slate-900 to-indigo-950/40 border border-blue-500/30 shadow-xl flex flex-col gap-3">
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-50/80 via-white to-slate-50 border border-blue-100/80 shadow-sm flex flex-col gap-3">
                     <div class="flex items-start justify-between">
                         <div>
-                            <span class="text-[9px] font-black uppercase tracking-wider text-blue-400 px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20">PORTAL BELAJAR PESERTA</span>
-                            <h2 class="text-sm font-extrabold text-white mt-1 leading-snug">Selamat Datang, <span id="welcomeStudentName">Hilal</span>! 👋</h2>
-                            <p class="text-[11px] text-slate-300 mt-0.5">Siap melanjutkan materi & microlearning hari ini?</p>
+                            <span class="text-[9px] font-black uppercase tracking-wider text-blue-600 px-2 py-0.5 rounded bg-blue-50 border border-blue-200">PORTAL BELAJAR PESERTA</span>
+                            <h2 class="text-sm font-extrabold text-slate-900 mt-1 leading-snug">Selamat Datang, <span id="welcomeStudentName">Hilal</span>! 👋</h2>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Siap melanjutkan materi & microlearning hari ini?</p>
                         </div>
-                        <div class="w-10 h-10 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-xl">
+                        <div class="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-xl shadow-sm">
                             🎓
                         </div>
                     </div>
 
                     <!-- Mini Course Statistics Summary (4 Kotak Metrik) -->
-                    <div class="grid grid-cols-4 gap-1.5 bg-black/40 p-2.5 rounded-xl border border-white/5 text-center">
+                    <div class="grid grid-cols-4 gap-1.5 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200/60 text-center">
                         <div class="flex flex-col">
-                            <span class="text-[9px] text-slate-400 font-bold">Kelas</span>
-                            <span class="text-xs font-black text-white mt-0.5" id="metricClassCount">3</span>
+                            <span class="text-[9px] text-slate-500 font-bold">Kelas</span>
+                            <span class="text-xs font-black text-slate-900 mt-0.5" id="metricClassCount">3</span>
                         </div>
-                        <div class="flex flex-col border-l border-white/10">
-                            <span class="text-[9px] text-slate-400 font-bold">Video</span>
-                            <span class="text-xs font-black text-blue-400 mt-0.5" id="metricVideoCount">5</span>
+                        <div class="flex flex-col border-l border-slate-200">
+                            <span class="text-[9px] text-slate-500 font-bold">Video</span>
+                            <span class="text-xs font-black text-blue-600 mt-0.5" id="metricVideoCount">5</span>
                         </div>
-                        <div class="flex flex-col border-l border-white/10">
-                            <span class="text-[9px] text-slate-400 font-bold">Tuntas</span>
-                            <span class="text-xs font-black text-emerald-400 mt-0.5" id="metricTuntasCount">67%</span>
+                        <div class="flex flex-col border-l border-slate-200">
+                            <span class="text-[9px] text-slate-500 font-bold">Tuntas</span>
+                            <span class="text-xs font-black text-emerald-600 mt-0.5" id="metricTuntasCount">67%</span>
                         </div>
-                        <div class="flex flex-col border-l border-white/10">
-                            <span class="text-[9px] text-slate-400 font-bold">IPK</span>
-                            <span class="text-xs font-black text-amber-400 mt-0.5" id="metricIpkValue">3.85</span>
+                        <div class="flex flex-col border-l border-slate-200">
+                            <span class="text-[9px] text-slate-500 font-bold">IPK</span>
+                            <span class="text-xs font-black text-amber-600 mt-0.5" id="metricIpkValue">3.85</span>
                         </div>
                     </div>
                 </div>
@@ -120,8 +118,8 @@
                 <!-- Kurikulum Kelas yang Diikuti (Sesuai Fitur Kelola Kurikulum tapi Khusus Role Peserta) -->
                 <div class="flex items-center justify-between mt-1">
                     <div class="flex items-center gap-2">
-                        <h2 class="text-xs font-extrabold text-white">Daftar Kelas & Kurikulum Anda</h2>
-                        <span id="classCountBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">3 Kelas</span>
+                        <h2 class="text-xs font-extrabold text-slate-900">Daftar Kelas & Kurikulum Anda</h2>
+                        <span id="classCountBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/60">3 Kelas</span>
                     </div>
                     <button type="button" id="btnMateriJoinClass" class="text-[10px] text-blue-400 font-bold hover:underline flex items-center gap-1">
                         <span>+ Gabung Kelas Baru</span>
@@ -129,13 +127,13 @@
                 </div>
 
                 <!-- Container Kelas Peserta -->
-                <div id="enrolledClassesContainer" class="flex flex-col gap-3">
+                <div id="enrolledClassesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full">
                     <!-- Injected via JS -->
                 </div>
             </section>
 
             <!-- ================= DETAIL KELAS MATERI (SPOTIFY TRACKLIST SYLLABUS) ================= -->
-            <section id="screenClassDetailStudent" class="app-screen p-4 flex flex-col gap-4 hidden">
+            <section id="screenClassDetailStudent" class="app-screen p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full flex flex-col gap-4 hidden">
                 <button type="button" id="btnBackToMateri" class="self-start flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:text-blue-300 py-1 transition">
                     <span>←</span>
                     <span>Kembali ke Daftar Materi</span>
@@ -243,10 +241,9 @@
                         </button>
                     </div>
 
-                    <button type="button" id="btnExploreNotif" class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white text-xs border border-white/10 hover:bg-black/60 transition active:scale-95 relative" title="Notifikasi Interaksi">
-                        🔔
-                        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rose-500 rounded-full animate-ping"></span>
-                        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rose-500 rounded-full"></span>
+                    <button type="button" id="btnExploreNotif" class="btn-notification-trigger w-8 h-8 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center text-slate-800 text-xs border border-white/60 hover:bg-white transition active:scale-95 relative cursor-pointer" title="Pusat Notifikasi Interaksi">
+                        <span>🔔</span>
+                        <span id="badgeExploreNotifCount" class="notif-badge-pill" style="display:none;">0</span>
                     </button>
                 </div>
 
@@ -274,7 +271,7 @@
             </section>
 
             <!-- ================= 3. TAB CARI / KACA PEMBESAR (CARI VIDEO & TAGAR #) ================= -->
-            <section id="screenSearch" class="app-screen p-4 flex flex-col gap-3 hidden">
+            <section id="screenSearch" class="app-screen p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full flex flex-col gap-3 hidden">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xs font-extrabold text-white">Eksplorasi Video & Tagar</h2>
                     <span class="text-[10px] text-slate-400">Pencarian Cepat</span>
@@ -353,7 +350,7 @@
             </div>
 
             <!-- ================= 4. TAB PROFILE (UX REDESIGN: SEGMENTED TABS) ================= -->
-            <section id="screenProfile" class="app-screen p-4 flex flex-col gap-3 hidden">
+            <section id="screenProfile" class="app-screen p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full flex flex-col gap-3 hidden">
                 <!-- Hero Profil Siswa Card -->
                 <div class="p-4 rounded-2xl bg-gradient-to-br from-darkCard via-slate-900 to-indigo-950/40 border border-darkBorder flex flex-col gap-3 shadow-xl">
                     <div class="flex items-center justify-between">
@@ -372,7 +369,7 @@
                         </div>
 
                         <!-- Tombol Logout Jelas di Profil -->
-                        <button type="button" id="btnHeroProfileLogout" class="btn-action-logout px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm cursor-pointer" title="Keluar dari Akun" onclick="AuthGuard.logout(true)">
+                        <button type="button" id="btnHeroProfileLogout" class="btn-action-logout px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm cursor-pointer" title="Keluar dari Akun" onclick="AuthGuard.logout(true)">
                             <span>🚪</span>
                             <span>Keluar</span>
                         </button>
@@ -613,7 +610,7 @@
                     </div>
 
                     <!-- Tombol Keluar Akun (Logout) Paling Bawah Profil -->
-                    <button type="button" id="btnBottomProfileLogout" class="btn-action-logout w-full py-3 rounded-2xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-400 font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-98 shadow-md cursor-pointer" onclick="AuthGuard.logout(true)">
+                    <button type="button" id="btnBottomProfileLogout" class="btn-action-logout w-full py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-98 shadow-sm cursor-pointer" onclick="AuthGuard.logout(true)">
                         <span class="text-base">🚪</span>
                         <span>Keluar Akun (Logout)</span>
                     </button>
@@ -622,32 +619,32 @@
         </main>
 
         <!-- ================= BOTTOM NAVIGATION BAR (MATERI, EXPLORE, +, CARI, PROFILE) ================= -->
-        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 bg-darkBg/95 backdrop-blur-md border-t border-darkBorder px-3 py-2 flex items-center justify-around shadow-2xl transition-all duration-300" id="bottomNavBar">
+        <nav class="fixed bottom-0 left-0 right-0 w-full z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2 flex items-center justify-around shadow-lg transition-all duration-300" id="bottomNavBar">
             <!-- 1. Materi -->
-            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-blue-400 transition" data-nav="screenMateri">
+            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-blue-600 transition" data-nav="screenMateri">
                 <span class="text-lg leading-none">📚</span>
                 <span class="text-[10px] font-bold">Materi</span>
             </button>
 
             <!-- 2. Explore (Reels Scrolling) -->
-            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-white transition" data-nav="screenExplore">
+            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition" data-nav="screenExplore">
                 <span class="text-lg leading-none">🧭</span>
                 <span class="text-[10px] font-bold">Explore</span>
             </button>
 
             <!-- 3. Tombol + (Upload Video Peserta) -->
-            <button type="button" id="btnBottomUploadVideo" class="w-11 h-11 -mt-4 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 hover:from-blue-500 hover:to-indigo-400 text-white font-extrabold text-xl flex items-center justify-center shadow-lg shadow-blue-600/40 border-2 border-darkBg active:scale-90 transition" title="Upload Video dari Peserta">
+            <button type="button" id="btnBottomUploadVideo" class="w-11 h-11 -mt-4 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 hover:from-blue-500 hover:to-indigo-400 text-white font-extrabold text-xl flex items-center justify-center shadow-lg shadow-blue-600/30 border-2 border-white active:scale-90 transition" title="Upload Video dari Peserta">
                 <span>+</span>
             </button>
 
             <!-- 4. Cari / Kaca Pembesar -->
-            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-white transition" data-nav="screenSearch">
+            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition" data-nav="screenSearch">
                 <span class="text-lg leading-none">🔍</span>
                 <span class="text-[10px] font-bold">Cari</span>
             </button>
 
             <!-- 5. Profile -->
-            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-white transition" data-nav="screenProfile">
+            <button type="button" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition" data-nav="screenProfile">
                 <span class="text-lg leading-none">👤</span>
                 <span class="text-[10px] font-bold">Profile</span>
             </button>
@@ -1056,6 +1053,46 @@
         <div class="peserta-toast-body">
             <div class="peserta-toast-title" id="pesertaToastTitle">Notifikasi Peserta</div>
             <div class="peserta-toast-desc" id="pesertaToastDesc">Aksi berhasil dilakukan.</div>
+        </div>
+    </div>
+
+    <!-- ================= PUSAT NOTIFIKASI PESERTA (DRAWER PANEL) ================= -->
+    <div id="pesertaNotifBackdrop" class="notif-backdrop" style="display:none;"></div>
+    <div id="drawerPesertaNotifikasi" class="notif-drawer-panel" style="display:none;">
+        <div class="p-4 border-b border-slate-200/80 flex items-center justify-between bg-white">
+            <div class="flex items-center gap-2.5">
+                <span class="text-xl">🔔</span>
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900 leading-snug">Pusat Notifikasi Belajar</h3>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span id="pesertaNotifUnreadBadge" class="text-[10px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">0 Baru</span>
+                        <span class="text-[11px] text-slate-500">Pembaruan pembelajaran Anda</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="btnMarkAllPesertaNotifsRead" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer">
+                    <span>✓</span> <span>Baca Semua</span>
+                </button>
+                <button type="button" id="btnClosePesertaNotif" class="text-slate-400 hover:text-slate-700 text-2xl font-bold p-1 leading-none cursor-pointer">&times;</button>
+            </div>
+        </div>
+
+        <!-- Filter Chips Notifikasi -->
+        <div class="px-4 py-2 border-b border-slate-200/60 flex items-center gap-1.5 overflow-x-auto bg-slate-50" id="pesertaNotifFilterBar">
+            <button type="button" class="notif-filter-chip active" data-filter="all">Semua</button>
+            <button type="button" class="notif-filter-chip" data-filter="course">🎓 Materi & Rapor</button>
+            <button type="button" class="notif-filter-chip" data-filter="approval">🛡️ Kurasi Video</button>
+            <button type="button" class="notif-filter-chip" data-filter="like">❤️ Interaksi</button>
+        </div>
+
+        <!-- List Kontainer Notifikasi -->
+        <div id="pesertaNotifListContainer" class="flex-1 overflow-y-auto p-3 flex flex-col gap-2 max-h-[420px] bg-slate-50/50">
+            <!-- Dinamis via JS -->
+        </div>
+
+        <div class="p-3 border-t border-slate-200/80 bg-white text-center text-[11px] text-slate-500">
+            Terhubung realtime dengan sistem microlearning HHI
         </div>
     </div>
 

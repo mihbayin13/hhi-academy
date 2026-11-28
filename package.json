@@ -4,11 +4,11 @@
   "description": "HHI Academy - Ekosistem Microlearning Reels Vertikal & Kurikulum OBE Berbasis Partisipasi",
   "main": "login.html",
   "scripts": {
-    "dev": "vite --config vite.config.mjs",
-    "build:react": "vite build --config vite.config.mjs",
-    "preview:react": "vite preview --config vite.config.mjs",
+    "dev": "vite",
+    "build:react": "vite build",
+    "preview:react": "vite preview",
     "start": "npx serve www",
-    "build": "node build.js && npm run build:react",
+    "build": "node build.js",
     "cap:android": "npm run build && npx cap add android",
     "cap:sync": "npm run build && npx cap sync",
     "cap:open": "npx cap open android"

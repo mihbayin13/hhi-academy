@@ -112,19 +112,24 @@ document.addEventListener("DOMContentLoaded", () => {
             ];
 
             if (!raw) {
+                if (window.IS_ZERO_STATE) {
+                    return [];
+                }
                 localStorage.setItem(USERS_KEY, JSON.stringify(defaultSeedUsers));
                 return defaultSeedUsers;
             } else {
                 users = JSON.parse(raw);
-                let modified = false;
-                defaultSeedUsers.forEach(sm => {
-                    if (!users.some(u => u.username === sm.username)) {
-                        users.push(sm);
-                        modified = true;
+                if (!window.IS_ZERO_STATE) {
+                    let modified = false;
+                    defaultSeedUsers.forEach(sm => {
+                        if (!users.some(u => u.username === sm.username)) {
+                            users.push(sm);
+                            modified = true;
+                        }
+                    });
+                    if (modified) {
+                        localStorage.setItem(USERS_KEY, JSON.stringify(users));
                     }
-                });
-                if (modified) {
-                    localStorage.setItem(USERS_KEY, JSON.stringify(users));
                 }
                 return users;
             }
@@ -354,27 +359,164 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // Render Feedback & Ulasan Terbaru di Dasbor jika kontainer tersedia
-        const adminFeedbackListContainer = document.getElementById("adminFeedbackListContainer");
-        if (adminFeedbackListContainer && adminFeedbackListContainer.children.length === 0) {
-            const feedbacks = [
-                { nama: "Ahmad Subari", role: "Siswa Angkatan 7", bintang: "⭐⭐⭐⭐⭐", rating: "5.0", waktu: "10 menit lalu", komentar: "Materi videonya sangat mudah dipahami dan interaktif!" },
-                { nama: "Siti Aminah", role: "Siswa Angkatan 7", bintang: "⭐⭐⭐⭐⭐", rating: "4.8", waktu: "1 jam lalu", komentar: "Sistem checkpoint dan kuis membantu saya mengingat poin penting." },
-                { nama: "Rian Pratama", role: "Mentor Pembimbing", bintang: "⭐⭐⭐⭐", rating: "4.5", waktu: "3 jam lalu", komentar: "Platform moderasi dan analitik OBE sangat membantu evaluasi kelas." }
-            ];
-            adminFeedbackListContainer.innerHTML = feedbacks.map(f => `
-                <div style="padding:12px; border-radius:12px; background:var(--bg-page); border:1px solid var(--border-color);">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                        <div>
-                            <span style="font-weight:800; font-size:12.5px; color:var(--text-main);">${f.nama}</span>
-                            <span style="font-size:10.5px; color:var(--text-muted); margin-left:4px;">(${f.role})</span>
-                        </div>
-                        <span style="font-size:11px; font-weight:800; color:#f59e0b;">${f.rating} ★</span>
-                    </div>
-                    <div style="font-size:11.5px; color:var(--text-muted); line-height:1.4;">${f.komentar}</div>
-                    <div style="font-size:10px; color:var(--text-muted); margin-top:4px; text-align:right;">${f.waktu}</div>
+        // Render Feedback & Ulasan Terbaru serta Aktivitas Realtime di Dasbor
+        renderAdminLiveFeedback();
+        renderAdminLiveActivities();
+    }
+
+    // ================= SINKRONISASI REALTIME AKTIVITAS TERBARU & FEEDBACK (SUPABASE REALTIME) =================
+    function getAdminActivities() {
+        try {
+            const raw = localStorage.getItem("hhi_admin_realtime_activities_v1");
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return [
+            { icon: "🎓", colorClass: "green", title: "Peserta menyelesaikan materi <b>'Pengenalan Advokasi'</b>", time: "2 menit yang lalu" },
+            { icon: "📄", colorClass: "orange", title: "Tugas baru dikumpulkan: <b>Analisis Kasus Politik</b>", time: "5 menit yang lalu" },
+            { icon: "📝", colorClass: "purple", title: "Kuis telah selesai dikerjakan oleh <b>24 peserta</b>", time: "10 menit yang lalu" },
+            { icon: "📢", colorClass: "blue", title: "Materi baru dipublikasikan: <b>Strategi Kampanye Digital</b>", time: "25 menit yang lalu" },
+            { icon: "👤", colorClass: "green", title: "Pendaftaran calon mentor baru menunggu verifikasi", time: "1 jam yang lalu" }
+        ];
+    }
+
+    function saveAdminActivities(activities) {
+        try {
+            localStorage.setItem("hhi_admin_realtime_activities_v1", JSON.stringify(activities.slice(0, 20)));
+        } catch (e) {}
+    }
+
+    function addAdminLiveActivity(item) {
+        const list = getAdminActivities();
+        list.unshift(item);
+        saveAdminActivities(list);
+        renderAdminLiveActivities();
+    }
+
+    function renderAdminLiveActivities() {
+        const container = document.getElementById("pusatRecentActivityList");
+        if (!container) return;
+        const activities = getAdminActivities();
+        container.innerHTML = activities.slice(0, 5).map(act => `
+            <div class="pusat-activity-item" style="transition: all 0.25s ease;">
+                <div class="activity-icon ${act.colorClass || 'blue'}">${act.icon || '📌'}</div>
+                <div class="activity-text-wrap">
+                    <div class="activity-title">${act.title}</div>
+                    <div class="activity-time">${escapeHtml(act.time || 'Baru saja')}</div>
                 </div>
-            `).join("");
+            </div>
+        `).join("");
+    }
+
+    function getAdminFeedbacks() {
+        try {
+            const raw = localStorage.getItem("hhi_admin_realtime_feedbacks_v1");
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return [
+            { nama: "Ahmad Subari", role: "Siswa Angkatan 7", rating: "5.0", waktu: "10 menit lalu", komentar: "Materi videonya sangat mudah dipahami dan interaktif!" },
+            { nama: "Siti Aminah", role: "Siswa Angkatan 7", rating: "4.8", waktu: "1 jam lalu", komentar: "Sistem checkpoint dan kuis membantu saya mengingat poin penting." },
+            { nama: "Rian Pratama", role: "Mentor Pembimbing", rating: "4.5", waktu: "3 jam lalu", komentar: "Platform moderasi dan analitik OBE sangat membantu evaluasi kelas." }
+        ];
+    }
+
+    function saveAdminFeedbacks(feedbacks) {
+        try {
+            localStorage.setItem("hhi_admin_realtime_feedbacks_v1", JSON.stringify(feedbacks.slice(0, 15)));
+        } catch (e) {}
+    }
+
+    function addAdminLiveFeedback(item) {
+        const list = getAdminFeedbacks();
+        list.unshift(item);
+        saveAdminFeedbacks(list);
+        renderAdminLiveFeedback();
+    }
+
+    function renderAdminLiveFeedback() {
+        const adminFeedbackListContainer = document.getElementById("adminFeedbackListContainer");
+        if (!adminFeedbackListContainer) return;
+        const feedbacks = getAdminFeedbacks();
+        adminFeedbackListContainer.innerHTML = feedbacks.slice(0, 4).map(f => `
+            <div style="padding:12px; border-radius:12px; background:var(--bg-page); border:1px solid var(--border-color); transition: all 0.25s ease;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <div>
+                        <span style="font-weight:800; font-size:12.5px; color:var(--text-main);">${escapeHtml(f.nama || 'Pengguna')}</span>
+                        <span style="font-size:10.5px; color:var(--text-muted); margin-left:4px;">(${escapeHtml(f.role || 'Peserta')})</span>
+                    </div>
+                    <span style="font-size:11px; font-weight:800; color:#f59e0b;">${f.rating || '5.0'} ★</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--text-muted); line-height:1.4;">${escapeHtml(f.komentar || '')}</div>
+                <div style="font-size:10px; color:var(--text-muted); margin-top:4px; text-align:right;">${escapeHtml(f.waktu || 'Baru saja')}</div>
+            </div>
+        `).join("");
+    }
+
+    function initAdminRealtimeSubscriptions() {
+        renderAdminLiveActivities();
+        renderAdminLiveFeedback();
+
+        if (typeof CloudService !== "undefined" && CloudService.initRealtimeNotificationListener) {
+            CloudService.initRealtimeNotificationListener((notif) => {
+                addAdminLiveActivity({
+                    icon: notif.type === "tugas" ? "📄" : (notif.type === "mentor" ? "📢" : "⚡"),
+                    colorClass: notif.type === "tugas" ? "orange" : "blue",
+                    title: `${escapeHtml(notif.title || 'Aktivitas Baru')} - <b>${escapeHtml(notif.desc || '')}</b>`,
+                    time: "Baru saja"
+                });
+            });
+        }
+
+        window.addEventListener("hhi_realtime_comment", (e) => {
+            const c = e.detail || {};
+            addAdminLiveFeedback({
+                nama: c.author_name || c.username || "Pengguna",
+                role: c.author_role || "Peserta",
+                rating: "5.0",
+                waktu: "Baru saja",
+                komentar: c.comment_text || c.text || "Memberikan feedback baru pada materi video."
+            });
+            addAdminLiveActivity({
+                icon: "💬",
+                colorClass: "purple",
+                title: `Feedback baru dari <b>${escapeHtml(c.author_name || c.username || 'Siswa')}</b>`,
+                time: "Baru saja"
+            });
+        });
+
+        window.addEventListener("hhi_realtime_notif", (e) => {
+            const n = e.detail || {};
+            addAdminLiveActivity({
+                icon: "🔔",
+                colorClass: "blue",
+                title: `${escapeHtml(n.title || 'Notifikasi Sistem')}`,
+                time: "Baru saja"
+            });
+        });
+
+        if (typeof CloudService !== "undefined" && CloudService.subscribeToTable) {
+            CloudService.subscribeToTable("users", (payload) => {
+                if (payload.eventType === "INSERT") {
+                    const u = payload.new || {};
+                    addAdminLiveActivity({
+                        icon: "👤",
+                        colorClass: "green",
+                        title: `Pendaftaran baru: <b>${escapeHtml(u.full_name || u.username || 'Pengguna')}</b> (${escapeHtml(u.role || 'Peserta')})`,
+                        time: "Baru saja"
+                    });
+                }
+            });
+
+            CloudService.subscribeToTable("classes", (payload) => {
+                if (payload.eventType === "INSERT" || payload.eventType === "UPDATE") {
+                    const cls = payload.new || {};
+                    addAdminLiveActivity({
+                        icon: "📚",
+                        colorClass: "orange",
+                        title: `Pembaruan Kurikulum Kelas: <b>${escapeHtml(cls.name || 'Kelas')}</b>`,
+                        time: "Baru saja"
+                    });
+                }
+            });
         }
     }
 
@@ -1820,18 +1962,25 @@ document.addEventListener("DOMContentLoaded", () => {
             const raw = localStorage.getItem(KURIKULUM_KEY);
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (parsed && Array.isArray(parsed.classes) && parsed.classes.length > 0) {
-                    const hasTataKelola = parsed.classes.some(c => c.id === "cls_tatakelola_00");
-                    if (!hasTataKelola && defaultSeedClasses && defaultSeedClasses[0]) {
-                        parsed.classes.unshift(defaultSeedClasses[0]);
-                        saveKurikulumDB(parsed);
+                if (parsed && Array.isArray(parsed.classes)) {
+                    if (window.IS_ZERO_STATE) {
+                        return parsed;
                     }
-                    return parsed;
+                    if (parsed.classes.length > 0) {
+                        const hasTataKelola = parsed.classes.some(c => c.id === "cls_tatakelola_00");
+                        if (!hasTataKelola && defaultSeedClasses && defaultSeedClasses[0]) {
+                            parsed.classes.unshift(defaultSeedClasses[0]);
+                            saveKurikulumDB(parsed);
+                        }
+                        return parsed;
+                    }
                 }
             }
         } catch (e) { }
-        const init = { classes: defaultSeedClasses };
-        saveKurikulumDB(init);
+        const init = { classes: window.IS_ZERO_STATE ? [] : defaultSeedClasses };
+        if (!window.IS_ZERO_STATE) {
+            saveKurikulumDB(init);
+        }
         return init;
     }
 
@@ -1956,9 +2105,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const raw = localStorage.getItem(PEMAHAMAN_KEY);
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                if (Array.isArray(parsed)) {
+                    if (window.IS_ZERO_STATE) return parsed;
+                    if (parsed.length > 0) return parsed;
+                }
             }
         } catch (e) { }
+        if (window.IS_ZERO_STATE) return [];
         savePemahamanDB(defaultSeedPemahaman);
         return defaultSeedPemahaman;
     }
@@ -3070,7 +3223,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!container) return;
         container.innerHTML = "";
 
-        let items = seedPustakaMateri;
+        let items = window.IS_ZERO_STATE ? [] : seedPustakaMateri;
         if (currentPustakaCategory !== "all") {
             items = items.filter(m => m.type === currentPustakaCategory);
         }
@@ -3140,7 +3293,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!tbody) return;
         tbody.innerHTML = "";
 
-        let questions = seedBankSoal;
+        let questions = window.IS_ZERO_STATE ? [] : seedBankSoal;
         if (currentBankSoalCategory !== "all") {
             questions = questions.filter(q => q.category === currentBankSoalCategory);
         }
@@ -3916,7 +4069,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const searchQuery = document.getElementById("inputSearchAktivitasPeserta")?.value?.toLowerCase() || "";
         const filterStatus = document.getElementById("filterProgresAktivitas")?.value || "all";
-        let students = mockStudentsAktivitas;
+        let students = window.IS_ZERO_STATE ? [] : mockStudentsAktivitas;
         if (filterStatus && filterStatus !== "all") {
             students = students.filter(s => s.status.toLowerCase() === filterStatus.toLowerCase());
         }
@@ -7015,21 +7168,28 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const raw = localStorage.getItem(VIDEOS_KEY);
             if (!raw) {
+                if (window.IS_ZERO_STATE) return [];
                 localStorage.setItem(VIDEOS_KEY, JSON.stringify(defaultSeedReels));
                 return defaultSeedReels;
             }
             let reels = JSON.parse(raw);
             if (!Array.isArray(reels) || reels.length === 0) {
+                if (window.IS_ZERO_STATE) return [];
                 localStorage.setItem(VIDEOS_KEY, JSON.stringify(defaultSeedReels));
                 return defaultSeedReels;
             }
-            let modified = false;
-            defaultSeedReels.forEach(sr => {
-                if (!reels.some(r => r.title === sr.title || r.videoUrl === sr.videoUrl)) {
-                    reels.push(sr);
-                    modified = true;
+            if (!window.IS_ZERO_STATE) {
+                let modified = false;
+                defaultSeedReels.forEach(sr => {
+                    if (!reels.some(r => r.title === sr.title || r.videoUrl === sr.videoUrl)) {
+                        reels.push(sr);
+                        modified = true;
+                    }
+                });
+                if (modified) {
+                    localStorage.setItem(VIDEOS_KEY, JSON.stringify(reels));
                 }
-            });
+            }
             // Pastikan setiap video memiliki status moderasi
             reels.forEach(r => {
                 if (!r.status) {
@@ -10974,6 +11134,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Inisialisasi awal
+    // Inisialisasi awal & Realtime Subscriptions
+    initAdminRealtimeSubscriptions();
     switchAdminSection("viewDashboard");
 });

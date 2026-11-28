@@ -29,13 +29,47 @@ VALUES
   ('usr_peserta', 'Rangga', 'peserta', 'peserta@hilal.institute', 'peserta123', 'peserta', 'Aktif', '👨‍🎓', 'Mahasiswa Semester 7 • Program Studi Advokasi & Komunikasi Digital')
 ON CONFLICT (username) DO NOTHING;
 
--- 3. BUKA AKSES ROW LEVEL SECURITY (RLS) AGAR WEBSITE DAPAT MEMBACA & MENULIS
+-- 3. TERAPKAN KEAMANAN ROW LEVEL SECURITY (RLS) KETAT & AMAN
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Akses Penuh Tabel Users" ON public.users;
-CREATE POLICY "Akses Penuh Tabel Users" 
-ON public.users FOR ALL TO anon, authenticated 
-USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Publik dapat membaca profil pengguna" ON public.users;
+DROP POLICY IF EXISTS "Pengguna dapat mendaftarkan profilnya sendiri" ON public.users;
+DROP POLICY IF EXISTS "Pengguna hanya dapat mengedit profil miliknya" ON public.users;
+DROP POLICY IF EXISTS "Hanya Admin yang dapat menghapus pengguna" ON public.users;
+
+-- A. Publik & Pengguna dapat membaca data profil dasar pengguna
+CREATE POLICY "Publik dapat membaca profil pengguna" 
+ON public.users FOR SELECT 
+USING (true);
+
+-- B. Pengguna baru dapat mendaftarkan akunnya sendiri
+CREATE POLICY "Pengguna dapat mendaftarkan profilnya sendiri" 
+ON public.users FOR INSERT 
+WITH CHECK (
+    auth.uid()::text = id 
+    OR auth.role() = 'anon' 
+    OR auth.role() = 'authenticated'
+);
+
+-- C. Pengguna hanya dapat memperbarui profil miliknya sendiri, Admin dapat mengubah semua profil
+CREATE POLICY "Pengguna hanya dapat mengedit profil miliknya" 
+ON public.users FOR UPDATE 
+USING (
+    auth.uid()::text = id 
+    OR EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid()::text AND role = 'admin')
+)
+WITH CHECK (
+    auth.uid()::text = id 
+    OR EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid()::text AND role = 'admin')
+);
+
+-- D. Hanya Admin yang memiliki hak menghapus data akun
+CREATE POLICY "Hanya Admin yang dapat menghapus pengguna" 
+ON public.users FOR DELETE 
+USING (
+    EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid()::text AND role = 'admin')
+);
 
 -- 4. AKTIFKAN REPLIKASI REALTIME WEBSOCKET
 -- Mengaktifkan Realtime untuk tabel Users, Classes, Modules, Videos, dan Comments

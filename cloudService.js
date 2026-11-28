@@ -7,14 +7,39 @@
  * - Cloudinary CDN: f8yfccb6 (Preset: hhi_academy_imy)
  */
 
+// ================= SAKLAR ENVIRONMENT & TARGET APLIKASI =================
+// Flag global didefinisikan secara aman di window tanpa memakai import.meta secara langsung
+if (typeof window !== "undefined") {
+    const _envSource = window.__ENV__ || {};
+
+    // Flag IS_ZERO_STATE (Default: true untuk produksi / build bersih)
+    if (typeof window.IS_ZERO_STATE === "undefined") {
+        const envZero = _envSource.VITE_ZERO_STATE_MODE;
+        window.IS_ZERO_STATE = envZero !== undefined
+            ? (String(envZero).toLowerCase() === "true" || envZero === true)
+            : true;
+    }
+
+    // Flag APP_TARGET (Default: 'CLIENT', opsi: 'CLIENT' | 'ADMIN')
+    if (typeof window.APP_TARGET === "undefined") {
+        const envTarget = _envSource.VITE_APP_TARGET;
+        window.APP_TARGET = (envTarget && String(envTarget).toUpperCase() === "ADMIN")
+            ? "ADMIN"
+            : "CLIENT";
+    }
+}
+
 var CloudService = window.CloudService || (() => {
     const CLOUD_CONFIG_KEY = "hhi_reels_cloud_cfg";
 
+    // Dukungan pembacaan variabel lingkungan dari window.__ENV__ dengan fallback konfigurasi aman
+    const envSource = (typeof window !== "undefined" && window.__ENV__) || {};
+
     const DEFAULT_CONFIG = {
-        supabaseUrl: "https://yqsdzobpntwxyhjlxcrh.supabase.co",
-        supabaseKey: "sb_publishable_eULSdR8hp3wplh5u06elSQ_vC_Nf_Rj",
-        cloudinaryName: "f8yfccb6",
-        cloudinaryPreset: "hhi_academy_imy",
+        supabaseUrl: envSource.VITE_SUPABASE_URL || "https://yqsdzobpntwxyhjlxcrh.supabase.co",
+        supabaseKey: envSource.VITE_SUPABASE_ANON_KEY || "sb_publishable_eULSdR8hp3wplh5u06elSQ_vC_Nf_Rj",
+        cloudinaryName: envSource.VITE_CLOUDINARY_CLOUD_NAME || "f8yfccb6",
+        cloudinaryPreset: envSource.VITE_CLOUDINARY_UPLOAD_PRESET || "hhi_academy_imy",
         useCloud: true
     };
 
@@ -41,6 +66,23 @@ var CloudService = window.CloudService || (() => {
 
     function saveConfig(cfg) {
         localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cfg));
+    }
+
+    /**
+     * Helper Sanitasi Input & Konten Teks untuk Mencegah Serangan DOM-based XSS
+     */
+    function escapeHTML(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+    if (typeof window !== "undefined") {
+        window.escapeHTML = escapeHTML;
+        window.escapeHtml = escapeHTML;
     }
 
     function isCloudinaryReady() {
@@ -346,11 +388,12 @@ var CloudService = window.CloudService || (() => {
     }
 
     // ================= 4. OPERASI TABEL VIDEO REELS & KOMENTAR (SUPABASE) =================
-    async function fetchVideosFromSupabase() {
+    async function fetchVideosFromSupabase(limit = 8, offset = 0) {
         const cfg = getConfig();
         if (!isSupabaseReady()) return null;
         try {
-            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/videos?select=*,comments(*)&order=created_at.desc`;
+            // Pagination limit & offset query untuk memuat video secara bertahap tanpa memory spike
+            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/videos?select=id,title,description,video_url,author,author_role,likes,views,status,category,hashtag,orientation,created_at&order=created_at.desc&limit=${limit}&offset=${offset}`;
             const res = await fetch(endpoint, {
                 method: "GET",
                 headers: getSupabaseHeaders()
@@ -362,17 +405,41 @@ var CloudService = window.CloudService || (() => {
                 title: v.title,
                 description: v.description || "",
                 videoUrl: v.video_url,
+                author: v.author || "@kreator.reels",
+                authorRole: v.author_role || "mentor",
+                status: v.status || "approved",
+                category: v.category || "Umum",
+                hashtag: v.hashtag || "#hhiacademy",
+                orientation: v.orientation || "portrait",
                 likes: v.likes || 0,
+                views: v.views || 0,
                 isLiked: false,
-                comments: (v.comments || []).map((c) => ({
-                    user: c.user_name,
-                    text: c.comment_text,
-                    time: new Date(c.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-                })),
+                comments: [], // Komentar dimuat on-demand saat dibuka agar payload hemat bandwidth
                 createdAt: new Date(v.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
             }));
         } catch (e) {
             return null;
+        }
+    }
+
+    async function fetchCommentsForVideo(videoId, limit = 30) {
+        const cfg = getConfig();
+        if (!isSupabaseReady() || !videoId) return [];
+        try {
+            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/comments?video_id=eq.${encodeURIComponent(videoId)}&order=created_at.desc&limit=${limit}`;
+            const res = await fetch(endpoint, {
+                method: "GET",
+                headers: getSupabaseHeaders()
+            });
+            if (!res.ok) return [];
+            const data = await res.json();
+            return data.map((c) => ({
+                user: c.user_name || "Peserta",
+                text: c.comment_text,
+                time: new Date(c.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+            }));
+        } catch (e) {
+            return [];
         }
     }
 
@@ -491,6 +558,342 @@ var CloudService = window.CloudService || (() => {
         }
     }
 
+    // ================= PUSAT NOTIFIKASI TERPADU (MENTOR & PESERTA) =================
+    const DEFAULT_NOTIFS_MENTOR = [
+        {
+            id: "notif_m_1",
+            role: "mentor",
+            type: "student",
+            icon: "🎓",
+            title: "Siswa Baru Terdaftar",
+            message: "Hilal Hilmawan (Siswa) baru saja bergabung ke kelas bimbingan Advokasi Kebijakan Publik.",
+            time: "5 menit lalu",
+            timestamp: Date.now() - 5 * 60 * 1000,
+            isRead: false
+        },
+        {
+            id: "notif_m_2",
+            role: "mentor",
+            type: "task",
+            icon: "📑",
+            title: "Tugas Siap Dikoreksi",
+            message: "Tugas Praktik Bab 1 dari Hilal Hilmawan siap dinilai pada modul Rapor OBE.",
+            time: "45 menit lalu",
+            timestamp: Date.now() - 45 * 60 * 1000,
+            isRead: false
+        },
+        {
+            id: "notif_m_3",
+            role: "mentor",
+            type: "comment",
+            icon: "💬",
+            title: "Komentar Baru pada Video",
+            message: "Rifqy Yusuf mengomentari video 'Tips Animasi Like & Komentar': 'Penjelasannya sangat jelas mentor!'",
+            time: "2 jam lalu",
+            timestamp: Date.now() - 2 * 3600 * 1000,
+            isRead: false
+        },
+        {
+            id: "notif_m_4",
+            role: "mentor",
+            type: "system",
+            icon: "📢",
+            title: "Pengumuman Super Admin",
+            message: "Periode kurasi materi & unggah kurikulum baru semester ini resmi dibuka.",
+            time: "Kemarin",
+            timestamp: Date.now() - 24 * 3600 * 1000,
+            isRead: true
+        }
+    ];
+
+    const DEFAULT_NOTIFS_PESERTA = [
+        {
+            id: "notif_p_1",
+            role: "peserta",
+            type: "course",
+            icon: "🎓",
+            title: "Materi Baru dari Mentor",
+            message: "Mentor Ir. H. Badra baru saja menambahkan video: '01 Pengantar Konstitusi Dasar'.",
+            time: "10 menit lalu",
+            timestamp: Date.now() - 10 * 60 * 1000,
+            isRead: false
+        },
+        {
+            id: "notif_p_2",
+            role: "peserta",
+            type: "approval",
+            icon: "🛡️",
+            title: "Video Disetujui & Tayang",
+            message: "Video kreasi Anda 'Praktik Advokasi Lingkungan' telah disetujui Super Admin & tayang publik!",
+            time: "1 jam lalu",
+            timestamp: Date.now() - 60 * 60 * 1000,
+            isRead: false
+        },
+        {
+            id: "notif_p_3",
+            role: "peserta",
+            type: "grade",
+            icon: "📝",
+            title: "Nilai Evaluasi Rilis",
+            message: "Nilai Checkpoint Bab 1 telah dinilai oleh Mentor: 90/100 (A).",
+            time: "3 jam lalu",
+            timestamp: Date.now() - 3 * 3600 * 1000,
+            isRead: false
+        },
+        {
+            id: "notif_p_4",
+            role: "peserta",
+            type: "like",
+            icon: "❤️",
+            title: "Interaksi Video Baru",
+            message: "15 pengguna baru menyukai video microlearning yang Anda unggah.",
+            time: "Kemarin",
+            timestamp: Date.now() - 24 * 3600 * 1000,
+            isRead: true
+        }
+    ];
+
+    async function getRoleNotifications(role) {
+        const key = `hhi_notifs_${role}`;
+        let localData = null;
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw) localData = JSON.parse(raw);
+        } catch (e) {}
+
+        if (!localData || !Array.isArray(localData) || localData.length === 0) {
+            localData = role === "mentor" ? [...DEFAULT_NOTIFS_MENTOR] : [...DEFAULT_NOTIFS_PESERTA];
+            try {
+                localStorage.setItem(key, JSON.stringify(localData));
+            } catch (e) {}
+        }
+
+        try {
+            const sbNotifs = await fetchNotifsFromSupabase();
+            if (sbNotifs && Array.isArray(sbNotifs) && sbNotifs.length > 0) {
+                const existingIds = new Set(localData.map(n => n.id));
+                sbNotifs.forEach(n => {
+                    if (!existingIds.has(n.id)) {
+                        localData.unshift({
+                            id: n.id,
+                            role: role,
+                            type: n.type || "system",
+                            icon: n.type === "comment" ? "💬" : (n.type === "task" ? "📑" : "🔔"),
+                            title: n.title || "Notifikasi Baru",
+                            message: n.text || n.message,
+                            time: n.time || "Baru saja",
+                            timestamp: Date.now(),
+                            isRead: false
+                        });
+                        existingIds.add(n.id);
+                    }
+                });
+                localStorage.setItem(key, JSON.stringify(localData));
+            }
+        } catch (e) {}
+
+        return localData;
+    }
+
+    function markRoleNotificationsAsRead(role) {
+        const key = `hhi_notifs_${role}`;
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw) {
+                const list = JSON.parse(raw);
+                list.forEach(n => n.isRead = true);
+                localStorage.setItem(key, JSON.stringify(list));
+                window.dispatchEvent(new CustomEvent("hhi_notif_changed", { detail: { role, unreadCount: 0 } }));
+                return list;
+            }
+        } catch (e) {}
+        return [];
+    }
+
+    function addRoleNotification(role, notifItem) {
+        const key = `hhi_notifs_${role}`;
+        let list = [];
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw) list = JSON.parse(raw);
+        } catch (e) {}
+
+        const newItem = {
+            id: notifItem.id || "notif_" + Date.now(),
+            role: role,
+            type: notifItem.type || "system",
+            icon: notifItem.icon || (notifItem.type === "comment" ? "💬" : (notifItem.type === "like" ? "❤️" : "🔔")),
+            title: notifItem.title || "Notifikasi Baru",
+            message: notifItem.message || notifItem.text || "",
+            time: "Baru saja",
+            timestamp: Date.now(),
+            isRead: false
+        };
+
+        list.unshift(newItem);
+        try {
+            localStorage.setItem(key, JSON.stringify(list));
+        } catch (e) {}
+
+        const unreadCount = list.filter(n => !n.isRead).length;
+        window.dispatchEvent(new CustomEvent("hhi_notif_changed", { detail: { role, unreadCount, newItem } }));
+        return newItem;
+    }
+
+    // ================= 4B. PERSISTENSI INTERAKSI: LIKES, SAVES & FOLLOWS (SUPABASE) =================
+    async function fetchUserInteractions(userId) {
+        const result = {
+            likedReelIds: new Set(),
+            savedReelIds: new Set(),
+            followedHandles: new Set()
+        };
+        if (!userId) return result;
+
+        const cfg = getConfig();
+        if (!isSupabaseReady()) return result;
+
+        try {
+            const headers = getSupabaseHeaders();
+            const [likesRes, savesRes, followsRes] = await Promise.all([
+                fetch(`${cfg.supabaseUrl}/rest/v1/reel_likes?user_id=eq.${encodeURIComponent(userId)}&select=reel_id`, { headers }),
+                fetch(`${cfg.supabaseUrl}/rest/v1/reel_saves?user_id=eq.${encodeURIComponent(userId)}&select=reel_id`, { headers }),
+                fetch(`${cfg.supabaseUrl}/rest/v1/mentor_follows?user_id=eq.${encodeURIComponent(userId)}&select=mentor_handle`, { headers })
+            ]);
+
+            if (likesRes.ok) {
+                const data = await likesRes.json();
+                data.forEach(r => result.likedReelIds.add(r.reel_id));
+            }
+            if (savesRes.ok) {
+                const data = await savesRes.json();
+                data.forEach(r => result.savedReelIds.add(r.reel_id));
+            }
+            if (followsRes.ok) {
+                const data = await followsRes.json();
+                data.forEach(r => result.followedHandles.add(r.mentor_handle));
+            }
+        } catch (e) {
+            console.warn("[CloudService] Gagal fetch user interactions:", e);
+        }
+        return result;
+    }
+
+    async function toggleReelLike(reelId, userId, isLiked) {
+        if (!reelId || !userId) return false;
+        const cfg = getConfig();
+        if (!isSupabaseReady()) return true;
+
+        try {
+            const headers = getSupabaseHeaders();
+            if (isLiked) {
+                await fetch(`${cfg.supabaseUrl}/rest/v1/reel_likes`, {
+                    method: "POST",
+                    headers,
+                    body: JSON.stringify({ user_id: userId, reel_id: reelId })
+                });
+            } else {
+                await fetch(`${cfg.supabaseUrl}/rest/v1/reel_likes?user_id=eq.${encodeURIComponent(userId)}&reel_id=eq.${encodeURIComponent(reelId)}`, {
+                    method: "DELETE",
+                    headers
+                });
+            }
+            return true;
+        } catch (e) {
+            console.warn("[CloudService] toggleReelLike error:", e);
+            return false;
+        }
+    }
+
+    async function toggleReelSave(reelId, userId, isSaved) {
+        if (!reelId || !userId) return false;
+        const cfg = getConfig();
+        if (!isSupabaseReady()) return true;
+
+        try {
+            const headers = getSupabaseHeaders();
+            if (isSaved) {
+                await fetch(`${cfg.supabaseUrl}/rest/v1/reel_saves`, {
+                    method: "POST",
+                    headers,
+                    body: JSON.stringify({ user_id: userId, reel_id: reelId })
+                });
+            } else {
+                await fetch(`${cfg.supabaseUrl}/rest/v1/reel_saves?user_id=eq.${encodeURIComponent(userId)}&reel_id=eq.${encodeURIComponent(reelId)}`, {
+                    method: "DELETE",
+                    headers
+                });
+            }
+            return true;
+        } catch (e) {
+            console.warn("[CloudService] toggleReelSave error:", e);
+            return false;
+        }
+    }
+
+    async function toggleMentorFollow(mentorHandle, userId, isFollowing) {
+        if (!mentorHandle || !userId) return false;
+        const cfg = getConfig();
+        if (!isSupabaseReady()) return true;
+
+        try {
+            const headers = getSupabaseHeaders();
+            if (isFollowing) {
+                await fetch(`${cfg.supabaseUrl}/rest/v1/mentor_follows`, {
+                    method: "POST",
+                    headers,
+                    body: JSON.stringify({ user_id: userId, mentor_handle: mentorHandle })
+                });
+            } else {
+                await fetch(`${cfg.supabaseUrl}/rest/v1/mentor_follows?user_id=eq.${encodeURIComponent(userId)}&mentor_handle=eq.${encodeURIComponent(mentorHandle)}`, {
+                    method: "DELETE",
+                    headers
+                });
+            }
+            return true;
+        } catch (e) {
+            console.warn("[CloudService] toggleMentorFollow error:", e);
+            return false;
+        }
+    }
+
+    // ================= REALTIME NOTIFICATION & LIVE INTERACTION LISTENER =================
+    function initRealtimeNotificationListener(onNotifCallback) {
+        const sb = getSupabaseClient();
+        if (!sb) {
+            console.log("[CloudService] Menunggu inisialisasi Supabase client untuk WebSocket Realtime...");
+            return null;
+        }
+
+        try {
+            const channelName = `realtime_hhi_${Math.random().toString(36).substring(2, 7)}`;
+            const channel = sb.channel(channelName)
+                .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, (payload) => {
+                    const notif = payload.new;
+                    if (typeof onNotifCallback === "function") {
+                        onNotifCallback({
+                            type: notif.type || "info",
+                            title: notif.title || "Notifikasi Baru",
+                            message: notif.text || notif.message || "Aktivitas baru tercatat di platform.",
+                            timestamp: new Date()
+                        });
+                    }
+                    window.dispatchEvent(new CustomEvent("hhi_realtime_notif", { detail: notif }));
+                })
+                .on("postgres_changes", { event: "INSERT", schema: "public", table: "reel_likes" }, (payload) => {
+                    window.dispatchEvent(new CustomEvent("hhi_realtime_like", { detail: payload.new }));
+                })
+                .on("postgres_changes", { event: "INSERT", schema: "public", table: "comments" }, (payload) => {
+                    window.dispatchEvent(new CustomEvent("hhi_realtime_comment", { detail: payload.new }));
+                })
+                .subscribe();
+
+            return channel;
+        } catch (err) {
+            console.warn("[CloudService] Realtime subscription error:", err);
+            return null;
+        }
+    }
+
     // ================= 5. OPERASI TABEL PENGGUNA & AUTENTIKASI (3 ROLE) =================
     const AUTH_SESSION_KEY = "hhi_auth_user";
     const USERS_LOCAL_KEY = "hhi_users_db_v1";
@@ -575,15 +978,51 @@ var CloudService = window.CloudService || (() => {
         }
     }
 
-    function logoutUser() {
+    async function logoutUser() {
+        try {
+            const sb = getSupabaseClient();
+            if (sb && sb.auth && typeof sb.auth.signOut === "function") {
+                await sb.auth.signOut();
+            }
+        } catch (e) {
+            console.warn("[CloudService] Supabase signOut error:", e);
+        }
         localStorage.removeItem(AUTH_SESSION_KEY);
+    }
+
+    async function verifyCurrentSession() {
+        const user = getCurrentUser();
+        if (!user) return false;
+
+        // Jika user login via Supabase Auth resmi, verifikasi integritas session token
+        if (user.auth_source === "supabase_auth" || user.auth_token) {
+            const sb = getSupabaseClient();
+            if (sb && sb.auth && typeof sb.auth.getSession === "function") {
+                try {
+                    const { data, error } = await sb.auth.getSession();
+                    if (error || !data || !data.session) {
+                        console.warn("[CloudService] Token sesi Supabase Auth telah kadaluwarsa.");
+                        return false;
+                    }
+                    if (data.session.user.id !== user.id) {
+                        console.warn("[CloudService] ID Sesi tidak cocok dengan pengguna aktif (potensi spoofing).");
+                        return false;
+                    }
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+        }
+        // Fallback untuk sesi demo lokal
+        return true;
     }
 
     async function fetchUsersFromSupabase() {
         const cfg = getConfig();
         if (isSupabaseReady()) {
             try {
-                const res = await fetch(`${cfg.supabaseUrl}/rest/v1/users?select=*&order=created_at.asc`, {
+                const res = await fetch(`${cfg.supabaseUrl}/rest/v1/users?select=id,full_name,username,email,phone,role,angkatan,avatar,bio,status,portfolio_url,created_at&order=created_at.asc`, {
                     headers: getSupabaseHeaders()
                 });
                 if (res.ok) {
@@ -599,75 +1038,168 @@ var CloudService = window.CloudService || (() => {
         const cleanInput = (usernameOrEmail || "").trim().toLowerCase();
         const cleanPass = (password || "").trim();
 
-        // 1. Coba Autentikasi ke Database Cloud Supabase
-        const cfg = getConfig();
-        if (isSupabaseReady()) {
-            try {
-                const endpoint = `${cfg.supabaseUrl}/rest/v1/users?or=(username.ilike.${encodeURIComponent(cleanInput)},email.ilike.${encodeURIComponent(cleanInput)})&password_hash=eq.${encodeURIComponent(cleanPass)}&select=*`;
-                const res = await fetch(endpoint, { headers: getSupabaseHeaders() });
-                if (res.ok) {
-                    const rows = await res.json();
-                    if (rows && rows.length > 0) {
-                        const user = rows[0];
-                        setCurrentUser(user);
-                        return { success: true, user: user, source: "supabase" };
+        // Pemetaan email resmi akun demo bila user memasukkan username
+        let targetEmail = cleanInput;
+        if (!cleanInput.includes("@")) {
+            if (cleanInput === "admin") targetEmail = "admin@hilal.institute";
+            else if (cleanInput === "mentor") targetEmail = "mentor@hilal.institute";
+            else if (cleanInput === "peserta") targetEmail = "peserta@hilal.institute";
+            else {
+                // Cari email berdasarkan username di Supabase users
+                try {
+                    const cfg = getConfig();
+                    const checkRes = await fetch(`${cfg.supabaseUrl}/rest/v1/users?username=ilike.${encodeURIComponent(cleanInput)}&select=email`, {
+                        headers: getSupabaseHeaders()
+                    });
+                    if (checkRes.ok) {
+                        const checkData = await checkRes.json();
+                        if (checkData && checkData.length > 0 && checkData[0].email) {
+                            targetEmail = checkData[0].email;
+                        }
                     }
-                }
-            } catch (err) {
-                console.warn("[CloudService] Supabase login error:", err);
+                } catch (e) {}
             }
         }
 
-        // 2. Fallback Autentikasi Lokal
+        // 1. Coba Autentikasi Menggunakan Supabase Auth Resmi (Encrypted Session & JWT)
+        const sb = getSupabaseClient();
+        if (sb && sb.auth && typeof sb.auth.signInWithPassword === "function") {
+            try {
+                const { data: authData, error: authErr } = await sb.auth.signInWithPassword({
+                    email: targetEmail,
+                    password: cleanPass
+                });
+
+                if (!authErr && authData && authData.user) {
+                    // Ambil detail profil pengguna dari public.users
+                    let profile = null;
+                    try {
+                        const { data: pData } = await sb.from("users").select("*").eq("id", authData.user.id).maybeSingle();
+                        profile = pData;
+                    } catch (pErr) {}
+
+                    const meta = authData.user.user_metadata || {};
+                    const role = (profile?.role || meta.role || "peserta").toLowerCase();
+                    const status = profile?.status || meta.status || "Aktif";
+
+                    const sessionUser = {
+                        id: authData.user.id,
+                        full_name: profile?.full_name || meta.full_name || targetEmail.split("@")[0],
+                        username: profile?.username || meta.username || targetEmail.split("@")[0],
+                        email: authData.user.email,
+                        role: role,
+                        status: status,
+                        avatar: profile?.avatar || meta.avatar || (role === "admin" ? "👑" : role === "mentor" ? "👨‍🏫" : "👨‍🎓"),
+                        angkatan: profile?.angkatan || meta.angkatan || "2026",
+                        auth_token: authData.session?.access_token || null,
+                        auth_source: "supabase_auth"
+                    };
+
+                    setCurrentUser(sessionUser);
+                    return { success: true, user: sessionUser, source: "supabase_auth" };
+                } else if (authErr) {
+                    console.log("[CloudService] Supabase Auth signIn info:", authErr.message);
+                }
+            } catch (authException) {
+                console.warn("[CloudService] Supabase Auth exception:", authException);
+            }
+        }
+
+        // 2. Fallback Autentikasi Pengguna Demo Lokal (Offline Resilience)
         const localUsers = getLocalUsers();
         const found = localUsers.find((u) =>
-            (u.username.toLowerCase() === cleanInput || u.email.toLowerCase() === cleanInput) &&
-            u.password_hash === cleanPass
+            (u.username.toLowerCase() === cleanInput || u.email.toLowerCase() === cleanInput || (u.email && u.email.toLowerCase() === targetEmail)) &&
+            (u.password_hash === cleanPass || u.password === cleanPass)
         );
 
         if (found) {
-            setCurrentUser(found);
-            return { success: true, user: found, source: "local" };
+            const demoUser = {
+                id: found.id,
+                full_name: found.full_name || found.nama || found.username,
+                username: found.username,
+                email: found.email,
+                role: (found.role || "peserta").toLowerCase(),
+                status: found.status || "Aktif",
+                avatar: found.avatar || (found.role === "admin" ? "👑" : found.role === "mentor" ? "👨‍🏫" : "👨‍🎓"),
+                angkatan: found.angkatan || "2026",
+                auth_source: "local_demo"
+            };
+            setCurrentUser(demoUser);
+            return { success: true, user: demoUser, source: "local_demo" };
         }
 
-        return { success: false, message: "Username/Email atau Kata Sandi salah." };
+        return { success: false, message: "Email/Username atau Kata Sandi salah." };
     }
 
     async function registerUser(userData) {
         const cleanUsername = (userData.username || "").trim().toLowerCase();
         const cleanEmail = (userData.email || "").trim().toLowerCase();
+        const cleanPass = (userData.password || "123456").trim();
+        const roleClean = (userData.role || "peserta").toLowerCase();
+        const statusInitial = roleClean === "mentor" ? "Pending" : "Aktif";
 
         const newUser = {
             id: userData.id || `usr_${Date.now()}`,
             full_name: userData.full_name || "Pengguna Baru",
             username: cleanUsername,
             email: cleanEmail,
-            password_hash: userData.password || "123456",
             phone: userData.phone || "",
-            role: (userData.role || "peserta").toLowerCase(),
+            role: roleClean,
             angkatan: userData.angkatan || "2026",
-            avatar: userData.avatar || (userData.role === "mentor" ? "👨‍🏫" : "👨‍🎓"),
+            avatar: userData.avatar || (roleClean === "mentor" ? "👨‍🏫" : "👨‍🎓"),
             bio: userData.bio || `Pengguna HHI Academy Angkatan ${userData.angkatan || '2026'}`,
-            status: userData.status || (userData.role === "mentor" ? "Pending" : "Aktif"),
+            status: statusInitial,
             portfolio_url: userData.portfolio_url || "",
             created_at: new Date().toISOString()
         };
 
-        // 1. Simpan ke Supabase jika tersedia
-        const cfg = getConfig();
-        if (isSupabaseReady()) {
+        // 1. Registrasi Akun ke Supabase Auth Resmi (Password terenkripsi kriptografis)
+        const sb = getSupabaseClient();
+        if (sb && sb.auth && typeof sb.auth.signUp === "function") {
             try {
-                await fetch(`${cfg.supabaseUrl}/rest/v1/users`, {
-                    method: "POST",
-                    headers: { ...getSupabaseHeaders(), "Prefer": "return=representation" },
-                    body: JSON.stringify(newUser)
+                const { data: regAuth, error: regErr } = await sb.auth.signUp({
+                    email: cleanEmail,
+                    password: cleanPass,
+                    options: {
+                        data: {
+                            full_name: newUser.full_name,
+                            username: cleanUsername,
+                            role: roleClean,
+                            status: statusInitial,
+                            angkatan: newUser.angkatan,
+                            avatar: newUser.avatar,
+                            portfolio_url: newUser.portfolio_url
+                        }
+                    }
                 });
-            } catch (err) {
-                console.warn("[CloudService] Gagal simpan ke Supabase users:", err);
+
+                if (!regErr && regAuth && regAuth.user) {
+                    newUser.id = regAuth.user.id;
+                    // Simpan profil ke public.users
+                    try {
+                        await sb.from("users").upsert({
+                            id: regAuth.user.id,
+                            full_name: newUser.full_name,
+                            username: cleanUsername,
+                            email: cleanEmail,
+                            phone: newUser.phone,
+                            role: roleClean,
+                            angkatan: newUser.angkatan,
+                            avatar: newUser.avatar,
+                            bio: newUser.bio,
+                            status: statusInitial,
+                            portfolio_url: newUser.portfolio_url
+                        });
+                    } catch (upErr) {
+                        console.warn("[CloudService] Upsert profile error:", upErr);
+                    }
+                }
+            } catch (authRegErr) {
+                console.warn("[CloudService] Supabase signUp exception:", authRegErr);
             }
         }
 
-        // 2. Simpan ke Local State
+        // 2. Simpan ke Local State agar tetap sinkron offline
         const localUsers = getLocalUsers();
         if (!localUsers.some(u => u.username === cleanUsername || u.email === cleanEmail)) {
             localUsers.push(newUser);
@@ -741,20 +1273,34 @@ var CloudService = window.CloudService || (() => {
         deleteModuleFromSupabase,
         // Reels & Komentar
         fetchVideosFromSupabase,
+        fetchCommentsForVideo,
         saveVideoToSupabase,
         updateVideoInSupabase,
         deleteVideoFromSupabase,
         updateLikesInSupabase,
         addCommentToSupabase,
         fetchNotifsFromSupabase,
+        initRealtimeNotificationListener,
+        getRoleNotifications,
+        markRoleNotificationsAsRead,
+        addRoleNotification,
+        // Persistensi Interaksi (Like, Save, Follow)
+        fetchUserInteractions,
+        toggleReelLike,
+        toggleReelSave,
+        toggleMentorFollow,
+        escapeHTML,
         // Pengguna & Role
         getCurrentUser,
         setCurrentUser,
         logoutUser,
         loginUser,
         registerUser,
+        verifyCurrentSession,
         fetchUsersFromSupabase,
-        updateUserInSupabase
+        updateUserInSupabase,
+        isZeroState: () => Boolean(window.IS_ZERO_STATE),
+        getAppTarget: () => window.APP_TARGET || "CLIENT"
     };
 })();
 

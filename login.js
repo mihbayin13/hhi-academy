@@ -101,6 +101,25 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (existingUser) {
             const role = (existingUser.role || "").toLowerCase();
+            const isClient = (typeof AuthGuard !== "undefined" && typeof AuthGuard.isClientTarget === "function")
+                ? AuthGuard.isClientTarget()
+                : (window.APP_TARGET === "CLIENT" || Boolean(window.Capacitor?.isNativePlatform?.()));
+            const isAdmin = (typeof AuthGuard !== "undefined" && typeof AuthGuard.isAdminTarget === "function")
+                ? AuthGuard.isAdminTarget()
+                : (window.APP_TARGET === "ADMIN");
+
+            if (isClient && role === "admin") {
+                console.warn("[Login] Sesi admin ditolak pada aplikasi Client / Mobile.");
+                AuthGuard.performLogout();
+                return;
+            }
+
+            if (isAdmin && role !== "admin") {
+                console.warn("[Login] Sesi non-admin ditolak pada portal Admin.");
+                AuthGuard.performLogout();
+                return;
+            }
+
             if (splashStatusText) splashStatusText.textContent = `Menyiapkan portal ${role.toUpperCase()}...`;
             splashProgressBar.style.width = "100%";
             await new Promise((r) => setTimeout(r, 300));
@@ -149,6 +168,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     runSplashScreen();
 
     // ================= 2. FAST DEMO 1-CLICK LOGIN =================
+    const isClient = (typeof AuthGuard !== "undefined" && typeof AuthGuard.isClientTarget === "function")
+        ? AuthGuard.isClientTarget()
+        : (window.APP_TARGET === "CLIENT" || Boolean(window.Capacitor?.isNativePlatform?.()));
+    const isAdmin = (typeof AuthGuard !== "undefined" && typeof AuthGuard.isAdminTarget === "function")
+        ? AuthGuard.isAdminTarget()
+        : (window.APP_TARGET === "ADMIN");
+
+    // Sembunyikan demo card jika Zero State aktif, atau sesuaikan dengan APP_TARGET
+    const demoCard = btnDemoAdmin?.closest(".rounded-3xl");
+    if (window.IS_ZERO_STATE) {
+        if (demoCard) demoCard.style.display = "none";
+    } else {
+        if (isClient && btnDemoAdmin) {
+            btnDemoAdmin.style.display = "none";
+            const demoGrid = btnDemoAdmin.parentElement;
+            if (demoGrid) demoGrid.className = "grid grid-cols-2 gap-2.5";
+        } else if (isAdmin) {
+            if (btnDemoMentor) btnDemoMentor.style.display = "none";
+            if (btnDemoPeserta) btnDemoPeserta.style.display = "none";
+            const demoGrid = btnDemoAdmin?.parentElement;
+            if (demoGrid) demoGrid.className = "grid grid-cols-1 gap-2.5";
+            if (tabBtnRegister) tabBtnRegister.style.display = "none";
+        }
+    }
+
     function fastLogin(u, p) {
         if (loginUsername) loginUsername.value = u;
         if (loginPassword) loginPassword.value = p;
@@ -253,6 +297,22 @@ document.addEventListener("DOMContentLoaded", async () => {
                     if (cloudRes && cloudRes.success && cloudRes.user) {
                         const roleLower = (cloudRes.user.role || "").toLowerCase();
                         const stLower = (cloudRes.user.status || "").toLowerCase();
+
+                        // Validasi Target Aplikasi: CLIENT vs ADMIN
+                        if (isClient && roleLower === "admin") {
+                            btnSubmitLogin.disabled = false;
+                            btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                            showError(loginErrorMessage, "❌ Akses Ditolak! Akun Super Admin tidak diizinkan masuk di aplikasi Client / Mobile. Harap gunakan Web Portal Admin khusus.");
+                            return;
+                        }
+
+                        if (isAdmin && roleLower !== "admin") {
+                            btnSubmitLogin.disabled = false;
+                            btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                            showError(loginErrorMessage, `❌ Akses Ditolak! Portal ini khusus Super Admin. Akun (${roleLower}) tidak memiliki akses di sini.`);
+                            return;
+                        }
+
                         if (roleLower === "mentor" && (stLower === "pending" || stLower === "pending_approval")) {
                             btnSubmitLogin.disabled = false;
                             btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
@@ -293,6 +353,21 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (found) {
                 // Periksa Role dan Status Approval Khusus Mentor
                 const roleLower = (found.role || "").toLowerCase();
+
+                // Validasi Target Aplikasi: CLIENT vs ADMIN
+                if (isClient && roleLower === "admin") {
+                    btnSubmitLogin.disabled = false;
+                    btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                    showError(loginErrorMessage, "❌ Akses Ditolak! Akun Super Admin tidak diizinkan masuk di aplikasi Client / Mobile. Harap gunakan Web Portal Admin khusus.");
+                    return;
+                }
+
+                if (isAdmin && roleLower !== "admin") {
+                    btnSubmitLogin.disabled = false;
+                    btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                    showError(loginErrorMessage, `❌ Akses Ditolak! Portal ini khusus Super Admin. Akun (${roleLower}) tidak memiliki akses di sini.`);
+                    return;
+                }
 
                 if (roleLower === "mentor") {
                     const stLower = (found.status || "").toLowerCase();

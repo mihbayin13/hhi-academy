@@ -281,7 +281,8 @@ body {
     letter-spacing: 0.5px;
 }
 
-.btn-theme-toggle {
+.btn-theme-toggle,
+.btn-header-notif {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     width: 36px;
@@ -299,6 +300,10 @@ body {
 
 .btn-theme-toggle:hover {
     transform: rotate(15deg) scale(1.08);
+}
+
+.btn-header-notif:hover {
+    transform: scale(1.08);
 }
 
 /* Navigasi List */
@@ -1825,20 +1830,29 @@ body {
         flex-direction: column;
     }
 
-    /* Sticky Mobile Topbar */
+    /* Sticky Mobile Topbar Pinned to Top */
     .mentor-mobile-topbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 12px 18px;
-        background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        border-radius: 14px;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-        position: sticky;
-        top: 12px;
-        z-index: 100;
+        background: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border-color);
+        border-radius: 0;
+        margin: 0 0 16px 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        position: sticky !important;
+        top: 0 !important;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 40 !important;
+    }
+
+    [data-theme="dark"] .mentor-mobile-topbar {
+        background: rgba(18, 18, 20, 0.95) !important;
     }
 
     .mobile-topbar-brand {
@@ -1883,8 +1897,20 @@ body {
 /* ================= RESPONSIVITAS MOBILE PHONE (<= 768px) ================= */
 @media (max-width: 768px) {
     .mentor-stats-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory !important;
+        gap: 12px !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding-bottom: 10px !important;
+        scrollbar-width: thin !important;
+    }
+    .mentor-stats-grid > * {
+        flex: 0 0 82% !important;
+        min-width: 240px !important;
+        scroll-snap-align: start !important;
     }
 
     .mentor-course-grid {
@@ -3146,30 +3172,31 @@ body.in-explore-view #viewExplore {
 }
 .reels-viewport-box {
     position: relative;
-    width: 100%;
-    max-width: 440px;
-    height: 94vh;
-    max-height: 850px;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
     background: #000000;
-    border-radius: 18px;
+    border-radius: 0 !important;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.85);
-    transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: none !important;
 }
 
 .reels-viewport-box.is-landscape {
-    max-width: 960px;
+    max-width: 100% !important;
 }
 
 @media (max-width: 768px) {
     .reels-viewport-box {
-        max-width: 100%;
-        height: 100vh;
-        max-height: 100vh;
-        border-radius: 0;
+        max-width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: none !important;
+        border-radius: 0 !important;
     }
 }
 
@@ -3208,31 +3235,34 @@ body.in-explore-view #viewExplore {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    color: #1e293b;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 20px;
     cursor: pointer;
-    transition: transform 0.15s ease, background 0.15s ease;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    transition: transform 0.18s ease, background 0.18s ease;
 }
 .reels-action-circle:hover {
     transform: scale(1.1);
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.98);
 }
 .reels-action-circle.liked {
     color: #ef4444;
-    background: rgba(239, 68, 68, 0.25);
-    border-color: rgba(239, 68, 68, 0.5);
+    background: rgba(254, 226, 226, 0.9);
+    border-color: #ef4444;
+    box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
 }
 .reels-action-label {
     font-size: 10px;
     font-weight: 800;
-    color: #ffffff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    color: #1e293b;
+    text-shadow: 0 1px 3px rgba(255, 255, 255, 0.8);
     margin-top: 2px;
 }
 .reels-bottom-info {
@@ -3240,7 +3270,14 @@ body.in-explore-view #viewExplore {
     left: 16px;
     bottom: 60px;
     right: 70px;
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 18px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    color: #0f172a;
     z-index: 9;
     text-align: left;
 }
@@ -3248,23 +3285,24 @@ body.in-explore-view #viewExplore {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 .reels-author-handle {
     font-size: 13px;
     font-weight: 800;
-    color: #ffffff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    color: #0f172a;
 }
 .btn-reels-follow {
-    background: #ff004f;
+    background: #2563eb;
     color: #ffffff;
     border: none;
-    padding: 3px 10px;
-    border-radius: 6px;
+    padding: 4px 12px;
+    border-radius: 9999px;
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    transition: background 0.15s;
 }
 .reels-caption-text {
     font-size: 12px;

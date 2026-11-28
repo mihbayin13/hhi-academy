@@ -9,8 +9,33 @@ if (fs.existsSync(targetDir)) {
 }
 fs.mkdirSync(targetDir, { recursive: true });
 
+// Parse .env dan generate runtime env.js untuk peramban & Capacitor
+const envPath = path.join(__dirname, '.env');
+let envData = {
+    VITE_SUPABASE_URL: "https://yqsdzobpntwxyhjlxcrh.supabase.co",
+    VITE_SUPABASE_ANON_KEY: "sb_publishable_eULSdR8hp3wplh5u06elSQ_vC_Nf_Rj",
+    VITE_CLOUDINARY_CLOUD_NAME: "f8yfccb6",
+    VITE_CLOUDINARY_UPLOAD_PRESET: "hhi_academy_imy",
+    VITE_ZERO_STATE_MODE: "true",
+    VITE_APP_TARGET: "CLIENT"
+};
+if (fs.existsSync(envPath)) {
+    const rawEnv = fs.readFileSync(envPath, 'utf8');
+    rawEnv.split('\n').forEach(line => {
+        const trimmed = line.trim();
+        if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
+            const [k, ...v] = trimmed.split('=');
+            envData[k.trim()] = v.join('=').trim();
+        }
+    });
+}
+const envJsContent = `window.__ENV__ = ${JSON.stringify(envData, null, 2)};\n`;
+fs.writeFileSync(path.join(__dirname, 'env.js'), envJsContent);
+fs.writeFileSync(path.join(targetDir, 'env.js'), envJsContent);
+
 // Daftar file root yang akan disalin ke www
 const filesToCopy = [
+    'env.js',
     'index.html',
     'login.html',
     'login.js',
@@ -33,7 +58,8 @@ const filesToCopy = [
     'explore.html',
     'logo_hilal.png',
     'logo_hilal_yellow.png',
-    'logo_hilal_full.png'
+    'logo_hilal_full.png',
+    'vercel.json'
 ];
 
 filesToCopy.forEach((file) => {

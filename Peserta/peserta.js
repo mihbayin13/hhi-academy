@@ -285,58 +285,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (inputEditProfileBio) inputEditProfileBio.value = currentStudent.bio || "";
     }
 
-    // ================= 4. PENGATURAN MODE TAMPILAN HP VS WEB =================
+    // ================= 4. PENGATURAN MODE TAMPILAN 100% NATIVE RESPONSIVE =================
     function setDeviceViewMode(mode) {
         if (!pesertaAppContainer) return;
+        pesertaAppContainer.classList.remove("mode-hp");
+        pesertaAppContainer.classList.add("mode-web");
 
-        if (mode === "web") {
-            pesertaAppContainer.classList.remove("mode-hp");
-            pesertaAppContainer.classList.add("mode-web");
-
-            if (currentViewModeBadge) {
-                currentViewModeBadge.textContent = "WEB MODE";
-                currentViewModeBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase";
-            }
-            if (btnModeWeb) {
-                btnModeWeb.className = "view-switch-btn py-2 px-3 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/30 transition active:scale-95";
-            }
-            if (btnModeHP) {
-                btnModeHP.className = "view-switch-btn py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-extrabold text-xs flex items-center justify-center gap-1.5 border border-white/5 transition active:scale-95";
-            }
-            if (topDeviceIcon) topDeviceIcon.textContent = "💻";
-            if (topDeviceText) topDeviceText.textContent = "Web Mode";
-        } else {
-            pesertaAppContainer.classList.remove("mode-web");
-            pesertaAppContainer.classList.add("mode-hp");
-
-            if (currentViewModeBadge) {
-                currentViewModeBadge.textContent = "HP MODE";
-                currentViewModeBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase";
-            }
-            if (btnModeHP) {
-                btnModeHP.className = "view-switch-btn py-2 px-3 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/30 transition active:scale-95";
-            }
-            if (btnModeWeb) {
-                btnModeWeb.className = "view-switch-btn py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-extrabold text-xs flex items-center justify-center gap-1.5 border border-white/5 transition active:scale-95";
-            }
-            if (topDeviceIcon) topDeviceIcon.textContent = "📱";
-            if (topDeviceText) topDeviceText.textContent = "HP Mode";
+        if (currentViewModeBadge) {
+            currentViewModeBadge.textContent = "NATIVE RESPONSIVE";
+            currentViewModeBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 border border-blue-500/20 uppercase";
         }
-
-        localStorage.setItem("hhi_peserta_view_mode_v2", mode);
+        localStorage.setItem("hhi_peserta_view_mode_v2", "web");
     }
 
-    const initialViewMode = localStorage.getItem("hhi_peserta_view_mode_v2") || "web";
-    setDeviceViewMode(initialViewMode);
-
-    if (btnModeHP) btnModeHP.addEventListener("click", () => setDeviceViewMode("hp"));
-    if (btnModeWeb) btnModeWeb.addEventListener("click", () => setDeviceViewMode("web"));
-    if (btnTopDeviceSwitch) {
-        btnTopDeviceSwitch.addEventListener("click", () => {
-            const current = pesertaAppContainer.classList.contains("mode-web") ? "web" : "hp";
-            setDeviceViewMode(current === "web" ? "hp" : "web");
-        });
-    }
+    setDeviceViewMode("web");
 
     // ================= 5. NAVIGASI BOTTOM BAR =================
     function switchBottomTab(screenId) {
@@ -396,6 +358,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 data = JSON.parse(raw);
             }
             if (!data || !data.classes || data.classes.length === 0) {
+                if (window.IS_ZERO_STATE) {
+                    return { classes: [], pemahaman: [] };
+                }
                 data = {
                     classes: [
                         {
@@ -453,7 +418,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     pemahaman: []
                 };
                 localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(data));
-            } else {
+            } else if (!window.IS_ZERO_STATE) {
                 // Pastikan Siti Nurhaliza ada di data yang sudah tersimpan
                 let modified = false;
                 data.classes.forEach(c => {
@@ -576,8 +541,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (videos.length === 0 && localVideos.length > 0) {
             videos = localVideos;
         }
-        // 3. Fallback dummy jika kosong
-        if (videos.length === 0) {
+        // 3. Fallback dummy jika kosong (hanya aktif jika bukan Zero State)
+        if (videos.length === 0 && !window.IS_ZERO_STATE) {
             videos = [
                 {
                     id: "vid_1",
@@ -1086,10 +1051,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        videos.forEach((vid) => {
+        videos.forEach((vid, idx) => {
             const slide = document.createElement("div");
             slide.className = "reels-slide-item";
             slide.setAttribute("data-id", vid.id);
+            slide.setAttribute("data-index", idx);
 
             const isLiked = vid.isLiked ? "liked" : "";
             const commentsCount = (vid.comments || []).length;
@@ -1097,7 +1063,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const isPending = vid.status === "pending";
 
             slide.innerHTML = `
-                <video class="reels-slide-video" src="${vid.videoUrl}" loop playsinline preload="auto"></video>
+                <video class="reels-slide-video" data-src="${vid.videoUrl}" ${idx <= 1 ? `src="${vid.videoUrl}"` : ''} loop playsinline preload="${idx <= 1 ? 'metadata' : 'none'}"></video>
                 <div class="reels-bottom-gradient"></div>
 
                 <!-- Slim Progress Bar Track (TikTok Style) -->
@@ -1177,7 +1143,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             }
 
-            // Like Toggle
+            // Like Toggle dengan Sinkronisasi Supabase Realtime (Optimistic UI)
             const likeBtn = slide.querySelector(".btn-like-reels");
             likeBtn.addEventListener("click", () => {
                 vid.isLiked = !vid.isLiked;
@@ -1186,6 +1152,13 @@ document.addEventListener("DOMContentLoaded", async () => {
                 likeBtn.classList.toggle("liked", vid.isLiked);
                 const counter = likeBtn.querySelector(".like-counter-val");
                 if (counter) counter.textContent = vid.likes;
+
+                // Sinkronkan ke Supabase
+                const user = (typeof CloudService !== "undefined" && CloudService.getCurrentUser) ? CloudService.getCurrentUser() : null;
+                const userId = user?.id || currentStudent?.id || "usr_peserta";
+                if (typeof CloudService !== "undefined" && typeof CloudService.toggleReelLike === "function") {
+                    CloudService.toggleReelLike(vid.id, userId, vid.isLiked);
+                }
             });
 
             // Comment Sheet Trigger with background scroll lock
@@ -1235,24 +1208,111 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    // IntersectionObserver untuk Autoplay Video saat scrolling Reels
+    // IntersectionObserver dengan DOM Video Recycling / Lazy Buffer Memory Management
     function setupReelsFeedObserver() {
         const slides = exploreReelsFeed.querySelectorAll(".reels-slide-item");
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                const vid = entry.target.querySelector("video");
-                if (entry.isIntersecting) {
-                    if (vid) {
-                        vid.muted = globalIsMuted;
-                        vid.play().catch(() => {});
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                    const currentIdx = parseInt(entry.target.getAttribute("data-index"), 10) || 0;
+
+                    slides.forEach((sl) => {
+                        const sIdx = parseInt(sl.getAttribute("data-index"), 10) || 0;
+                        const sVid = sl.querySelector("video");
+                        if (!sVid) return;
+
+                        const distance = Math.abs(sIdx - currentIdx);
+                        if (distance <= 1) {
+                            // Jarak dekat (slide aktif atau tetangga): pasang src
+                            const targetSrc = sVid.getAttribute("data-src");
+                            if (targetSrc && (!sVid.getAttribute("src") || sVid.src === "")) {
+                                sVid.src = targetSrc;
+                                sVid.load();
+                            }
+                            if (distance === 0) {
+                                sVid.muted = globalIsMuted;
+                                sVid.play().catch(() => {});
+                            } else {
+                                if (!sVid.paused) sVid.pause();
+                            }
+                        } else {
+                            // Jarak jauh (> 1 slide): bersihkan buffer RAM dan dettach src
+                            if (!sVid.paused) sVid.pause();
+                            if (sVid.getAttribute("src") || sVid.src) {
+                                sVid.removeAttribute("src");
+                                sVid.load(); // Flush memory
+                            }
+                        }
+                    });
+
+                    // Infinite Scroll: Otomatis muat batch berikutnya saat mendekati 2 slide terakhir
+                    if (currentIdx >= slides.length - 2 && typeof loadMorePesertaReelsBatch === "function") {
+                        loadMorePesertaReelsBatch();
                     }
-                } else {
-                    if (vid) vid.pause();
                 }
             });
-        }, { threshold: 0.65 });
+        }, { threshold: 0.5 });
 
         slides.forEach((sl) => observer.observe(sl));
+    }
+
+    let isFetchingPesertaReels = false;
+    let pesertaPaginationOffset = 8;
+    async function loadMorePesertaReelsBatch() {
+        if (isFetchingPesertaReels) return;
+        isFetchingPesertaReels = true;
+        if (typeof CloudService !== "undefined" && typeof CloudService.fetchVideosFromSupabase === "function") {
+            try {
+                const moreVids = await CloudService.fetchVideosFromSupabase(6, pesertaPaginationOffset);
+                if (moreVids && moreVids.length > 0) {
+                    pesertaPaginationOffset += moreVids.length;
+                    const currentTotal = exploreReelsFeed.querySelectorAll(".reels-slide-item").length;
+                    moreVids.forEach((vid, idx) => {
+                        const newIndex = currentTotal + idx;
+                        const slide = document.createElement("div");
+                        slide.className = "reels-slide-item";
+                        slide.setAttribute("data-id", vid.id);
+                        slide.setAttribute("data-index", newIndex);
+                        slide.innerHTML = `
+                            <video class="reels-slide-video" data-src="${vid.videoUrl}" loop playsinline preload="none"></video>
+                            <div class="reels-bottom-gradient"></div>
+                            <div class="reels-progress-track"><div class="reels-progress-fill" style="width: 0%;"></div></div>
+                            <div class="reels-overlay-info">
+                                <div class="reels-creator-pill flex items-center gap-1.5 flex-wrap">
+                                    <span>${escapeHTML(vid.author || '@peserta.hhi')}</span>
+                                    <span class="text-blue-400 font-bold">✓</span>
+                                </div>
+                                <div class="reels-title-text">${escapeHTML(vid.title)}</div>
+                                <div class="reels-desc-text">${escapeHTML(vid.description || '')}</div>
+                            </div>
+                            <div class="reels-actions-bar">
+                                <button type="button" class="reels-action-btn btn-like-reels" data-id="${vid.id}"><div class="reels-icon-circle">❤️</div><span class="like-counter-val">${vid.likes || 0}</span></button>
+                                <button type="button" class="reels-action-btn btn-comment-reels" data-id="${vid.id}"><div class="reels-icon-circle">💬</div><span class="comment-counter-val">0</span></button>
+                            </div>
+                        `;
+                        exploreReelsFeed.appendChild(slide);
+                    });
+                    setupReelsFeedObserver();
+                }
+            } catch (err) {
+                console.log("[PesertaReels] Gagal load more video:", err);
+            }
+        }
+        setTimeout(() => { isFetchingPesertaReels = false; }, 800);
+    }
+
+    // Realtime Notification Listener Peserta
+    if (typeof CloudService !== "undefined" && typeof CloudService.initRealtimeNotificationListener === "function") {
+        CloudService.initRealtimeNotificationListener((notif) => {
+            showPesertaToast(notif.title || "Notifikasi Baru", notif.message, notif.type || "info");
+            if (CloudService.addRoleNotification) {
+                CloudService.addRoleNotification("peserta", {
+                    type: notif.type || "system",
+                    title: notif.title || "Notifikasi Baru",
+                    message: notif.message || notif.text || "Pembaruan materi baru diterima."
+                });
+            }
+        });
     }
 
     // Bottom Sheet Komentar Reels
@@ -1312,6 +1372,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                 saveSharedVideos(videos);
                 renderReelsComments(targetVid);
                 inputReelsComment.value = "";
+
+                // Sinkronkan ke Supabase Realtime
+                if (typeof CloudService !== "undefined" && typeof CloudService.addCommentToSupabase === "function") {
+                    CloudService.addCommentToSupabase(activeCommentsVideoId, currentStudent.name, text);
+                }
 
                 // Update counter di tombol slide
                 const slide = exploreReelsFeed.querySelector(`[data-id="${activeCommentsVideoId}"]`);
@@ -1785,11 +1850,152 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (btnExploreSideMenu) {
         btnExploreSideMenu.addEventListener("click", () => switchBottomTab("screenMateri"));
     }
-    if (btnExploreNotif) {
-        btnExploreNotif.addEventListener("click", () => {
-            showPesertaToast("Presensi Microlearning", "Anda telah menyelesaikan presensi microlearning. Tetap semangat!", "info");
+
+    // ================= PUSAT NOTIFIKASI PESERTA CONTROLLER =================
+    const btnHeaderNotif = document.getElementById("btnHeaderNotif");
+    const drawerPesertaNotifikasi = document.getElementById("drawerPesertaNotifikasi");
+    const pesertaNotifBackdrop = document.getElementById("pesertaNotifBackdrop");
+    const btnClosePesertaNotif = document.getElementById("btnClosePesertaNotif");
+    const btnMarkAllPesertaNotifsRead = document.getElementById("btnMarkAllPesertaNotifsRead");
+    const pesertaNotifListContainer = document.getElementById("pesertaNotifListContainer");
+    const pesertaNotifUnreadBadge = document.getElementById("pesertaNotifUnreadBadge");
+    const badgeHeaderNotifCount = document.getElementById("badgeHeaderNotifCount");
+    const badgeExploreNotifCount = document.getElementById("badgeExploreNotifCount");
+    let pesertaNotifFilter = "all";
+
+    function togglePesertaNotifDrawer(forceState) {
+        if (!drawerPesertaNotifikasi) return;
+        const isCurrentlyOpen = drawerPesertaNotifikasi.style.display !== "none";
+        const willOpen = typeof forceState === "boolean" ? forceState : !isCurrentlyOpen;
+
+        if (willOpen) {
+            drawerPesertaNotifikasi.style.display = "flex";
+            if (pesertaNotifBackdrop) pesertaNotifBackdrop.style.display = "block";
+            renderPesertaNotifications();
+        } else {
+            drawerPesertaNotifikasi.style.display = "none";
+            if (pesertaNotifBackdrop) pesertaNotifBackdrop.style.display = "none";
+        }
+    }
+
+    async function renderPesertaNotifications() {
+        if (!pesertaNotifListContainer) return;
+
+        let notifs = [];
+        if (typeof CloudService !== "undefined" && CloudService.getRoleNotifications) {
+            notifs = await CloudService.getRoleNotifications("peserta");
+        }
+
+        const unreadCount = notifs.filter(n => !n.isRead).length;
+
+        // Update badges
+        if (pesertaNotifUnreadBadge) {
+            pesertaNotifUnreadBadge.textContent = `${unreadCount} Baru`;
+            pesertaNotifUnreadBadge.style.display = unreadCount > 0 ? "inline-block" : "none";
+        }
+        [badgeHeaderNotifCount, badgeExploreNotifCount].forEach(b => {
+            if (b) {
+                b.textContent = unreadCount > 9 ? "9+" : unreadCount;
+                b.style.display = unreadCount > 0 ? "flex" : "none";
+            }
+        });
+
+        // Filter data
+        let filtered = notifs;
+        if (pesertaNotifFilter === "course") {
+            filtered = notifs.filter(n => n.type === "course" || n.type === "grade");
+        } else if (pesertaNotifFilter === "approval") {
+            filtered = notifs.filter(n => n.type === "approval");
+        } else if (pesertaNotifFilter === "like") {
+            filtered = notifs.filter(n => n.type === "like" || n.type === "comment");
+        }
+
+        if (filtered.length === 0) {
+            pesertaNotifListContainer.innerHTML = `
+                <div class="text-center py-10 px-4 text-slate-400">
+                    <div class="text-3xl mb-2">🔕</div>
+                    <div class="text-xs font-bold text-slate-700">Tidak ada notifikasi</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Belum ada pembaruan pada filter ini.</div>
+                </div>
+            `;
+            return;
+        }
+
+        pesertaNotifListContainer.innerHTML = filtered.map(item => `
+            <div class="notif-card-item ${item.isRead ? '' : 'unread'}" onclick="handlePesertaNotifClick('${item.id}')">
+                <div class="notif-icon-circle">
+                    ${item.icon || '🔔'}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <h4 class="text-xs font-bold text-slate-900 truncate">${CloudService?.escapeHTML ? CloudService.escapeHTML(item.title) : item.title}</h4>
+                        <span class="text-[9.5px] font-semibold text-slate-400 flex-shrink-0">${item.time || 'Baru saja'}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">${CloudService?.escapeHTML ? CloudService.escapeHTML(item.message) : item.message}</p>
+                </div>
+                ${!item.isRead ? '<div class="notif-unread-dot"></div>' : ''}
+            </div>
+        `).join("");
+    }
+
+    window.handlePesertaNotifClick = function(notifId) {
+        try {
+            const raw = localStorage.getItem("hhi_notifs_peserta");
+            if (raw) {
+                const list = JSON.parse(raw);
+                const target = list.find(n => n.id === notifId);
+                if (target) {
+                    target.isRead = true;
+                    localStorage.setItem("hhi_notifs_peserta", JSON.stringify(list));
+                    renderPesertaNotifications();
+                }
+            }
+        } catch (e) {}
+    };
+
+    if (btnHeaderNotif) btnHeaderNotif.addEventListener("click", () => togglePesertaNotifDrawer(true));
+    if (btnExploreNotif) btnExploreNotif.addEventListener("click", () => togglePesertaNotifDrawer(true));
+    if (btnClosePesertaNotif) btnClosePesertaNotif.addEventListener("click", () => togglePesertaNotifDrawer(false));
+    if (pesertaNotifBackdrop) pesertaNotifBackdrop.addEventListener("click", () => togglePesertaNotifDrawer(false));
+
+    if (btnMarkAllPesertaNotifsRead) {
+        btnMarkAllPesertaNotifsRead.addEventListener("click", () => {
+            if (typeof CloudService !== "undefined" && CloudService.markRoleNotificationsAsRead) {
+                CloudService.markRoleNotificationsAsRead("peserta");
+            }
+            renderPesertaNotifications();
+            showPesertaToast("Notifikasi Dibaca ✓", "Semua notifikasi telah ditandai sudah dibaca.", "success");
         });
     }
+
+    document.querySelectorAll("#pesertaNotifFilterBar .notif-filter-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll("#pesertaNotifFilterBar .notif-filter-chip").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            pesertaNotifFilter = btn.getAttribute("data-filter") || "all";
+            renderPesertaNotifications();
+        });
+    });
+
+    window.addEventListener("hhi_notif_changed", (e) => {
+        if (e.detail && e.detail.role === "peserta") {
+            renderPesertaNotifications();
+        }
+    });
+
+    window.addEventListener("hhi_realtime_notif", (e) => {
+        if (typeof CloudService !== "undefined" && CloudService.addRoleNotification) {
+            CloudService.addRoleNotification("peserta", {
+                type: e.detail?.type || "system",
+                title: e.detail?.title || "Pembaruan Belajar",
+                message: e.detail?.text || e.detail?.message || "Ada aktivitas materi pembelajaran baru."
+            });
+        }
+    });
+
+    setTimeout(() => {
+        renderPesertaNotifications();
+    }, 400);
 
     // Profile Subtabs Navigation
     document.querySelectorAll(".prof-subtab-btn").forEach((btn) => {

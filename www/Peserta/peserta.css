@@ -10,37 +10,43 @@
 }
 
 body {
-    background-color: #050811;
-    color: #f8fafc;
+    background-color: #f8fafc;
+    color: #1e293b;
     overflow-x: hidden;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
-/* ================= MODE HP VS MODE WEB RESPONSIVE FRAMES ================= */
-.phone-frame.mode-hp {
-    max-width: 410px;
-    height: 780px;
-    max-height: 94vh;
-    border-radius: 36px;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 0 3px #1e293b;
-    overflow: hidden;
-    margin: 10px auto;
-    position: relative;
-}
-
-.phone-frame.mode-web {
+/* ================= 100% NATIVE RESPONSIVE APP SHELL (NO FIXED FRAMES) ================= */
+.phone-frame,
+.phone-frame.mode-hp,
+.phone-frame.mode-web,
+#pesertaAppContainer {
+    width: 100% !important;
     max-width: 100% !important;
     min-height: 100vh !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    border-left: none !important;
-    border-right: none !important;
+    border: none !important;
     margin: 0 !important;
-    position: relative;
+    position: relative !important;
 }
 
-/* Bottom Nav bar behavior in Web vs HP */
-.phone-frame.mode-web #bottomNavBar {
+/* Bottom Nav bar 100% Full Width Pinned */
+#bottomNavBar,
+.phone-frame.mode-web #bottomNavBar,
+.phone-frame.mode-hp #bottomNavBar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
     max-width: 100% !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+}
     border-radius: 0 !important;
 }
 
@@ -130,16 +136,17 @@ body {
 
 /* Spotify Chapter Card */
 .student-chapter-card {
-    background: #111827;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    padding: 12px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-    transition: border-color 0.2s;
+    background: #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .student-chapter-card:hover {
-    border-color: rgba(59, 130, 246, 0.35);
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
 }
 
 /* Spotify Track Rows */
@@ -234,9 +241,10 @@ body {
 }
 
 #pesertaAppContainer.is-explore-active #bottomNavBar {
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 65%, transparent 100%) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    backdrop-filter: blur(8px) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-top: 1px solid rgba(226, 232, 240, 0.8) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
     z-index: 30;
 }
 
@@ -326,26 +334,28 @@ body {
 }
 
 .reels-icon-circle {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    background: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 19px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    transition: all 0.2s;
+    color: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .reels-action-btn.liked .reels-icon-circle {
     color: #ef4444;
-    background: rgba(239, 68, 68, 0.25);
+    background: rgba(254, 226, 226, 0.9);
     border-color: #ef4444;
     transform: scale(1.1);
-    box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
+    box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
 }
 
 /* Overlay Info on Bottom Left */
@@ -357,8 +367,15 @@ body {
     z-index: 25;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
     pointer-events: none;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 10px 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
 .reels-creator-pill {
@@ -367,23 +384,20 @@ body {
     gap: 5px;
     font-size: 12px;
     font-weight: 800;
-    color: #ffffff;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+    color: #0f172a;
 }
 
 .reels-title-text {
     font-size: 13px;
     font-weight: 800;
-    color: #ffffff;
+    color: #0f172a;
     line-height: 1.35;
-    text-shadow: 0 2px 6px rgba(0,0,0,0.9);
 }
 
 .reels-desc-text {
     font-size: 11px;
-    color: #e2e8f0;
+    color: #475569;
     line-height: 1.4;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
 }
 
 /* Vignette bottom gradient */
@@ -447,30 +461,31 @@ body {
 }
 
 .chat-bubble-mentor {
-    background: #1e293b;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #f1f5f9;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #1e293b;
     align-self: flex-start;
     border-radius: 14px 14px 14px 2px;
     padding: 8px 12px;
     max-width: 85%;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 /* ================= 3. SEARCH GRID CARDS (9:16 VERTICAL ASPECT) ================= */
 .search-video-card {
-    background: #111827;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 16px;
     overflow: hidden;
     cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, box-shadow 0.2s;
 }
 
 .search-video-card:hover {
     transform: translateY(-3px);
-    border-color: rgba(59, 130, 246, 0.5);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 12px rgba(37, 99, 235, 0.25);
+    border-color: #cbd5e1;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
 }
 
 .search-video-card:active {

@@ -68,6 +68,8 @@ var AuthGuard = window.AuthGuard || (() => {
         ];
 
         document.querySelectorAll(toggleSelectors.join(", ")).forEach((btn) => {
+            if (btn.id && btn.id.toLowerCase().includes("notif")) return;
+            if (btn.classList.contains("btn-notification-trigger") || btn.classList.contains("btn-header-notif")) return;
             const icon = btn.querySelector("#themeToggleIcon, #mentorThemeToggleIcon, .theme-icon") || btn.querySelector("span:first-child");
             const text = btn.querySelector(".theme-text");
 
@@ -105,6 +107,8 @@ var AuthGuard = window.AuthGuard || (() => {
         ];
 
         document.querySelectorAll(toggleSelectors.join(", ")).forEach((btn) => {
+            if (btn.id && btn.id.toLowerCase().includes("notif")) return;
+            if (btn.classList.contains("btn-notification-trigger") || btn.classList.contains("btn-header-notif")) return;
             btn.onclick = (e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -114,7 +118,7 @@ var AuthGuard = window.AuthGuard || (() => {
     }
 
     // -------------------------------------------------------------
-    // 2. SISTEM SATPAM (ROUTE PROTECTION & ROLE CHECK)
+    // 2. SISTEM SATPAM (ROUTE PROTECTION & CRYPTOGRAPHIC SESSION VERIFY)
     // -------------------------------------------------------------
     function getCurrentUser() {
         if (typeof CloudService !== "undefined" && typeof CloudService.getCurrentUser === "function") {
@@ -134,13 +138,66 @@ var AuthGuard = window.AuthGuard || (() => {
     }
 
     /**
+     * Cek apakah aplikasi berjalan pada Target CLIENT atau dalam APK Capacitor Native
+     */
+    function isClientTarget() {
+        if (typeof window !== "undefined") {
+            if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) {
+                return true;
+            }
+            if (window.APP_TARGET && String(window.APP_TARGET).toUpperCase() === "CLIENT") {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Cek apakah aplikasi berjalan pada Target ADMIN khusus
+     */
+    function isAdminTarget() {
+        if (typeof window !== "undefined") {
+            if (window.APP_TARGET && String(window.APP_TARGET).toUpperCase() === "ADMIN") {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Validasi Latar Belakang Keabsahan Token Sesi Supabase Auth Resmi
+     */
+    async function verifySessionIntegrity() {
+        if (typeof CloudService !== "undefined" && typeof CloudService.verifyCurrentSession === "function") {
+            try {
+                const valid = await CloudService.verifyCurrentSession();
+                if (!valid) {
+                    console.warn("[AuthGuard] Sesi terdeteksi tidak valid atau telah kedaluwarsa. Mengembalikan ke halaman login...");
+                    performLogout();
+                    return false;
+                }
+            } catch (err) {
+                console.warn("[AuthGuard] Pengecekan sesi gagal:", err);
+            }
+        }
+        return true;
+    }
+
+    /**
      * Proteksi untuk Portal Super Admin (Admin/admin.html)
      */
     function protectAdminPage() {
-        const user = getCurrentUser();
         const isSub = isInsideSubfolder();
         const loginUrl = isSub ? "../login.html" : "login.html";
 
+        // Pemisahan akses CLIENT vs ADMIN: jika client atau APK native, tolak akses ke Admin
+        if (isClientTarget()) {
+            alert("⚠️ Akses Ditolak!\nPortal Super Admin tidak dapat diakses melalui aplikasi Client atau Mobile APK.");
+            window.location.replace(loginUrl);
+            return false;
+        }
+
+        const user = getCurrentUser();
         if (!user) {
             window.location.replace(loginUrl);
             return false;
@@ -156,6 +213,9 @@ var AuthGuard = window.AuthGuard || (() => {
             }
             return false;
         }
+
+        // Verifikasi token sesi Supabase secara asynchronous
+        verifySessionIntegrity();
         return true;
     }
 
@@ -163,21 +223,39 @@ var AuthGuard = window.AuthGuard || (() => {
      * Proteksi untuk Portal Mentor (Mentor/mentor.html)
      */
     function protectMentorPage() {
-        const user = getCurrentUser();
         const isSub = isInsideSubfolder();
         const loginUrl = isSub ? "../login.html" : "login.html";
 
+        // Jika target ADMIN khusus, tolak akses portal Client
+        if (isAdminTarget()) {
+            alert("⚠️ Akses Ditolak!\nPortal saat ini dikonfigurasi khusus untuk Super Admin.");
+            window.location.replace(isSub ? "../Admin/admin.html" : "Admin/admin.html");
+            return false;
+        }
+
+        const user = getCurrentUser();
         if (!user) {
             window.location.replace(loginUrl);
             return false;
         }
 
         const role = (user.role || "").toLowerCase();
+
+        // Pada aplikasi Client, admin tidak boleh masuk ke portal mentor
+        if (role === "admin" && isClientTarget()) {
+            alert("⚠️ Akses Ditolak!\nAkun Super Admin harus diakses melalui Web Portal Admin resmi.");
+            performLogout();
+            return false;
+        }
+
         if (role !== "mentor" && role !== "admin") {
             alert(`⚠️ Akses Ditolak!\nAkun Anda (${user.full_name || user.username}) adalah akun Peserta. Anda dialihkan ke Portal Siswa.`);
             window.location.replace(isSub ? "../Peserta/peserta.html" : "Peserta/peserta.html");
             return false;
         }
+
+        // Verifikasi token sesi Supabase secara asynchronous
+        verifySessionIntegrity();
         return true;
     }
 
@@ -185,14 +263,33 @@ var AuthGuard = window.AuthGuard || (() => {
      * Proteksi untuk Portal Peserta (Peserta/peserta.html)
      */
     function protectPesertaPage() {
-        const user = getCurrentUser();
         const isSub = isInsideSubfolder();
         const loginUrl = isSub ? "../login.html" : "login.html";
 
+        // Jika target ADMIN khusus, tolak akses portal Client
+        if (isAdminTarget()) {
+            alert("⚠️ Akses Ditolak!\nPortal saat ini dikonfigurasi khusus untuk Super Admin.");
+            window.location.replace(isSub ? "../Admin/admin.html" : "Admin/admin.html");
+            return false;
+        }
+
+        const user = getCurrentUser();
         if (!user) {
             window.location.replace(loginUrl);
             return false;
         }
+
+        const role = (user.role || "").toLowerCase();
+
+        // Pada aplikasi Client, admin tidak boleh masuk ke portal peserta
+        if (role === "admin" && isClientTarget()) {
+            alert("⚠️ Akses Ditolak!\nAkun Super Admin harus diakses melalui Web Portal Admin resmi.");
+            performLogout();
+            return false;
+        }
+
+        // Verifikasi token sesi Supabase secara asynchronous
+        verifySessionIntegrity();
         return true;
     }
 
@@ -304,6 +401,8 @@ var AuthGuard = window.AuthGuard || (() => {
         toggleTheme,
         initThemeListeners,
         getCurrentUser,
+        isClientTarget,
+        isAdminTarget,
         protectAdminPage,
         protectMentorPage,
         protectPesertaPage,

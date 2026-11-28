@@ -3,10 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.supabase.co; media-src 'self' blob: https://res.cloudinary.com https://commondatastorage.googleapis.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com https://cdn.jsdelivr.net http://localhost:* ws://localhost:*">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Super Admin Portal - Hilal Hilmawan Institute</title>
     <link rel="stylesheet" href="admin.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../env.js"></script>
     <script src="../cloudService.js"></script>
     <script src="../authGuard.js"></script>
     <script>
@@ -466,8 +468,8 @@
 
             <!-- Filter & Search Toolbar -->
             <div style="display:flex; gap:12px; margin-bottom:20px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
-                <div style="display:flex; gap:12px; align-items:center; flex:1; min-width:280px;">
-                    <input type="text" id="inputSearchMasterUsers" class="admin-search-input"
+                <div style="display:flex; gap:12px; align-items:center; flex:1; min-width:0; width:100%; flex-wrap:wrap;">
+                    <input type="text" id="inputSearchMasterUsers" class="admin-search-input" style="flex:1; min-width:140px;"
                         placeholder="Cari nama, username, atau email...">
                     <select id="filterRoleMasterUsers"
                         style="padding:12px 16px; border-radius:12px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-weight:700; outline:none;">
@@ -3004,7 +3006,7 @@
                         </div>
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                             <!-- Search Filter -->
-                            <div class="cfg-input-with-icon" style="min-width:210px;">
+                            <div class="cfg-input-with-icon" style="min-width:140px; flex:1;">
                                 <span class="cfg-field-icon">🔍</span>
                                 <input type="text" id="inputSearchCrudService" class="cfg-input"
                                     placeholder="Cari layanan/provider..."
@@ -3394,6 +3396,13 @@
                         <span class="prof-stat-label">Terdaftar Sejak</span>
                         <span class="prof-stat-val" id="profHeroJoinedAt">Jan 2026</span>
                     </div>
+                </div>
+
+                <!-- Aksi Cepat Logout di Profil Super Admin -->
+                <div class="profile-hero-actions" style="margin-top:14px; display:flex; justify-content:flex-end;">
+                    <button type="button" onclick="openConfirmLogoutModal()" class="btn-danger-action logout" style="padding:8px 18px; border-radius:10px; background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; font-weight:800; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s ease;" title="Keluar dari Sesi Super Admin">
+                        <span>🚪</span> <span>Keluar Akun (Logout)</span>
+                    </button>
                 </div>
             </div>
 
@@ -4750,14 +4759,10 @@
 
                         <div style="margin-top:12px;">
                             <label
-                                style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">ANGKATAN</label>
-                            <select id="selectBuatAngkatan"
-                                style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
-                                <option value="Angkatan 5">Angkatan 5</option>
-                                <option value="Angkatan 4">Angkatan 4</option>
-                                <option value="Angkatan 3">Angkatan 3</option>
-                                <option value="Umum">Umum</option>
-                            </select>
+                                style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">ANGKATAN (PILIH / KETIK SENDIRI)</label>
+                            <input type="text" id="selectBuatAngkatan" list="listAngkatanAdmin"
+                                style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;"
+                                placeholder="Pilih dari daftar atau ketik angkatan baru..." value="Angkatan 5">
                         </div>
                     </div>
 
@@ -4914,14 +4919,10 @@
 
                         <div style="margin-top:12px;">
                             <label
-                                style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">ANGKATAN</label>
-                            <select id="selectEditKelasAngkatan"
-                                style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
-                                <option value="Angkatan 5">Angkatan 5</option>
-                                <option value="Angkatan 4">Angkatan 4</option>
-                                <option value="Angkatan 3">Angkatan 3</option>
-                                <option value="Umum">Umum</option>
-                            </select>
+                                style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">ANGKATAN (PILIH / KETIK SENDIRI)</label>
+                            <input type="text" id="selectEditKelasAngkatan" list="listAngkatanAdmin"
+                                style="width:100%; padding:9px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;"
+                                placeholder="Pilih dari daftar atau ketik angkatan baru...">
                         </div>
                     </div>
 
@@ -6015,6 +6016,22 @@
 
     <!-- Script Logika Super Admin -->
     <script src="admin.js"></script>
+    <!-- Datalist Opsi Angkatan Dinamis / Fleksibel -->
+    <datalist id="listAngkatanAdmin">
+        <option value="Angkatan 1">
+        <option value="Angkatan 2">
+        <option value="Angkatan 3">
+        <option value="Angkatan 4">
+        <option value="Angkatan 5">
+        <option value="Angkatan 6">
+        <option value="Angkatan 7">
+        <option value="Angkatan 8">
+        <option value="Angkatan 9">
+        <option value="Angkatan 10">
+        <option value="Umum">
+        <option value="Pengajar Tetap">
+    </datalist>
+
 </body>
 
 </html>

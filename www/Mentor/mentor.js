@@ -391,38 +391,45 @@ document.addEventListener("DOMContentLoaded", () => {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (parsed && Array.isArray(parsed.classes) && parsed.classes.length > 0) {
-                    // Smart merge: Pastikan 5 dummy classes resmi dari Admin selalu tersedia
-                    let changed = false;
-                    defaultSeedClasses.forEach(sc => {
-                        const existing = parsed.classes.find(c => c.id === sc.id);
-                        if (!existing) {
-                            parsed.classes.push(sc);
-                            changed = true;
-                        } else {
-                            // Ensure mentor field exists
-                            if (!existing.mentor && sc.mentor) {
-                                existing.mentor = sc.mentor;
-                                changed = true;
-                            }
-                            if (!existing.status && sc.status) {
-                                existing.status = sc.status;
-                                changed = true;
-                            }
-                        }
-                    });
-                    if (changed) {
-                        saveKurikulumData(parsed);
+                if (parsed && Array.isArray(parsed.classes)) {
+                    if (window.IS_ZERO_STATE) {
+                        return parsed;
                     }
-                    return parsed;
+                    if (parsed.classes.length > 0) {
+                        // Smart merge: Pastikan 5 dummy classes resmi dari Admin selalu tersedia
+                        let changed = false;
+                        defaultSeedClasses.forEach(sc => {
+                            const existing = parsed.classes.find(c => c.id === sc.id);
+                            if (!existing) {
+                                parsed.classes.push(sc);
+                                changed = true;
+                            } else {
+                                // Ensure mentor field exists
+                                if (!existing.mentor && sc.mentor) {
+                                    existing.mentor = sc.mentor;
+                                    changed = true;
+                                }
+                                if (!existing.status && sc.status) {
+                                    existing.status = sc.status;
+                                    changed = true;
+                                }
+                            }
+                        });
+                        if (changed) {
+                            saveKurikulumData(parsed);
+                        }
+                        return parsed;
+                    }
                 }
             }
         } catch (e) {
             console.warn("Gagal parse kurikulum storage:", e);
         }
 
-        const initial = { classes: defaultSeedClasses };
-        saveKurikulumData(initial);
+        const initial = { classes: window.IS_ZERO_STATE ? [] : defaultSeedClasses };
+        if (!window.IS_ZERO_STATE) {
+            saveKurikulumData(initial);
+        }
         return initial;
     }
     function saveKurikulumData(data) {
@@ -545,9 +552,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const raw = localStorage.getItem(PEMAHAMAN_KEY);
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                if (Array.isArray(parsed)) {
+                    if (window.IS_ZERO_STATE) return parsed;
+                    if (parsed.length > 0) return parsed;
+                }
             }
         } catch (e) {}
+        if (window.IS_ZERO_STATE) return [];
         savePemahamanDB(defaultSeedPemahaman);
         return defaultSeedPemahaman;
     }
@@ -623,17 +634,19 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const raw = localStorage.getItem(VIDEOS_KEY) || localStorage.getItem("HHI_SHARED_VIDEOS");
             if (!raw) {
+                if (window.IS_ZERO_STATE) return [];
                 localStorage.setItem(VIDEOS_KEY, JSON.stringify(defaultSeedReels));
                 return defaultSeedReels;
             }
             const parsed = JSON.parse(raw);
             if (!Array.isArray(parsed) || parsed.length === 0) {
+                if (window.IS_ZERO_STATE) return [];
                 localStorage.setItem(VIDEOS_KEY, JSON.stringify(defaultSeedReels));
                 return defaultSeedReels;
             }
             return parsed;
         } catch (e) {
-            return defaultSeedReels;
+            return window.IS_ZERO_STATE ? [] : defaultSeedReels;
         }
     }
 
@@ -1401,11 +1414,31 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     ];
 
-    const mentorRecentActivityFeed = [
-        { icon: "📝", bg: "#eff6ff", color: "#2563eb", title: "Rian Pratama menyelesaikan Kuis", time: "1-2 menit lalu" },
-        { icon: "▶", bg: "#eff6ff", color: "#2563eb", title: "Ahmad Subari menonton Video 1", time: "5 menit lalu" },
-        { icon: "👤", bg: "#f1f5f9", color: "#475569", title: "Ahmad Subari menonton Video Perdana", time: "5 menit lalu" }
-    ];
+    function getMentorActivities() {
+        try {
+            const raw = localStorage.getItem("hhi_mentor_realtime_activities_v1");
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return [
+            { icon: "📝", bg: "rgba(37,99,235,0.1)", color: "#2563eb", title: "Rian Pratama menyelesaikan Kuis Checkpoint", time: "1-2 menit lalu" },
+            { icon: "▶", bg: "rgba(16,185,129,0.1)", color: "#10b981", title: "Ahmad Subari menonton Materi Video 1", time: "5 menit lalu" },
+            { icon: "⭐", bg: "rgba(245,158,11,0.1)", color: "#f59e0b", title: "Siti Aminah memberikan rating 5.0 pada silabus", time: "15 menit lalu" },
+            { icon: "👤", bg: "rgba(100,116,139,0.1)", color: "#475569", title: "Peserta baru bergabung ke Kelas Bimbingan", time: "30 menit lalu" }
+        ];
+    }
+
+    function saveMentorActivities(list) {
+        try {
+            localStorage.setItem("hhi_mentor_realtime_activities_v1", JSON.stringify(list.slice(0, 20)));
+        } catch (e) {}
+    }
+
+    function addMentorLiveActivity(item) {
+        const list = getMentorActivities();
+        list.unshift(item);
+        saveMentorActivities(list);
+        renderMentorActivitySidePanel();
+    }
 
     let mentorAktivitasCurrentPage = 1;
     const mentorAktivitasPageSize = 4;
@@ -1414,28 +1447,30 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderMentorActivitySidePanel() {
         const feedEl = document.getElementById("mentorRecentActivityLogsFeed");
         if (feedEl) {
-            feedEl.innerHTML = mentorRecentActivityFeed.slice(0, 4).map(item => `
-                <div style="display:flex; align-items:flex-start; gap:10px;">
-                    <div style="width:28px; height:28px; border-radius:8px; background:${item.bg}; color:${item.color}; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0;">
-                        ${item.icon}
+            const activities = getMentorActivities();
+            feedEl.innerHTML = activities.slice(0, 4).map(item => `
+                <div style="display:flex; align-items:flex-start; gap:10px; transition: all 0.25s ease;">
+                    <div style="width:28px; height:28px; border-radius:8px; background:${item.bg || 'rgba(37,99,235,0.1)'}; color:${item.color || '#2563eb'}; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0;">
+                        ${item.icon || '📌'}
                     </div>
                     <div>
                         <div style="font-size:12px; font-weight:800; color:var(--text-main);">${escapeHtml(item.title)}</div>
-                        <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(item.time)}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(item.time || 'Baru saja')}</div>
                     </div>
                 </div>
             `).join("");
         }
 
         // Hitung distribusi keaktifan dinamis dari data peserta
-        const total = mockStudentsMentorAktivitas.length || 1;
-        const cSangat = mockStudentsMentorAktivitas.filter(s => s.status === "Sangat Aktif").length;
-        const cCukup = mockStudentsMentorAktivitas.filter(s => s.status === "Cukup Aktif").length;
-        const cButuh = mockStudentsMentorAktivitas.filter(s => s.status === "Butuh Perhatian").length;
+        const activeAktivitasList = window.IS_ZERO_STATE ? students : mockStudentsMentorAktivitas;
+        const total = activeAktivitasList.length || 0;
+        const cSangat = activeAktivitasList.filter(s => s.status === "Sangat Aktif").length;
+        const cCukup = activeAktivitasList.filter(s => s.status === "Cukup Aktif").length;
+        const cButuh = activeAktivitasList.filter(s => s.status === "Butuh Perhatian").length;
 
-        const pctSangat = Math.round((cSangat / total) * 100);
-        const pctCukup = Math.round((cCukup / total) * 100);
-        const pctButuh = Math.max(0, 100 - pctSangat - pctCukup);
+        const pctSangat = total > 0 ? Math.round((cSangat / total) * 100) : 0;
+        const pctCukup = total > 0 ? Math.round((cCukup / total) * 100) : 0;
+        const pctButuh = total > 0 ? Math.max(0, 100 - pctSangat - pctCukup) : 0;
 
         const elS = document.getElementById("legendPctSangatAktif");
         const elC = document.getElementById("legendPctCukupAktif");
@@ -1502,11 +1537,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             });
         }
-        mockStudentsMentorAktivitas.forEach((ms) => {
-            if (!students.some(s => (s.name || "").toLowerCase() === (ms.name || "").toLowerCase())) {
-                students.push(ms);
-            }
-        });
+        if (!window.IS_ZERO_STATE) {
+            mockStudentsMentorAktivitas.forEach((ms) => {
+                if (!students.some(s => (s.name || "").toLowerCase() === (ms.name || "").toLowerCase())) {
+                    students.push(ms);
+                }
+            });
+        }
         if (search) {
             students = students.filter(s => s.name.toLowerCase().includes(search) || s.email.toLowerCase().includes(search));
         }
@@ -2145,13 +2182,18 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const raw = localStorage.getItem(MENTOR_PENILAIAN_STORAGE_KEY);
             if (!raw) {
+                if (window.IS_ZERO_STATE) return [];
                 localStorage.setItem(MENTOR_PENILAIAN_STORAGE_KEY, JSON.stringify(DEFAULT_MENTOR_PENILAIAN_RECORDS));
                 return DEFAULT_MENTOR_PENILAIAN_RECORDS;
             }
             const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : DEFAULT_MENTOR_PENILAIAN_RECORDS;
+            if (!Array.isArray(parsed) || parsed.length === 0) {
+                if (window.IS_ZERO_STATE) return [];
+                return DEFAULT_MENTOR_PENILAIAN_RECORDS;
+            }
+            return parsed;
         } catch (e) {
-            return DEFAULT_MENTOR_PENILAIAN_RECORDS;
+            return window.IS_ZERO_STATE ? [] : DEFAULT_MENTOR_PENILAIAN_RECORDS;
         }
     }
 
@@ -4982,13 +5024,35 @@ document.addEventListener("DOMContentLoaded", () => {
     window.handleMentorReelsFileUpload = function(input) {
         if (!input || !input.files || input.files.length === 0) return;
         const file = input.files[0];
+
+        // Validasi Ketat Format & Ukuran Maksimal 50MB
+        const MAX_BYTES = 50 * 1024 * 1024; // 50MB
+        const validTypes = ["video/mp4", "video/webm", "video/quicktime"];
+        const validExtensions = [".mp4", ".webm", ".mov"];
+        const hasValidExt = validExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
+
+        if (!validTypes.includes(file.type) && !hasValidExt) {
+            showMentorToast("Format Ditolak", "Format video harus berupa MP4, WebM, atau MOV.", "error");
+            input.value = "";
+            pendingMentorReelsFile = null;
+            return;
+        }
+
+        if (file.size > MAX_BYTES) {
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+            showMentorToast("Ukuran Terlalu Besar", `Ukuran berkas (${sizeMB} MB) melebihi batas maksimal 50 MB.`, "error");
+            input.value = "";
+            pendingMentorReelsFile = null;
+            return;
+        }
+
         pendingMentorReelsFile = file;
         const urlInput = document.getElementById("inputReelsVideoUrl");
         if (urlInput) {
             urlInput.value = "";
-            urlInput.placeholder = `File dipilih: ${file.name} (akan diunggah ke Cloudinary)`;
+            urlInput.placeholder = `File dipilih: ${escapeHTML(file.name)} (siap diunggah)`;
         }
-        showMentorToast("Berkas Video Terpilih", "File '" + file.name + "' siap diunggah ke Cloudinary & antrean moderasi.", "info");
+        showMentorToast("Berkas Valid", `File '${escapeHTML(file.name)}' siap diunggah ke Cloudinary CDN.`, "info");
     };
 
     window.submitMentorReelsVideo = async function() {
@@ -5010,10 +5074,12 @@ document.addEventListener("DOMContentLoaded", () => {
         let videoUrl = (urlInput?.value || "").trim();
 
         if (pendingMentorReelsFile) {
-            showMentorToast("Mengunggah ke Cloudinary...", "Mohon tunggu proses unggah video selesai.", "info");
+            showMentorToast("Mengunggah...", "Mengirim video ke Cloudinary CDN...", "info");
             try {
                 if (typeof CloudService !== "undefined" && typeof CloudService.uploadToCloudinary === "function") {
-                    videoUrl = await CloudService.uploadToCloudinary(pendingMentorReelsFile);
+                    videoUrl = await CloudService.uploadToCloudinary(pendingMentorReelsFile, (pct) => {
+                        showMentorToast("Mengunggah Video...", `Progres unggah: ${pct}%`, "info");
+                    });
                     pendingMentorReelsFile = null;
                 } else {
                     throw new Error("CloudService Cloudinary belum siap.");
@@ -5187,8 +5253,8 @@ document.addEventListener("DOMContentLoaded", () => {
         feedContainer.innerHTML = allReels.map((r, idx) => `
             <div class="tiktok-slide" data-id="${r.id}" data-index="${idx}" id="slideReel_${r.id}">
                 <div class="reels-viewport-box ${r.orientation === 'landscape' ? 'is-landscape' : ''}" id="viewport_${r.id}">
-                    <!-- Video Utama Adaptif (object-contain dengan background hitam) -->
-                    <video id="video_${r.id}" class="reels-video-element" src="${r.videoUrl}" playsinline loop ${idx === 0 ? '' : 'muted'} onclick="togglePlayPauseReelById('${r.id}')" ondblclick="onReelDoubleTapById('${r.id}', event)"></video>
+                    <!-- Video Utama Adaptif (object-contain dengan background hitam & Lazy Buffer Recycling) -->
+                    <video id="video_${r.id}" class="reels-video-element" data-src="${r.videoUrl}" ${idx <= 1 ? `src="${r.videoUrl}"` : ''} preload="${idx <= 1 ? 'metadata' : 'none'}" playsinline loop ${idx === 0 ? '' : 'muted'} onclick="togglePlayPauseReelById('${r.id}')" ondblclick="onReelDoubleTapById('${r.id}', event)"></video>
 
                     <!-- Big Pop Heart saat Double Click -->
                     <div id="popHeart_${r.id}" class="big-pop-heart" style="display:none;">❤️</div>
@@ -5253,28 +5319,59 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
         `).join("");
 
-        // Inisialisasi IntersectionObserver untuk Auto Play saat Snap-Scroll
+        // Inisialisasi IntersectionObserver dengan DOM Video Recycling / Lazy Buffer
         if (activeTikTokObserver) activeTikTokObserver.disconnect();
 
         activeTikTokObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                const reelId = entry.target.dataset.id;
-                const vid = document.getElementById("video_" + reelId);
-                const playBtn = document.getElementById("btnPlayPause_" + reelId);
-                const centerPlay = document.getElementById("centerPlay_" + reelId);
-
                 if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                    const activeSlide = entry.target;
+                    const reelId = activeSlide.dataset.id;
+                    const currentIdx = parseInt(activeSlide.dataset.index, 10) || 0;
                     globalActiveReelId = reelId;
-                    if (vid) {
-                        vid.play().catch(e => console.log("Play interrupted:", e));
-                        if (playBtn) playBtn.textContent = "❚❚";
-                        if (centerPlay) centerPlay.style.display = "none";
-                    }
-                } else {
-                    if (vid && !vid.paused) {
-                        vid.pause();
-                        if (playBtn) playBtn.textContent = "▶";
-                        if (centerPlay) centerPlay.style.display = "flex";
+
+                    // Lakukan Lazy Buffer Recycling ke seluruh slide
+                    const allSlides = document.querySelectorAll(".tiktok-slide");
+                    allSlides.forEach(slide => {
+                        const sIdx = parseInt(slide.dataset.index, 10) || 0;
+                        const sId = slide.dataset.id;
+                        const sVid = document.getElementById("video_" + sId);
+                        const sPlayBtn = document.getElementById("btnPlayPause_" + sId);
+                        const sCenter = document.getElementById("centerPlay_" + sId);
+                        if (!sVid) return;
+
+                        const distance = Math.abs(sIdx - currentIdx);
+                        if (distance <= 1) {
+                            // Jarak dekat (slide saat ini, 1 sebelum, 1 sesudah): Pasang src jika belum ada
+                            const targetSrc = sVid.getAttribute("data-src");
+                            if (targetSrc && (!sVid.getAttribute("src") || sVid.src === "")) {
+                                sVid.src = targetSrc;
+                                sVid.load();
+                            }
+                            if (distance === 0) {
+                                // Slide aktif: Putar video
+                                sVid.play().catch(e => console.log("Play interrupted:", e));
+                                if (sPlayBtn) sPlayBtn.textContent = "❚❚";
+                                if (sCenter) sCenter.style.display = "none";
+                            } else {
+                                // Buffer tetangga: Pause agar tidak bersuara bersamaan
+                                if (!sVid.paused) sVid.pause();
+                            }
+                        } else {
+                            // Jarak jauh (> 1 slide): Bersihkan buffer RAM video secara agresif
+                            if (!sVid.paused) sVid.pause();
+                            if (sVid.getAttribute("src") || sVid.src) {
+                                sVid.removeAttribute("src");
+                                sVid.load(); // Membebaskan memori RAM/buffer hardware
+                            }
+                            if (sPlayBtn) sPlayBtn.textContent = "▶";
+                            if (sCenter) sCenter.style.display = "flex";
+                        }
+                    });
+
+                    // Infinite Scroll: Bila mendekati 2 slide terakhir dari feed, muat batch video selanjutnya secara otomatis
+                    if (currentIdx >= allSlides.length - 2 && typeof loadMoreMentorReelsBatch === "function") {
+                        loadMoreMentorReelsBatch();
                     }
                 }
             });
@@ -5352,6 +5449,91 @@ document.addEventListener("DOMContentLoaded", () => {
             }, { passive: true });
         }
     };
+
+    // ================= INFINITE SCROLL & REALTIME SYNC (PAGINATION) =================
+    let isFetchingMoreReels = false;
+    let reelsPaginationOffset = 8;
+
+    async function loadMoreMentorReelsBatch() {
+        if (isFetchingMoreReels) return;
+        isFetchingMoreReels = true;
+
+        if (typeof CloudService !== "undefined" && typeof CloudService.fetchVideosFromSupabase === "function") {
+            try {
+                const newVideos = await CloudService.fetchVideosFromSupabase(6, reelsPaginationOffset);
+                if (newVideos && newVideos.length > 0) {
+                    reelsPaginationOffset += newVideos.length;
+                    const feedContainer = document.getElementById("mentorTikTokFeed");
+                    if (feedContainer) {
+                        const currentCount = feedContainer.querySelectorAll(".tiktok-slide").length;
+                        newVideos.forEach((r, idx) => {
+                            const newIdx = currentCount + idx;
+                            const slideEl = document.createElement("div");
+                            slideEl.className = "tiktok-slide";
+                            slideEl.dataset.id = r.id;
+                            slideEl.dataset.index = newIdx;
+                            slideEl.id = "slideReel_" + r.id;
+                            slideEl.innerHTML = `
+                                <div class="reels-viewport-box ${r.orientation === 'landscape' ? 'is-landscape' : ''}" id="viewport_${r.id}">
+                                    <video id="video_${r.id}" class="reels-video-element" data-src="${r.videoUrl}" preload="none" playsinline loop muted onclick="togglePlayPauseReelById('${r.id}')" ondblclick="onReelDoubleTapById('${r.id}', event)"></video>
+                                    <div id="popHeart_${r.id}" class="big-pop-heart" style="display:none;">❤️</div>
+                                    <div id="centerPlay_${r.id}" onclick="togglePlayPauseReelById('${r.id}')" style="position:absolute; width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(6px); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:26px; cursor:pointer; z-index:8; border:1.5px solid rgba(255,255,255,0.3);">▶</div>
+                                    <div class="reels-floating-actions">
+                                        <div style="display:flex; flex-direction:column; align-items:center;">
+                                            <button type="button" class="reels-action-circle" id="btnLike_${r.id}" onclick="toggleLikeReelById('${r.id}')">❤️</button>
+                                            <span class="reels-action-label" id="lblLikes_${r.id}">${r.likes || 0}</span>
+                                        </div>
+                                        <div style="display:flex; flex-direction:column; align-items:center;">
+                                            <button type="button" class="reels-action-circle" onclick="openMentorReelComments('${r.id}')">💬</button>
+                                            <span class="reels-action-label">0</span>
+                                        </div>
+                                        <div style="display:flex; flex-direction:column; align-items:center;">
+                                            <button type="button" class="reels-action-circle" id="btnBookmark_${r.id}" onclick="toggleBookmarkReelById('${r.id}')">🔖</button>
+                                            <span class="reels-action-label">0</span>
+                                        </div>
+                                    </div>
+                                    <div class="reels-bottom-info">
+                                        <div class="reels-author-row">
+                                            <div style="width:34px; height:34px; border-radius:50%; background:#ffffff; overflow:hidden; border:1.5px solid #ffffff; display:flex; align-items:center; justify-content:center;">
+                                                <img src="../logo_hilal_yellow.png" alt="Avatar" style="width:100%; height:100%; object-fit:cover;">
+                                            </div>
+                                            <span class="reels-author-handle">${escapeHTML(r.author || '@mentor_hhi')}</span>
+                                        </div>
+                                        <div class="reels-caption-text">${escapeHTML(r.title)}</div>
+                                    </div>
+                                </div>
+                            `;
+                            feedContainer.appendChild(slideEl);
+                            if (activeTikTokObserver) activeTikTokObserver.observe(slideEl);
+                        });
+                    }
+                }
+            } catch (err) {
+                console.log("[MentorReels] Gagal load more video:", err);
+            }
+        }
+        setTimeout(() => { isFetchingMoreReels = false; }, 800);
+    }
+
+    // Inisialisasi Realtime Notification & Live Interaction
+    if (typeof CloudService !== "undefined" && typeof CloudService.initRealtimeNotificationListener === "function") {
+        CloudService.initRealtimeNotificationListener((notif) => {
+            showMentorToast(notif.title || "Notifikasi Baru", notif.message, notif.type || "info");
+            if (CloudService.addRoleNotification) {
+                CloudService.addRoleNotification("mentor", {
+                    type: notif.type || "system",
+                    title: notif.title || "Notifikasi Baru",
+                    message: notif.message || notif.text || "Pembaruan aktivitas kelas diterima."
+                });
+            }
+        });
+    }
+    window.addEventListener("hhi_realtime_like", () => {
+        showMentorToast("Suka Baru ❤️", "Seseorang baru saja menyukai video reels edukasi Anda!", "info");
+    });
+    window.addEventListener("hhi_realtime_comment", () => {
+        showMentorToast("Komentar Baru 💬", "Terdapat komentar baru pada video microlearning Anda.", "info");
+    });
 
     // Navigasi Keyboard TikTok (ArrowUp / ArrowDown / Spasi)
     if (!window._hasTikTokKeyboardAttached) {
@@ -5454,6 +5636,12 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.style.color = isLiked ? "#ef4444" : "#ffffff";
         }
 
+        // Sinkronisasi Persisten ke Supabase (Optimistic UI)
+        const currentUser = (typeof CloudService !== "undefined" && CloudService.getCurrentUser) ? CloudService.getCurrentUser() : null;
+        if (currentUser && typeof CloudService.toggleReelLike === "function") {
+            CloudService.toggleReelLike(reelId, currentUser.id, isLiked);
+        }
+
         showMentorToast(isLiked ? "Disukai ❤️" : "Batal Suka", isLiked ? "Video ditambahkan ke daftar Disukai pada profil Anda." : "Video dihapus dari favorit.", "success");
         if (typeof renderProfileLikedVideos === "function") renderProfileLikedVideos();
     };
@@ -5470,6 +5658,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (btn) {
             btn.style.background = isSaved ? "#f59e0b" : "rgba(0,0,0,0.55)";
             btn.style.color = "#ffffff";
+        }
+
+        // Sinkronisasi Persisten ke Supabase (Optimistic UI)
+        const currentUser = (typeof CloudService !== "undefined" && CloudService.getCurrentUser) ? CloudService.getCurrentUser() : null;
+        if (currentUser && typeof CloudService.toggleReelSave === "function") {
+            CloudService.toggleReelSave(reelId, currentUser.id, isSaved);
         }
 
         showMentorToast(isSaved ? "Tersimpan 🔖" : "Dihapus dari Simpanan", isSaved ? "Video berhasil disimpan ke tab Tersimpan di profil." : "Bookmark video dihapus.", "info");
@@ -5497,6 +5691,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const profFollowers = document.getElementById("profMentorFollowers");
         if (profFollowers) {
             profFollowers.textContent = isFollowing ? "14.3K" : "14.2K";
+        }
+
+        // Sinkronisasi Persisten ke Supabase (Optimistic UI)
+        const currentUser = (typeof CloudService !== "undefined" && CloudService.getCurrentUser) ? CloudService.getCurrentUser() : null;
+        if (currentUser && typeof CloudService.toggleMentorFollow === "function") {
+            CloudService.toggleMentorFollow(handle, currentUser.id, isFollowing);
         }
 
         showMentorToast(
@@ -5598,6 +5798,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (input) input.value = "";
         renderMentorReelsCommentsList();
+
+        // Sinkronkan ke tabel comments di Supabase
+        if (typeof CloudService !== "undefined" && typeof CloudService.addCommentToSupabase === "function" && globalActiveReelId) {
+            CloudService.addCommentToSupabase(globalActiveReelId, mentorName, text);
+        }
+
         showMentorToast("Komentar Terkirim", "Komentar Anda berhasil dipublikasikan pada video reels ini.", "success");
     };
 
@@ -5618,6 +5824,28 @@ document.addEventListener("DOMContentLoaded", () => {
     window.handleKreasiVideoSelected = function(e) {
         const file = e.target.files?.[0];
         if (!file) return;
+
+        // Validasi Format & Batas 50MB
+        const MAX_BYTES = 50 * 1024 * 1024; // 50MB
+        const validTypes = ["video/mp4", "video/webm", "video/quicktime"];
+        const validExtensions = [".mp4", ".webm", ".mov"];
+        const hasValidExt = validExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
+
+        if (!validTypes.includes(file.type) && !hasValidExt) {
+            showMentorToast("Format Ditolak", "Format video harus berupa MP4, WebM, atau MOV.", "error");
+            e.target.value = "";
+            pendingKreasiVideoFile = null;
+            return;
+        }
+
+        if (file.size > MAX_BYTES) {
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+            showMentorToast("Ukuran Terlalu Besar", `Ukuran berkas (${sizeMB} MB) melebihi batas maksimal 50 MB.`, "error");
+            e.target.value = "";
+            pendingKreasiVideoFile = null;
+            return;
+        }
+
         pendingKreasiVideoFile = file;
         const dropText = document.getElementById("lblKreasiDropzoneText");
         if (dropText) dropText.textContent = file.name.length > 18 ? file.name.substring(0, 16) + '...' : file.name;
@@ -5639,7 +5867,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
             mockVid.play().catch(() => {});
         }
-        showMentorToast("Video Dipilih", `Berkas '${file.name}' siap dipratinjau & diterbitkan.`, "info");
+        showMentorToast("Video Dipilih", `Berkas '${escapeHTML(file.name)}' siap dipratinjau & diterbitkan.`, "info");
     };
 
     window.initKreasiUploadForm = function() {
@@ -5666,10 +5894,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
         if (pendingKreasiVideoFile) {
-            showMentorToast("Mengunggah...", "Mengunggah video kreasi ke Cloudinary CDN...", "info");
+            showMentorToast("Mengunggah...", "Mengirim video kreasi ke Cloudinary CDN...", "info");
             try {
                 if (typeof CloudService !== "undefined" && typeof CloudService.uploadToCloudinary === "function") {
-                    videoUrl = await CloudService.uploadToCloudinary(pendingKreasiVideoFile);
+                    videoUrl = await CloudService.uploadToCloudinary(pendingKreasiVideoFile, (pct) => {
+                        showMentorToast("Mengunggah Video Kreasi...", `Progres unggah: ${pct}%`, "info");
+                    });
                     pendingKreasiVideoFile = null;
                 }
             } catch (err) {
@@ -6411,6 +6641,190 @@ document.addEventListener("DOMContentLoaded", () => {
             if (typeof renderMentorExplore === "function") renderMentorExplore();
         }
     });
+
+    // ================= PUSAT NOTIFIKASI MENTOR CONTROLLER =================
+    let mentorNotifFilter = "all";
+
+    window.toggleMentorNotifDrawer = function(forceState) {
+        const drawer = document.getElementById("drawerMentorNotifikasi");
+        const backdrop = document.getElementById("mentorNotifBackdrop");
+        if (!drawer) return;
+
+        const isCurrentlyOpen = drawer.style.display !== "none";
+        const willOpen = typeof forceState === "boolean" ? forceState : !isCurrentlyOpen;
+
+        if (willOpen) {
+            drawer.style.display = "flex";
+            if (backdrop) backdrop.style.display = "block";
+            renderMentorNotifications();
+        } else {
+            drawer.style.display = "none";
+            if (backdrop) backdrop.style.display = "none";
+        }
+    };
+
+    window.filterMentorNotifs = function(filter, btn) {
+        mentorNotifFilter = filter;
+        document.querySelectorAll("#drawerMentorNotifikasi .notif-filter-chip").forEach(b => b.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        renderMentorNotifications();
+    };
+
+    window.markAllMentorNotifsRead = function() {
+        if (typeof CloudService !== "undefined" && CloudService.markRoleNotificationsAsRead) {
+            CloudService.markRoleNotificationsAsRead("mentor");
+        }
+        renderMentorNotifications();
+        showMentorToast("Notifikasi Dibaca ✓", "Seluruh notifikasi telah ditandai sebagai dibaca.", "success");
+    };
+
+    async function renderMentorNotifications() {
+        const container = document.getElementById("mentorNotifListContainer");
+        const unreadBadge = document.getElementById("mentorNotifUnreadCountBadge");
+        const badgeDesktop = document.getElementById("badgeMentorNotifDesktop");
+        const badgeMobile = document.getElementById("badgeMentorNotifMobile");
+        if (!container) return;
+
+        let notifs = [];
+        if (typeof CloudService !== "undefined" && CloudService.getRoleNotifications) {
+            notifs = await CloudService.getRoleNotifications("mentor");
+        }
+
+        const unreadCount = notifs.filter(n => !n.isRead).length;
+
+        // Update badge counts
+        if (unreadBadge) {
+            unreadBadge.textContent = `${unreadCount} Baru`;
+            unreadBadge.style.display = unreadCount > 0 ? "inline-block" : "none";
+        }
+        [badgeDesktop, badgeMobile].forEach(b => {
+            if (b) {
+                b.textContent = unreadCount > 9 ? "9+" : unreadCount;
+                b.style.display = unreadCount > 0 ? "flex" : "none";
+            }
+        });
+
+        // Filter data
+        let filtered = notifs;
+        if (mentorNotifFilter === "student") {
+            filtered = notifs.filter(n => n.type === "student" || n.type === "task");
+        } else if (mentorNotifFilter === "comment") {
+            filtered = notifs.filter(n => n.type === "comment");
+        } else if (mentorNotifFilter === "system") {
+            filtered = notifs.filter(n => n.type === "system");
+        }
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div style="text-align:center; padding:36px 16px; color:var(--text-muted);">
+                    <div style="font-size:32px; margin-bottom:8px;">🔕</div>
+                    <div style="font-size:12.5px; font-weight:700; color:var(--text-main);">Tidak ada notifikasi</div>
+                    <div style="font-size:11px; margin-top:2px;">Semua aktivitas bimbingan telah diperbarui.</div>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = filtered.map(item => `
+            <div class="notif-card-item ${item.isRead ? '' : 'unread'}" onclick="handleMentorNotifClick('${item.id}')">
+                <div class="notif-icon-circle">
+                    ${item.icon || '🔔'}
+                </div>
+                <div style="flex:1; min-width:0;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <h4 style="font-size:12px; font-weight:800; color:var(--text-main); margin:0;">${CloudService?.escapeHTML ? CloudService.escapeHTML(item.title) : item.title}</h4>
+                        <span style="font-size:9.5px; font-weight:700; color:var(--text-muted);">${item.time || 'Baru saja'}</span>
+                    </div>
+                    <p style="font-size:11px; color:var(--text-muted); margin:3px 0 0; line-height:1.4;">${CloudService?.escapeHTML ? CloudService.escapeHTML(item.message) : item.message}</p>
+                </div>
+                ${!item.isRead ? '<div class="notif-unread-dot"></div>' : ''}
+            </div>
+        `).join("");
+    }
+
+    window.handleMentorNotifClick = function(notifId) {
+        try {
+            const raw = localStorage.getItem("hhi_notifs_mentor");
+            if (raw) {
+                const list = JSON.parse(raw);
+                const target = list.find(n => n.id === notifId);
+                if (target) {
+                    target.isRead = true;
+                    localStorage.setItem("hhi_notifs_mentor", JSON.stringify(list));
+                    renderMentorNotifications();
+                }
+            }
+        } catch (e) {}
+    };
+
+    // Listeners for realtime notification updates & live activities
+    window.addEventListener("hhi_notif_changed", (e) => {
+        if (e.detail && e.detail.role === "mentor") {
+            renderMentorNotifications();
+        }
+    });
+
+    window.addEventListener("hhi_realtime_notif", (e) => {
+        const notif = e.detail || {};
+        if (typeof CloudService !== "undefined" && CloudService.addRoleNotification) {
+            CloudService.addRoleNotification("mentor", {
+                type: notif.type || "system",
+                title: notif.title || "Notifikasi Realtime",
+                message: notif.text || notif.message || "Ada aktivitas baru di kelas bimbingan."
+            });
+        }
+        addMentorLiveActivity({
+            icon: notif.type === "tugas" ? "📝" : "🔔",
+            bg: "rgba(37,99,235,0.1)",
+            color: "#2563eb",
+            title: notif.title || "Aktivitas baru diterima",
+            time: "Baru saja"
+        });
+    });
+
+    window.addEventListener("hhi_realtime_comment", (e) => {
+        const c = e.detail || {};
+        addMentorLiveActivity({
+            icon: "💬",
+            bg: "rgba(245,158,11,0.1)",
+            color: "#f59e0b",
+            title: `Komentar baru dari ${c.author_name || c.username || 'Peserta'}`,
+            time: "Baru saja"
+        });
+    });
+
+    window.addEventListener("hhi_realtime_like", () => {
+        addMentorLiveActivity({
+            icon: "❤️",
+            bg: "rgba(239,68,68,0.1)",
+            color: "#ef4444",
+            title: "Peserta menyukai materi kreasi video Anda",
+            time: "Baru saja"
+        });
+    });
+
+    if (typeof CloudService !== "undefined" && CloudService.initRealtimeNotificationListener) {
+        CloudService.initRealtimeNotificationListener();
+    }
+    if (typeof CloudService !== "undefined" && CloudService.subscribeToTable) {
+        CloudService.subscribeToTable("classes", (payload) => {
+            if (payload.eventType === "UPDATE") {
+                addMentorLiveActivity({
+                    icon: "📚",
+                    bg: "rgba(16,185,129,0.1)",
+                    color: "#10b981",
+                    title: "Kurikulum & silabus kelas berhasil disinkronkan",
+                    time: "Baru saja"
+                });
+            }
+        });
+    }
+
+    // Inisialisasi awal badge count notifikasi & panel aktivitas
+    setTimeout(() => {
+        renderMentorNotifications();
+        renderMentorActivitySidePanel();
+    }, 400);
 
     // Inisialisasi awal
     switchMentorView("viewKelas");

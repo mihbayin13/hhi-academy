@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "routes": [
+    {
+      "src": "/login",
+      "dest": "/login.html"
+    },
+    {
+      "src": "/Admin/admin",
+      "dest": "/Admin/admin.html"
+    },
+    {
+      "src": "/admin",
+      "dest": "/Admin/admin.html"
+    },
+    {
+      "src": "/Mentor/mentor",
+      "dest": "/Mentor/mentor.html"
+    },
+    {
+      "src": "/mentor",
+      "dest": "/Mentor/mentor.html"
+    },
+    {
+      "src": "/Peserta/peserta",
+      "dest": "/Peserta/peserta.html"
+    },
+    {
+      "src": "/peserta",
+      "dest": "/Peserta/peserta.html"
+    },
+    {
+      "src": "/preview",
+      "dest": "/preview.html"
+    },
+    {
+      "src": "/explore",
+      "dest": "/explore.html"
+    },
+    {
+      "src": "/kurikulum",
+      "dest": "/kurikulum.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ]
+}
