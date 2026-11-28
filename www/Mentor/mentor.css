@@ -3070,18 +3070,47 @@ body {
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
-/* 2. Full Vertical Reels Player (Foto 2) */
+/* 2. Native TikTok Style Vertical Snap-Scroll Feed */
+.tiktok-feed-container {
+    height: calc(100vh - 130px);
+    min-height: 580px;
+    width: 100%;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    background: #000000;
+    border-radius: 20px;
+}
+.tiktok-feed-container::-webkit-scrollbar {
+    display: none;
+}
+.tiktok-slide {
+    height: 100%;
+    min-height: 100%;
+    max-height: 100%;
+    width: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    background: #000000;
+}
+
 .mentor-reels-stage {
     position: relative;
     width: 100%;
-    min-height: calc(100vh - 40px);
+    height: 100%;
     background: #000000;
-    border-radius: 18px;
+    border-radius: 20px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 .reels-viewport-box {
     position: relative;

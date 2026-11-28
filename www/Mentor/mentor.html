@@ -1013,123 +1013,28 @@
             </div>
         </section>
 
-        <!-- VIEW 2: EKSPLORASI VIDEO REELS (FORMAT VERTIKAL TIKTOK / INSTAGRAM PERSIS FOTO 2) -->
-        <section id="viewExplore" class="mentor-section-view" style="display:none; padding:0; min-height:calc(100vh - 40px);">
-            <div class="mentor-reels-stage" id="mentorReelsStageWrap">
-                <!-- Center Stage: Smartphone Reels Viewport (Foto 2) -->
-                <div class="reels-viewport-box" id="mentorReelsViewport" onwheel="handleReelsWheelScroll(event)">
-                    <!-- Overlay Top: POV Title Sesuai Foto 2 -->
-                    <div class="reels-pov-badge" id="reelsPovBadge">
-                        POV:<br>Belajar UI Mobile Reels
+        <!-- VIEW 2: EKSPLORASI VIDEO REELS (NATIVE TIKTOK SNAP-SCROLL FEED PERSIS FOTO 2) -->
+        <section id="viewExplore" class="mentor-section-view" style="display:none; padding:0; height:calc(100vh - 130px); overflow:hidden; position:relative;">
+            <!-- Vertical Scroll Snap Container (True TikTok Scrolling) -->
+            <div class="tiktok-feed-container" id="mentorTikTokFeed">
+                <!-- Injected dynamically via renderTikTokReelsFeed() -->
+            </div>
+
+            <!-- Drawer Komentar Interaktif Global (TikTok Style) -->
+            <div class="reels-comments-drawer" id="reelsCommentDrawer">
+                <div class="reels-comments-header">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-weight:900; font-size:14px;">Komentar Pembelajaran</span>
+                        <span style="font-size:12px; color:rgba(255,255,255,0.6);" id="lblReelsCommentsCountHeader">(5.7K)</span>
                     </div>
-
-                    <!-- Video Utama Vertikal -->
-                    <video id="mentorExploreReelsVideo" class="reels-video-element" playsinline loop onclick="toggleMentorExplorePlayPause()" ondblclick="onMentorReelsDoubleTap(event)">
-                    </video>
-
-                    <!-- Big Pop Heart saat Double Click -->
-                    <div id="reelsBigPopHeart" class="big-pop-heart" style="display:none;">❤️</div>
-
-                    <!-- Big Play Icon Overlay saat Pause -->
-                    <div id="mentorReelsCenterPlay" onclick="toggleMentorExplorePlayPause()" style="position:absolute; width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(6px); color:#ffffff; display:none; align-items:center; justify-content:center; font-size:26px; cursor:pointer; z-index:8; border:1.5px solid rgba(255,255,255,0.3);">
-                        ▶
-                    </div>
-
-                    <!-- Floating Action Column di Sisi Kanan (Foto 2) -->
-                    <div class="reels-floating-actions">
-                        <!-- Up Arrow -->
-                        <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" onclick="prevMentorExploreReel()" title="Video Sebelumnya (Scroll Ke Atas)">
-                                ▲
-                            </button>
-                        </div>
-
-                        <!-- Down Arrow -->
-                        <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" onclick="nextMentorExploreReel()" title="Video Selanjutnya (Scroll Ke Bawah)">
-                                ▼
-                            </button>
-                        </div>
-
-                        <!-- Like Button -->
-                        <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" id="btnMentorReelLike" onclick="toggleMentorReelLike()" title="Sukai Video">
-                                ❤️
-                            </button>
-                            <span class="reels-action-label" id="lblMentorReelLikes">155K</span>
-                        </div>
-
-                        <!-- Comment Button -->
-                        <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" onclick="openMentorReelComments()" title="Komentar">
-                                💬
-                            </button>
-                            <span class="reels-action-label" id="lblMentorReelComments">5.7K</span>
-                        </div>
-
-                        <!-- Bookmark / Share Button -->
-                        <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" id="btnMentorReelShare" onclick="shareMentorReel()" title="Simpan / Bagikan">
-                                🔖
-                            </button>
-                            <span class="reels-action-label">11K</span>
-                        </div>
-                    </div>
-
-                    <!-- Sisi Kiri Bawah: Kreator, Follow, & Deskripsi (Foto 2) -->
-                    <div class="reels-bottom-info">
-                        <div class="reels-author-row">
-                            <div style="width:34px; height:34px; border-radius:50%; background:#ffffff; overflow:hidden; border:1.5px solid #ffffff; display:flex; align-items:center; justify-content:center;">
-                                <img src="../logo_hilal_yellow.png" alt="Avatar" style="width:100%; height:100%; object-fit:cover;">
-                            </div>
-                            <span class="reels-author-handle" id="lblMentorReelAuthor">@hilal_institute</span>
-                            <button type="button" class="btn-reels-follow" id="btnMentorReelFollow" onclick="toggleMentorFollowAuthor()">Ikuti</button>
-                        </div>
-                        <div class="reels-caption-text" id="lblMentorReelCaption">
-                            Desain UI Mobile Reels - Cara layout microlearning vertikal responsif #uiux #design
-                        </div>
-                    </div>
-
-                    <!-- Scrubber Timeline & Player Controls Bawah (Foto 2) -->
-                    <div class="reels-timeline-bar-wrap">
-                        <input type="range" class="reels-scrub-input" id="mentorReelsScrub" min="0" max="100" value="12" step="0.1" oninput="onMentorReelsScrub(this.value)">
-                        <div class="reels-controls-row">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <button type="button" onclick="toggleMentorExplorePlayPause()" id="btnPlayPauseReel" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">
-                                    ❚❚
-                                </button>
-                                <span id="lblMentorReelsTime">00:09 / 01:17</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:12px;">
-                                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:11px;">
-                                    <span>Gulir otomatis</span>
-                                    <input type="checkbox" id="chkAutoScrollReels" checked style="accent-color:#10b981; cursor:pointer;">
-                                </label>
-                                <button type="button" onclick="cycleMentorReelsSpeed()" id="btnReelsSpeed" style="background:none; border:none; color:#ffffff; font-weight:800; cursor:pointer; font-size:11px;">1.0x</button>
-                                <button type="button" onclick="toggleMentorReelsCC()" style="background:none; border:1px solid rgba(255,255,255,0.4); border-radius:4px; padding:1px 5px; color:#ffffff; font-size:10px; cursor:pointer;">CC</button>
-                                <button type="button" onclick="toggleMentorReelsMute()" id="btnReelsMute" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">🔊</button>
-                                <button type="button" onclick="showMentorToast('Opsi Video', 'Format 9:16 Cloudinary siap pakai.', 'info')" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">•••</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Drawer Komentar (TikTok Style) -->
-                    <div class="reels-comments-drawer" id="reelsCommentDrawer">
-                        <div class="reels-comments-header">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="font-weight:900; font-size:14px;">Komentar</span>
-                                <span style="font-size:12px; color:rgba(255,255,255,0.6);" id="lblReelsCommentsCountHeader">(5.7K)</span>
-                            </div>
-                            <button type="button" onclick="closeMentorReelComments()" style="background:none; border:none; color:#ffffff; font-size:18px; cursor:pointer; line-height:1;">✕</button>
-                        </div>
-                        <div class="reels-comments-list" id="reelsCommentList">
-                            <!-- Populated dynamically via JS -->
-                        </div>
-                        <div class="reels-comment-input-bar">
-                            <input type="text" id="inputReelsNewComment" class="reels-comment-input" placeholder="Tulis komentar pembelajaran..." onkeydown="if(event.key==='Enter') submitMentorReelComment()">
-                            <button type="button" class="reels-comment-send-btn" onclick="submitMentorReelComment()">Kirim</button>
-                        </div>
-                    </div>
+                    <button type="button" onclick="closeMentorReelComments()" style="background:none; border:none; color:#ffffff; font-size:18px; cursor:pointer; line-height:1;">✕</button>
+                </div>
+                <div class="reels-comments-list" id="reelsCommentList">
+                    <!-- Populated dynamically via JS -->
+                </div>
+                <div class="reels-comment-input-bar">
+                    <input type="text" id="inputReelsNewComment" class="reels-comment-input" placeholder="Tulis komentar pembelajaran..." onkeydown="if(event.key==='Enter') submitMentorReelComment()">
+                    <button type="button" class="reels-comment-send-btn" onclick="submitMentorReelComment()">Kirim</button>
                 </div>
             </div>
         </section>
@@ -1390,33 +1295,33 @@
                             <span style="position:absolute; left:2px; top:85px; font-size:10px; color:var(--text-muted);">60</span>
                             <span style="position:absolute; left:2px; top:155px; font-size:10px; color:var(--text-muted);">40</span>
 
-                            <!-- Bars -->
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
-                                <div style="width:100%; max-width:32px; height:65%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                            <!-- Interactive Bars with Clickable Details -->
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Senin', 52, 120)">
+                                <div style="width:100%; max-width:32px; height:65%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.25)'"></div>
                                 <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Sen</span>
                             </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
-                                <div style="width:100%; max-width:32px; height:80%; background:rgba(37,99,235,0.35); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Selasa', 68, 145)">
+                                <div style="width:100%; max-width:32px; height:80%; background:rgba(37,99,235,0.35); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.35)'"></div>
                                 <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Sel</span>
                             </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
-                                <div style="width:100%; max-width:32px; height:50%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Rabu', 42, 95)">
+                                <div style="width:100%; max-width:32px; height:50%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.25)'"></div>
                                 <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Rab</span>
                             </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
-                                <div style="width:100%; max-width:32px; height:92%; background:linear-gradient(180deg, #2563eb, #1d4ed8); border-radius:8px 8px 0 0; box-shadow:0 4px 10px rgba(37,99,235,0.3); transition:height 0.3s;"></div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Kamis', 92, 184)">
+                                <div style="width:100%; max-width:32px; height:92%; background:linear-gradient(180deg, #2563eb, #1d4ed8); border-radius:8px 8px 0 0; box-shadow:0 4px 10px rgba(37,99,235,0.3); transition:all 0.2s;"></div>
                                 <span style="font-size:10px; color:var(--text-main); font-weight:900;">Kam</span>
                             </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
-                                <div style="width:100%; max-width:32px; height:75%; background:rgba(37,99,235,0.35); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Jumat', 62, 130)">
+                                <div style="width:100%; max-width:32px; height:75%; background:rgba(37,99,235,0.35); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.35)'"></div>
                                 <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Jum</span>
                             </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
-                                <div style="width:100%; max-width:32px; height:85%; background:rgba(37,99,235,0.45); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Sabtu', 78, 160)">
+                                <div style="width:100%; max-width:32px; height:85%; background:rgba(37,99,235,0.45); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.45)'"></div>
                                 <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Sab</span>
                             </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
-                                <div style="width:100%; max-width:32px; height:60%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Minggu', 50, 115)">
+                                <div style="width:100%; max-width:32px; height:60%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.25)'"></div>
                                 <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Min</span>
                             </div>
                         </div>
@@ -2453,6 +2358,78 @@
         <div style="flex:1;">
             <div class="mentor-toast-title" id="mentorToastTitle">Notifikasi Mentor</div>
             <div class="mentor-toast-desc" id="mentorToastDesc">Aksi berhasil dilakukan.</div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL LAPORAN RESMI OBE MENTOR (SIAP PDF / CETAK) ================= -->
+    <div id="modalLaporanMentorPdf" class="mentor-modal-backdrop" style="display:none; z-index:1100;">
+        <div class="mentor-modal-content" style="max-width:760px; padding:32px; border-radius:24px; max-height:92vh; overflow-y:auto; background:var(--bg-card); border:1px solid var(--border-color); box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--border-color); padding-bottom:18px; margin-bottom:20px;">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <img src="../logo_hilal_yellow.png" alt="Logo" style="height:48px; width:auto;">
+                    <div>
+                        <h2 style="font-size:18px; font-weight:900; color:var(--text-main); margin:0;">HILAL HILMAWAN INSTITUTE</h2>
+                        <div style="font-size:12px; font-weight:700; color:var(--primary);">LAPORAN KINERJA PEMBELAJARAN &amp; EVALUASI OBE (OUTCOME-BASED EDUCATION)</div>
+                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Periode Akademik: Semester Ganjil 2026/2027 • Pengampu Resmi</div>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModalLaporanPdf()" style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">✕</button>
+            </div>
+
+            <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:16px; margin-bottom:20px; display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12px;">
+                <div><b>Nama Pengampu:</b> <span id="pdfRepMentorName">Ir. H. Badra</span></div>
+                <div><b>Status Akreditasi:</b> <span style="color:#10b981; font-weight:800;">A (Unggul)</span></div>
+                <div><b>Spesialisasi:</b> <span id="pdfRepMentorRole">Tata Kelola Negara &amp; Advokasi</span></div>
+                <div><b>Tanggal Cetak:</b> <span id="pdfRepDate">28 November 2026</span></div>
+            </div>
+
+            <!-- Tabel Rekapitulasi Capaian OBE -->
+            <h4 style="font-size:14px; font-weight:900; color:var(--text-main); margin:0 0 12px 0;">I. Rangkuman Indikator Capaian Belajar Siswa</h4>
+            <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:20px; text-align:left;">
+                <thead>
+                    <tr style="background:var(--primary-soft); color:var(--primary); font-weight:800;">
+                        <th style="padding:10px 12px; border:1px solid var(--border-color);">Indikator Penilaian</th>
+                        <th style="padding:10px 12px; border:1px solid var(--border-color);">Target OBE</th>
+                        <th style="padding:10px 12px; border:1px solid var(--border-color);">Capaian Aktual</th>
+                        <th style="padding:10px 12px; border:1px solid var(--border-color);">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Total Siswa Terbimbing</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">1,000 Siswa</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">1,248 Siswa</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">Tercapai (124%)</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Jam Tayang Microlearning</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">2,500 Jam</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">3,420 Jam</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">Tercapai (136%)</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Tingkat Kelulusan Evaluasi Bab</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">80.0%</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">85.4%</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">Sangat Baik</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Skor Kepuasan Pembelajaran</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">4.5 / 5.0</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">4.8 / 5.0</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">Istimewa</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px; border-top:1px solid var(--border-color); padding-top:16px;">
+                <button type="button" onclick="closeModalLaporanPdf()" style="padding:10px 20px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                    Tutup
+                </button>
+                <button type="button" onclick="window.print()" style="padding:10px 24px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
+                    <span>🖨</span> <span>Cetak Laporan / Simpan PDF</span>
+                </button>
+            </div>
         </div>
     </div>
 

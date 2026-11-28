@@ -5032,7 +5032,7 @@ document.addEventListener("DOMContentLoaded", () => {
         filterMentorReelsCategory("mine_pending");
     };
 
-    // ================= CONTROLLER EKSPLORASI VIDEO REELS (FOTO 2) =================
+    // ================= CONTROLLER EKSPLORASI TIKTOK FEED (TRUE NATIVE SNAP-SCROLL) =================
     function formatReelsTime(sec) {
         if (isNaN(sec) || sec < 0) sec = 0;
         const m = Math.floor(sec / 60);
@@ -5053,11 +5053,12 @@ document.addEventListener("DOMContentLoaded", () => {
             shares: "11K",
             videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
             liked: false,
+            bookmarked: false,
             following: false
         },
         {
             id: "reel_2",
-            title: "01 Pengantar Konstitusi Dasar - Fondasi Tata Kelola Negara Republik Indonesia #tatakelola",
+            title: "01 Pengantar Konstitusi Dasar - Fondasi Tata Kelola Negara Republik Indonesia #tatakelola #hhiacademy",
             pov: "POV:\nMemahami\nKonstitusi RI",
             authorHandle: "@badra_tatakelola",
             authorName: "Ir. H. Badra",
@@ -5067,6 +5068,7 @@ document.addEventListener("DOMContentLoaded", () => {
             shares: "4.3K",
             videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
             liked: false,
+            bookmarked: false,
             following: false
         },
         {
@@ -5081,148 +5083,228 @@ document.addEventListener("DOMContentLoaded", () => {
             shares: "8.2K",
             videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
             liked: false,
+            bookmarked: false,
+            following: false
+        },
+        {
+            id: "reel_4",
+            title: "Studi Kasus Advokasi Publik di Daerah - Pelajaran Praktik Nyata Kebijakan Publik #kebijakan #pemda",
+            pov: "POV:\nStudi Kasus\nAdvokasi Daerah",
+            authorHandle: "@badra_tatakelola",
+            authorName: "Ir. H. Badra",
+            likes: "46.2K",
+            likesCount: 46200,
+            comments: "1.4K",
+            shares: "2.8K",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+            liked: false,
+            bookmarked: false,
             following: false
         }
     ];
 
-    let currentReelIndex = 0;
-    let pendingKreasiVideoFile = null;
-    let isReelsMuted = false;
-    const reelsSpeeds = [1.0, 1.25, 1.5, 2.0, 0.75];
-    let reelsSpeedIdx = 0;
+    function getCombinedReelsList() {
+        const likedKeys = JSON.parse(localStorage.getItem("HHI_LIKED_REELS") || "{}");
+        const savedKeys = JSON.parse(localStorage.getItem("HHI_SAVED_REELS") || "{}");
+        const followKeys = JSON.parse(localStorage.getItem("HHI_FOLLOWED_MENTORS") || "{}");
+        const dbVideos = getMentorVideosDB();
 
-    window.initMentorExplorePlayer = function() {
-        const video = document.getElementById("mentorExploreReelsVideo");
-        if (!video) return;
+        const customReels = dbVideos.map(v => ({
+            id: v.id,
+            title: v.title + " " + (v.hashtag || "#hhiacademy"),
+            pov: "POV:\nMateri Kelas\n" + (v.title.length > 18 ? v.title.substring(0, 16) + '...' : v.title),
+            authorHandle: v.mentorHandle || "@mentor_hhi",
+            authorName: v.mentor || v.mentorName || "Mentor",
+            likes: (v.likes || 12) + " Suka",
+            likesCount: v.likes || 12,
+            comments: "320",
+            shares: "58",
+            videoUrl: v.videoUrl,
+            liked: !!likedKeys[v.id],
+            bookmarked: !!savedKeys[v.id],
+            following: !!followKeys[v.mentorHandle || "@mentor_hhi"]
+        }));
 
-        if (!video.dataset.initDone) {
-            video.dataset.initDone = "true";
-            video.addEventListener("timeupdate", () => {
-                if (!video.duration) return;
-                const scrub = document.getElementById("mentorReelsScrub");
-                const timeLbl = document.getElementById("lblMentorReelsTime");
-                if (scrub) scrub.value = (video.currentTime / video.duration) * 100;
-                if (timeLbl) {
-                    timeLbl.textContent = formatReelsTime(video.currentTime) + " / " + formatReelsTime(video.duration);
+        const seeds = mentorReelsSeedList.map(s => ({
+            ...s,
+            liked: !!likedKeys[s.id] || s.liked,
+            bookmarked: !!savedKeys[s.id] || s.bookmarked,
+            following: !!followKeys[s.authorHandle] || s.following
+        }));
+
+        return [...customReels, ...seeds];
+    }
+
+    let activeTikTokObserver = null;
+    let globalActiveReelId = null;
+
+    window.renderTikTokReelsFeed = function() {
+        const feedContainer = document.getElementById("mentorTikTokFeed");
+        if (!feedContainer) return;
+
+        const allReels = getCombinedReelsList();
+        feedContainer.innerHTML = allReels.map((r, idx) => `
+            <div class="tiktok-slide" data-id="${r.id}" data-index="${idx}" id="slideReel_${r.id}">
+                <div class="reels-viewport-box" id="viewport_${r.id}">
+                    <!-- Top POV Badge -->
+                    <div class="reels-pov-badge">${r.pov.replace(/\n/g, '<br>')}</div>
+
+                    <!-- Video Utama Vertikal -->
+                    <video id="video_${r.id}" class="reels-video-element" src="${r.videoUrl}" playsinline loop ${idx === 0 ? '' : 'muted'} onclick="togglePlayPauseReelById('${r.id}')" ondblclick="onReelDoubleTapById('${r.id}', event)"></video>
+
+                    <!-- Big Pop Heart saat Double Click -->
+                    <div id="popHeart_${r.id}" class="big-pop-heart" style="display:none;">❤️</div>
+
+                    <!-- Big Play Icon Overlay saat Pause -->
+                    <div id="centerPlay_${r.id}" onclick="togglePlayPauseReelById('${r.id}')" style="position:absolute; width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(6px); color:#ffffff; display:none; align-items:center; justify-content:center; font-size:26px; cursor:pointer; z-index:8; border:1.5px solid rgba(255,255,255,0.3);">
+                        ▶
+                    </div>
+
+                    <!-- Floating Action Column di Kanan (Foto 2) -->
+                    <div class="reels-floating-actions">
+                        <!-- Up Arrow -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" onclick="scrollTikTokFeed(-1)" title="Video Sebelumnya (Scroll Ke Atas)">▲</button>
+                        </div>
+                        <!-- Down Arrow -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" onclick="scrollTikTokFeed(1)" title="Video Selanjutnya (Scroll Ke Bawah)">▼</button>
+                        </div>
+                        <!-- Like Button -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" id="btnLike_${r.id}" onclick="toggleLikeReelById('${r.id}')" style="${r.liked ? 'transform:scale(1.15); filter:drop-shadow(0 0 8px #ef4444); color:#ef4444;' : ''}" title="Sukai Video">❤️</button>
+                            <span class="reels-action-label" id="lblLikes_${r.id}">${r.likes}</span>
+                        </div>
+                        <!-- Comment Button -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" onclick="openMentorReelComments('${r.id}')" title="Komentar">💬</button>
+                            <span class="reels-action-label">${r.comments}</span>
+                        </div>
+                        <!-- Bookmark / Share Button -->
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <button type="button" class="reels-action-circle" id="btnBookmark_${r.id}" onclick="toggleBookmarkReelById('${r.id}')" style="${r.bookmarked ? 'background:#f59e0b; color:#ffffff;' : ''}" title="Simpan / Bookmark Video">🔖</button>
+                            <span class="reels-action-label">${r.shares}</span>
+                        </div>
+                    </div>
+
+                    <!-- Sisi Kiri Bawah: Kreator, Follow, & Deskripsi (Foto 2) -->
+                    <div class="reels-bottom-info">
+                        <div class="reels-author-row">
+                            <div style="width:34px; height:34px; border-radius:50%; background:#ffffff; overflow:hidden; border:1.5px solid #ffffff; display:flex; align-items:center; justify-content:center;">
+                                <img src="../logo_hilal_yellow.png" alt="Avatar" style="width:100%; height:100%; object-fit:cover;">
+                            </div>
+                            <span class="reels-author-handle">${escapeHtml(r.authorHandle)}</span>
+                            <button type="button" class="btn-reels-follow" id="btnFollow_${r.id}" onclick="toggleFollowAuthorByHandle('${r.authorHandle}')" style="${r.following ? 'background:#334155;' : 'background:#ef4444;'}">${r.following ? '✓ Mengikuti' : 'Ikuti'}</button>
+                        </div>
+                        <div class="reels-caption-text">${escapeHtml(r.title)}</div>
+                    </div>
+
+                    <!-- Scrubber Timeline & Player Controls Bawah (Foto 2) -->
+                    <div class="reels-timeline-bar-wrap">
+                        <input type="range" class="reels-scrub-input" id="scrub_${r.id}" min="0" max="100" value="0" step="0.1" oninput="onScrubReelById('${r.id}', this.value)">
+                        <div class="reels-controls-row">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <button type="button" onclick="togglePlayPauseReelById('${r.id}')" id="btnPlayPause_${r.id}" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">❚❚</button>
+                                <span id="timeLbl_${r.id}">00:00 / 01:17</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:11px;">
+                                    <span>Gulir otomatis</span>
+                                    <input type="checkbox" id="chkAutoScroll_${r.id}" checked style="accent-color:#10b981; cursor:pointer;">
+                                </label>
+                                <button type="button" onclick="cycleSpeedReelById('${r.id}')" id="btnSpeed_${r.id}" style="background:none; border:none; color:#ffffff; font-weight:800; cursor:pointer; font-size:11px;">1.0x</button>
+                                <button type="button" onclick="showMentorToast('Subtitle (CC)', 'Subtitle otomatis bahasa Indonesia aktif.', 'info')" style="background:none; border:1px solid rgba(255,255,255,0.4); border-radius:4px; padding:1px 5px; color:#ffffff; font-size:10px; cursor:pointer;">CC</button>
+                                <button type="button" onclick="toggleMuteReelById('${r.id}')" id="btnMute_${r.id}" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">🔊</button>
+                                <button type="button" onclick="showMentorToast('Opsi Video', 'Format 9:16 Cloudinary siap pakai.', 'info')" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">•••</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+
+        // Inisialisasi IntersectionObserver untuk Auto Play saat Snap-Scroll
+        if (activeTikTokObserver) activeTikTokObserver.disconnect();
+
+        activeTikTokObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const reelId = entry.target.dataset.id;
+                const vid = document.getElementById("video_" + reelId);
+                const playBtn = document.getElementById("btnPlayPause_" + reelId);
+                const centerPlay = document.getElementById("centerPlay_" + reelId);
+
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                    globalActiveReelId = reelId;
+                    if (vid) {
+                        vid.play().catch(e => console.log("Play interrupted:", e));
+                        if (playBtn) playBtn.textContent = "❚❚";
+                        if (centerPlay) centerPlay.style.display = "none";
+                    }
+                } else {
+                    if (vid && !vid.paused) {
+                        vid.pause();
+                        if (playBtn) playBtn.textContent = "▶";
+                        if (centerPlay) centerPlay.style.display = "flex";
+                    }
                 }
             });
+        }, {
+            root: feedContainer,
+            threshold: 0.5
+        });
 
-            video.addEventListener("ended", () => {
-                const autoScroll = document.getElementById("chkAutoScrollReels");
-                if (autoScroll && autoScroll.checked) {
-                    nextMentorExploreReel();
+        document.querySelectorAll(".tiktok-slide").forEach(slide => {
+            activeTikTokObserver.observe(slide);
+        });
+
+        // Event listener timeupdate & ended untuk setiap video
+        allReels.forEach(r => {
+            const vid = document.getElementById("video_" + r.id);
+            if (!vid) return;
+
+            vid.addEventListener("timeupdate", () => {
+                if (!vid.duration) return;
+                const scrub = document.getElementById("scrub_" + r.id);
+                const timeLbl = document.getElementById("timeLbl_" + r.id);
+                if (scrub) scrub.value = (vid.currentTime / vid.duration) * 100;
+                if (timeLbl) timeLbl.textContent = formatReelsTime(vid.currentTime) + " / " + formatReelsTime(vid.duration);
+            });
+
+            vid.addEventListener("ended", () => {
+                const autoScrollChk = document.getElementById("chkAutoScroll_" + r.id);
+                if (autoScrollChk && autoScrollChk.checked) {
+                    scrollTikTokFeed(1);
                 }
             });
-
-            video.addEventListener("play", () => {
-                const playBtn = document.getElementById("btnPlayPauseReel");
-                const centerPlay = document.getElementById("mentorReelsCenterPlay");
-                if (playBtn) playBtn.textContent = "❚❚";
-                if (centerPlay) centerPlay.style.display = "none";
-            });
-
-            video.addEventListener("pause", () => {
-                const playBtn = document.getElementById("btnPlayPauseReel");
-                const centerPlay = document.getElementById("mentorReelsCenterPlay");
-                if (playBtn) playBtn.textContent = "▶";
-                if (centerPlay) centerPlay.style.display = "flex";
-            });
-        }
-
-        loadExploreReelAtIndex(currentReelIndex);
+        });
     };
 
-    window.loadExploreReelAtIndex = function(idx) {
-        if (idx < 0) idx = mentorReelsSeedList.length - 1;
-        if (idx >= mentorReelsSeedList.length) idx = 0;
-        currentReelIndex = idx;
-
-        const r = mentorReelsSeedList[currentReelIndex];
-        if (!r) return;
-
-        const video = document.getElementById("mentorExploreReelsVideo");
-        const povBadge = document.getElementById("reelsPovBadge");
-        const authorLbl = document.getElementById("lblMentorReelAuthor");
-        const captionLbl = document.getElementById("lblMentorReelCaption");
-        const likesLbl = document.getElementById("lblMentorReelLikes");
-        const commentsLbl = document.getElementById("lblMentorReelComments");
-        const btnLike = document.getElementById("btnMentorReelLike");
-        const btnFollow = document.getElementById("btnMentorReelFollow");
-
-        if (povBadge) povBadge.innerHTML = r.pov.replace(/\n/g, "<br>");
-        if (authorLbl) authorLbl.textContent = r.authorHandle;
-        if (captionLbl) captionLbl.textContent = r.title;
-        if (likesLbl) likesLbl.textContent = r.likes;
-        if (commentsLbl) commentsLbl.textContent = r.comments;
-
-        if (btnLike) {
-            btnLike.style.transform = r.liked ? "scale(1.15)" : "scale(1)";
-            btnLike.style.filter = r.liked ? "drop-shadow(0 0 8px #ef4444)" : "none";
-        }
-
-        if (btnFollow) {
-            btnFollow.textContent = r.following ? "Mengikuti" : "Ikuti";
-            btnFollow.style.background = r.following ? "#334155" : "#ef4444";
-        }
-
-        if (video) {
-            video.src = r.videoUrl;
-            video.currentTime = 0;
-            video.muted = isReelsMuted;
-            video.playbackRate = reelsSpeeds[reelsSpeedIdx];
-            video.play().catch(e => console.log("Auto-play prevented:", e));
-        }
+    window.scrollTikTokFeed = function(direction) {
+        const feed = document.getElementById("mentorTikTokFeed");
+        if (!feed) return;
+        const slideHeight = feed.clientHeight;
+        feed.scrollBy({ top: direction * slideHeight, behavior: "smooth" });
     };
 
-    window.toggleMentorExplorePlayPause = function() {
-        const video = document.getElementById("mentorExploreReelsVideo");
-        if (!video) return;
-        if (video.paused) {
-            video.play().catch(() => {});
+    window.togglePlayPauseReelById = function(reelId) {
+        const vid = document.getElementById("video_" + reelId);
+        const playBtn = document.getElementById("btnPlayPause_" + reelId);
+        const centerPlay = document.getElementById("centerPlay_" + reelId);
+        if (!vid) return;
+
+        if (vid.paused) {
+            vid.play().catch(() => {});
+            if (playBtn) playBtn.textContent = "❚❚";
+            if (centerPlay) centerPlay.style.display = "none";
         } else {
-            video.pause();
+            vid.pause();
+            if (playBtn) playBtn.textContent = "▶";
+            if (centerPlay) centerPlay.style.display = "flex";
         }
     };
 
-    window.prevMentorExploreReel = function() {
-        loadExploreReelAtIndex(currentReelIndex - 1);
-    };
-
-    window.nextMentorExploreReel = function() {
-        loadExploreReelAtIndex(currentReelIndex + 1);
-    };
-
-    window.toggleMentorReelLike = function() {
-        const r = mentorReelsSeedList[currentReelIndex];
-        if (!r) return;
-        r.liked = !r.liked;
-        const btnLike = document.getElementById("btnMentorReelLike");
-        if (btnLike) {
-            btnLike.style.transform = r.liked ? "scale(1.2)" : "scale(1)";
-            btnLike.style.filter = r.liked ? "drop-shadow(0 0 8px #ef4444)" : "none";
-        }
-        if (r.liked) {
-            showMentorToast("Disukai ❤️", "Video ditambahkan ke favorit Anda.", "success");
-        }
-    };
-
-    // TikTok Scroll (Mouse Wheel & Touch Swipe)
-    let lastReelsWheelTime = 0;
-    window.handleReelsWheelScroll = function(e) {
-        e.preventDefault();
-        const now = Date.now();
-        if (now - lastReelsWheelTime < 450) return;
-        lastReelsWheelTime = now;
-        if (e.deltaY > 20) {
-            nextMentorExploreReel();
-        } else if (e.deltaY < -20) {
-            prevMentorExploreReel();
-        }
-    };
-
-    // Double Tap / Double Click Like Animation
-    window.onMentorReelsDoubleTap = function(e) {
-        const popHeart = document.getElementById("reelsBigPopHeart");
+    window.onReelDoubleTapById = function(reelId, event) {
+        const popHeart = document.getElementById("popHeart_" + reelId);
         if (popHeart) {
             popHeart.style.display = "block";
             popHeart.style.animation = "none";
@@ -5230,10 +5312,107 @@ document.addEventListener("DOMContentLoaded", () => {
             popHeart.style.animation = "popHeartAnim 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards";
             setTimeout(() => { popHeart.style.display = "none"; }, 700);
         }
-        const r = mentorReelsSeedList[currentReelIndex];
-        if (r && !r.liked) {
-            toggleMentorReelLike();
+        toggleLikeReelById(reelId, true);
+    };
+
+    window.toggleLikeReelById = function(reelId, forceLike = false) {
+        const likedKeys = JSON.parse(localStorage.getItem("HHI_LIKED_REELS") || "{}");
+        const btn = document.getElementById("btnLike_" + reelId);
+
+        if (forceLike) {
+            likedKeys[reelId] = true;
+        } else {
+            if (likedKeys[reelId]) delete likedKeys[reelId];
+            else likedKeys[reelId] = true;
         }
+        localStorage.setItem("HHI_LIKED_REELS", JSON.stringify(likedKeys));
+
+        const isLiked = !!likedKeys[reelId];
+        if (btn) {
+            btn.style.transform = isLiked ? "scale(1.2)" : "scale(1)";
+            btn.style.filter = isLiked ? "drop-shadow(0 0 8px #ef4444)" : "none";
+            btn.style.color = isLiked ? "#ef4444" : "#ffffff";
+        }
+
+        showMentorToast(isLiked ? "Disukai ❤️" : "Batal Suka", isLiked ? "Video ditambahkan ke daftar Disukai pada profil Anda." : "Video dihapus dari favorit.", "success");
+        if (typeof renderProfileLikedVideos === "function") renderProfileLikedVideos();
+    };
+
+    window.toggleBookmarkReelById = function(reelId) {
+        const savedKeys = JSON.parse(localStorage.getItem("HHI_SAVED_REELS") || "{}");
+        const btn = document.getElementById("btnBookmark_" + reelId);
+
+        if (savedKeys[reelId]) delete savedKeys[reelId];
+        else savedKeys[reelId] = true;
+        localStorage.setItem("HHI_SAVED_REELS", JSON.stringify(savedKeys));
+
+        const isSaved = !!savedKeys[reelId];
+        if (btn) {
+            btn.style.background = isSaved ? "#f59e0b" : "rgba(0,0,0,0.55)";
+            btn.style.color = "#ffffff";
+        }
+
+        showMentorToast(isSaved ? "Tersimpan 🔖" : "Dihapus dari Simpanan", isSaved ? "Video berhasil disimpan ke tab Tersimpan di profil." : "Bookmark video dihapus.", "info");
+        if (typeof renderProfileSaved === "function") renderProfileSaved();
+    };
+
+    window.toggleFollowAuthorByHandle = function(handle) {
+        const followKeys = JSON.parse(localStorage.getItem("HHI_FOLLOWED_MENTORS") || "{}");
+        if (followKeys[handle]) delete followKeys[handle];
+        else followKeys[handle] = true;
+        localStorage.setItem("HHI_FOLLOWED_MENTORS", JSON.stringify(followKeys));
+
+        const isFollowing = !!followKeys[handle];
+        document.querySelectorAll(".tiktok-slide").forEach(slide => {
+            const author = slide.querySelector(".reels-author-handle")?.textContent.trim();
+            if (author === handle) {
+                const btn = slide.querySelector(".btn-reels-follow");
+                if (btn) {
+                    btn.textContent = isFollowing ? "✓ Mengikuti" : "Ikuti";
+                    btn.style.background = isFollowing ? "#334155" : "#ef4444";
+                }
+            }
+        });
+
+        const profFollowers = document.getElementById("profMentorFollowers");
+        if (profFollowers) {
+            profFollowers.textContent = isFollowing ? "14.3K" : "14.2K";
+        }
+
+        showMentorToast(
+            isFollowing ? "Mengikuti Pengampu ✨" : "Batal Mengikuti",
+            isFollowing ? `Anda kini mengikuti ${handle}. Konten terbaru akan tampil di feed.` : `Berhenti mengikuti ${handle}.`,
+            "info"
+        );
+    };
+
+    window.cycleSpeedReelById = function(reelId) {
+        const vid = document.getElementById("video_" + reelId);
+        const btn = document.getElementById("btnSpeed_" + reelId);
+        if (!vid) return;
+
+        const speeds = [1.0, 1.25, 1.5, 2.0, 0.75];
+        let cur = vid.playbackRate || 1.0;
+        let nextIdx = (speeds.indexOf(cur) + 1) % speeds.length;
+        let newSpeed = speeds[nextIdx];
+        vid.playbackRate = newSpeed;
+        if (btn) btn.textContent = newSpeed + "x";
+        showMentorToast("Kecepatan Putar", `Kecepatan video diatur ke ${newSpeed}x`, "info");
+    };
+
+    window.toggleMuteReelById = function(reelId) {
+        const vid = document.getElementById("video_" + reelId);
+        const btn = document.getElementById("btnMute_" + reelId);
+        if (!vid) return;
+        vid.muted = !vid.muted;
+        if (btn) btn.textContent = vid.muted ? "🔇" : "🔊";
+        showMentorToast(vid.muted ? "Video Dibisukan" : "Audio Aktif", vid.muted ? "Audio dimatikan." : "Audio video diaktifkan.", "info");
+    };
+
+    window.onScrubReelById = function(reelId, val) {
+        const vid = document.getElementById("video_" + reelId);
+        if (!vid || !vid.duration) return;
+        vid.currentTime = (val / 100) * vid.duration;
     };
 
     // Komentar Drawer Interaktif (TikTok Style)
@@ -5244,7 +5423,8 @@ document.addEventListener("DOMContentLoaded", () => {
         { name: "Ahmad Subari", handle: "@subari", text: "Keren cara penyampaiannya, ditunggu part kurikulum berikutnya!", time: "1 hari lalu", likes: 19 }
     ];
 
-    window.openMentorReelComments = function() {
+    window.openMentorReelComments = function(reelId) {
+        globalActiveReelId = reelId || globalActiveReelId;
         const drawer = document.getElementById("reelsCommentDrawer");
         if (!drawer) return;
         renderMentorReelsCommentsList();
@@ -5259,10 +5439,8 @@ document.addEventListener("DOMContentLoaded", () => {
     window.renderMentorReelsCommentsList = function() {
         const list = document.getElementById("reelsCommentList");
         const countHeader = document.getElementById("lblReelsCommentsCountHeader");
-        const countLbl = document.getElementById("lblMentorReelComments");
         const totalCount = defaultReelsComments.length + 5700;
         if (countHeader) countHeader.textContent = `(${totalCount})`;
-        if (countLbl) countLbl.textContent = (totalCount >= 1000) ? (totalCount / 1000).toFixed(1) + "K" : totalCount;
         if (!list) return;
 
         list.innerHTML = defaultReelsComments.map(c => `
@@ -5303,58 +5481,8 @@ document.addEventListener("DOMContentLoaded", () => {
         showMentorToast("Komentar Terkirim", "Komentar Anda berhasil dipublikasikan pada video reels ini.", "success");
     };
 
-    window.toggleMentorFollowAuthor = function() {
-        const r = mentorReelsSeedList[currentReelIndex];
-        if (!r) return;
-        r.following = !r.following;
-        const btnFollow = document.getElementById("btnMentorReelFollow");
-        if (btnFollow) {
-            btnFollow.textContent = r.following ? "✓ Mengikuti" : "Ikuti";
-            btnFollow.style.background = r.following ? "#334155" : "#ef4444";
-        }
-        const profFollowers = document.getElementById("profMentorFollowers");
-        if (profFollowers) {
-            profFollowers.textContent = r.following ? "14.3K" : "14.2K";
-        }
-        showMentorToast(
-            r.following ? "Mengikuti Pengampu ✨" : "Batal Mengikuti",
-            r.following ? `Anda kini mengikuti ${r.authorHandle}. Pembaruan video akan muncul di feed Anda.` : `Berhenti mengikuti ${r.authorHandle}.`,
-            "info"
-        );
-    };
-
-    window.cycleMentorReelsSpeed = function() {
-        reelsSpeedIdx = (reelsSpeedIdx + 1) % reelsSpeeds.length;
-        const speed = reelsSpeeds[reelsSpeedIdx];
-        const video = document.getElementById("mentorExploreReelsVideo");
-        if (video) video.playbackRate = speed;
-        const btn = document.getElementById("btnReelsSpeed");
-        if (btn) btn.textContent = speed + "x";
-        showMentorToast("Kecepatan Pemutaran", `Kecepatan video: ${speed}x`, "info");
-    };
-
-    window.toggleMentorReelsMute = function() {
-        const video = document.getElementById("mentorExploreReelsVideo");
-        if (!video) return;
-        isReelsMuted = !isReelsMuted;
-        video.muted = isReelsMuted;
-        const btn = document.getElementById("btnReelsMute");
-        if (btn) btn.textContent = isReelsMuted ? "🔇" : "🔊";
-        showMentorToast(isReelsMuted ? "Video Dibisukan" : "Suara Aktif", isReelsMuted ? "Audio video dimatikan." : "Audio video diaktifkan.", "info");
-    };
-
-    window.toggleMentorReelsCC = function() {
-        showMentorToast("Subtitle (CC)", "Subtitle otomatis bahasa Indonesia aktif.", "info");
-    };
-
-    window.onMentorReelsScrub = function(val) {
-        const video = document.getElementById("mentorExploreReelsVideo");
-        if (!video || !video.duration) return;
-        video.currentTime = (val / 100) * video.duration;
-    };
-
-    window.shareMentorReel = function() {
-        showMentorToast("Tautan Tersalin", "Tautan microlearning video berhasil disalin ke clipboard!", "success");
+    window.initMentorExplorePlayer = function() {
+        renderTikTokReelsFeed();
     };
 
     // ================= CONTROLLER TAMBAH KREASI (FOTO 4) =================
@@ -5879,6 +6007,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (tabName === "video") renderProfileMyVideos();
+        if (tabName === "saved") renderProfileSaved();
         if (tabName === "liked") renderProfileLikedVideos();
     };
 
@@ -5914,16 +6043,81 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
     };
 
+    window.deleteMyVideo = function(vidId) {
+        if (!confirm("Apakah Anda yakin ingin menghapus video microlearning ini dari antrean/kurikulum?")) return;
+        let videos = JSON.parse(localStorage.getItem(VIDEOS_KEY) || localStorage.getItem("HHI_SHARED_VIDEOS") || "[]");
+        videos = videos.filter(v => v.id !== vidId);
+        localStorage.setItem(VIDEOS_KEY, JSON.stringify(videos));
+        localStorage.setItem("HHI_SHARED_VIDEOS", JSON.stringify(videos));
+        showMentorToast("Video Dihapus", "Video berhasil dihapus dari kurikulum & eksplorasi.", "info");
+        renderProfileMyVideos();
+        if (typeof renderTikTokReelsFeed === "function") renderTikTokReelsFeed();
+    };
+
+    window.renderProfileSaved = function() {
+        const pane = document.getElementById("paneProfileSaved");
+        if (!pane) return;
+        const savedKeys = JSON.parse(localStorage.getItem("HHI_SAVED_REELS") || "{}");
+        const allReels = getCombinedReelsList();
+        const savedList = allReels.filter(r => !!savedKeys[r.id]);
+
+        if (savedList.length === 0) {
+            pane.innerHTML = `
+                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
+                    <span style="font-size:36px; display:block; margin-bottom:10px;">🔖</span>
+                    <b style="font-size:15px; color:var(--text-main); display:block; margin-bottom:6px;">Belum Ada Video Tersimpan</b>
+                    <span style="font-size:12px;">Tekan tombol bookmark pada video di halaman Eksplorasi untuk menyimpannya di sini.</span>
+                </div>
+            `;
+            return;
+        }
+
+        pane.innerHTML = `
+            <div class="search-cards-grid">
+                ${savedList.map(item => `
+                    <div class="search-explore-card" onclick="openModalMentorPreviewVideoReel('${item.id}')">
+                        <div class="search-card-thumb-wrap" style="background:#0f172a;">
+                            <video src="${item.videoUrl}" style="width:100%; height:100%; object-fit:cover;" muted></video>
+                            <div style="position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:4px; color:#ffffff; font-size:10.5px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:3;">
+                                <span>🔖</span>
+                                <span>Tersimpan</span>
+                            </div>
+                        </div>
+                        <div class="search-card-body">
+                            <div class="search-card-title">${escapeHtml(item.title)}</div>
+                            <div class="search-card-meta" style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; margin-top:auto;">
+                                <span>${escapeHtml(item.authorName || item.authorHandle)}</span>
+                                <span style="color:#ef4444; font-weight:800; cursor:pointer;" onclick="event.stopPropagation(); toggleBookmarkReelById('${item.id}'); renderProfileSaved();">Hapus ✕</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+    };
+
     window.renderProfileLikedVideos = function() {
         const container = document.getElementById("profileLikedVideosGrid");
         if (!container) return;
-        const items = searchTerpaduSeedList.slice(0, 4);
-        container.innerHTML = items.map(item => `
-            <div class="search-explore-card" onclick="openSearchCardVideo('${item.id}')">
-                <div class="search-card-thumb-wrap" style="background:${item.bg};">
-                    <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px;">
-                        ${item.centerText}
-                    </div>
+        const likedKeys = JSON.parse(localStorage.getItem("HHI_LIKED_REELS") || "{}");
+        const allReels = getCombinedReelsList();
+        const likedList = allReels.filter(r => !!likedKeys[r.id]);
+
+        if (likedList.length === 0) {
+            container.innerHTML = `
+                <div style="grid-column:1/-1; background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
+                    <span style="font-size:36px; display:block; margin-bottom:10px;">❤️</span>
+                    <b style="font-size:15px; color:var(--text-main); display:block; margin-bottom:6px;">Belum Ada Video yang Disukai</b>
+                    <span style="font-size:12px;">Sukai video pembelajaran di halaman Eksplorasi (tekan ❤️ atau double click) untuk melihatnya di sini.</span>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = likedList.map(item => `
+            <div class="search-explore-card" onclick="openModalMentorPreviewVideoReel('${item.id}')">
+                <div class="search-card-thumb-wrap" style="background:#0f172a;">
+                    <video src="${item.videoUrl}" style="width:100%; height:100%; object-fit:cover;" muted></video>
                     <div style="position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:4px; color:#ffffff; font-size:10.5px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:3;">
                         <span>❤️</span>
                         <span>${item.likes}</span>
@@ -5932,7 +6126,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="search-card-body">
                     <div class="search-card-title">${escapeHtml(item.title)}</div>
                     <div class="search-card-meta" style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; margin-top:auto;">
-                        <span>${escapeHtml(item.author)}</span>
+                        <span>${escapeHtml(item.authorName || item.authorHandle)}</span>
                         <span>Disukai</span>
                     </div>
                 </div>
@@ -5940,11 +6134,34 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
     };
 
+    window.openModalLaporanPdf = function() {
+        const modal = document.getElementById("modalLaporanMentorPdf");
+        const nameEl = document.getElementById("pdfRepMentorName");
+        const roleEl = document.getElementById("pdfRepMentorRole");
+        const dateEl = document.getElementById("pdfRepDate");
+
+        const curProf = JSON.parse(localStorage.getItem("HHI_CURRENT_MENTOR_PROFILE") || "{}");
+        if (nameEl) nameEl.textContent = curProf.name || "Ir. H. Badra";
+        if (roleEl) roleEl.textContent = curProf.role || "Tata Kelola Negara & Advokasi";
+        if (dateEl) dateEl.textContent = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+        if (modal) modal.style.display = "flex";
+    };
+
+    window.closeModalLaporanPdf = function() {
+        const modal = document.getElementById("modalLaporanMentorPdf");
+        if (modal) modal.style.display = "none";
+    };
+
     window.downloadMentorReportPdf = function() {
-        showMentorToast("Mengunduh Laporan...", "Mengompilasi data capaian OBE & aktivitas belajar 1,248 siswa ke PDF...", "info");
+        showMentorToast("Mempersiapkan Dokumen...", "Menghubungkan data OBE kelas bimbingan untuk pencetakan PDF...", "info");
         setTimeout(() => {
-            showMentorToast("Laporan Berhasil Diunduh! 📄", "File 'Laporan_Pembelajaran_Mentor_HHI_2026.pdf' siap digunakan untuk akreditasi.", "success");
-        }, 1200);
+            openModalLaporanPdf();
+        }, 350);
+    };
+
+    window.showDayChartDetail = function(dayName, hours, students) {
+        showMentorToast(`Statistik Hari ${dayName}`, `${hours} Jam Tayang • ${students} Siswa Aktif Mengikuti Materi`, "info");
     };
 
     window.saveMentorProfileSettings = function() {
