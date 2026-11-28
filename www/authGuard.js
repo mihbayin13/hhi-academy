@@ -142,14 +142,24 @@ var AuthGuard = window.AuthGuard || (() => {
      */
     function isClientTarget() {
         if (typeof window !== "undefined") {
+            const cfg = window.__APP_CONFIG__ || {};
+            if (cfg.APP_TARGET && String(cfg.APP_TARGET).toUpperCase() === "ADMIN") {
+                return false;
+            }
+            if (window.APP_TARGET && String(window.APP_TARGET).toUpperCase() === "ADMIN") {
+                return false;
+            }
             if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) {
+                return true;
+            }
+            if (cfg.APP_TARGET && String(cfg.APP_TARGET).toUpperCase() === "CLIENT") {
                 return true;
             }
             if (window.APP_TARGET && String(window.APP_TARGET).toUpperCase() === "CLIENT") {
                 return true;
             }
         }
-        return false;
+        return true;
     }
 
     /**
@@ -157,6 +167,10 @@ var AuthGuard = window.AuthGuard || (() => {
      */
     function isAdminTarget() {
         if (typeof window !== "undefined") {
+            const cfg = window.__APP_CONFIG__ || {};
+            if (cfg.APP_TARGET && String(cfg.APP_TARGET).toUpperCase() === "ADMIN") {
+                return true;
+            }
             if (window.APP_TARGET && String(window.APP_TARGET).toUpperCase() === "ADMIN") {
                 return true;
             }

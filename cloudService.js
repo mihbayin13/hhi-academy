@@ -10,20 +10,25 @@
 // ================= SAKLAR ENVIRONMENT & TARGET APLIKASI =================
 // Flag global didefinisikan secara aman di window tanpa memakai import.meta secara langsung
 if (typeof window !== "undefined") {
+    const _appConfig = window.__APP_CONFIG__ || {};
     const _envSource = window.__ENV__ || {};
 
-    // Flag IS_ZERO_STATE (Default: true untuk produksi / build bersih)
+    // Flag IS_ZERO_STATE (Membaca __APP_CONFIG__, __ENV__, atau default true)
     if (typeof window.IS_ZERO_STATE === "undefined") {
-        const envZero = _envSource.VITE_ZERO_STATE_MODE;
-        window.IS_ZERO_STATE = envZero !== undefined
-            ? (String(envZero).toLowerCase() === "true" || envZero === true)
-            : true;
+        if (_appConfig.ZERO_STATE_MODE !== undefined) {
+            window.IS_ZERO_STATE = Boolean(_appConfig.ZERO_STATE_MODE);
+        } else {
+            const envZero = _envSource.VITE_ZERO_STATE_MODE;
+            window.IS_ZERO_STATE = envZero !== undefined
+                ? (String(envZero).toLowerCase() === "true" || envZero === true)
+                : true;
+        }
     }
 
     // Flag APP_TARGET (Default: 'CLIENT', opsi: 'CLIENT' | 'ADMIN')
     if (typeof window.APP_TARGET === "undefined") {
-        const envTarget = _envSource.VITE_APP_TARGET;
-        window.APP_TARGET = (envTarget && String(envTarget).toUpperCase() === "ADMIN")
+        const targetVal = _appConfig.APP_TARGET || _envSource.VITE_APP_TARGET;
+        window.APP_TARGET = (targetVal && String(targetVal).toUpperCase() === "ADMIN")
             ? "ADMIN"
             : "CLIENT";
     }

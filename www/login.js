@@ -6,6 +6,12 @@
 document.addEventListener("DOMContentLoaded", async () => {
     const USERS_KEY = "HHI_USERS_DATABASE";
 
+    function isRoleAdmin(role) {
+        if (!role) return false;
+        const r = String(role).toLowerCase().replace(/[\s_-]/g, "");
+        return r === "admin" || r === "superadmin" || r === "super_admin";
+    }
+
     // Pastikan database default users siap
     function ensureDefaultUsers() {
         try {
@@ -101,20 +107,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (existingUser) {
             const role = (existingUser.role || "").toLowerCase();
-            const isClient = (typeof AuthGuard !== "undefined" && typeof AuthGuard.isClientTarget === "function")
-                ? AuthGuard.isClientTarget()
-                : (window.APP_TARGET === "CLIENT" || Boolean(window.Capacitor?.isNativePlatform?.()));
-            const isAdmin = (typeof AuthGuard !== "undefined" && typeof AuthGuard.isAdminTarget === "function")
-                ? AuthGuard.isAdminTarget()
-                : (window.APP_TARGET === "ADMIN");
+            const appTarget = (window.__APP_CONFIG__?.APP_TARGET || window.APP_TARGET || (typeof AuthGuard !== "undefined" && AuthGuard.isAdminTarget?.() ? "ADMIN" : "CLIENT")).toUpperCase();
+            const isTargetAdmin = appTarget === "ADMIN";
+            const isTargetClient = !isTargetAdmin;
+            const isUserAdmin = isRoleAdmin(existingUser.role);
 
-            if (isClient && role === "admin") {
+            if (isTargetClient && isUserAdmin) {
                 console.warn("[Login] Sesi admin ditolak pada aplikasi Client / Mobile.");
                 AuthGuard.performLogout();
                 return;
             }
 
-            if (isAdmin && role !== "admin") {
+            if (isTargetAdmin && !isUserAdmin) {
                 console.warn("[Login] Sesi non-admin ditolak pada portal Admin.");
                 AuthGuard.performLogout();
                 return;
@@ -124,7 +128,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             splashProgressBar.style.width = "100%";
             await new Promise((r) => setTimeout(r, 300));
 
-            if (role === "admin") {
+            if (isUserAdmin || isTargetAdmin) {
                 window.location.replace("Admin/admin.html");
             } else if (role === "mentor") {
                 window.location.replace("Mentor/mentor.html");
@@ -167,13 +171,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     runSplashScreen();
 
-    // ================= 2. FAST DEMO 1-CLICK LOGIN =================
-    const isClient = (typeof AuthGuard !== "undefined" && typeof AuthGuard.isClientTarget === "function")
-        ? AuthGuard.isClientTarget()
-        : (window.APP_TARGET === "CLIENT" || Boolean(window.Capacitor?.isNativePlatform?.()));
-    const isAdmin = (typeof AuthGuard !== "undefined" && typeof AuthGuard.isAdminTarget === "function")
-        ? AuthGuard.isAdminTarget()
-        : (window.APP_TARGET === "ADMIN");
+    // ================= 2. FAST DEMO 1-CLICK LOGIN & PORTAL SEPARATION =================
+    const appTarget = (
+        window.__APP_CONFIG__?.APP_TARGET ||
+        window.APP_TARGET ||
+        (typeof AuthGuard !== "undefined" && typeof AuthGuard.isAdminTarget === "function" && AuthGuard.isAdminTarget() ? "ADMIN" : "CLIENT")
+    ).toUpperCase();
+    const isAdmin = appTarget === "ADMIN";
+    const isClient = !isAdmin;
+
+    // Terapkan penyesuaian UI jika portal adalah ADMIN
+    if (isAdmin) {
+        document.title = "PORTAL SUPER ADMIN — HHI ACADEMY";
+        const loginPortalBadge = document.getElementById("loginPortalBadge");
+        if (loginPortalBadge) {
+            loginPortalBadge.textContent = "PORTAL SUPER ADMIN — HHI ACADEMY";
+            loginPortalBadge.className = "text-[9px] font-black text-rose-500 dark:text-rose-400 uppercase tracking-widest";
+        }
+        const loginWelcomeHeading = document.getElementById("loginWelcomeHeading");
+        if (loginWelcomeHeading) loginWelcomeHeading.textContent = "PORTAL SUPER ADMIN — HHI ACADEMY";
+        const loginWelcomeSub = document.getElementById("loginWelcomeSub");
+        if (loginWelcomeSub) loginWelcomeSub.textContent = "Masuk khusus Master Operator & Super Administrator";
+
+        const authTabsContainer = document.getElementById("authTabsContainer") || tabBtnLogin?.parentElement;
+        if (authTabsContainer) authTabsContainer.style.display = "none";
+        if (tabBtnRegister) tabBtnRegister.style.display = "none";
+        if (formRegister) formRegister.classList.add("hidden");
+        if (formLogin) formLogin.classList.remove("hidden");
+    }
 
     // Sembunyikan demo card jika Zero State aktif, atau sesuaikan dengan APP_TARGET
     const demoCard = btnDemoAdmin?.closest(".rounded-3xl");
@@ -299,14 +324,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                         const stLower = (cloudRes.user.status || "").toLowerCase();
 
                         // Validasi Target Aplikasi: CLIENT vs ADMIN
-                        if (isClient && roleLower === "admin") {
+                        if (isClient && isRoleAdmin(roleLower)) {
                             btnSubmitLogin.disabled = false;
                             btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
                             showError(loginErrorMessage, "❌ Akses Ditolak! Akun Super Admin tidak diizinkan masuk di aplikasi Client / Mobile. Harap gunakan Web Portal Admin khusus.");
                             return;
                         }
 
-                        if (isAdmin && roleLower !== "admin") {
+                        if (isAdmin && !isRoleAdmin(roleLower)) {
                             btnSubmitLogin.disabled = false;
                             btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
                             showError(loginErrorMessage, `❌ Akses Ditolak! Portal ini khusus Super Admin. Akun (${roleLower}) tidak memiliki akses di sini.`);
@@ -327,7 +352,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         }
                         btnSubmitLogin.innerHTML = `<span>✅ Berhasil Masuk (Cloud)!</span>`;
                         setTimeout(() => {
-                            if (roleLower === "admin") window.location.replace("Admin/admin.html");
+                            if (isRoleAdmin(roleLower) || isAdmin) window.location.replace("Admin/admin.html");
                             else if (roleLower === "mentor") window.location.replace("Mentor/mentor.html");
                             else window.location.replace("Peserta/peserta.html");
                         }, 250);
@@ -355,14 +380,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const roleLower = (found.role || "").toLowerCase();
 
                 // Validasi Target Aplikasi: CLIENT vs ADMIN
-                if (isClient && roleLower === "admin") {
+                if (isClient && isRoleAdmin(roleLower)) {
                     btnSubmitLogin.disabled = false;
                     btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
                     showError(loginErrorMessage, "❌ Akses Ditolak! Akun Super Admin tidak diizinkan masuk di aplikasi Client / Mobile. Harap gunakan Web Portal Admin khusus.");
                     return;
                 }
 
-                if (isAdmin && roleLower !== "admin") {
+                if (isAdmin && !isRoleAdmin(roleLower)) {
                     btnSubmitLogin.disabled = false;
                     btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
                     showError(loginErrorMessage, `❌ Akses Ditolak! Portal ini khusus Super Admin. Akun (${roleLower}) tidak memiliki akses di sini.`);
@@ -392,14 +417,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                     username: found.username,
                     email: found.email,
                     role: roleLower,
-                    avatar: found.avatar || (roleLower === "admin" ? "👑" : (roleLower === "mentor" ? "👨‍🏫" : "👨‍🎓"))
+                    avatar: found.avatar || (isRoleAdmin(roleLower) ? "👑" : (roleLower === "mentor" ? "👨‍🏫" : "👨‍🎓"))
                 };
                 localStorage.setItem("hhi_auth_user", JSON.stringify(sessionUser));
 
                 btnSubmitLogin.innerHTML = `<span>✅ Berhasil Masuk!</span>`;
 
                 setTimeout(() => {
-                    if (roleLower === "admin") {
+                    if (isRoleAdmin(roleLower) || isAdmin) {
                         window.location.replace("Admin/admin.html");
                     } else if (roleLower === "mentor") {
                         window.location.replace("Mentor/mentor.html");
@@ -419,6 +444,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (formRegister) {
         formRegister.addEventListener("submit", async (e) => {
             e.preventDefault();
+            if (isAdmin) {
+                showError(regErrorMessage, "❌ Pendaftaran publik dinonaktifkan pada Portal Super Admin!");
+                return;
+            }
             if (regErrorMessage) regErrorMessage.classList.add("hidden");
 
             const fullName = regFullName.value.trim();
