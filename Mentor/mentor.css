@@ -51,10 +51,16 @@ body {
     background-color: var(--bg-page);
     color: var(--text-main);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     min-height: 100vh;
     overflow-x: hidden;
-    padding-bottom: 74px; /* Space for fixed bottom navbar */
+}
+
+@media (max-width: 1024px) {
+    body {
+        flex-direction: column;
+        padding-bottom: 74px; /* Space for fixed bottom navbar on mobile */
+    }
 }
 
 /* ================= UNIFIED TOPBAR MENTOR PORTAL ================= */
@@ -124,7 +130,7 @@ body {
     color: #ffffff;
 }
 
-/* ================= BOTTOM NAVIGATION BAR (FIXED DOCKED BOTTOM) ================= */
+/* ================= BOTTOM NAVIGATION BAR (RESPONSIVE: MOBILE & TABLET) ================= */
 .mentor-bottom-nav {
     position: fixed;
     bottom: 0;
@@ -133,7 +139,7 @@ body {
     height: 66px;
     background: var(--bg-card);
     border-top: 1px solid var(--border-color);
-    display: flex;
+    display: none; /* Tersembunyi di Desktop >= 1025px, Tampil di Mobile */
     align-items: center;
     justify-content: space-around;
     z-index: 1000;
@@ -222,9 +228,19 @@ body {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
 }
 
-/* ================= SIDEBAR NAVIGASI MENTOR (DEPRECATED FOR BOTTOM NAVBAR) ================= */
+/* ================= SIDEBAR NAVIGASI MENTOR (DESKTOP) ================= */
 .mentor-sidebar {
-    display: none !important;
+    width: 270px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 100;
 }
 
 .mentor-brand {
@@ -3071,9 +3087,27 @@ body {
 }
 
 /* 2. Native TikTok Style Vertical Snap-Scroll Feed */
+body.in-explore-view .mentor-main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    height: 100vh !important;
+    overflow: hidden !important;
+    background: #000000 !important;
+}
+
+body.in-explore-view #viewExplore {
+    height: 100vh !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    background: #000000 !important;
+    position: relative !important;
+}
+
 .tiktok-feed-container {
-    height: calc(100vh - 130px);
-    min-height: 580px;
+    height: 100vh;
     width: 100%;
     overflow-y: scroll;
     scroll-snap-type: y mandatory;
@@ -3082,15 +3116,14 @@ body {
     scrollbar-width: none;
     -ms-overflow-style: none;
     background: #000000;
-    border-radius: 20px;
 }
 .tiktok-feed-container::-webkit-scrollbar {
     display: none;
 }
 .tiktok-slide {
-    height: 100%;
-    min-height: 100%;
-    max-height: 100%;
+    height: 100vh;
+    min-height: 100vh;
+    max-height: 100vh;
     width: 100%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
@@ -3106,7 +3139,6 @@ body {
     width: 100%;
     height: 100%;
     background: #000000;
-    border-radius: 20px;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -3116,13 +3148,25 @@ body {
     position: relative;
     width: 100%;
     max-width: 440px;
-    height: calc(100vh - 40px);
+    height: 94vh;
     max-height: 850px;
     background: #000000;
+    border-radius: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.85);
+}
+
+@media (max-width: 768px) {
+    .reels-viewport-box {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+}
 }
 .reels-video-element {
     width: 100%;

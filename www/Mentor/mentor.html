@@ -17,25 +17,118 @@
 
 <body>
 
-    <!-- ================= 1. UNIFIED TOPBAR MENTOR PORTAL ================= -->
-    <header class="mentor-topbar" id="mentorUnifiedTopbar">
-        <div class="mentor-topbar-left">
-            <img src="../logo_hilal_yellow.png" alt="Logo Hilal Institute" class="logo-hilal-motion" style="height:36px; width:auto;">
-            <div>
-                <div style="font-size:15px; font-weight:900; color:var(--text-main); line-height:1.2;">Hilal Hilmawan</div>
-                <div style="font-size:10.5px; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:0.5px;">Portal Mentor</div>
+    <!-- ================= 1. SIDEBAR NAVIGASI MENTOR (DESKTOP) ================= -->
+    <!-- Overlay Backdrop untuk Mobile Sidebar Drawer Mentor -->
+    <div class="mentor-sidebar-backdrop" id="mentorSidebarBackdrop" onclick="closeMentorMobileSidebar()"></div>
+
+    <aside class="mentor-sidebar" id="mentorSidebar">
+        <div>
+            <!-- Brand, Logo & Tombol Pengubah Tema -->
+            <div class="mentor-brand">
+                <div class="mentor-brand-left">
+                    <img src="../logo_hilal_yellow.png" alt="Logo Hilal Institute"
+                        class="logo-hilal-motion brand-logo-img">
+                    <div>
+                        <div class="mentor-brand-title">Hilal Hilmawan</div>
+                        <div class="mentor-brand-sub">Portal Mentor</div>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <!-- Tombol Burger Collapse Desktop (Mempersingkat Sidebar) -->
+                    <button type="button" class="btn-desktop-burger-collapse" id="btnToggleSidebarDesktop"
+                        onclick="toggleMentorSidebarCollapse()" title="Sembunyikan / Lebarkan Sidebar (Burger)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <!-- Tombol Ubah Tema -->
+                    <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggle"
+                        title="Ubah Tema (Gelap / Terang)">
+                        <span id="mentorThemeToggleIcon">🌙</span>
+                    </button>
+                    <!-- Tombol Tutup Sidebar Mobile Drawer -->
+                    <button type="button" class="btn-sidebar-close-mobile" id="btnCloseMentorMobileSidebar"
+                        onclick="closeMentorMobileSidebar()" title="Tutup Menu">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigasi Utama Sesuai Dokumentasi Resmi & Sinkron Role Materi/Soal -->
+            <ul class="mentor-nav-list">
+                <li>
+                    <button type="button" class="mentor-nav-item active" id="navMentorKurikulum" data-view="viewKurikulum">
+                        <span class="mentor-nav-icon">📚</span>
+                        <span>Kelola Kurikulum</span>
+                        <span class="subtab-role-tag tag-materi"
+                            style="font-size:9.5px; margin-left:auto; padding:2px 8px;">Materi &amp; Soal</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="mentor-nav-item" id="navMentorExplore" data-view="viewExplore">
+                        <span class="mentor-nav-icon">📹</span>
+                        <span>Eksplorasi Video</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="mentor-nav-item" id="navMentorTambah" data-view="viewTambah">
+                        <span class="mentor-nav-icon" style="font-weight:900; font-size:16px;">+</span>
+                        <span>Tambah Kreasi</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="mentor-nav-item" id="navMentorSearch" data-view="viewSearch">
+                        <span class="mentor-nav-icon">🔍</span>
+                        <span>Search</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="mentor-nav-item" id="navMentorProfil" data-view="viewProfil">
+                        <span class="mentor-nav-icon">👤</span>
+                        <span>Profil Pengampu</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Bagian Bawah: Akses Peserta & Info Versi -->
+        <div class="mentor-sidebar-footer">
+            <a href="../Peserta/peserta.html" target="_blank" rel="noopener noreferrer" class="btn-open-student-tab"
+                title="Buka Portal Siswa di Tab Baru">
+                <span>👨‍🎓 Tampilan Peserta</span>
+                <span>↗ Tab Baru</span>
+            </a>
+            <div style="font-size:10px; color:var(--text-muted); text-align:center;">
+                Hilal Hilmawan Institute — Portal Resmi Pengajar &amp; Mentor
             </div>
         </div>
-        <div class="mentor-topbar-right">
-            <a href="../Peserta/peserta.html" target="_blank" rel="noopener noreferrer" class="btn-topbar-action" title="Buka Portal Siswa di Tab Baru">
-                <span>👨‍🎓 Mode Peserta</span>
-                <span>↗</span>
-            </a>
-            <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggle" title="Ubah Tema (Gelap / Terang)">
-                <span id="mentorThemeToggleIcon">🌙</span>
+    </aside>
+
+    <!-- Topbar Khusus Mobile / Tablet -->
+    <header class="mentor-mobile-topbar" id="mentorMobileTopbar">
+        <button type="button" class="btn-mobile-menu-toggle" id="btnToggleMentorMobileSidebar"
+            onclick="toggleMentorMobileSidebar()" aria-label="Buka Menu Navigasi">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+        <div style="font-weight:900; font-size:14px; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+            <img src="../logo_hilal_yellow.png" alt="Logo" style="height:24px; width:auto;">
+            <span>Hilal Institute (Mentor)</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggleMobile"
+                title="Ubah Tema" onclick="document.getElementById('btnMentorThemeToggle')?.click()">
+                <span>🌙</span>
             </button>
-            <button type="button" class="btn-topbar-logout" onclick="AuthGuard.logout(false)" title="Keluar Akun (Logout)">
-                🚪 Keluar
+            <button type="button" class="btn-topbar-logout" onclick="AuthGuard.logout(false)" title="Keluar">
+                🚪
             </button>
         </div>
     </header>
@@ -1473,22 +1566,22 @@
 
     <!-- ================= BOTTOM NAVIGATION BAR (FIXED DOCKED BOTTOM SESUAI REQUEST) ================= -->
     <nav class="mentor-bottom-nav" id="mentorBottomNav">
-        <button type="button" class="mentor-bottom-item active" id="navMentorKurikulum" data-view="viewKurikulum">
+        <button type="button" class="mentor-bottom-item active" id="btnBottomNavKurikulum" data-view="viewKurikulum">
             <span class="mentor-bottom-icon">📚</span>
             <span class="mentor-bottom-label">Kurikulum</span>
         </button>
-        <button type="button" class="mentor-bottom-item" id="navMentorExplore" data-view="viewExplore">
+        <button type="button" class="mentor-bottom-item" id="btnBottomNavExplore" data-view="viewExplore">
             <span class="mentor-bottom-icon">📹</span>
             <span class="mentor-bottom-label">Eksplorasi</span>
         </button>
-        <button type="button" class="mentor-bottom-tambah-btn" id="navMentorTambah" data-view="viewTambah" title="Tambah Kreasi Baru">
+        <button type="button" class="mentor-bottom-tambah-btn" id="btnBottomNavTambah" data-view="viewTambah" title="Tambah Kreasi Baru">
             <span style="line-height:1;">+</span>
         </button>
-        <button type="button" class="mentor-bottom-item" id="navMentorSearch" data-view="viewSearch">
+        <button type="button" class="mentor-bottom-item" id="btnBottomNavSearch" data-view="viewSearch">
             <span class="mentor-bottom-icon">🔍</span>
             <span class="mentor-bottom-label">Pencarian</span>
         </button>
-        <button type="button" class="mentor-bottom-item" id="navMentorProfil" data-view="viewProfil">
+        <button type="button" class="mentor-bottom-item" id="btnBottomNavProfil" data-view="viewProfil">
             <span class="mentor-bottom-icon">👤</span>
             <span class="mentor-bottom-label">Profil</span>
         </button>

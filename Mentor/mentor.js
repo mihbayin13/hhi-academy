@@ -714,8 +714,38 @@ document.addEventListener("DOMContentLoaded", () => {
         const builderView = document.getElementById("viewDedicatedMentorBuilderSoal");
         if (builderView) builderView.style.display = "none";
 
-        const allNavs = [navMentorKurikulum, navMentorExplore, navMentorTambah, navMentorSearch, navMentorProfil].filter(Boolean);
-        allNavs.forEach(b => b.classList.remove("active"));
+        if (viewId === "viewKurikulum") viewId = "viewKelas";
+
+        // Immersive TikTok stage body class toggle
+        if (viewId === "viewExplore") {
+            document.body.classList.add("in-explore-view");
+        } else {
+            document.body.classList.remove("in-explore-view");
+            // Pause all playing reels videos when leaving explore
+            document.querySelectorAll("#mentorTikTokFeed video").forEach(v => {
+                if (!v.paused) v.pause();
+            });
+        }
+
+        // Sinkronisasi status active pada nav sidebar dan bottom nav
+        const viewNavMap = {
+            "viewKelas": ["navMentorKurikulum", "btnBottomNavKurikulum"],
+            "viewBankSoal": ["navMentorKurikulum", "btnBottomNavKurikulum"],
+            "viewExplore": ["navMentorExplore", "btnBottomNavExplore"],
+            "viewTambah": ["navMentorTambah", "btnBottomNavTambah"],
+            "viewSearch": ["navMentorSearch", "btnBottomNavSearch"],
+            "viewProfil": ["navMentorProfil", "btnBottomNavProfil"]
+        };
+
+        document.querySelectorAll(".mentor-nav-item, .mentor-bottom-item, .mentor-bottom-tambah-btn").forEach(el => {
+            el.classList.remove("active");
+        });
+
+        const activeIds = viewNavMap[viewId] || [];
+        activeIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add("active");
+        });
 
         const allViews = ["viewKelas", "viewBankSoal", "viewExplore", "viewTambah", "viewSearch", "viewProfil", "viewDetailKelasSilabus"];
         allViews.forEach(id => {
@@ -723,37 +753,48 @@ document.addEventListener("DOMContentLoaded", () => {
             if (el) el.style.display = "none";
         });
 
-        if (viewId === "viewKelas" || viewId === "viewBankSoal" || viewId === "viewKurikulum") {
-            if (navMentorKurikulum) navMentorKurikulum.classList.add("active");
-            const actualView = (viewId === "viewBankSoal") ? "viewBankSoal" : "viewKelas";
-            const targetEl = document.getElementById(actualView);
+        if (viewId === "viewKelas" || viewId === "viewBankSoal") {
+            const targetEl = document.getElementById(viewId);
             if (targetEl) targetEl.style.display = "block";
-            window.switchSubKurikulumTab(actualView === "viewBankSoal" ? "bankSoal" : "kelas");
+            window.switchSubKurikulumTab(viewId === "viewBankSoal" ? "bankSoal" : "kelas");
         } else {
-            const targetBtn = (viewId === "viewExplore") ? navMentorExplore :
-                              (viewId === "viewTambah") ? navMentorTambah :
-                              (viewId === "viewSearch") ? navMentorSearch :
-                              (viewId === "viewProfil") ? navMentorProfil : null;
-            if (targetBtn) targetBtn.classList.add("active");
             const targetEl = document.getElementById(viewId);
             if (targetEl) targetEl.style.display = "block";
 
             if (viewId === "viewExplore") initMentorExplorePlayer();
             if (viewId === "viewTambah") initKreasiUploadForm();
             if (viewId === "viewSearch") renderSearchTerpadu();
-            if (viewId === "viewProfil") switchProfileTab("dashboard");
+            if (viewId === "viewProfil") {
+                switchProfileTab("dashboard");
+                if (typeof renderProfileSaved === "function") renderProfileSaved();
+                if (typeof renderProfileLikedVideos === "function") renderProfileLikedVideos();
+            }
         }
 
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (viewId !== "viewExplore") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
     }
 
     window.switchMentorView = switchMentorView;
 
-    if (navMentorKurikulum) navMentorKurikulum.addEventListener("click", () => switchMentorView("viewKelas"));
-    if (navMentorExplore) navMentorExplore.addEventListener("click", () => switchMentorView("viewExplore"));
-    if (navMentorTambah) navMentorTambah.addEventListener("click", () => switchMentorView("viewTambah"));
-    if (navMentorSearch) navMentorSearch.addEventListener("click", () => switchMentorView("viewSearch"));
-    if (navMentorProfil) navMentorProfil.addEventListener("click", () => switchMentorView("viewProfil"));
+    // Pasang listener pada seluruh elemen navigasi (Sidebar & Bottom Nav)
+    const navTriggers = [
+        { id: "navMentorKurikulum", view: "viewKelas" },
+        { id: "navMentorExplore", view: "viewExplore" },
+        { id: "navMentorTambah", view: "viewTambah" },
+        { id: "navMentorSearch", view: "viewSearch" },
+        { id: "navMentorProfil", view: "viewProfil" },
+        { id: "btnBottomNavKurikulum", view: "viewKelas" },
+        { id: "btnBottomNavExplore", view: "viewExplore" },
+        { id: "btnBottomNavTambah", view: "viewTambah" },
+        { id: "btnBottomNavSearch", view: "viewSearch" },
+        { id: "btnBottomNavProfil", view: "viewProfil" }
+    ];
+    navTriggers.forEach(t => {
+        const el = document.getElementById(t.id);
+        if (el) el.addEventListener("click", () => switchMentorView(t.view));
+    });
 
     // ================= 4. RENDER DAFTAR KELAS & RBAC (BIKIN MATERI) =================
     const mentorClassGridContainer = document.getElementById("mentorClassGridContainer");
@@ -5277,13 +5318,95 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
         });
+
+        // ================= WHEEL, SWIPE & KEYBOARD SCROLL ALA TIKTOK =================
+        let isFeedWheelThrottled = false;
+        if (!feedContainer._hasTikTokWheelAttached) {
+            feedContainer._hasTikTokWheelAttached = true;
+
+            // 1. Mouse Wheel Gestures (Snap ke video berikutnya / sebelumnya)
+            feedContainer.addEventListener("wheel", (e) => {
+                e.preventDefault();
+                if (isFeedWheelThrottled) return;
+                if (Math.abs(e.deltaY) > 20) {
+                    isFeedWheelThrottled = true;
+                    const dir = e.deltaY > 0 ? 1 : -1;
+                    scrollTikTokFeed(dir);
+                    setTimeout(() => { isFeedWheelThrottled = false; }, 420);
+                }
+            }, { passive: false });
+
+            // 2. Touch Swipe Gestures (Mobile / Capacitor)
+            let touchStartY = 0;
+            feedContainer.addEventListener("touchstart", (e) => {
+                if (e.touches && e.touches[0]) touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            feedContainer.addEventListener("touchend", (e) => {
+                if (isFeedWheelThrottled || !e.changedTouches || !e.changedTouches[0]) return;
+                const touchEndY = e.changedTouches[0].clientY;
+                const diff = touchStartY - touchEndY;
+                if (Math.abs(diff) > 40) {
+                    isFeedWheelThrottled = true;
+                    const dir = diff > 0 ? 1 : -1;
+                    scrollTikTokFeed(dir);
+                    setTimeout(() => { isFeedWheelThrottled = false; }, 420);
+                }
+            }, { passive: true });
+        }
     };
+
+    // Navigasi Keyboard TikTok (ArrowUp / ArrowDown / Spasi)
+    if (!window._hasTikTokKeyboardAttached) {
+        window._hasTikTokKeyboardAttached = true;
+        window.addEventListener("keydown", (e) => {
+            const exp = document.getElementById("viewExplore");
+            if (!exp || exp.style.display === "none") return;
+            if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
+            if (e.key === "ArrowDown" || e.key === "PageDown") {
+                e.preventDefault();
+                scrollTikTokFeed(1);
+            } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+                e.preventDefault();
+                scrollTikTokFeed(-1);
+            } else if (e.key === " ") {
+                e.preventDefault();
+                if (globalActiveReelId) togglePlayPauseReelById(globalActiveReelId);
+            }
+        });
+    }
 
     window.scrollTikTokFeed = function(direction) {
         const feed = document.getElementById("mentorTikTokFeed");
         if (!feed) return;
-        const slideHeight = feed.clientHeight;
-        feed.scrollBy({ top: direction * slideHeight, behavior: "smooth" });
+        const slides = Array.from(feed.querySelectorAll(".tiktok-slide"));
+        if (!slides.length) return;
+
+        let currentIndex = -1;
+        if (globalActiveReelId) {
+            currentIndex = slides.findIndex(s => s.dataset.id === globalActiveReelId);
+        }
+        if (currentIndex === -1) {
+            const currentScroll = feed.scrollTop;
+            const slideHeight = slides[0].offsetHeight || feed.clientHeight || window.innerHeight;
+            currentIndex = Math.round(currentScroll / slideHeight);
+        }
+
+        let targetIndex = currentIndex + direction;
+        if (targetIndex < 0) targetIndex = 0;
+        if (targetIndex >= slides.length) targetIndex = slides.length - 1;
+
+        const targetSlide = slides[targetIndex];
+        if (targetSlide) {
+            targetSlide.scrollIntoView({ behavior: "smooth", block: "start" });
+            const targetReelId = targetSlide.dataset.id;
+            globalActiveReelId = targetReelId;
+            const vid = document.getElementById("video_" + targetReelId);
+            if (vid) {
+                vid.play().catch(() => {});
+            }
+        }
     };
 
     window.togglePlayPauseReelById = function(reelId) {
@@ -6177,10 +6300,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const nameEl = document.getElementById("profMentorName");
         if (nameEl) nameEl.textContent = name;
+        const roleEl = document.querySelector(".profile-badge-mentor");
+        if (roleEl && role) roleEl.textContent = role;
 
         showMentorToast("Pengaturan Disimpan! 💾", "Informasi profil dan preferensi akun Anda berhasil diperbarui.", "success");
         switchProfileTab("dashboard");
     };
+
+    function loadStoredMentorProfile() {
+        const raw = localStorage.getItem("HHI_CURRENT_MENTOR_PROFILE");
+        if (!raw) return;
+        try {
+            const p = JSON.parse(raw);
+            if (p.name) {
+                const nameEl = document.getElementById("profMentorName");
+                if (nameEl) nameEl.textContent = p.name;
+                const inputName = document.getElementById("settingMentorName");
+                if (inputName) inputName.value = p.name;
+            }
+            if (p.role) {
+                const roleEl = document.querySelector(".profile-badge-mentor");
+                if (roleEl) roleEl.textContent = p.role;
+                const inputRole = document.getElementById("settingMentorRole");
+                if (inputRole) inputRole.value = p.role;
+            }
+            if (p.email) {
+                const inputEmail = document.getElementById("settingMentorEmail");
+                if (inputEmail) inputEmail.value = p.email;
+            }
+            if (p.phone) {
+                const inputPhone = document.getElementById("settingMentorPhone");
+                if (inputPhone) inputPhone.value = p.phone;
+            }
+            if (p.address) {
+                const inputAddress = document.getElementById("settingMentorAddress");
+                if (inputAddress) inputAddress.value = p.address;
+            }
+            if (p.bio) {
+                const inputBio = document.getElementById("settingMentorBio");
+                if (inputBio) inputBio.value = p.bio;
+            }
+        } catch(e) {}
+    }
+    loadStoredMentorProfile();
 
     // Helper escape HTML
     function escapeHtml(str) {
