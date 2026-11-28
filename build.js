@@ -36,6 +36,7 @@ fs.writeFileSync(path.join(targetDir, 'env.js'), envJsContent);
 // Daftar file root yang akan disalin ke www
 const filesToCopy = [
     'env.js',
+    'Index.html',
     'index.html',
     'login.html',
     'login.js',
@@ -68,6 +69,13 @@ filesToCopy.forEach((file) => {
         fs.copyFileSync(src, path.join(targetDir, file));
     }
 });
+
+// Pastikan selalu ada salinan index.html (huruf kecil) dan Index.html (kapital) di www/ sebagai cadangan
+const indexCapitalSrc = path.join(__dirname, 'Index.html');
+if (fs.existsSync(indexCapitalSrc)) {
+    fs.copyFileSync(indexCapitalSrc, path.join(targetDir, 'Index.html'));
+    fs.copyFileSync(indexCapitalSrc, path.join(targetDir, 'index.html'));
+}
 
 // Fungsi salin direktori rekursif
 function copyDirRecursive(src, dest) {

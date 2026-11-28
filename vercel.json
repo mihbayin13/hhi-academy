@@ -4,43 +4,55 @@
   "trailingSlash": false,
   "routes": [
     {
-      "src": "/login",
+      "src": "^/$",
+      "dest": "/Index.html"
+    },
+    {
+      "src": "^/index(\\.html)?$",
+      "dest": "/Index.html"
+    },
+    {
+      "src": "^/Index(\\.html)?$",
+      "dest": "/Index.html"
+    },
+    {
+      "src": "^/login(\\.html)?$",
       "dest": "/login.html"
     },
     {
-      "src": "/Admin/admin",
+      "src": "^/admin(\\.html)?$",
       "dest": "/Admin/admin.html"
     },
     {
-      "src": "/admin",
+      "src": "^/Admin/admin(\\.html)?$",
       "dest": "/Admin/admin.html"
     },
     {
-      "src": "/Mentor/mentor",
+      "src": "^/mentor(\\.html)?$",
       "dest": "/Mentor/mentor.html"
     },
     {
-      "src": "/mentor",
+      "src": "^/Mentor/mentor(\\.html)?$",
       "dest": "/Mentor/mentor.html"
     },
     {
-      "src": "/Peserta/peserta",
+      "src": "^/peserta(\\.html)?$",
       "dest": "/Peserta/peserta.html"
     },
     {
-      "src": "/peserta",
+      "src": "^/Peserta/peserta(\\.html)?$",
       "dest": "/Peserta/peserta.html"
     },
     {
-      "src": "/preview",
+      "src": "^/preview(\\.html)?$",
       "dest": "/preview.html"
     },
     {
-      "src": "/explore",
+      "src": "^/explore(\\.html)?$",
       "dest": "/explore.html"
     },
     {
-      "src": "/kurikulum",
+      "src": "^/kurikulum(\\.html)?$",
       "dest": "/kurikulum.html"
     },
     {
