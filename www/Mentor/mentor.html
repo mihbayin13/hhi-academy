@@ -1180,15 +1180,18 @@
 
                 <!-- Kolom Kanan: Pratinjau Tampilan (Mockup Smartphone Foto 4) -->
                 <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:28px; box-shadow:var(--shadow-sm); text-align:center;">
-                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0 0 18px 0; text-align:left;">Pratinjau Tampilan</h3>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                        <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Pratinjau Tampilan</h3>
+                        <span id="kreasiFormatBadge" style="font-size:11px; font-weight:800; color:var(--primary); background:rgba(37,99,235,0.1); padding:4px 10px; border-radius:12px;">📱 Format Adaptif</span>
+                    </div>
 
-                    <!-- Smartphone Mockup Frame -->
-                    <div class="phone-mockup-frame">
+                    <!-- Smartphone Mockup Frame (Adaptif Portrait / Landscape) -->
+                    <div class="phone-mockup-frame" id="mockupKreasiFrame">
                         <!-- Top Notch Mockup -->
                         <div style="position:absolute; top:8px; width:70px; height:14px; background:#1e293b; border-radius:10px; z-index:10;"></div>
 
                         <!-- Video Preview -->
-                        <video id="mockupKreasiVideo" src="https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" playsinline loop muted autoplay style="width:100%; height:100%; object-fit:cover;"></video>
+                        <video id="mockupKreasiVideo" src="https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" playsinline loop muted autoplay style="width:100%; height:100%; object-fit:contain; background:#000000;"></video>
 
                         <!-- Sisi Kanan: Action Overlay Mockup -->
                         <div style="position:absolute; right:8px; bottom:60px; display:flex; flex-direction:column; align-items:center; gap:10px; z-index:5;">
@@ -1306,14 +1309,11 @@
                 </div>
             </div>
 
-            <!-- Tab Navigasi Horizontal Profil (Foto 2 + Tab Pengaturan) -->
+            <!-- Tab Navigasi Horizontal Profil (Video Saya, Tersimpan, Disukai, Pengaturan) -->
             <div class="profile-tabs-bar">
                 <div class="profile-tabs-left">
-                    <button type="button" class="profile-tab-btn active" id="btnProfTabDashboard" onclick="switchProfileTab('dashboard')">
-                        <span>📊</span> <span>Dashboard Pembelajaran</span>
-                    </button>
-                    <button type="button" class="profile-tab-btn" id="btnProfTabVideo" onclick="switchProfileTab('video')">
-                        <span>田</span> <span>Video Saya</span>
+                    <button type="button" class="profile-tab-btn active" id="btnProfTabVideo" onclick="switchProfileTab('video')">
+                        <span>🎬</span> <span>Video Saya</span>
                     </button>
                     <button type="button" class="profile-tab-btn" id="btnProfTabSaved" onclick="switchProfileTab('saved')">
                         <span>🔖</span> <span>Tersimpan</span>
@@ -1325,150 +1325,13 @@
                         <span>⚙️</span> <span>Pengaturan</span>
                     </button>
                 </div>
-                <div>
-                    <button type="button" class="btn-profile-unduh-pdf" onclick="downloadMentorReportPdf()">
-                        <span>📥</span> <span>Unduh Laporan PDF</span>
-                    </button>
-                </div>
             </div>
 
-            <!-- TAB PANE 1: DASHBOARD PEMBELAJARAN (PERSIS FOTO 2) -->
-            <div id="paneProfileDashboard" class="profile-tab-pane">
-                <!-- 4 Kotak Metrik (Foto 2) -->
-                <div class="profile-metrics-grid">
-                    <div class="profile-metric-card">
-                        <div class="profile-metric-header">
-                            <div class="profile-metric-icon" style="background:rgba(37,99,235,0.1); color:#2563eb;">👥</div>
-                            <span>Total Siswa Bimbingan</span>
-                        </div>
-                        <div class="profile-metric-val">1,248 Siswa</div>
-                        <div class="profile-metric-trend">Tren naik +12% minggu ini</div>
-                    </div>
-
-                    <div class="profile-metric-card">
-                        <div class="profile-metric-header">
-                            <div class="profile-metric-icon" style="background:rgba(239,68,68,0.1); color:#ef4444;">⏱</div>
-                            <span>Total Jam Tayang</span>
-                        </div>
-                        <div class="profile-metric-val">3,420 Jam</div>
-                        <div class="profile-metric-trend">Tren naik +8% minggu ini</div>
-                    </div>
-
-                    <div class="profile-metric-card">
-                        <div class="profile-metric-header">
-                            <div class="profile-metric-icon" style="background:rgba(16,185,129,0.1); color:#10b981;">✅</div>
-                            <span>Selesai Evaluasi</span>
-                        </div>
-                        <div class="profile-metric-val">85.4%</div>
-                        <div style="font-size:11px; color:var(--text-muted);">Tingkat kelulusan OBE</div>
-                    </div>
-
-                    <div class="profile-metric-card">
-                        <div class="profile-metric-header">
-                            <div class="profile-metric-icon" style="background:rgba(245,158,11,0.1); color:#f59e0b;">😊</div>
-                            <span>Skor Kepuasan</span>
-                        </div>
-                        <div class="profile-metric-val">4.8 / 5.0</div>
-                        <div style="font-size:11px; color:var(--text-muted);">Ulasan bintang siswa</div>
-                    </div>
-                </div>
-
-                <!-- 2 Kolom: Grafik Keaktifan Belajar + Aktivitas Siswa (Foto 2) -->
-                <div class="profile-split-row">
-                    <!-- Kolom Kiri: Grafik Keaktifan Belajar (Mingguan) -->
-                    <div class="profile-chart-card">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
-                            <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;">Grafik Keaktifan Belajar (Mingguan)</h3>
-                            <span style="font-size:11px; font-weight:700; color:var(--primary); background:var(--primary-soft); padding:3px 10px; border-radius:8px;">7 Hari Terakhir</span>
-                        </div>
-                        <!-- SVG Graphic Curve & Bars -->
-                        <div style="position:relative; height:200px; width:100%; display:flex; align-items:flex-end; gap:16px; padding:20px 10px 10px 30px; border-left:1px solid var(--border-color); border-bottom:1px solid var(--border-color);">
-                            <!-- Y-axis marks -->
-                            <span style="position:absolute; left:2px; top:15px; font-size:10px; color:var(--text-muted);">80</span>
-                            <span style="position:absolute; left:2px; top:85px; font-size:10px; color:var(--text-muted);">60</span>
-                            <span style="position:absolute; left:2px; top:155px; font-size:10px; color:var(--text-muted);">40</span>
-
-                            <!-- Interactive Bars with Clickable Details -->
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Senin', 52, 120)">
-                                <div style="width:100%; max-width:32px; height:65%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.25)'"></div>
-                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Sen</span>
-                            </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Selasa', 68, 145)">
-                                <div style="width:100%; max-width:32px; height:80%; background:rgba(37,99,235,0.35); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.35)'"></div>
-                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Sel</span>
-                            </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Rabu', 42, 95)">
-                                <div style="width:100%; max-width:32px; height:50%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.25)'"></div>
-                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Rab</span>
-                            </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Kamis', 92, 184)">
-                                <div style="width:100%; max-width:32px; height:92%; background:linear-gradient(180deg, #2563eb, #1d4ed8); border-radius:8px 8px 0 0; box-shadow:0 4px 10px rgba(37,99,235,0.3); transition:all 0.2s;"></div>
-                                <span style="font-size:10px; color:var(--text-main); font-weight:900;">Kam</span>
-                            </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Jumat', 62, 130)">
-                                <div style="width:100%; max-width:32px; height:75%; background:rgba(37,99,235,0.35); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.35)'"></div>
-                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Jum</span>
-                            </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Sabtu', 78, 160)">
-                                <div style="width:100%; max-width:32px; height:85%; background:rgba(37,99,235,0.45); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.45)'"></div>
-                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Sab</span>
-                            </div>
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px; cursor:pointer;" onclick="showDayChartDetail('Minggu', 50, 115)">
-                                <div style="width:100%; max-width:32px; height:60%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:all 0.2s;" onmouseenter="this.style.background='#2563eb'" onmouseleave="this.style.background='rgba(37,99,235,0.25)'"></div>
-                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Min</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Kolom Kanan: Aktivitas Terbaru Siswa (Foto 2) -->
-                    <div class="profile-activity-card">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                            <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;">Aktivitas Terbaru Siswa</h3>
-                            <span style="font-size:11px; color:var(--text-muted); cursor:pointer;" onclick="showMentorToast('Aktivitas Siswa', 'Semua log aktivitas telah disinkronkan.', 'info')">Lihat Semua ›</span>
-                        </div>
-                        <div class="profile-activity-list">
-                            <div class="profile-activity-item">
-                                <div class="profile-activity-left">
-                                    <div class="profile-activity-icon">👥</div>
-                                    <div>
-                                        <div class="profile-activity-title">Total Siswa Bimbingan</div>
-                                        <div class="profile-activity-sub">Aktivinggan Siswa</div>
-                                    </div>
-                                </div>
-                                <div class="profile-activity-time">2 days ago</div>
-                            </div>
-
-                            <div class="profile-activity-item">
-                                <div class="profile-activity-left">
-                                    <div class="profile-activity-icon" style="background:rgba(16,185,129,0.1); color:#10b981;">📚</div>
-                                    <div>
-                                        <div class="profile-activity-title">Akad Dasar Bimbingan</div>
-                                        <div class="profile-activity-sub">Aktivinggan Siswa</div>
-                                    </div>
-                                </div>
-                                <div class="profile-activity-time">3 days ago</div>
-                            </div>
-
-                            <div class="profile-activity-item">
-                                <div class="profile-activity-left">
-                                    <div class="profile-activity-icon" style="background:rgba(245,158,11,0.1); color:#f59e0b;">📝</div>
-                                    <div>
-                                        <div class="profile-activity-title">Kuis Pemahaman Modul 1</div>
-                                        <div class="profile-activity-sub">42 Siswa Lulus Evaluasi</div>
-                                    </div>
-                                </div>
-                                <div class="profile-activity-time">5 days ago</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB PANE 2: VIDEO SAYA -->
-            <div id="paneProfileVideo" class="profile-tab-pane" style="display:none;">
+            <!-- TAB PANE 1: VIDEO SAYA (DEFAULT UTAMA) -->
+            <div id="paneProfileVideo" class="profile-tab-pane" style="display:block;">
                 <div class="mentor-header" style="margin-bottom:16px;">
                     <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Video Microlearning yang Diterbitkan</h3>
-                    <button type="button" class="btn-profile-unduh-pdf" onclick="switchMentorView('viewTambah')">➕ Unggah Video Baru</button>
+                    <button type="button" onclick="switchMentorView('viewTambah')" style="background:#2563eb; color:#ffffff; border:none; padding:10px 18px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">➕ Unggah Video Baru</button>
                 </div>
                 <div class="search-cards-grid" id="profileMyVideosGrid">
                     <!-- Populated dynamically via JS -->

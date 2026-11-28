@@ -765,7 +765,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (viewId === "viewTambah") initKreasiUploadForm();
             if (viewId === "viewSearch") renderSearchTerpadu();
             if (viewId === "viewProfil") {
-                switchProfileTab("dashboard");
+                switchProfileTab("video");
                 if (typeof renderProfileSaved === "function") renderProfileSaved();
                 if (typeof renderProfileLikedVideos === "function") renderProfileLikedVideos();
             }
@@ -5186,11 +5186,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const allReels = getCombinedReelsList();
         feedContainer.innerHTML = allReels.map((r, idx) => `
             <div class="tiktok-slide" data-id="${r.id}" data-index="${idx}" id="slideReel_${r.id}">
-                <div class="reels-viewport-box" id="viewport_${r.id}">
-                    <!-- Top POV Badge -->
-                    <div class="reels-pov-badge">${r.pov.replace(/\n/g, '<br>')}</div>
-
-                    <!-- Video Utama Vertikal -->
+                <div class="reels-viewport-box ${r.orientation === 'landscape' ? 'is-landscape' : ''}" id="viewport_${r.id}">
+                    <!-- Video Utama Adaptif (object-contain dengan background hitam) -->
                     <video id="video_${r.id}" class="reels-video-element" src="${r.videoUrl}" playsinline loop ${idx === 0 ? '' : 'muted'} onclick="togglePlayPauseReelById('${r.id}')" ondblclick="onReelDoubleTapById('${r.id}', event)"></video>
 
                     <!-- Big Pop Heart saat Double Click -->
@@ -5201,16 +5198,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         ▶
                     </div>
 
-                    <!-- Floating Action Column di Kanan (Foto 2) -->
+                    <!-- Floating Action Column di Kanan -->
                     <div class="reels-floating-actions">
-                        <!-- Up Arrow -->
-                        <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" onclick="scrollTikTokFeed(-1)" title="Video Sebelumnya (Scroll Ke Atas)">▲</button>
-                        </div>
-                        <!-- Down Arrow -->
-                        <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" onclick="scrollTikTokFeed(1)" title="Video Selanjutnya (Scroll Ke Bawah)">▼</button>
-                        </div>
                         <!-- Like Button -->
                         <div style="display:flex; flex-direction:column; align-items:center;">
                             <button type="button" class="reels-action-circle" id="btnLike_${r.id}" onclick="toggleLikeReelById('${r.id}')" style="${r.liked ? 'transform:scale(1.15); filter:drop-shadow(0 0 8px #ef4444); color:#ef4444;' : ''}" title="Sukai Video">❤️</button>
@@ -5298,10 +5287,18 @@ document.addEventListener("DOMContentLoaded", () => {
             activeTikTokObserver.observe(slide);
         });
 
-        // Event listener timeupdate & ended untuk setiap video
+        // Event listener timeupdate, loadedmetadata & ended untuk setiap video
         allReels.forEach(r => {
             const vid = document.getElementById("video_" + r.id);
             if (!vid) return;
+
+            vid.addEventListener("loadedmetadata", () => {
+                const isLandscape = vid.videoWidth > vid.videoHeight;
+                const box = document.getElementById("viewport_" + r.id);
+                if (box) {
+                    box.classList.toggle("is-landscape", isLandscape);
+                }
+            });
 
             vid.addEventListener("timeupdate", () => {
                 if (!vid.duration) return;
@@ -5627,6 +5624,19 @@ document.addEventListener("DOMContentLoaded", () => {
         const mockVid = document.getElementById("mockupKreasiVideo");
         if (mockVid) {
             mockVid.src = URL.createObjectURL(file);
+            mockVid.onloadedmetadata = function() {
+                const isLandscape = mockVid.videoWidth > mockVid.videoHeight;
+                const frame = document.getElementById("mockupKreasiFrame") || document.querySelector(".phone-mockup-frame");
+                const badge = document.getElementById("kreasiFormatBadge");
+                if (frame) {
+                    frame.classList.toggle("is-landscape", isLandscape);
+                }
+                if (badge) {
+                    badge.textContent = isLandscape 
+                        ? `🖥️ Landscape (${mockVid.videoWidth}x${mockVid.videoHeight})` 
+                        : `📱 Portrait (${mockVid.videoWidth}x${mockVid.videoHeight})`;
+                }
+            };
             mockVid.play().catch(() => {});
         }
         showMentorToast("Video Dipilih", `Berkas '${file.name}' siap dipratinjau & diterbitkan.`, "info");
@@ -5667,6 +5677,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        const mockVid = document.getElementById("mockupKreasiVideo");
+        const isLandscape = mockVid && mockVid.videoWidth ? (mockVid.videoWidth > mockVid.videoHeight) : false;
+        const orientation = isLandscape ? "landscape" : "portrait";
+        const aspectRatio = isLandscape ? "16:9" : "9:16";
+
         const mentorName = syncCurrentMentorProfile();
         const rawReels = JSON.parse(localStorage.getItem(VIDEOS_KEY) || localStorage.getItem("HHI_SHARED_VIDEOS") || "[]");
         const newReel = {
@@ -5676,6 +5691,10 @@ document.addEventListener("DOMContentLoaded", () => {
             category: "Kreasi Mentor",
             hashtag: "#kreasi #microlearning #hhiacademy",
             videoUrl: videoUrl,
+            orientation: orientation,
+            aspectRatio: aspectRatio,
+            videoWidth: mockVid?.videoWidth || (isLandscape ? 1920 : 1080),
+            videoHeight: mockVid?.videoHeight || (isLandscape ? 1080 : 1920),
             mentor: mentorName,
             mentorName: mentorName,
             mentorHandle: "@" + mentorName.toLowerCase().replace(/[^a-z0-9]/g, "_"),
@@ -5696,9 +5715,10 @@ document.addEventListener("DOMContentLoaded", () => {
         mentorReelsSeedList.unshift({
             id: newReel.id,
             title: newReel.title + " " + newReel.hashtag,
-            pov: "POV:\nKreasi Baru\n" + (judul.length > 20 ? judul.substring(0, 18) + '...' : judul),
             authorHandle: newReel.mentorHandle,
             authorName: newReel.mentorName,
+            orientation: orientation,
+            aspectRatio: aspectRatio,
             likes: "1",
             likesCount: 1,
             comments: "0",
@@ -5708,7 +5728,7 @@ document.addEventListener("DOMContentLoaded", () => {
             following: false
         });
 
-        showMentorToast("Kreasi Diterbitkan!", "Video kreasi Anda berhasil diterbitkan dan siap ditonton di Eksplorasi Video.", "success");
+        showMentorToast("Kreasi Diterbitkan!", `Video kreasi Anda (${orientation}) berhasil diterbitkan dan siap ditonton di Eksplorasi Video.`, "success");
 
         // Reset form
         const jInput = document.getElementById("inputKreasiJudul");
@@ -6116,9 +6136,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // ================= CONTROLLER PROFIL & PENGATURAN (SESUAI FOTO 2) =================
-    window.switchProfileTab = function(tabName) {
-        const tabs = ["dashboard", "video", "saved", "liked", "pengaturan"];
+    // ================= CONTROLLER PROFIL & PENGATURAN =================
+    window.switchProfileTab = function(tabName = "video") {
+        if (!tabName || tabName === "dashboard") tabName = "video";
+        const tabs = ["video", "saved", "liked", "pengaturan"];
         tabs.forEach(t => {
             const pane = document.getElementById("paneProfile" + t.charAt(0).toUpperCase() + t.slice(1));
             const btn = document.getElementById("btnProfTab" + t.charAt(0).toUpperCase() + t.slice(1));
@@ -6304,7 +6325,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (roleEl && role) roleEl.textContent = role;
 
         showMentorToast("Pengaturan Disimpan! 💾", "Informasi profil dan preferensi akun Anda berhasil diperbarui.", "success");
-        switchProfileTab("dashboard");
+        switchProfileTab("video");
     };
 
     function loadStoredMentorProfile() {
