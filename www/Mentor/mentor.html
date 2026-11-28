@@ -17,121 +17,31 @@
 
 <body>
 
-    <!-- ================= 1. SIDEBAR NAVIGASI MENTOR ================= -->
-    <!-- Overlay Backdrop untuk Mobile Sidebar Drawer Mentor -->
-    <div class="mentor-sidebar-backdrop" id="mentorSidebarBackdrop" onclick="closeMentorMobileSidebar()"></div>
-
-    <!-- ================= 1. SIDEBAR NAVIGASI MENTOR ================= -->
-    <aside class="mentor-sidebar" id="mentorSidebar">
-        <div>
-            <!-- Brand, Logo & Tombol Pengubah Tema -->
-            <div class="mentor-brand">
-                <div class="mentor-brand-left">
-                    <img src="../logo_hilal_yellow.png" alt="Logo Hilal Institute"
-                        class="logo-hilal-motion brand-logo-img">
-                    <div>
-                        <div class="mentor-brand-title">Hilal Hilmawan</div>
-                        <div class="mentor-brand-sub">Portal Mentor</div>
-                    </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <!-- Tombol Burger Collapse Desktop (Mempersingkat Sidebar) -->
-                    <button type="button" class="btn-desktop-burger-collapse" id="btnToggleSidebarDesktop"
-                        onclick="toggleMentorSidebarCollapse()" title="Sembunyikan / Lebarkan Sidebar (Burger)">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="3" y1="12" x2="21" y2="12"></line>
-                            <line x1="3" y1="6" x2="21" y2="6"></line>
-                            <line x1="3" y1="18" x2="21" y2="18"></line>
-                        </svg>
-                    </button>
-                    <!-- Tombol Ubah Tema -->
-                    <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggle"
-                        title="Ubah Tema (Gelap / Terang)">
-                        <span id="mentorThemeToggleIcon">🌙</span>
-                    </button>
-                    <!-- Tombol Tutup Sidebar Mobile Drawer -->
-                    <button type="button" class="btn-sidebar-close-mobile" id="btnCloseMentorMobileSidebar"
-                        onclick="closeMentorMobileSidebar()" title="Tutup Menu">
-                        ✕
-                    </button>
-                </div>
+    <!-- ================= 1. UNIFIED TOPBAR MENTOR PORTAL ================= -->
+    <header class="mentor-topbar" id="mentorUnifiedTopbar">
+        <div class="mentor-topbar-left">
+            <img src="../logo_hilal_yellow.png" alt="Logo Hilal Institute" class="logo-hilal-motion" style="height:36px; width:auto;">
+            <div>
+                <div style="font-size:15px; font-weight:900; color:var(--text-main); line-height:1.2;">Hilal Hilmawan</div>
+                <div style="font-size:10.5px; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:0.5px;">Portal Mentor</div>
             </div>
-
-            <!-- Navigasi Utama Sesuai Dokumentasi Resmi & Sinkron Role Materi/Soal -->
-            <ul class="mentor-nav-list">
-                <li>
-                    <button type="button" class="mentor-nav-item active" id="navMentorKurikulum" data-view="viewKurikulum">
-                        <span class="mentor-nav-icon">📚</span>
-                        <span>Kelola Kurikulum</span>
-                        <span class="subtab-role-tag tag-materi"
-                            style="font-size:9.5px; margin-left:auto; padding:2px 8px;">Materi &amp; Soal</span>
-                    </button>
-                </li>
-                <li>
-                    <button type="button" class="mentor-nav-item" id="navMentorExplore" data-view="viewExplore">
-                        <span class="mentor-nav-icon">📹</span>
-                        <span>Eksplorasi Video</span>
-                    </button>
-                </li>
-                <li>
-                    <button type="button" class="mentor-nav-item" id="navMentorTambah" data-view="viewTambah">
-                        <span class="mentor-nav-icon" style="font-weight:900; font-size:16px;">+</span>
-                        <span>Tambah Kreasi</span>
-                    </button>
-                </li>
-                <li>
-                    <button type="button" class="mentor-nav-item" id="navMentorSearch" data-view="viewSearch">
-                        <span class="mentor-nav-icon">🔍</span>
-                        <span>Search</span>
-                    </button>
-                </li>
-                <li>
-                    <button type="button" class="mentor-nav-item" id="navMentorProfil" data-view="viewProfil">
-                        <span class="mentor-nav-icon">👤</span>
-                        <span>Profil Pengampu</span>
-                    </button>
-                </li>
-            </ul>
         </div>
-
-        <!-- Bagian Bawah: Akses Peserta & Info Versi -->
-        <div class="mentor-sidebar-footer">
-            <a href="../Peserta/peserta.html" target="_blank" rel="noopener noreferrer" class="btn-open-student-tab"
-                title="Buka Portal Siswa di Tab Baru">
-                <span>👨‍🎓 Tampilan Peserta</span>
-                <span>↗ Tab Baru</span>
+        <div class="mentor-topbar-right">
+            <a href="../Peserta/peserta.html" target="_blank" rel="noopener noreferrer" class="btn-topbar-action" title="Buka Portal Siswa di Tab Baru">
+                <span>👨‍🎓 Mode Peserta</span>
+                <span>↗</span>
             </a>
-            <div style="font-size:10px; color:var(--text-muted); text-align:center;">
-                Hilal Hilmawan Institute — Portal Resmi Pengajar &amp; Mentor
-            </div>
+            <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggle" title="Ubah Tema (Gelap / Terang)">
+                <span id="mentorThemeToggleIcon">🌙</span>
+            </button>
+            <button type="button" class="btn-topbar-logout" onclick="AuthGuard.logout(false)" title="Keluar Akun (Logout)">
+                🚪 Keluar
+            </button>
         </div>
-    </aside>
+    </header>
 
     <!-- ================= 2. WORKSPACE CANVAS UTAMA ================= -->
     <main class="mentor-main">
-
-        <!-- Header Topbar Khusus Mobile & Tablet (Drawer Burger Navigation) -->
-        <header class="mentor-mobile-topbar" id="mentorMobileTopbar">
-            <button type="button" class="btn-mobile-menu-toggle" id="btnToggleMentorMobileSidebar"
-                onclick="toggleMentorMobileSidebar()" aria-label="Buka Menu Navigasi">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="3" y1="12" x2="21" y2="12"></line>
-                    <line x1="3" y1="6" x2="21" y2="6"></line>
-                    <line x1="3" y1="18" x2="21" y2="18"></line>
-                </svg>
-            </button>
-            <div class="mobile-topbar-brand">
-                <img src="../logo_hilal_yellow.png" alt="Logo Hilal" class="logo-hilal-motion"
-                    style="width:26px; height:26px; object-fit:contain;">
-                <span style="font-size:15px; font-weight:900; color:var(--text-main); letter-spacing:-0.3px;">HHI
-                    Mentor</span>
-            </div>
-            <button type="button" class="btn-theme-toggle" id="btnMentorMobileThemeToggle" title="Ubah Tema">
-                <span>🌙</span>
-            </button>
-        </header>
 
         <!-- VIEW 1: KELAS (MANAJEMEN KELAS & OBE - BIKIN MATERI) -->
         <section id="viewKelas" class="mentor-section-view">
@@ -1107,15 +1017,18 @@
         <section id="viewExplore" class="mentor-section-view" style="display:none; padding:0; min-height:calc(100vh - 40px);">
             <div class="mentor-reels-stage" id="mentorReelsStageWrap">
                 <!-- Center Stage: Smartphone Reels Viewport (Foto 2) -->
-                <div class="reels-viewport-box" id="mentorReelsViewport">
+                <div class="reels-viewport-box" id="mentorReelsViewport" onwheel="handleReelsWheelScroll(event)">
                     <!-- Overlay Top: POV Title Sesuai Foto 2 -->
                     <div class="reels-pov-badge" id="reelsPovBadge">
                         POV:<br>Belajar UI Mobile Reels
                     </div>
 
                     <!-- Video Utama Vertikal -->
-                    <video id="mentorExploreReelsVideo" class="reels-video-element" playsinline loop onclick="toggleMentorExplorePlayPause()">
+                    <video id="mentorExploreReelsVideo" class="reels-video-element" playsinline loop onclick="toggleMentorExplorePlayPause()" ondblclick="onMentorReelsDoubleTap(event)">
                     </video>
+
+                    <!-- Big Pop Heart saat Double Click -->
+                    <div id="reelsBigPopHeart" class="big-pop-heart" style="display:none;">❤️</div>
 
                     <!-- Big Play Icon Overlay saat Pause -->
                     <div id="mentorReelsCenterPlay" onclick="toggleMentorExplorePlayPause()" style="position:absolute; width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(6px); color:#ffffff; display:none; align-items:center; justify-content:center; font-size:26px; cursor:pointer; z-index:8; border:1.5px solid rgba(255,255,255,0.3);">
@@ -1197,6 +1110,24 @@
                                 <button type="button" onclick="toggleMentorReelsMute()" id="btnReelsMute" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">🔊</button>
                                 <button type="button" onclick="showMentorToast('Opsi Video', 'Format 9:16 Cloudinary siap pakai.', 'info')" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">•••</button>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Drawer Komentar (TikTok Style) -->
+                    <div class="reels-comments-drawer" id="reelsCommentDrawer">
+                        <div class="reels-comments-header">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-weight:900; font-size:14px;">Komentar</span>
+                                <span style="font-size:12px; color:rgba(255,255,255,0.6);" id="lblReelsCommentsCountHeader">(5.7K)</span>
+                            </div>
+                            <button type="button" onclick="closeMentorReelComments()" style="background:none; border:none; color:#ffffff; font-size:18px; cursor:pointer; line-height:1;">✕</button>
+                        </div>
+                        <div class="reels-comments-list" id="reelsCommentList">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                        <div class="reels-comment-input-bar">
+                            <input type="text" id="inputReelsNewComment" class="reels-comment-input" placeholder="Tulis komentar pembelajaran..." onkeydown="if(event.key==='Enter') submitMentorReelComment()">
+                            <button type="button" class="reels-comment-send-btn" onclick="submitMentorReelComment()">Kirim</button>
                         </div>
                     </div>
                 </div>
@@ -1324,58 +1255,339 @@
             </div>
         </section>
 
-        <!-- VIEW 5: PROFIL MENTOR -->
+        <!-- VIEW 5: PROFIL PENGAMPU (SESUAI FOTO 2 & FITUR PENGATURAN) -->
         <section id="viewProfil" class="mentor-section-view" style="display:none;">
-            <div class="mentor-header">
+            <div class="mentor-header" style="margin-bottom:20px;">
                 <div>
                     <h1 class="mentor-header-title">Profil Pengampu (Mentor)</h1>
-                    <p class="mentor-header-sub">Detail data pribadi dan akun pengajar Hilal Hilmawan Institute.</p>
+                    <p class="mentor-header-sub">Detail data pribadi, performa microlearning, dan laporan aktivitas belajar Anda.</p>
                 </div>
             </div>
 
-            <div
-                style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:32px; max-width:640px; box-shadow:var(--shadow-sm);">
-                <div style="display:flex; align-items:center; gap:20px; margin-bottom:24px;">
-                    <div
-                        style="width:70px; height:70px; border-radius:50%; background:linear-gradient(135deg, #131422, #334155); color:#f9d342; font-size:32px; display:flex; align-items:center; justify-content:center; font-weight:900;">
-                        👨‍🏫
+            <!-- Kartu Atas: Info Mentor & Stat Ringkas (Sesuai Foto 2) -->
+            <div class="profile-top-card">
+                <div class="profile-top-left">
+                    <div class="profile-avatar-box">
+                        <img src="../logo_hilal_yellow.png" alt="Avatar" style="width:100%; height:100%; object-fit:cover;">
                     </div>
-                    <div>
-                        <h2 style="font-size:20px; font-weight:900; color:var(--text-main);" id="profMentorName">Ir. H
-                            Badra</h2>
-                        <span
-                            style="font-size:12px; font-weight:700; color:var(--primary); background:var(--primary-soft); padding:3px 10px; border-radius:8px;">Mentor
-                            Pengampu Resmi</span>
+                    <div class="profile-info-wrap">
+                        <h2 id="profMentorName">Ir. H. Badra</h2>
+                        <span class="profile-badge-mentor">Mentor Pengampu Resmi</span>
+                        <div class="profile-counters-row">
+                            <div class="profile-counter-item">
+                                <span style="color:#2563eb; font-size:16px;">👤</span>
+                                <div>
+                                    <div class="profile-counter-val" id="profMentorFollowers">14.2K</div>
+                                    <div class="profile-counter-label">Pengikut</div>
+                                </div>
+                            </div>
+                            <div class="profile-counter-item">
+                                <span style="color:#ef4444; font-size:16px;">❤️</span>
+                                <div>
+                                    <div class="profile-counter-val">85.6K</div>
+                                    <div class="profile-counter-label">Suka</div>
+                                </div>
+                            </div>
+                            <div class="profile-counter-item">
+                                <span style="color:#3b82f6; font-size:16px;">▶</span>
+                                <div>
+                                    <div class="profile-counter-val">120.5K</div>
+                                    <div class="profile-counter-label">Penonton</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-top-actions">
+                    <button type="button" class="btn-profile-settings" onclick="switchProfileTab('pengaturan')" title="Buka Pengaturan Akun">
+                        <span>⚙️</span> <span>Pengaturan Akun</span>
+                    </button>
+                    <button type="button" class="btn-profile-logout" onclick="AuthGuard.logout(false)" title="Keluar Akun">
+                        <span>🚪</span> <span>Keluar Akun (Logout)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Navigasi Horizontal Profil (Foto 2 + Tab Pengaturan) -->
+            <div class="profile-tabs-bar">
+                <div class="profile-tabs-left">
+                    <button type="button" class="profile-tab-btn active" id="btnProfTabDashboard" onclick="switchProfileTab('dashboard')">
+                        <span>📊</span> <span>Dashboard Pembelajaran</span>
+                    </button>
+                    <button type="button" class="profile-tab-btn" id="btnProfTabVideo" onclick="switchProfileTab('video')">
+                        <span>田</span> <span>Video Saya</span>
+                    </button>
+                    <button type="button" class="profile-tab-btn" id="btnProfTabSaved" onclick="switchProfileTab('saved')">
+                        <span>🔖</span> <span>Tersimpan</span>
+                    </button>
+                    <button type="button" class="profile-tab-btn" id="btnProfTabLiked" onclick="switchProfileTab('liked')">
+                        <span>❤️</span> <span>Disukai</span>
+                    </button>
+                    <button type="button" class="profile-tab-btn" id="btnProfTabPengaturan" onclick="switchProfileTab('pengaturan')">
+                        <span>⚙️</span> <span>Pengaturan</span>
+                    </button>
+                </div>
+                <div>
+                    <button type="button" class="btn-profile-unduh-pdf" onclick="downloadMentorReportPdf()">
+                        <span>📥</span> <span>Unduh Laporan PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB PANE 1: DASHBOARD PEMBELAJARAN (PERSIS FOTO 2) -->
+            <div id="paneProfileDashboard" class="profile-tab-pane">
+                <!-- 4 Kotak Metrik (Foto 2) -->
+                <div class="profile-metrics-grid">
+                    <div class="profile-metric-card">
+                        <div class="profile-metric-header">
+                            <div class="profile-metric-icon" style="background:rgba(37,99,235,0.1); color:#2563eb;">👥</div>
+                            <span>Total Siswa Bimbingan</span>
+                        </div>
+                        <div class="profile-metric-val">1,248 Siswa</div>
+                        <div class="profile-metric-trend">Tren naik +12% minggu ini</div>
+                    </div>
+
+                    <div class="profile-metric-card">
+                        <div class="profile-metric-header">
+                            <div class="profile-metric-icon" style="background:rgba(239,68,68,0.1); color:#ef4444;">⏱</div>
+                            <span>Total Jam Tayang</span>
+                        </div>
+                        <div class="profile-metric-val">3,420 Jam</div>
+                        <div class="profile-metric-trend">Tren naik +8% minggu ini</div>
+                    </div>
+
+                    <div class="profile-metric-card">
+                        <div class="profile-metric-header">
+                            <div class="profile-metric-icon" style="background:rgba(16,185,129,0.1); color:#10b981;">✅</div>
+                            <span>Selesai Evaluasi</span>
+                        </div>
+                        <div class="profile-metric-val">85.4%</div>
+                        <div style="font-size:11px; color:var(--text-muted);">Tingkat kelulusan OBE</div>
+                    </div>
+
+                    <div class="profile-metric-card">
+                        <div class="profile-metric-header">
+                            <div class="profile-metric-icon" style="background:rgba(245,158,11,0.1); color:#f59e0b;">😊</div>
+                            <span>Skor Kepuasan</span>
+                        </div>
+                        <div class="profile-metric-val">4.8 / 5.0</div>
+                        <div style="font-size:11px; color:var(--text-muted);">Ulasan bintang siswa</div>
                     </div>
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:14px; font-size:13px; margin-bottom:28px;">
-                    <div
-                        style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
-                        <span style="color:var(--text-muted);">Email:</span>
-                        <b style="color:var(--text-main);" id="profMentorEmail">mentor@hilal.institute</b>
+                <!-- 2 Kolom: Grafik Keaktifan Belajar + Aktivitas Siswa (Foto 2) -->
+                <div class="profile-split-row">
+                    <!-- Kolom Kiri: Grafik Keaktifan Belajar (Mingguan) -->
+                    <div class="profile-chart-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                            <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;">Grafik Keaktifan Belajar (Mingguan)</h3>
+                            <span style="font-size:11px; font-weight:700; color:var(--primary); background:var(--primary-soft); padding:3px 10px; border-radius:8px;">7 Hari Terakhir</span>
+                        </div>
+                        <!-- SVG Graphic Curve & Bars -->
+                        <div style="position:relative; height:200px; width:100%; display:flex; align-items:flex-end; gap:16px; padding:20px 10px 10px 30px; border-left:1px solid var(--border-color); border-bottom:1px solid var(--border-color);">
+                            <!-- Y-axis marks -->
+                            <span style="position:absolute; left:2px; top:15px; font-size:10px; color:var(--text-muted);">80</span>
+                            <span style="position:absolute; left:2px; top:85px; font-size:10px; color:var(--text-muted);">60</span>
+                            <span style="position:absolute; left:2px; top:155px; font-size:10px; color:var(--text-muted);">40</span>
+
+                            <!-- Bars -->
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
+                                <div style="width:100%; max-width:32px; height:65%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Sen</span>
+                            </div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
+                                <div style="width:100%; max-width:32px; height:80%; background:rgba(37,99,235,0.35); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Sel</span>
+                            </div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
+                                <div style="width:100%; max-width:32px; height:50%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Rab</span>
+                            </div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
+                                <div style="width:100%; max-width:32px; height:92%; background:linear-gradient(180deg, #2563eb, #1d4ed8); border-radius:8px 8px 0 0; box-shadow:0 4px 10px rgba(37,99,235,0.3); transition:height 0.3s;"></div>
+                                <span style="font-size:10px; color:var(--text-main); font-weight:900;">Kam</span>
+                            </div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
+                                <div style="width:100%; max-width:32px; height:75%; background:rgba(37,99,235,0.35); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Jum</span>
+                            </div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
+                                <div style="width:100%; max-width:32px; height:85%; background:rgba(37,99,235,0.45); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Sab</span>
+                            </div>
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:8px;">
+                                <div style="width:100%; max-width:32px; height:60%; background:rgba(37,99,235,0.25); border-radius:8px 8px 0 0; transition:height 0.3s;"></div>
+                                <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Min</span>
+                            </div>
+                        </div>
                     </div>
-                    <div
-                        style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
-                        <span style="color:var(--text-muted);">Alamat:</span>
-                        <b style="color:var(--text-main);">Indramayu, Jawa Barat</b>
-                    </div>
-                    <div
-                        style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
-                        <span style="color:var(--text-muted);">Status Verifikasi:</span>
-                        <b style="color:#10b981;">Disetujui (Approved)</b>
+
+                    <!-- Kolom Kanan: Aktivitas Terbaru Siswa (Foto 2) -->
+                    <div class="profile-activity-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;">Aktivitas Terbaru Siswa</h3>
+                            <span style="font-size:11px; color:var(--text-muted); cursor:pointer;" onclick="showMentorToast('Aktivitas Siswa', 'Semua log aktivitas telah disinkronkan.', 'info')">Lihat Semua ›</span>
+                        </div>
+                        <div class="profile-activity-list">
+                            <div class="profile-activity-item">
+                                <div class="profile-activity-left">
+                                    <div class="profile-activity-icon">👥</div>
+                                    <div>
+                                        <div class="profile-activity-title">Total Siswa Bimbingan</div>
+                                        <div class="profile-activity-sub">Aktivinggan Siswa</div>
+                                    </div>
+                                </div>
+                                <div class="profile-activity-time">2 days ago</div>
+                            </div>
+
+                            <div class="profile-activity-item">
+                                <div class="profile-activity-left">
+                                    <div class="profile-activity-icon" style="background:rgba(16,185,129,0.1); color:#10b981;">📚</div>
+                                    <div>
+                                        <div class="profile-activity-title">Akad Dasar Bimbingan</div>
+                                        <div class="profile-activity-sub">Aktivinggan Siswa</div>
+                                    </div>
+                                </div>
+                                <div class="profile-activity-time">3 days ago</div>
+                            </div>
+
+                            <div class="profile-activity-item">
+                                <div class="profile-activity-left">
+                                    <div class="profile-activity-icon" style="background:rgba(245,158,11,0.1); color:#f59e0b;">📝</div>
+                                    <div>
+                                        <div class="profile-activity-title">Kuis Pemahaman Modul 1</div>
+                                        <div class="profile-activity-sub">42 Siswa Lulus Evaluasi</div>
+                                    </div>
+                                </div>
+                                <div class="profile-activity-time">5 days ago</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Tombol Logout Sesuai Spesifikasi: Di Dalam Halaman Profil -->
-                <button type="button" onclick="AuthGuard.logout(false)"
-                    style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; padding:12px 24px; border-radius:12px; font-weight:800; font-size:13px; cursor:pointer; width:100%;">
-                    🚪 Keluar Akun (Logout)
-                </button>
+            <!-- TAB PANE 2: VIDEO SAYA -->
+            <div id="paneProfileVideo" class="profile-tab-pane" style="display:none;">
+                <div class="mentor-header" style="margin-bottom:16px;">
+                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Video Microlearning yang Diterbitkan</h3>
+                    <button type="button" class="btn-profile-unduh-pdf" onclick="switchMentorView('viewTambah')">➕ Unggah Video Baru</button>
+                </div>
+                <div class="search-cards-grid" id="profileMyVideosGrid">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- TAB PANE 3: TERSIMPAN -->
+            <div id="paneProfileSaved" class="profile-tab-pane" style="display:none;">
+                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
+                    <span style="font-size:36px; display:block; margin-bottom:10px;">🔖</span>
+                    <b style="font-size:15px; color:var(--text-main); display:block; margin-bottom:6px;">Belum Ada Video Tersimpan</b>
+                    <span style="font-size:12px;">Tekan tombol bookmark pada video di halaman Eksplorasi untuk menyimpannya di sini.</span>
+                </div>
+            </div>
+
+            <!-- TAB PANE 4: DISUKAI -->
+            <div id="paneProfileLiked" class="profile-tab-pane" style="display:none;">
+                <div class="search-cards-grid" id="profileLikedVideosGrid">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- TAB PANE 5: PENGATURAN AKUN (FITUR PENGATURAN SESUAI REQUEST USER) -->
+            <div id="paneProfilePengaturan" class="profile-tab-pane" style="display:none;">
+                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:24px; padding:32px; max-width:840px; box-shadow:var(--shadow-sm);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:1px solid var(--border-color); padding-bottom:16px;">
+                        <div>
+                            <h3 style="font-size:18px; font-weight:900; color:var(--text-main); margin:0;">Pengaturan Profil &amp; Akun Mentor</h3>
+                            <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0 0;">Perbarui informasi pribadi, kualifikasi pengampu, dan preferensi akun Anda.</p>
+                        </div>
+                        <span style="font-size:11px; font-weight:800; color:#10b981; background:rgba(16,185,129,0.12); padding:4px 12px; border-radius:8px;">🟢 Terverifikasi Resmi</span>
+                    </div>
+
+                    <form onsubmit="event.preventDefault(); saveMentorProfileSettings();" style="display:flex; flex-direction:column; gap:18px;">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div>
+                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Nama Lengkap &amp; Gelar <span style="color:#ef4444;">*</span></label>
+                                <input type="text" id="settingMentorName" value="Ir. H. Badra" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                            </div>
+                            <div>
+                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Peran / Spesialisasi Pengampu</label>
+                                <input type="text" id="settingMentorRole" value="Tata Kelola Negara &amp; Advokasi Kebijakan" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div>
+                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Email Akun <span style="color:#ef4444;">*</span></label>
+                                <input type="email" id="settingMentorEmail" value="mentor@hilal.institute" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                            </div>
+                            <div>
+                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">No. WhatsApp Resmi</label>
+                                <input type="tel" id="settingMentorPhone" value="08123456789" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Alamat Domisili</label>
+                            <input type="text" id="settingMentorAddress" value="Indramayu, Jawa Barat" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none;">
+                        </div>
+
+                        <div>
+                            <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Biografi Singkat &amp; Pengantar Kelas</label>
+                            <textarea id="settingMentorBio" rows="3" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:none; font-family:inherit;">Pengampu mata bimbingan Tata Kelola Negara dan Hukum Tata Pemerintahan pada program Hilal Hilmawan Institute.</textarea>
+                        </div>
+
+                        <div style="border-top:1px solid var(--border-color); padding-top:16px;">
+                            <label style="font-size:12px; font-weight:800; color:var(--text-main); display:block; margin-bottom:8px;">Preferensi Notifikasi</label>
+                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px; color:var(--text-main);">
+                                    <input type="checkbox" id="chkNotifyStudentEnroll" checked style="accent-color:#2563eb; cursor:pointer;">
+                                    <span>Kirim notifikasi email saat ada siswa baru masuk ke kelas bimbingan saya</span>
+                                </label>
+                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px; color:var(--text-main);">
+                                    <input type="checkbox" id="chkNotifyDiscussionComment" checked style="accent-color:#2563eb; cursor:pointer;">
+                                    <span>Notifikasi komentar &amp; diskusi baru pada video microlearning saya</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:10px;">
+                            <button type="button" onclick="switchProfileTab('dashboard')" style="padding:10px 22px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                                Batal
+                            </button>
+                            <button type="submit" style="padding:10px 26px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
+                                💾 Simpan Pengaturan
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </section>
 
     </main>
+
+    <!-- ================= BOTTOM NAVIGATION BAR (FIXED DOCKED BOTTOM SESUAI REQUEST) ================= -->
+    <nav class="mentor-bottom-nav" id="mentorBottomNav">
+        <button type="button" class="mentor-bottom-item active" id="navMentorKurikulum" data-view="viewKurikulum">
+            <span class="mentor-bottom-icon">📚</span>
+            <span class="mentor-bottom-label">Kurikulum</span>
+        </button>
+        <button type="button" class="mentor-bottom-item" id="navMentorExplore" data-view="viewExplore">
+            <span class="mentor-bottom-icon">📹</span>
+            <span class="mentor-bottom-label">Eksplorasi</span>
+        </button>
+        <button type="button" class="mentor-bottom-tambah-btn" id="navMentorTambah" data-view="viewTambah" title="Tambah Kreasi Baru">
+            <span style="line-height:1;">+</span>
+        </button>
+        <button type="button" class="mentor-bottom-item" id="navMentorSearch" data-view="viewSearch">
+            <span class="mentor-bottom-icon">🔍</span>
+            <span class="mentor-bottom-label">Pencarian</span>
+        </button>
+        <button type="button" class="mentor-bottom-item" id="navMentorProfil" data-view="viewProfil">
+            <span class="mentor-bottom-icon">👤</span>
+            <span class="mentor-bottom-label">Profil</span>
+        </button>
+    </nav>
 
     <!-- ================= MODAL MENTOR 1: TAMBAH VIDEO PART KE BAB (BIKIN MATERI) ================= -->
     <div id="modalMentorTambahPart" class="mentor-modal-backdrop" style="display:none;">

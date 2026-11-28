@@ -741,6 +741,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (viewId === "viewExplore") initMentorExplorePlayer();
             if (viewId === "viewTambah") initKreasiUploadForm();
             if (viewId === "viewSearch") renderSearchTerpadu();
+            if (viewId === "viewProfil") switchProfileTab("dashboard");
         }
 
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -5205,16 +5206,121 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    // TikTok Scroll (Mouse Wheel & Touch Swipe)
+    let lastReelsWheelTime = 0;
+    window.handleReelsWheelScroll = function(e) {
+        e.preventDefault();
+        const now = Date.now();
+        if (now - lastReelsWheelTime < 450) return;
+        lastReelsWheelTime = now;
+        if (e.deltaY > 20) {
+            nextMentorExploreReel();
+        } else if (e.deltaY < -20) {
+            prevMentorExploreReel();
+        }
+    };
+
+    // Double Tap / Double Click Like Animation
+    window.onMentorReelsDoubleTap = function(e) {
+        const popHeart = document.getElementById("reelsBigPopHeart");
+        if (popHeart) {
+            popHeart.style.display = "block";
+            popHeart.style.animation = "none";
+            void popHeart.offsetWidth;
+            popHeart.style.animation = "popHeartAnim 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards";
+            setTimeout(() => { popHeart.style.display = "none"; }, 700);
+        }
+        const r = mentorReelsSeedList[currentReelIndex];
+        if (r && !r.liked) {
+            toggleMentorReelLike();
+        }
+    };
+
+    // Komentar Drawer Interaktif (TikTok Style)
+    const defaultReelsComments = [
+        { name: "Hilal Hilmawan", handle: "@hilal", text: "Materi ini wajib dipahami oleh seluruh peserta angkatan 7! Mantap mentor Badra.", time: "2 jam lalu", likes: 142 },
+        { name: "Rifqy Yusuf", handle: "@rifqy_yusuf", text: "Penjelasan tentang hak dan kewajiban konstitusi sangat mudah dicerna untuk siswa SMK/SMA.", time: "4 jam lalu", likes: 58 },
+        { name: "Siti Nurhaliza", handle: "@siti_n", text: "Slide materi & kuis pemahaman sudah bisa dikerjakan di tab Kurikulum.", time: "6 jam lalu", likes: 24 },
+        { name: "Ahmad Subari", handle: "@subari", text: "Keren cara penyampaiannya, ditunggu part kurikulum berikutnya!", time: "1 hari lalu", likes: 19 }
+    ];
+
+    window.openMentorReelComments = function() {
+        const drawer = document.getElementById("reelsCommentDrawer");
+        if (!drawer) return;
+        renderMentorReelsCommentsList();
+        drawer.classList.add("open");
+    };
+
+    window.closeMentorReelComments = function() {
+        const drawer = document.getElementById("reelsCommentDrawer");
+        if (drawer) drawer.classList.remove("open");
+    };
+
+    window.renderMentorReelsCommentsList = function() {
+        const list = document.getElementById("reelsCommentList");
+        const countHeader = document.getElementById("lblReelsCommentsCountHeader");
+        const countLbl = document.getElementById("lblMentorReelComments");
+        const totalCount = defaultReelsComments.length + 5700;
+        if (countHeader) countHeader.textContent = `(${totalCount})`;
+        if (countLbl) countLbl.textContent = (totalCount >= 1000) ? (totalCount / 1000).toFixed(1) + "K" : totalCount;
+        if (!list) return;
+
+        list.innerHTML = defaultReelsComments.map(c => `
+            <div class="reels-comment-item">
+                <div class="reels-comment-avatar">${c.name.charAt(0)}</div>
+                <div class="reels-comment-body">
+                    <div class="reels-comment-author">
+                        <span>${escapeHtml(c.name)}</span>
+                        <span style="font-size:10px; color:rgba(255,255,255,0.5); font-weight:normal;">${escapeHtml(c.handle)}</span>
+                    </div>
+                    <div class="reels-comment-text">${escapeHtml(c.text)}</div>
+                    <div class="reels-comment-footer">
+                        <span>${c.time}</span>
+                        <span style="cursor:pointer;" onclick="showMentorToast('Balas Komentar', 'Fitur balas komentar siswa aktif.', 'info')">Balas</span>
+                        <span style="cursor:pointer; margin-left:auto;">🤍 ${c.likes}</span>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+    };
+
+    window.submitMentorReelComment = function() {
+        const input = document.getElementById("inputReelsNewComment");
+        const text = input ? input.value.trim() : "";
+        if (!text) return;
+
+        const mentorName = syncCurrentMentorProfile() || "Ir. H. Badra";
+        defaultReelsComments.unshift({
+            name: mentorName,
+            handle: "@" + mentorName.toLowerCase().replace(/[^a-z0-9]/g, "_"),
+            text: text,
+            time: "Baru saja",
+            likes: 1
+        });
+
+        if (input) input.value = "";
+        renderMentorReelsCommentsList();
+        showMentorToast("Komentar Terkirim", "Komentar Anda berhasil dipublikasikan pada video reels ini.", "success");
+    };
+
     window.toggleMentorFollowAuthor = function() {
         const r = mentorReelsSeedList[currentReelIndex];
         if (!r) return;
         r.following = !r.following;
         const btnFollow = document.getElementById("btnMentorReelFollow");
         if (btnFollow) {
-            btnFollow.textContent = r.following ? "Mengikuti" : "Ikuti";
+            btnFollow.textContent = r.following ? "✓ Mengikuti" : "Ikuti";
             btnFollow.style.background = r.following ? "#334155" : "#ef4444";
         }
-        showMentorToast(r.following ? "Mengikuti Pengampu" : "Batal Mengikuti", `Status mengikuti ${r.authorHandle} diperbarui.`, "info");
+        const profFollowers = document.getElementById("profMentorFollowers");
+        if (profFollowers) {
+            profFollowers.textContent = r.following ? "14.3K" : "14.2K";
+        }
+        showMentorToast(
+            r.following ? "Mengikuti Pengampu ✨" : "Batal Mengikuti",
+            r.following ? `Anda kini mengikuti ${r.authorHandle}. Pembaruan video akan muncul di feed Anda.` : `Berhenti mengikuti ${r.authorHandle}.`,
+            "info"
+        );
     };
 
     window.cycleMentorReelsSpeed = function() {
@@ -5245,10 +5351,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const video = document.getElementById("mentorExploreReelsVideo");
         if (!video || !video.duration) return;
         video.currentTime = (val / 100) * video.duration;
-    };
-
-    window.openMentorReelComments = function() {
-        showMentorToast("Kolom Komentar", "5.7K diskusi dan komentar aktif di video ini.", "info");
     };
 
     window.shareMentorReel = function() {
@@ -5762,6 +5864,106 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+
+    // ================= CONTROLLER PROFIL & PENGATURAN (SESUAI FOTO 2) =================
+    window.switchProfileTab = function(tabName) {
+        const tabs = ["dashboard", "video", "saved", "liked", "pengaturan"];
+        tabs.forEach(t => {
+            const pane = document.getElementById("paneProfile" + t.charAt(0).toUpperCase() + t.slice(1));
+            const btn = document.getElementById("btnProfTab" + t.charAt(0).toUpperCase() + t.slice(1));
+            if (pane) pane.style.display = (t === tabName) ? "block" : "none";
+            if (btn) {
+                if (t === tabName) btn.classList.add("active");
+                else btn.classList.remove("active");
+            }
+        });
+
+        if (tabName === "video") renderProfileMyVideos();
+        if (tabName === "liked") renderProfileLikedVideos();
+    };
+
+    window.renderProfileMyVideos = function() {
+        const container = document.getElementById("profileMyVideosGrid");
+        if (!container) return;
+        const videos = getMentorVideosDB();
+        if (videos.length === 0) {
+            container.innerHTML = `
+                <div style="grid-column:1/-1; background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
+                    🎬 Anda belum menerbitkan video microlearning. Klik "Unggah Video Baru" untuk memulai.
+                </div>
+            `;
+            return;
+        }
+        container.innerHTML = videos.map(v => `
+            <div class="search-explore-card" onclick="openModalMentorPreviewVideoReel('${v.id}')">
+                <div class="search-card-thumb-wrap" style="background:#0f172a;">
+                    <video src="${v.videoUrl}" style="width:100%; height:100%; object-fit:cover;" muted></video>
+                    <div style="position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:4px; color:#ffffff; font-size:10.5px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:3;">
+                        <span>🤍</span>
+                        <span>${v.likes || 12}</span>
+                    </div>
+                </div>
+                <div class="search-card-body">
+                    <div class="search-card-title">${escapeHtml(v.title)}</div>
+                    <div class="search-card-meta" style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; margin-top:auto;">
+                        <span>${escapeHtml(v.category || 'Materi')}</span>
+                        <span>🟢 Tayang</span>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+    };
+
+    window.renderProfileLikedVideos = function() {
+        const container = document.getElementById("profileLikedVideosGrid");
+        if (!container) return;
+        const items = searchTerpaduSeedList.slice(0, 4);
+        container.innerHTML = items.map(item => `
+            <div class="search-explore-card" onclick="openSearchCardVideo('${item.id}')">
+                <div class="search-card-thumb-wrap" style="background:${item.bg};">
+                    <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px;">
+                        ${item.centerText}
+                    </div>
+                    <div style="position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:4px; color:#ffffff; font-size:10.5px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:3;">
+                        <span>❤️</span>
+                        <span>${item.likes}</span>
+                    </div>
+                </div>
+                <div class="search-card-body">
+                    <div class="search-card-title">${escapeHtml(item.title)}</div>
+                    <div class="search-card-meta" style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; margin-top:auto;">
+                        <span>${escapeHtml(item.author)}</span>
+                        <span>Disukai</span>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+    };
+
+    window.downloadMentorReportPdf = function() {
+        showMentorToast("Mengunduh Laporan...", "Mengompilasi data capaian OBE & aktivitas belajar 1,248 siswa ke PDF...", "info");
+        setTimeout(() => {
+            showMentorToast("Laporan Berhasil Diunduh! 📄", "File 'Laporan_Pembelajaran_Mentor_HHI_2026.pdf' siap digunakan untuk akreditasi.", "success");
+        }, 1200);
+    };
+
+    window.saveMentorProfileSettings = function() {
+        const name = document.getElementById("settingMentorName")?.value.trim() || "Ir. H. Badra";
+        const role = document.getElementById("settingMentorRole")?.value.trim();
+        const email = document.getElementById("settingMentorEmail")?.value.trim();
+        const phone = document.getElementById("settingMentorPhone")?.value.trim();
+        const address = document.getElementById("settingMentorAddress")?.value.trim();
+        const bio = document.getElementById("settingMentorBio")?.value.trim();
+
+        const prof = { name, role, email, phone, address, bio, updated_at: new Date().toISOString() };
+        localStorage.setItem("HHI_CURRENT_MENTOR_PROFILE", JSON.stringify(prof));
+
+        const nameEl = document.getElementById("profMentorName");
+        if (nameEl) nameEl.textContent = name;
+
+        showMentorToast("Pengaturan Disimpan! 💾", "Informasi profil dan preferensi akun Anda berhasil diperbarui.", "success");
+        switchProfileTab("dashboard");
+    };
 
     // Helper escape HTML
     function escapeHtml(str) {
