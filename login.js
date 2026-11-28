@@ -218,6 +218,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    if (isClient) {
+        const rowForgotAdmin = document.getElementById("rowForgotAdmin");
+        if (rowForgotAdmin) rowForgotAdmin.style.display = "none";
+    }
+
     function fastLogin(u, p) {
         if (loginUsername) loginUsername.value = u;
         if (loginPassword) loginPassword.value = p;

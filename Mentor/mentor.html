@@ -11,6 +11,7 @@
     <script src="../env.js"></script>
     <script src="../cloudService.js"></script>
     <script src="../authGuard.js"></script>
+    <script src="../demoData.js"></script>
     <script>
         // Satpam: Khusus Mentor
         AuthGuard.protectMentorPage();
@@ -228,7 +229,7 @@
                 </div>
 
                 <!-- 4. Kelas Terfavorit & Rating Tertinggi -->
-                <div class="mentor-carousel-card" onclick="shortcutMentorKelasFavorit()" title="Klik untuk membuka detail kelas dengan rating &amp; ulasan tertinggi">
+                <div class="mentor-carousel-card" data-demo-only="true" onclick="shortcutMentorKelasFavorit()" title="Klik untuk membuka detail kelas dengan rating &amp; ulasan tertinggi">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <span class="mentor-stat-label">KELAS TERFAVORIT</span>
                         <span style="font-size:18px;">⭐</span>

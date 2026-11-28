@@ -15,7 +15,7 @@
     },
     {
       "src": "^/Index(\\.html)?$",
-      "dest": "/Index.html"
+      "dest": "/index.html"
     },
     {
       "src": "^/login(\\.html)?$",

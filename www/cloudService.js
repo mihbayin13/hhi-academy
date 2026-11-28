@@ -1110,7 +1110,44 @@ var CloudService = window.CloudService || (() => {
             }
         }
 
-        // 2. Fallback Autentikasi Pengguna Demo Lokal (Offline Resilience)
+        // 2. Coba Autentikasi Menggunakan Database Cloud Supabase (public.users)
+        if (isSupabaseReady()) {
+            try {
+                const cfg = getConfig();
+                const q = `or=(username.ilike.${encodeURIComponent(cleanInput)},email.ilike.${encodeURIComponent(cleanInput)},email.ilike.${encodeURIComponent(targetEmail)})`;
+                const dbRes = await fetch(`${cfg.supabaseUrl}/rest/v1/users?${q}&select=*`, {
+                    headers: getSupabaseHeaders()
+                });
+                if (dbRes.ok) {
+                    const dbUsers = await dbRes.json();
+                    if (dbUsers && Array.isArray(dbUsers) && dbUsers.length > 0) {
+                        const matched = dbUsers.find((u) =>
+                            (u.password_hash === cleanPass || u.password === cleanPass)
+                        );
+                        if (matched) {
+                            const role = (matched.role || "peserta").toLowerCase();
+                            const sessionUser = {
+                                id: matched.id,
+                                full_name: matched.full_name || matched.nama || matched.username,
+                                username: matched.username,
+                                email: matched.email,
+                                role: role,
+                                status: matched.status || "Aktif",
+                                avatar: matched.avatar || (role === "admin" ? "👑" : role === "mentor" ? "👨‍🏫" : "👨‍🎓"),
+                                angkatan: matched.angkatan || "2026",
+                                auth_source: "supabase_db"
+                            };
+                            setCurrentUser(sessionUser);
+                            return { success: true, user: sessionUser, source: "supabase_db" };
+                        }
+                    }
+                }
+            } catch (dbErr) {
+                console.warn("[CloudService] Supabase users table query error:", dbErr);
+            }
+        }
+
+        // 3. Fallback Autentikasi Pengguna Demo Lokal (Offline Resilience)
         const localUsers = getLocalUsers();
         const found = localUsers.find((u) =>
             (u.username.toLowerCase() === cleanInput || u.email.toLowerCase() === cleanInput || (u.email && u.email.toLowerCase() === targetEmail)) &&

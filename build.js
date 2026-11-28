@@ -63,8 +63,8 @@ function copyFileWithInjection(srcPath, destPath) {
 // Daftar file root yang akan disalin ke www
 const filesToCopy = [
     'env.js',
-    'Index.html',
-    'index.html',
+    'demoData.js',
+    'favicon.png',
     'login.html',
     'login.js',
     'authGuard.js',
@@ -97,11 +97,12 @@ filesToCopy.forEach((file) => {
     }
 });
 
-// Pastikan selalu ada salinan index.html (huruf kecil) dan Index.html (kapital) di www/ sebagai cadangan
-const indexCapitalSrc = path.join(__dirname, 'Index.html');
-if (fs.existsSync(indexCapitalSrc)) {
-    copyFileWithInjection(indexCapitalSrc, path.join(targetDir, 'Index.html'));
-    copyFileWithInjection(indexCapitalSrc, path.join(targetDir, 'index.html'));
+// Pastikan HANYA ada SATU file index.html (huruf kecil) di www/ agar tidak terjadi duplicate resources pada Gradle Android
+const indexSrc = fs.existsSync(path.join(__dirname, 'Index.html'))
+    ? path.join(__dirname, 'Index.html')
+    : path.join(__dirname, 'index.html');
+if (fs.existsSync(indexSrc)) {
+    copyFileWithInjection(indexSrc, path.join(targetDir, 'index.html'));
 }
 
 // Fungsi salin direktori rekursif dengan injeksi konfigurasi pada file HTML
@@ -135,6 +136,58 @@ const androidPublicDir = path.join(__dirname, 'android', 'app', 'src', 'main', '
 if (fs.existsSync(androidPublicDir)) {
     copyDirRecursive(targetDir, androidPublicDir);
     console.log('✅ Berhasil menyelaraskan aset web ke android/app/src/main/assets/public/');
+}
+
+// Konfigurasi Identitas Aplikasi (APK DEMO vs APK LIVE ZERO STATE)
+const targetAppName = isZeroState ? 'HHI Academy' : 'HHI Academy (DEMO)';
+const targetAppId = isZeroState ? 'com.hhi.academy' : 'com.hhi.academy.demo';
+
+// 1. Perbarui capacitor.config.json
+const capConfigFile = path.join(__dirname, 'capacitor.config.json');
+if (fs.existsSync(capConfigFile)) {
+    try {
+        const capConfig = JSON.parse(fs.readFileSync(capConfigFile, 'utf8'));
+        capConfig.appName = targetAppName;
+        capConfig.appId = targetAppId;
+        fs.writeFileSync(capConfigFile, JSON.stringify(capConfig, null, 2), 'utf8');
+        console.log(`📱 Capacitor config diselaraskan: "${targetAppName}" [${targetAppId}]`);
+    } catch (e) {
+        console.warn('⚠️ Gagal sinkronisasi capacitor.config.json:', e);
+    }
+}
+
+// 2. Perbarui android strings.xml
+const stringsXmlFile = path.join(__dirname, 'android', 'app', 'src', 'main', 'res', 'values', 'strings.xml');
+if (fs.existsSync(stringsXmlFile)) {
+    try {
+        const stringsXml = `<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">${targetAppName}</string>
+    <string name="title_activity_main">${targetAppName}</string>
+    <string name="package_name">${targetAppId}</string>
+    <string name="custom_url_scheme">${targetAppId}</string>
+</resources>\n`;
+        fs.writeFileSync(stringsXmlFile, stringsXml, 'utf8');
+        console.log(`📱 Android strings.xml diselaraskan: "${targetAppName}" [${targetAppId}]`);
+    } catch (e) {
+        console.warn('⚠️ Gagal sinkronisasi strings.xml:', e);
+    }
+}
+
+// 3. Perbarui android build.gradle (applicationId)
+const buildGradleFile = path.join(__dirname, 'android', 'app', 'build.gradle');
+if (fs.existsSync(buildGradleFile)) {
+    try {
+        let gradleContent = fs.readFileSync(buildGradleFile, 'utf8');
+        gradleContent = gradleContent.replace(
+            /applicationId\s+["'][^"']+["']/,
+            `applicationId "${targetAppId}"`
+        );
+        fs.writeFileSync(buildGradleFile, gradleContent, 'utf8');
+        console.log(`📱 Android build.gradle applicationId diselaraskan: "${targetAppId}"`);
+    } catch (e) {
+        console.warn('⚠️ Gagal sinkronisasi build.gradle:', e);
+    }
 }
 
 console.log(`✅ Berhasil mengemas aset web ke folder www/ [TARGET: ${appTarget}, ZERO_STATE: ${isZeroState}]`);

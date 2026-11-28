@@ -1,6 +1,6 @@
 {
   "appId": "com.hhi.academy",
-  "appName": "hilmawan 2",
+  "appName": "HHI Academy",
   "webDir": "www",
   "server": {
     "cleartext": true,

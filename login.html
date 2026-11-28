@@ -31,6 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="theme.css">
+    <script src="demoData.js"></script>
 
     <style>
         * {
@@ -102,7 +103,7 @@
         </div>
 
         <!-- Card 1: Fast Demo Login 3-Role -->
-        <div class="p-4 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-white/10 shadow-sm flex flex-col gap-3">
+        <div data-demo-only="true" class="p-4 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-white/10 shadow-sm flex flex-col gap-3">
             <div class="text-xs font-extrabold text-slate-800 dark:text-slate-200 text-center tracking-tight">
                 Masuk Hanya Untuk demo saja!
             </div>
@@ -307,7 +308,7 @@
                 Tersedia 3 akun uji coba resmi untuk pengujian sistem:
             </p>
             <div class="p-3 rounded-xl bg-black/40 border border-white/5 flex flex-col gap-2 text-[11px]">
-                <div class="flex justify-between">
+                <div id="rowForgotAdmin" class="flex justify-between">
                     <span class="text-purple-400 font-bold">Super Admin:</span>
                     <span class="text-white">admin / admin123</span>
                 </div>
