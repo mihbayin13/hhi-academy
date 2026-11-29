@@ -2282,6 +2282,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 const score = input.value === "" ? null : Math.max(0, Math.min(100, Number(input.value)));
                 input.value = score === null ? "" : score;
                 const payload = { class_id: classId, student_name: studentName, student_email: studentEmail, chapter_id: chapter.id, chapter_title: chapter.title, score };
+
+                // Catat Log Audit Penilaian (Grade Audit Log)
+                const existingRec = mentorChapterAssessmentCache.find(row => row.student_email === studentEmail && row.chapter_id === chapter.id);
+                const oldScore = existingRec ? existingRec.score : null;
+                logMentorGradeAudit(studentEmail, studentName, chapter.id, oldScore, score, `Update nilai bab ${chapter.title}`);
+
                 const localSaved = saveLocalChapterAssessment(payload);
                 if (localSaved) {
                     mentorChapterAssessmentCache = mentorChapterAssessmentCache.filter(row => !(row.student_email === studentEmail && row.student_name === studentName && row.chapter_id === chapter.id));
@@ -2302,30 +2308,58 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    function logMentorGradeAudit(studentEmail, studentName, chapterId, oldScore, newScore, feedback) {
+        try {
+            const key = "hhi_assessment_audit_logs";
+            const logs = JSON.parse(localStorage.getItem(key) || "[]");
+            logs.unshift({
+                student_email: studentEmail,
+                student_name: studentName,
+                chapter_id: chapterId,
+                old_score: oldScore,
+                new_score: newScore,
+                mentor_name: currentMentor?.name || "Ir. H. Badra",
+                feedback: feedback || "Penilaian berkala OBE",
+                updated_at: new Date().toISOString()
+            });
+            localStorage.setItem(key, JSON.stringify(logs.slice(0, 100)));
+        } catch (e) {}
+    }
+
     function hitungNilaiDanStatusMentor(item) {
-        const k1 = item.kuis1 !== null && item.kuis1 !== undefined ? Number(item.kuis1) : null;
-        const k2 = item.kuis2 !== null && item.kuis2 !== undefined ? Number(item.kuis2) : null;
-        const tg = item.tugas !== null && item.tugas !== undefined ? Number(item.tugas) : null;
+        const presensi = item.presensi !== null && item.presensi !== undefined ? Number(item.presensi) : (item.videoPresensiScore !== undefined ? Number(item.videoPresensiScore) : 100);
+        const k1 = item.kuis1 !== null && item.kuis1 !== undefined ? Number(item.kuis1) : (item.quizScore !== undefined ? Number(item.quizScore) : null);
+        const k2 = item.kuis2 !== null && item.kuis2 !== undefined ? Number(item.kuis2) : (item.checkpointScore !== undefined ? Number(item.checkpointScore) : null);
+        const tg = item.tugas !== null && item.tugas !== undefined ? Number(item.tugas) : (item.tugasScore !== undefined ? Number(item.tugasScore) : null);
 
         let nilaiAkhir = null;
+        let gradeLetter = "C";
         let status = "belum_lengkap";
         let statusText = "🟡 Belum Lengkap";
         let statusPill = "default";
 
         if (k1 !== null && k2 !== null && tg !== null) {
-            nilaiAkhir = Math.round(((k1 * 0.3) + (k2 * 0.3) + (tg * 0.4)) * 10) / 10;
-            if (nilaiAkhir >= 75) {
+            // Formula 4-Instrumen: 20% Presensi Video/FC + 25% Kuis Bab + 25% Ujian Akhir + 30% Tugas Praktik
+            nilaiAkhir = Math.round(((presensi * 0.20) + (k1 * 0.25) + (k2 * 0.25) + (tg * 0.30)) * 10) / 10;
+            if (nilaiAkhir >= 85) {
+                gradeLetter = "A";
                 status = "lulus";
-                statusText = "🟢 Lulus (Kompeten)";
+                statusText = "🟢 Grade A (Sangat Kompeten)";
+                statusPill = "active";
+            } else if (nilaiAkhir >= 75) {
+                gradeLetter = "B";
+                status = "lulus";
+                statusText = "🟢 Grade B (Kompeten)";
                 statusPill = "active";
             } else {
+                gradeLetter = "C";
                 status = "tidak_lulus";
-                statusText = "🔴 Belum Lulus (Remedial)";
+                statusText = "🔴 Grade C (Remedial)";
                 statusPill = "danger";
             }
         }
 
-        return { nilaiAkhir, status, statusText, statusPill };
+        return { nilaiAkhir, gradeLetter, status, statusText, statusPill };
     }
 
     function renderOBEStudentMatrix(cls) {
@@ -3797,6 +3831,11 @@ document.addEventListener("DOMContentLoaded", () => {
     window.handleMentorPartVideoFileUpload = function(input) {
         if (!input || !input.files || input.files.length === 0) return;
         const file = input.files[0];
+        if (file.size > 50 * 1024 * 1024) {
+            showMentorToast("Ukuran Video Terlalu Besar", "Maksimal ukuran video materi kurikulum adalah 50MB.", "warning");
+            input.value = "";
+            return;
+        }
         pendingMentorPartFile = file;
         const blobUrl = URL.createObjectURL(file);
         if (previewMentorPartModalVideo) {

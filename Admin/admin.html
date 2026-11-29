@@ -93,7 +93,7 @@
                             <span>📢</span>
                             <span>Notifikasi &amp; Siaran</span>
                         </div>
-                        <span id="badgeSidebarUnreadNotif" style="background:#ef4444; color:#ffffff; font-size:10px; font-weight:900; padding:2px 7px; border-radius:999px; line-height:1;">3</span>
+                        <span id="badgeSidebarUnreadNotif" style="background:#ef4444; color:#ffffff; font-size:10px; font-weight:900; padding:2px 7px; border-radius:999px; line-height:1; display:none;">0</span>
                     </button>
                 </li>
                 <li>
@@ -563,7 +563,7 @@
                             </div>
                             <span class="pusat-metric-trend up">Aktif</span>
                         </div>
-                        <div class="pusat-metric-val" id="statPusatTotalKelas">12</div>
+                        <div class="pusat-metric-val" id="statPusatTotalKelas">0</div>
                         <div class="pusat-metric-title">Total Kelas</div>
                     </div>
 
@@ -578,7 +578,7 @@
                             </div>
                             <span class="pusat-metric-trend up" data-demo-only="true">+12 baru</span>
                         </div>
-                        <div class="pusat-metric-val" id="statPusatTotalMateri">48</div>
+                        <div class="pusat-metric-val" id="statPusatTotalMateri">0</div>
                         <div class="pusat-metric-title">Total Materi Video</div>
                     </div>
 
@@ -599,7 +599,7 @@
                             </div>
                             <span class="pusat-metric-trend up">Siap Uji</span>
                         </div>
-                        <div class="pusat-metric-val" id="statPusatDraftMateri">8</div>
+                        <div class="pusat-metric-val" id="statPusatDraftMateri">0</div>
                         <div class="pusat-metric-title">Bank Soal &amp; Evaluasi</div>
                     </div>
 
@@ -617,7 +617,7 @@
                             </div>
                             <span class="pusat-metric-trend up">Terverifikasi</span>
                         </div>
-                        <div class="pusat-metric-val" id="statPusatMentorAktif">8</div>
+                        <div class="pusat-metric-val" id="statPusatMentorAktif">0</div>
                         <div class="pusat-metric-title">Mentor Aktif</div>
                     </div>
                 </div>
@@ -821,34 +821,33 @@
                         <div class="pusat-metric-card">
                             <div class="pusat-metric-header">
                                 <div class="pusat-metric-icon-box blue">👥</div>
-                                <span style="font-size:11px; color:#10b981; font-weight:800;">+5% vs kemarin</span>
+                                <span style="font-size:11px; color:#10b981; font-weight:800;" id="statMonitoringTrendAkses">+0%</span>
                             </div>
-                            <div class="pusat-metric-val">78%</div>
+                            <div class="pusat-metric-val" id="statMonitoringTingkatAkses">0%</div>
                             <div class="pusat-metric-title">Tingkat Akses</div>
                         </div>
                         <div class="pusat-metric-card">
                             <div class="pusat-metric-header">
                                 <div class="pusat-metric-icon-box green">👤</div>
-                                <span style="font-size:11px; color:#10b981; font-weight:800;">+8% vs kemarin</span>
+                                <span style="font-size:11px; color:#10b981; font-weight:800;" id="statMonitoringTrendPeserta">Terverifikasi</span>
                             </div>
-                            <div class="pusat-metric-val">92</div>
+                            <div class="pusat-metric-val" id="statMonitoringPesertaAktif">0</div>
                             <div class="pusat-metric-title">Peserta Aktif</div>
                         </div>
                         <div class="pusat-metric-card">
                             <div class="pusat-metric-header">
                                 <div class="pusat-metric-icon-box orange">⭐</div>
-                                <span style="font-size:11px; color:#ef4444; font-weight:800;">-2%</span>
+                                <span style="font-size:11px; color:#10b981; font-weight:800;" id="statMonitoringTrendNilai">KKM 75</span>
                             </div>
-                            <div class="pusat-metric-val">24</div>
+                            <div class="pusat-metric-val" id="statMonitoringRataNilai">0</div>
                             <div class="pusat-metric-title">Rata-rata Nilai Kuis</div>
                         </div>
                         <div class="pusat-metric-card">
                             <div class="pusat-metric-header">
                                 <div class="pusat-metric-icon-box purple">📝</div>
-                                <span style="font-size:11px; color:var(--text-muted); font-weight:800;">5 materi
-                                    baru</span>
+                                <span style="font-size:11px; color:var(--text-muted); font-weight:800;" id="statMonitoringTrendTugas">Terkumpul</span>
                             </div>
-                            <div class="pusat-metric-val">24</div>
+                            <div class="pusat-metric-val" id="statMonitoringTugasTerkumpul">0</div>
                             <div class="pusat-metric-title">Tugas Terkumpul</div>
                         </div>
                     </div>
@@ -870,18 +869,18 @@
                                 <div class="donut-chart-wrap">
                                     <svg width="180" height="180" viewBox="0 0 180 180">
                                         <circle cx="90" cy="90" r="70" fill="none" stroke="#E2E8F0" stroke-width="18" />
-                                        <circle cx="90" cy="90" r="70" fill="none" stroke="#10B981" stroke-width="18"
-                                            stroke-dasharray="440" stroke-dashoffset="96" stroke-linecap="round"
+                                        <circle id="svgCircleSelesai" cx="90" cy="90" r="70" fill="none" stroke="#10B981" stroke-width="18"
+                                            stroke-dasharray="440" stroke-dashoffset="440" stroke-linecap="round"
                                             transform="rotate(-90 90 90)" />
-                                        <circle cx="90" cy="90" r="70" fill="none" stroke="#F59E0B" stroke-width="18"
-                                            stroke-dasharray="440" stroke-dashoffset="374" stroke-linecap="round"
+                                        <circle id="svgCircleProses" cx="90" cy="90" r="70" fill="none" stroke="#F59E0B" stroke-width="18"
+                                            stroke-dasharray="440" stroke-dashoffset="440" stroke-linecap="round"
                                             transform="rotate(185 90 90)" />
-                                        <circle cx="90" cy="90" r="70" fill="none" stroke="#3B82F6" stroke-width="18"
-                                            stroke-dasharray="440" stroke-dashoffset="409" stroke-linecap="round"
+                                        <circle id="svgCircleBelum" cx="90" cy="90" r="70" fill="none" stroke="#3B82F6" stroke-width="18"
+                                            stroke-dasharray="440" stroke-dashoffset="440" stroke-linecap="round"
                                             transform="rotate(240 90 90)" />
                                     </svg>
                                     <div class="donut-center-text">
-                                        <div class="donut-val">78%</div>
+                                        <div class="donut-val" id="statMonitoringDonutVal">0%</div>
                                         <div class="donut-lbl">Rata-rata Progress</div>
                                     </div>
                                 </div>
@@ -890,17 +889,17 @@
                                     <div class="donut-legend-item">
                                         <span class="legend-dot green"></span>
                                         <span class="legend-name">Selesai</span>
-                                        <span class="legend-val">78%</span>
+                                        <span class="legend-val" id="statMonitoringLegendSelesai">0%</span>
                                     </div>
                                     <div class="donut-legend-item">
                                         <span class="legend-dot orange"></span>
                                         <span class="legend-name">Dalam Proses</span>
-                                        <span class="legend-val">15%</span>
+                                        <span class="legend-val" id="statMonitoringLegendProses">0%</span>
                                     </div>
                                     <div class="donut-legend-item">
                                         <span class="legend-dot blue"></span>
                                         <span class="legend-name">Belum Mulai</span>
-                                        <span class="legend-val">7%</span>
+                                        <span class="legend-val" id="statMonitoringLegendBelum">0%</span>
                                     </div>
                                 </div>
                             </div>
@@ -920,34 +919,76 @@
                                 <div class="pusat-activity-item">
                                     <div class="activity-icon green">🎓</div>
                                     <div class="activity-text-wrap">
-                                        <div class="activity-title">Peserta menyelesaikan materi <b>'Pengenalan
-                                                Advokasi'</b></div>
+                                        <div class="activity-title">Peserta menyelesaikan materi <b>'Pengenalan Advokasi'</b></div>
                                         <div class="activity-time">2 menit yang lalu</div>
                                     </div>
                                 </div>
-                                <div class="pusat-activity-item">
-                                    <div class="activity-icon orange">📄</div>
-                                    <div class="activity-text-wrap">
-                                        <div class="activity-title">Tugas baru dikumpulkan: <b>Analisis Kasus
-                                                Politik</b></div>
-                                        <div class="activity-time">5 menit yang lalu</div>
-                                    </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KOTAK MEKANISME & RUMUS PENILAIAN OBE RESMI -->
+                    <div class="pusat-panel-card" style="margin-top:20px; border:1.5px solid rgba(59,130,246,0.3); background:rgba(30,58,138,0.06); border-radius:16px; padding:20px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:36px; height:36px; border-radius:10px; background:rgba(37,99,235,0.2); display:flex; align-items:center; justify-content:center; font-size:18px;">⚖️</div>
+                                <div>
+                                    <h3 style="margin:0; font-size:15px; font-weight:900; color:var(--text-main);">Rubrik &amp; Formula Penilaian Terstandar (OBE)</h3>
+                                    <p style="margin:0; font-size:11px; color:var(--text-muted);">Sistem pembobotan multi-instrumen, ambang KKM, dan aturan anti-curang kurikulum HHI Academy</p>
                                 </div>
-                                <div class="pusat-activity-item">
-                                    <div class="activity-icon purple">📝</div>
-                                    <div class="activity-text-wrap">
-                                        <div class="activity-title">Kuis telah selesai dikerjakan oleh <b>24 peserta</b>
-                                        </div>
-                                        <div class="activity-time">10 menit yang lalu</div>
-                                    </div>
+                            </div>
+                            <span style="font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px; background:rgba(16,185,129,0.15); color:#10b981; border:1px solid rgba(16,185,129,0.3);">Standar OBE Aktif</span>
+                        </div>
+
+                        <!-- 4 Rumus Bobot Grid -->
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:16px;">
+                            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                                <div style="font-size:10px; font-weight:800; color:#2563eb; text-transform:uppercase;">1. Kehadiran Video &amp; Flashcard</div>
+                                <div style="font-size:20px; font-weight:900; color:var(--text-main); margin:4px 0;">Bobot 20%</div>
+                                <div style="font-size:11px; color:var(--text-muted);">Tontonan video microlearning &ge; 80% &amp; penuntasan flashcard ringkasan bab.</div>
+                            </div>
+                            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                                <div style="font-size:10px; font-weight:800; color:#8b5cf6; text-transform:uppercase;">2. Rata-rata Kuis Bab</div>
+                                <div style="font-size:20px; font-weight:900; color:var(--text-main); margin:4px 0;">Bobot 25%</div>
+                                <div style="font-size:11px; color:var(--text-muted);">Kuis pemahaman PG &amp; checkpoint konseptual di setiap akhir bab.</div>
+                            </div>
+                            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                                <div style="font-size:10px; font-weight:800; color:#f59e0b; text-transform:uppercase;">3. Ujian Akhir Kelas</div>
+                                <div style="font-size:20px; font-weight:900; color:var(--text-main); margin:4px 0;">Bobot 25%</div>
+                                <div style="font-size:11px; color:var(--text-muted);">Evaluasi komprehensif seluruh materi kelas setelah memenuhi syarat presensi &ge; 75%.</div>
+                            </div>
+                            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                                <div style="font-size:10px; font-weight:800; color:#10b981; text-transform:uppercase;">4. Tugas Praktik Mentor</div>
+                                <div style="font-size:20px; font-weight:900; color:var(--text-main); margin:4px 0;">Bobot 30%</div>
+                                <div style="font-size:11px; color:var(--text-muted);">Studi kasus lapangan/video advokasi dinilai langsung oleh mentor bersertifikat.</div>
+                            </div>
+                        </div>
+
+                        <!-- Aturan KKM & Grade Mutu -->
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+                            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                                <div style="font-size:11px; font-weight:800; color:var(--text-main); margin-bottom:6px;">🎯 Standar Kelulusan (KKM: 75)</div>
+                                <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">
+                                    <div>• <b>Grade A (85 - 100):</b> Sangat Kompeten (Distinction)</div>
+                                    <div>• <b>Grade B (75 - 84):</b> Kompeten / Lulus Sertifikasi</div>
+                                    <div>• <b>Grade C (&lt; 75):</b> Belum Kompeten / Wajib Remedial</div>
                                 </div>
-                                <div class="pusat-activity-item">
-                                    <div class="activity-icon blue">📢</div>
-                                    <div class="activity-text-wrap">
-                                        <div class="activity-title">Materi baru dipublikasikan: <b>Strategi
-                                                Komunikasi</b></div>
-                                        <div class="activity-time">1 jam yang lalu</div>
-                                    </div>
+                            </div>
+                            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                                <div style="font-size:11px; font-weight:800; color:var(--text-main); margin-bottom:6px;">🛡️ Anti-Curang &amp; Remedial Terkendali</div>
+                                <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">
+                                    <div>• <b>Anti-Skip Video:</b> Scrubbing maju dikunci saat pertama memutar.</div>
+                                    <div>• <b>Batas Remedial:</b> Maksimal 2x pengulangan (total 3x kesempatan). Soal diacak.</div>
+                                    <div>• <b>Gating Ujian:</b> Prasyarat akses Ujian &amp; Tugas minimal kehadiran 75%.</div>
+                                </div>
+                            </div>
+                            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                                <div style="font-size:11px; font-weight:800; color:var(--text-main); margin-bottom:6px;">⭐ Insentif Gamifikasi XP</div>
+                                <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">
+                                    <div>• <b>+10 XP:</b> Tuntas tonton 1 video (&ge; 80%)</div>
+                                    <div>• <b>+15 XP:</b> Selesai membaca flashcard konsep bab</div>
+                                    <div>• <b>+30 XP:</b> Lulus kuis evaluasi bab (&ge; 75)</div>
+                                    <div>• <b>+100 XP:</b> Tuntas &amp; lulus 1 mata kuliah penuh</div>
                                 </div>
                             </div>
                         </div>
@@ -1981,7 +2022,7 @@
                     <div style="width:44px; height:44px; border-radius:12px; background:rgba(37,99,235,0.1); color:#2563eb; display:flex; align-items:center; justify-content:center; font-size:20px;">📬</div>
                     <div>
                         <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">TOTAL NOTIFIKASI MASUK</span>
-                        <div style="font-size:20px; font-weight:900; color:var(--text-main);" id="statNotifTotal">12 Notifikasi</div>
+                        <div style="font-size:20px; font-weight:900; color:var(--text-main);" id="statNotifTotal">0 Notifikasi</div>
                     </div>
                 </div>
 
@@ -1989,7 +2030,7 @@
                     <div style="width:44px; height:44px; border-radius:12px; background:rgba(239,68,68,0.1); color:#ef4444; display:flex; align-items:center; justify-content:center; font-size:20px;">🔔</div>
                     <div>
                         <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">BELUM DIBACA</span>
-                        <div style="font-size:20px; font-weight:900; color:#ef4444;" id="statNotifUnread">3 Baru</div>
+                        <div style="font-size:20px; font-weight:900; color:#ef4444;" id="statNotifUnread">0 Baru</div>
                     </div>
                 </div>
 
@@ -1997,7 +2038,7 @@
                     <div style="width:44px; height:44px; border-radius:12px; background:rgba(16,185,129,0.1); color:#10b981; display:flex; align-items:center; justify-content:center; font-size:20px;">📢</div>
                     <div>
                         <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">PENGUMUMAN SIARAN</span>
-                        <div style="font-size:20px; font-weight:900; color:#10b981;" id="statBroadcastTotal">4 Siaran Aktif</div>
+                        <div style="font-size:20px; font-weight:900; color:#10b981;" id="statBroadcastTotal">0 Siaran Aktif</div>
                     </div>
                 </div>
             </div>
@@ -3404,6 +3445,38 @@
                     <button type="button" onclick="openConfirmLogoutModal()" class="btn-danger-action logout" style="padding:8px 18px; border-radius:10px; background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; font-weight:800; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s ease;" title="Keluar dari Sesi Super Admin">
                         <span>🚪</span> <span>Keluar Akun (Logout)</span>
                     </button>
+                </div>
+            </div>
+
+            <!-- KARTU HAK AKSES SISTEM RESMI SUPER ADMIN -->
+            <div style="margin-bottom:20px; background:var(--bg-card); border:1.5px solid rgba(37,99,235,0.3); border-radius:16px; padding:18px 20px; box-shadow:0 2px 10px rgba(0,0,0,0.02);">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:36px; height:36px; border-radius:10px; background:rgba(37,99,235,0.15); color:#2563eb; display:flex; align-items:center; justify-content:center; font-size:18px;">🛡️</div>
+                        <div>
+                            <h3 style="margin:0; font-size:14px; font-weight:900; color:var(--text-main);">Hak Akses &amp; Wewenang Tertinggi (Super Admin)</h3>
+                            <p style="margin:0; font-size:11px; color:var(--text-muted);">Tingkat Otoritas: Otoritas Penuh (Full Root &amp; Governance)</p>
+                        </div>
+                    </div>
+                    <span style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(37,99,235,0.12); color:#2563eb; border:1px solid rgba(37,99,235,0.3);">ROLE: SUPER ADMIN</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; font-size:11.5px; color:var(--text-muted);">
+                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                        <span style="color:#10b981;">✓</span>
+                        <span><b>Kelola Kurikulum &amp; Silabus:</b> Kendali total penambahan, modifikasi, dan arsip seluruh kelas HHI.</span>
+                    </div>
+                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                        <span style="color:#10b981;">✓</span>
+                        <span><b>Moderasi &amp; Takedown 24 Jam:</b> Kurasi konten reels video dengan masa tenggang pemulihan 24 jam.</span>
+                    </div>
+                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                        <span style="color:#10b981;">✓</span>
+                        <span><b>Verifikasi Pengguna &amp; Audit Log:</b> Persetujuan mentor baru, pengawasan audit grading, &amp; aktivitas akun.</span>
+                    </div>
+                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                        <span style="color:#10b981;">✓</span>
+                        <span><b>Siaran Massal &amp; Database Cloud:</b> Pengiriman pengumuman global &amp; sinkronisasi Supabase/Cloudinary.</span>
+                    </div>
                 </div>
             </div>
 

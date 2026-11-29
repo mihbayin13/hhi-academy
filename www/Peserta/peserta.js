@@ -776,6 +776,38 @@ document.addEventListener("DOMContentLoaded", async () => {
             const card = document.createElement("div");
             card.className = "student-chapter-card flex flex-col gap-2";
 
+            // Evaluasi Sequential Mastery Gating: Bab N+1 terkunci sampai Bab N tuntas 3 pilar:
+            // 1. Video tuntas (≥80%)
+            // 2. Flashcard dipelajari
+            // 3. Kuis pemahaman lulus (KKM 75)
+            let isBabLocked = false;
+            let lockReason = "";
+
+            if (idx > 0) {
+                const prevM = materiList[idx - 1];
+                const prevSubVideos = (prevM.videos && prevM.videos.length > 0) ? prevM.videos : [{ id: (prevM.id || "mat") + "_v1", title: prevM.title }];
+                const prevVidDone = prevSubVideos.every(sv => isVideoDoneEntry(completedVideos, sv.id, sv.title, prevM.title));
+                const prevFcKey = `hhi_fc_done_${currentStudent.email || 'st'}_${cls.id}_${prevM.id || (idx - 1)}`;
+                const prevFcDone = localStorage.getItem(prevFcKey) === "true";
+                const prevQuizKey = `hhi_quiz_passed_${currentStudent.email || 'st'}_${prevM.linkedQuizId || prevM.id || (idx - 1)}`;
+                const prevQuizDone = (localStorage.getItem(prevQuizKey) === "true") || (student.quizScore >= 75);
+
+                if (!prevVidDone) {
+                    isBabLocked = true;
+                    lockReason = `Selesaikan video Bab ${idx} terlebih dahulu`;
+                } else if (!prevFcDone) {
+                    isBabLocked = true;
+                    lockReason = `Pelajari flashcard ringkasan Bab ${idx} terlebih dahulu`;
+                } else if (prevM.linkedQuizId && !prevQuizDone) {
+                    isBabLocked = true;
+                    lockReason = `Lulus kuis pemahaman Bab ${idx} (KKM 75) terlebih dahulu`;
+                }
+            }
+
+            if (isBabLocked) {
+                card.style.opacity = "0.7";
+            }
+
             const subVideos = (m.videos && m.videos.length > 0) ? m.videos : [
                 {
                     id: (m.id || "mat") + "_v1",
@@ -797,16 +829,16 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const trackNumStr = String(svIdx + 1).padStart(2, '0');
 
                 tracksHtml += `
-                    <div class="student-track-row" data-bab-idx="${idx}" data-sv-idx="${svIdx}">
+                    <div class="student-track-row ${isBabLocked ? 'cursor-not-allowed' : ''}" data-bab-idx="${idx}" data-sv-idx="${svIdx}">
                         <div class="student-track-index">
-                            <span class="student-track-num">${trackNumStr}</span>
-                            <span class="student-track-play-hover">▶</span>
+                            <span class="student-track-num">${isBabLocked ? '🔒' : trackNumStr}</span>
+                            <span class="student-track-play-hover">${isBabLocked ? '🔒' : '▶'}</span>
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="text-xs font-bold text-white truncate">${escapeHtml(cleanSvTitle)}</div>
                             <div class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
                                 <span>${escapeHtml(sv.part || ('Part ' + (svIdx + 1)))}</span>
-                                ${isDone ? '<span class="text-emerald-400 font-extrabold">• Tuntas 95%</span>' : ''}
+                                ${isDone ? '<span class="text-emerald-400 font-extrabold">• Tuntas 80% (Presensi ✅)</span>' : (isBabLocked ? '<span class="text-amber-400 font-bold">• Terkunci</span>' : '<span class="text-slate-400">• Anti-Skip Aktif</span>')}
                             </div>
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0">
@@ -817,18 +849,36 @@ document.addEventListener("DOMContentLoaded", async () => {
                 `;
             });
 
+            // Flashcard Row Bab Ini
+            const fcKey = `hhi_fc_done_${currentStudent.email || 'st'}_${cls.id}_${m.id || idx}`;
+            const isFcDone = localStorage.getItem(fcKey) === "true";
+            const flashcardHtml = `
+                <div class="student-checkpoint-row flex items-center justify-between student-flashcard-row ${isBabLocked ? 'cursor-not-allowed opacity-60' : ''}" data-bab-idx="${idx}" data-bab-title="${escapeHtml(m.title)}" style="background:rgba(59,130,246,0.08); border-color:rgba(59,130,246,0.25);">
+                    <div class="flex items-center gap-2 flex-1 min-w-0">
+                        <span class="text-sm">🗂️</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-extrabold text-blue-300 truncate">Flashcard Konsep Bab ${idx + 1}</div>
+                            <div class="text-[9px] text-slate-400">${isFcDone ? '<span class="text-emerald-400 font-bold">✓ Tuntas Dipelajari (+15 XP)</span>' : 'Pelajari ringkasan terminologi & konsep inti'}</div>
+                        </div>
+                    </div>
+                    <span class="text-xs ${isFcDone ? 'text-emerald-400' : 'text-blue-400'} font-bold">${isFcDone ? 'Tuntas ✅' : 'Pelajari ›'}</span>
+                </div>
+            `;
+
             let checkpointHtml = "";
             if (m.linkedQuizId && m.linkedQuizTitle) {
+                const quizPassedKey = `hhi_quiz_passed_${currentStudent.email || 'st'}_${m.linkedQuizId}`;
+                const isQuizPassed = localStorage.getItem(quizPassedKey) === "true";
                 checkpointHtml = `
-                    <div class="student-checkpoint-row flex items-center justify-between" data-quiz-id="${m.linkedQuizId}">
+                    <div class="student-checkpoint-row flex items-center justify-between ${isBabLocked ? 'cursor-not-allowed opacity-60' : ''}" data-quiz-id="${m.linkedQuizId}">
                         <div class="flex items-center gap-2 flex-1 min-w-0">
                             <span class="text-sm">📝</span>
                             <div class="flex-1 min-w-0">
                                 <div class="text-xs font-extrabold text-blue-300 truncate">${escapeHtml(m.linkedQuizTitle)}</div>
-                                <div class="text-[9px] text-slate-400">Uji Pemahaman Checkpoint Bab</div>
+                                <div class="text-[9px] text-slate-400">${isQuizPassed ? '<span class="text-emerald-400 font-bold">✓ Lulus KKM 75 (+30 XP)</span>' : 'Uji Pemahaman Checkpoint Bab (KKM 75)'}</div>
                             </div>
                         </div>
-                        <span class="text-xs text-blue-400 font-bold">Mulai ›</span>
+                        <span class="text-xs ${isQuizPassed ? 'text-emerald-400' : 'text-blue-400'} font-bold">${isQuizPassed ? 'Lulus ✅' : 'Mulai Kuis ›'}</span>
                     </div>
                 `;
             }
@@ -836,12 +886,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             card.innerHTML = `
                 <div class="flex items-start justify-between border-b border-darkBorder pb-2">
                     <div>
-                        <span class="text-[9px] font-black uppercase text-blue-400 tracking-wider">BAB ${idx + 1}</span>
-                        <h4 class="text-xs font-extrabold text-white leading-snug">${escapeHtml(m.title)}</h4>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[9px] font-black uppercase text-blue-400 tracking-wider">BAB ${idx + 1}</span>
+                            ${isBabLocked ? `<span class="text-[9px] font-black uppercase text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/30">🔒 Terkunci</span>` : '<span class="text-[9px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/30">Aktif</span>'}
+                        </div>
+                        <h4 class="text-xs font-extrabold text-white leading-snug mt-0.5">${escapeHtml(m.title)}</h4>
                         <div class="text-[10px] text-slate-400 mt-0.5">${subVideos.length} Video Part • ${escapeHtml(m.part || 'Part 1')}</div>
+                        ${isBabLocked ? `<div class="text-[10px] text-amber-400 mt-1 font-semibold">⚠️ ${escapeHtml(lockReason)}</div>` : ''}
                     </div>
-                    <button type="button" class="btn-play-bab w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center text-xs shadow-md shadow-blue-600/30 active:scale-95 transition" data-bab-idx="${idx}" title="Putar Bab Ini">
-                        <span class="ml-0.5">▶</span>
+                    <button type="button" class="btn-play-bab w-8 h-8 rounded-full ${isBabLocked ? 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60' : 'bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/30 active:scale-95'} flex items-center justify-center text-xs transition" data-bab-idx="${idx}" title="${isBabLocked ? lockReason : 'Putar Bab Ini'}">
+                        <span class="ml-0.5">${isBabLocked ? '🔒' : '▶'}</span>
                     </button>
                 </div>
 
@@ -851,23 +905,43 @@ document.addEventListener("DOMContentLoaded", async () => {
                     ${tracksHtml}
                 </div>
 
+                ${flashcardHtml}
                 ${checkpointHtml}
             `;
 
             card.querySelectorAll(".student-track-row").forEach((row) => {
                 row.addEventListener("click", () => {
+                    if (isBabLocked) {
+                        return showPesertaToast("Bab Masih Terkunci 🔒", `Urutan wajib: ${lockReason}. Tuntaskan Bab ${idx} terlebih dahulu.`, "warning");
+                    }
                     const svIdx = parseInt(row.getAttribute("data-sv-idx"), 10) || 0;
                     startReelsPlayer(cls, m, svIdx);
                 });
             });
 
             card.querySelector(".btn-play-bab").addEventListener("click", () => {
+                if (isBabLocked) {
+                    return showPesertaToast("Bab Masih Terkunci 🔒", `Urutan wajib: ${lockReason}. Tuntaskan Bab ${idx} terlebih dahulu.`, "warning");
+                }
                 startReelsPlayer(cls, m, 0);
             });
 
-            const cpRow = card.querySelector(".student-checkpoint-row");
+            const fcRow = card.querySelector(".student-flashcard-row");
+            if (fcRow) {
+                fcRow.addEventListener("click", () => {
+                    if (isBabLocked) {
+                        return showPesertaToast("Bab Masih Terkunci 🔒", `Urutan wajib: ${lockReason}. Tuntaskan Bab ${idx} terlebih dahulu.`, "warning");
+                    }
+                    openFlashcardModal(cls, m, idx);
+                });
+            }
+
+            const cpRow = card.querySelector(".student-checkpoint-row:not(.student-flashcard-row)");
             if (cpRow) {
                 cpRow.addEventListener("click", () => {
+                    if (isBabLocked) {
+                        return showPesertaToast("Bab Masih Terkunci 🔒", `Urutan wajib: ${lockReason}. Tuntaskan Bab ${idx} terlebih dahulu.`, "warning");
+                    }
                     const quizId = cpRow.getAttribute("data-quiz-id");
                     openEvaluationModal(quizId, m.title);
                 });
@@ -1478,6 +1552,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const file = e.target.files[0];
                 if (!file.type.startsWith("video/")) {
                     showPesertaToast("Format Tidak Didukung", "Harap pilih file video (.mp4, .webm).", "warning");
+                    e.target.value = "";
+                    return;
+                }
+                if (file.size > 50 * 1024 * 1024) {
+                    showPesertaToast("Ukuran Video Terlalu Besar", "Maksimal ukuran file video adalah 50MB.", "warning");
+                    e.target.value = "";
                     return;
                 }
 
@@ -2194,9 +2274,28 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         let finalScoreVal = "0.00";
         let ipk = "0.00";
+        let gradeLetter = "-";
+        let statusBadgeText = "BELUM LENGKAP";
+        let statusBadgeClass = "bg-slate-700/30 text-slate-400 border-slate-600/30";
+
         if (isEnrolled) {
             finalScoreVal = ((vScore * 0.2) + (qScore * 0.25) + (cpScore * 0.25) + (tScore * 0.3)).toFixed(2);
             ipk = (finalScoreVal / 25).toFixed(2);
+
+            const numFinal = Number(finalScoreVal);
+            if (numFinal >= 85) {
+                gradeLetter = "Grade A (Sangat Kompeten)";
+                statusBadgeText = "LULUS SANGAT KOMPETEN";
+                statusBadgeClass = "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
+            } else if (numFinal >= 75) {
+                gradeLetter = "Grade B (Kompeten)";
+                statusBadgeText = "LULUS KOMPETEN";
+                statusBadgeClass = "bg-blue-500/20 text-blue-400 border-blue-500/30";
+            } else {
+                gradeLetter = "Grade C (Remedial)";
+                statusBadgeText = "BELUM LULUS (REMEDIAL)";
+                statusBadgeClass = "bg-rose-500/20 text-rose-400 border-rose-500/30";
+            }
         }
 
         if (profileAvgScore) profileAvgScore.textContent = isEnrolled ? `IPK: ${ipk} (${finalScoreVal})` : `IPK: 0.00 (Belum Ada Nilai)`;
@@ -2205,6 +2304,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (profScoreQuiz) profScoreQuiz.textContent = isEnrolled ? `${qScore} / 100` : "-";
         if (profScoreCheckpoint) profScoreCheckpoint.textContent = isEnrolled ? `${cpScore} / 100` : "-";
         if (profScoreTugas) profScoreTugas.textContent = isEnrolled ? `${tScore} / 100` : "-";
+
+        const elGrade = document.getElementById("raporGradeLetter");
+        if (elGrade) elGrade.textContent = `Huruf Mutu: ${gradeLetter}`;
+
+        const elBadge = document.getElementById("raporStatusBadge");
+        if (elBadge) {
+            elBadge.textContent = statusBadgeText;
+            elBadge.className = `text-[10px] font-black px-2 py-0.5 rounded border ${statusBadgeClass}`;
+        }
+
+        const elRaporFinal = document.getElementById("raporFinalScoreVal");
+        if (elRaporFinal) elRaporFinal.innerHTML = `${finalScoreVal} <span class="text-xs text-blue-300 font-semibold">(Skala 100)</span>`;
 
         // Render Baris Tabel Aktivitasku dari data aktual siswa
         if (studentActivityTableBody) {
@@ -2338,7 +2449,56 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // ================= 13. EVALUATION MODAL =================
+    // ================= 13. EVALUATION & FLASHCARD MODAL =================
+    function openFlashcardModal(cls, m, idx) {
+        const fcKey = `hhi_fc_done_${currentStudent.email || 'st'}_${cls.id}_${m.id || idx}`;
+        const isAlreadyDone = localStorage.getItem(fcKey) === "true";
+
+        if (evalModalTitle) evalModalTitle.textContent = `Flashcard Konsep Bab ${idx + 1}: ${m.title}`;
+        if (evalModalTypeBadge) evalModalTypeBadge.textContent = "FLASH CARD";
+
+        const conceptTitle = m.title || `Bab ${idx + 1}`;
+        const conceptDesc = m.desc || "Konsep inti dan terminologi penting dalam bab kurikulum ini.";
+        const concepts = [
+            { term: "Prinsip Utama", def: conceptDesc },
+            { term: "Landasan Pembelajaran", def: "Penguasaan mikro konsep, pemahaman kontekstual advokasi, dan penanaman integritas publik." },
+            { term: "Indikator Capaian", def: "Mampu menjelaskan esensi materi, lulus kuis pemahaman (KKM 75), dan menyusun argumen kebijakan." }
+        ];
+
+        evalModalQuestionArea.innerHTML = `
+            <div class="flex flex-col gap-3">
+                <div class="p-3 bg-blue-950/40 rounded-xl border border-blue-500/30 text-xs text-blue-200">
+                    💡 Pelajari dan pahami rangkuman kartu konsep berikut sebelum mengerjakan kuis evaluasi pemahaman bab.
+                </div>
+                <div class="flex flex-col gap-2">
+                    ${concepts.map((c) => `
+                        <div class="p-3 bg-slate-900 rounded-xl border border-slate-700 flex flex-col gap-1">
+                            <span class="text-[10px] font-extrabold text-blue-400 uppercase tracking-wider">${c.term}</span>
+                            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(c.def)}</p>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+
+        if (btnSubmitEvalAnswers) {
+            btnSubmitEvalAnswers.style.display = "";
+            btnSubmitEvalAnswers.textContent = isAlreadyDone ? "Tutup Flashcard ✓" : "Selesai Membaca & Ambil +15 XP 🚀";
+        }
+
+        activeEvaluationContext = {
+            evalType: "Flash Card",
+            isFlashcardView: true,
+            cls,
+            m,
+            idx,
+            fcKey,
+            isAlreadyDone
+        };
+
+        modalEvaluationPlay.classList.remove("hidden");
+    }
+
     function openEvaluationModal(quizId, babTitle) {
         const pemahamanList = getPemahamanListAll();
         let quizObj = pemahamanList.find((p) => p.id === quizId);
@@ -2353,15 +2513,66 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (evalModalTypeBadge) evalModalTypeBadge.textContent = evalType.toUpperCase();
 
         if (quizObj && (evalType === "Pilihan Ganda" || Array.isArray(quizObj.options))) {
-            const options = quizObj.options || [];
-            const optsHtml = options.map((opt, idx) => `
+            const attemptKey = `hhi_quiz_attempts_${currentStudent.email || 'st'}_${quizId}`;
+            const attempts = Number(localStorage.getItem(attemptKey) || 0);
+            const passedKey = `hhi_quiz_passed_${currentStudent.email || 'st'}_${quizId}`;
+            const isPassed = localStorage.getItem(passedKey) === "true";
+
+            // Anti-Curang: Kunci Kuis jika sudah 3x gagal (< 75)
+            if (attempts >= 3 && !isPassed) {
+                evalModalQuestionArea.innerHTML = `
+                    <div class="p-4 bg-slate-900 rounded-xl border border-rose-500/40 flex flex-col items-center text-center gap-3">
+                        <span class="text-3xl">🔒</span>
+                        <div class="text-xs font-black text-rose-400">Batas Remedial Tercapai (Maksimal 2x Remedial)</div>
+                        <p class="text-[11px] text-slate-300">Anda telah menggunakan 3 kesempatan pengerjaan kuis ini dan belum mencapai standar KKM (75). Pengerjaan kuis dikunci untuk menjaga integritas asesmen.</p>
+                        <button type="button" id="btnRequestMentorReset" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs transition">
+                            Ajukan Reset Remedial ke Mentor 📩
+                        </button>
+                    </div>
+                `;
+                if (btnSubmitEvalAnswers) btnSubmitEvalAnswers.style.display = "none";
+                modalEvaluationPlay.classList.remove("hidden");
+                setTimeout(() => {
+                    const btnReq = document.getElementById("btnRequestMentorReset");
+                    if (btnReq) {
+                        btnReq.addEventListener("click", () => {
+                            btnReq.disabled = true;
+                            btnReq.textContent = "✓ Permohonan Terkirim ke Mentor";
+                            btnReq.className = "w-full py-2.5 px-4 rounded-xl bg-slate-700 text-slate-400 font-bold text-xs";
+                            showPesertaToast("Permohonan Terkirim", "Permohonan reset remedial telah diteruskan ke Mentor pengampu Anda.", "info");
+                        });
+                    }
+                }, 50);
+                return;
+            }
+
+            if (btnSubmitEvalAnswers) {
+                btnSubmitEvalAnswers.style.display = "";
+                btnSubmitEvalAnswers.textContent = "Kirim Jawaban Kuis 🚀";
+            }
+
+            // Acak pilihan jawaban setiap kali percobaan diulang (Anti-Curang Shuffle)
+            const rawOptions = quizObj.options || [];
+            const mappedOptions = rawOptions.map((opt, oIdx) => ({
+                text: opt,
+                originalIndex: oIdx
+            }));
+            mappedOptions.sort(() => Math.random() - 0.5);
+            activeEvaluationContext.shuffledMap = mappedOptions;
+
+            const optsHtml = mappedOptions.map((item, displayIdx) => `
                 <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-black/40 border border-slate-700 hover:border-blue-500 cursor-pointer transition">
-                    <input type="radio" name="studentEvalPgOption" value="${idx}" class="mt-0.5 accent-blue-500">
-                    <span class="text-xs text-slate-200 leading-snug"><b class="text-blue-400 mr-1">${String.fromCharCode(65 + idx)}.</b> ${escapeHtml(opt)}</span>
+                    <input type="radio" name="studentEvalPgOption" value="${item.originalIndex}" class="mt-0.5 accent-blue-500">
+                    <span class="text-xs text-slate-200 leading-snug"><b class="text-blue-400 mr-1">${String.fromCharCode(65 + displayIdx)}.</b> ${escapeHtml(item.text)}</span>
                 </label>
             `).join("");
+
             evalModalQuestionArea.innerHTML = `
                 <div class="p-3 bg-slate-900 rounded-xl border border-slate-700 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-amber-400">KKM: 75 • Kesempatan: ${Math.max(0, 3 - attempts)} tersisa</span>
+                        ${attempts > 0 ? `<span class="text-[9px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded font-bold">Percobaan ke-${attempts + 1}</span>` : ''}
+                    </div>
                     <div class="text-xs font-bold text-white leading-snug">${escapeHtml(quizObj.desc || quizObj.question || "Pilih jawaban yang paling tepat:")}</div>
                     <div class="flex flex-col gap-2">${optsHtml}</div>
                 </div>
@@ -2376,6 +2587,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <textarea id="inputStudentEssay" class="w-full bg-black/40 border border-slate-700 rounded-lg p-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" rows="3" placeholder="Tulis ringkasan singkat Anda..."></textarea>
                 </div>
             `;
+            if (btnSubmitEvalAnswers) {
+                btnSubmitEvalAnswers.style.display = "";
+                btnSubmitEvalAnswers.textContent = "Kirim Ringkasan Flashcard (+15 XP) 🚀";
+            }
         } else {
             const promptText = (quizObj && (quizObj.desc || (quizObj.questions && quizObj.questions[0]?.text))) || "Jelaskan poin penting dan analisis implementasi materi yang Anda pelajari pada bab ini.";
             evalModalQuestionArea.innerHTML = `
@@ -2385,6 +2600,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <textarea id="inputStudentEssay" class="w-full bg-black/40 border border-slate-700 rounded-lg p-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" rows="4" placeholder="Tulis analisis Anda di sini..."></textarea>
                 </div>
             `;
+            if (btnSubmitEvalAnswers) {
+                btnSubmitEvalAnswers.style.display = "";
+                btnSubmitEvalAnswers.textContent = "Kirim Jawaban Evaluasi 🚀";
+            }
         }
 
         modalEvaluationPlay.classList.remove("hidden");
@@ -2396,6 +2615,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (btnSubmitEvalAnswers) {
         btnSubmitEvalAnswers.addEventListener("click", () => {
             if (!activeEvaluationContext) return;
+
+            // Penanganan khusus Flashcard Reader Modal
+            if (activeEvaluationContext.isFlashcardView) {
+                const { fcKey } = activeEvaluationContext;
+                if (localStorage.getItem(fcKey) !== "true") {
+                    localStorage.setItem(fcKey, "true");
+                    addStudentXP(15, "Menuntaskan Flashcard Konsep Bab");
+                }
+                modalEvaluationPlay.classList.add("hidden");
+                if (activeStudentClass) {
+                    renderStudentChapterSyllabus(activeStudentClass);
+                }
+                renderProfileXPAndLevel();
+                return;
+            }
+
             const { quizId, babTitle, quizObj, evalType } = activeEvaluationContext;
             const now = new Date();
             const timeStr = `Hari ini ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -2415,20 +2650,42 @@ document.addEventListener("DOMContentLoaded", async () => {
                 autoScore = isRight ? 100 : 40;
                 answerText = `Opsi ${String.fromCharCode(65 + pickedIdx)}: ${(quizObj.options || [])[pickedIdx] || ""}`;
 
+                // Catat Attempt & Cek KKM 75
+                const attemptKey = `hhi_quiz_attempts_${currentStudent.email || 'st'}_${quizId}`;
+                let attempts = Number(localStorage.getItem(attemptKey) || 0) + 1;
+                localStorage.setItem(attemptKey, attempts);
+
+                if (autoScore >= 75) {
+                    const passedKey = `hhi_quiz_passed_${currentStudent.email || 'st'}_${quizId}`;
+                    localStorage.setItem(passedKey, "true");
+                    addStudentXP(30, `Lulus Kuis ${quizObj.title || 'Bab'} (KKM 75)`);
+
+                    // Cek kelulusan mata kuliah penuh jika seluruh bab tuntas
+                    if (activeStudentClass) {
+                        const totalVids = (activeStudentClass.materi || []).length;
+                        const student = findStudentRecord(activeStudentClass) || {};
+                        const compVids = (student.completedVideos || []).length;
+                        if (compVids >= totalVids) {
+                            addStudentXP(100, `Lulus Mata Kuliah ${activeStudentClass.name}`);
+                            unlockClassBadge(activeStudentClass.name);
+                        }
+                    }
+                }
+
                 savePemahamanSubmissionToStorage(quizId, quizObj, {
                     studentName: currentStudent.name,
                     time: timeStr,
                     answer: answerText,
                     score: autoScore,
-                    comment: isRight ? "Jawaban Pilihan Ganda tepat!" : "Perlu pendalaman ulang materi bab terkait.",
+                    comment: autoScore >= 75 ? "Jawaban Pilihan Ganda tepat (Lulus KKM 75)!" : `Belum mencapai KKM 75 (Percobaan ${attempts} dari 3). Silakan remedial.`,
                     status: "ontime"
                 }, autoScore);
 
                 modalEvaluationPlay.classList.add("hidden");
                 showPesertaToast(
-                    isRight ? `Jawaban Benar! (Skor: ${autoScore})` : `Terkirim (Skor: ${autoScore})`,
-                    isRight ? "Selamat! Pemahaman Anda sudah sesuai kunci jawaban." : `Kunci yang benar: Opsi ${String.fromCharCode(65 + correctIdx)}.`,
-                    isRight ? "success" : "info"
+                    autoScore >= 75 ? `Lulus Kuis! (Skor: ${autoScore})` : `Nilai: ${autoScore} (Belum Lulus KKM 75)`,
+                    autoScore >= 75 ? "Selamat! Anda lulus KKM kuis bab ini dan memperoleh +30 XP." : `Tersisa ${Math.max(0, 3 - attempts)} kesempatan remedial (soal diacak).`,
+                    autoScore >= 75 ? "success" : "warning"
                 );
             } else {
                 const essayEl = document.getElementById("inputStudentEssay");
@@ -2438,7 +2695,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                     if (essayEl) essayEl.focus();
                     return;
                 }
-                if (evalType === "Flash Card") autoScore = 90;
+                if (evalType === "Flash Card") {
+                    autoScore = 90;
+                    addStudentXP(15, "Menyelesaikan Ringkasan Flashcard");
+                    const fcKey = `hhi_fc_done_${currentStudent.email || 'st'}_${activeStudentClass?.id || 'cls'}_${quizId}`;
+                    localStorage.setItem(fcKey, "true");
+                }
 
                 savePemahamanSubmissionToStorage(quizId, quizObj || { title: `Evaluasi ${babTitle}`, type: evalType }, {
                     studentName: currentStudent.name,
@@ -2458,8 +2720,127 @@ document.addEventListener("DOMContentLoaded", async () => {
                 renderStudentChapterSyllabus(activeStudentClass);
             }
             renderProfileScores();
+            renderProfileXPAndLevel();
             renderMateriClasses();
         });
+    }
+
+    // ================= GAMIFIKASI: XP LEVEL & BADGE SPECIALIZATION =================
+    function getStudentXP(email) {
+        const key = `hhi_student_xp_${email || currentStudent.email || 'st'}`;
+        return Number(localStorage.getItem(key) || 0);
+    }
+
+    function addStudentXP(points, reason) {
+        try {
+            const email = currentStudent.email || 'st';
+            const key = `hhi_student_xp_${email}`;
+            const newXP = getStudentXP(email) + points;
+            localStorage.setItem(key, newXP);
+
+            const logKey = `hhi_student_xp_logs_${email}`;
+            const logs = JSON.parse(localStorage.getItem(logKey) || "[]");
+            logs.unshift({ points, reason, time: new Date().toISOString() });
+            localStorage.setItem(logKey, JSON.stringify(logs.slice(0, 50)));
+
+            renderProfileXPAndLevel();
+            showPesertaToast(`+${points} XP Diperoleh! ⭐`, reason, "success");
+            return newXP;
+        } catch (e) {
+            return 0;
+        }
+    }
+
+    function calculateStudentLevel(xp) {
+        if (xp >= 2000) {
+            return { level: 5, title: "Negarawan Muda", minXP: 2000, nextXP: null, badge: "👑", desc: "Mahkota Leaderboard & Pengakuan Alumni" };
+        }
+        if (xp >= 1000) {
+            return { level: 4, title: "Orator Ulung", minXP: 1000, nextXP: 2000, badge: "🎖️", desc: "Bingkai Emas & Antrian Prioritas Evaluasi" };
+        }
+        if (xp >= 500) {
+            return { level: 3, title: "Analis Muda", minXP: 500, nextXP: 1000, badge: "🛡️", desc: "Bingkai Silver & Lencana Analisis" };
+        }
+        if (xp >= 200) {
+            return { level: 2, title: "Kader Penggerak", minXP: 200, nextXP: 500, badge: "🚀", desc: "Bingkai Bronze Penggerak" };
+        }
+        return { level: 1, title: "Kader Pemula", minXP: 0, nextXP: 200, badge: "🌱", desc: "Kader Awal HHI Academy" };
+    }
+
+    function renderProfileXPAndLevel() {
+        const email = currentStudent?.email || 'st';
+        const xp = getStudentXP(email);
+        const lvlInfo = calculateStudentLevel(xp);
+
+        const elTitle = document.getElementById("profLevelTitle");
+        const elBadge = document.getElementById("profLevelBadge");
+        const elDesc = document.getElementById("profLevelDesc");
+        const elTotal = document.getElementById("profTotalXpVal");
+        const elBar = document.getElementById("profLevelProgressBar");
+        const elNext = document.getElementById("profLevelNextText");
+
+        if (elTitle) elTitle.textContent = `Lv. ${lvlInfo.level} ${lvlInfo.title}`;
+        if (elBadge) elBadge.textContent = lvlInfo.badge;
+        if (elDesc) elDesc.textContent = lvlInfo.desc;
+        if (elTotal) elTotal.textContent = `${xp} XP`;
+
+        if (elBar && elNext) {
+            if (lvlInfo.nextXP) {
+                const range = lvlInfo.nextXP - lvlInfo.minXP;
+                const progress = xp - lvlInfo.minXP;
+                const pct = Math.min(100, Math.max(0, Math.round((progress / range) * 100)));
+                elBar.style.width = `${pct}%`;
+                elNext.textContent = `${progress} / ${range} XP menuju Lv. ${lvlInfo.level + 1}`;
+            } else {
+                elBar.style.width = "100%";
+                elNext.textContent = "Level Maksimal (Puncak Kompetensi Negarawan)";
+            }
+        }
+
+        renderStudentBadges();
+    }
+
+    function renderStudentBadges() {
+        const email = currentStudent?.email || 'st';
+        const badgesKey = `hhi_student_badges_${email}`;
+        const badges = JSON.parse(localStorage.getItem(badgesKey) || "[]");
+        const container = document.getElementById("containerShowcaseBadges");
+        const countText = document.getElementById("countBadgesText");
+        if (countText) countText.textContent = `${badges.length} Lencana`;
+
+        if (!container) return;
+        if (badges.length === 0) {
+            container.innerHTML = `<span class="text-[10px] text-slate-500 italic">Selesaikan kelas dengan nilai akhir ≥ 75 untuk membuka lencana spesialisasi.</span>`;
+            return;
+        }
+
+        container.innerHTML = badges.map(b => `
+            <div class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-500/20 to-indigo-500/20 border border-amber-400/30 flex items-center gap-1.5 shadow-sm">
+                <span class="text-sm">${b.icon || '🏅'}</span>
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-black text-amber-300 leading-tight">${escapeHtml(b.title)}</span>
+                    <span class="text-[8px] text-slate-400">${escapeHtml(b.date || 'Tuntas')}</span>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function unlockClassBadge(className) {
+        try {
+            const email = currentStudent?.email || 'st';
+            const badgesKey = `hhi_student_badges_${email}`;
+            const badges = JSON.parse(localStorage.getItem(badgesKey) || "[]");
+            const badgeTitle = `Spesialis ${className}`;
+            if (!badges.some(b => b.title === badgeTitle)) {
+                badges.push({
+                    title: badgeTitle,
+                    icon: "🏅",
+                    date: new Date().toLocaleDateString("id-ID")
+                });
+                localStorage.setItem(badgesKey, JSON.stringify(badges));
+                renderStudentBadges();
+            }
+        } catch (e) {}
     }
 
     // ================= 14. CHAT MENTORING & DISKUSI KELAS =================

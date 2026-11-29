@@ -394,25 +394,48 @@ document.addEventListener("DOMContentLoaded", () => {
             student.videoPresensiScore = presensiScore;
             student.progress = `${presensiScore}%`;
 
-            // Hitung Ulang Nilai Akhir 4 Pilar: 20% Presensi + 25% Kuis + 25% CP + 30% Tugas
+            // Hitung Ulang Nilai Akhir OBE 4-Instrumen: 20% Presensi & FC + 25% Kuis Bab + 25% Ujian Akhir + 30% Tugas Praktik
             const vScore = student.videoPresensiScore || 0;
             const qScore = student.quizScore || 0;
             const cpScore = student.checkpointScore || 0;
             const tScore = student.tugasScore || 0;
             const hasAny = student.completedVideos.length > 0 || student.quizScore !== undefined || student.checkpointScore !== undefined || student.tugasScore !== undefined;
 
-            student.avgScore = hasAny ? Math.round((0.20 * vScore) + (0.25 * qScore) + (0.25 * cpScore) + (0.30 * tScore)) : 0;
+            student.avgScore = hasAny ? Math.round(((0.20 * vScore) + (0.25 * qScore) + (0.25 * cpScore) + (0.30 * tScore)) * 10) / 10 : 0;
 
-            if (student.avgScore >= 90) student.predicate = "Sangat Baik 🌟";
-            else if (student.avgScore >= 75) student.predicate = "Kompeten ✅";
-            else if (student.avgScore >= 60) student.predicate = "Bimbingan ⚠️";
-            else student.predicate = "Remedial ❌";
+            if (student.avgScore >= 85) {
+                student.predicate = "Grade A (Sangat Kompeten) 🌟";
+                student.gradeLetter = "A";
+            } else if (student.avgScore >= 75) {
+                student.predicate = "Grade B (Kompeten / Lulus) ✅";
+                student.gradeLetter = "B";
+            } else {
+                student.predicate = "Grade C (Wajib Remedial) ❌";
+                student.gradeLetter = "C";
+            }
 
             localStorage.setItem("hhi_kurikulum_db_v4", JSON.stringify(db));
-            showReelsToast("Presensi Video Tuntas (≥95%)! Skor Presensi Diperbarui.", "🎬");
+            showReelsToast("Presensi Video Tuntas (≥80%)! Skor Presensi Diperbarui.", "🎬");
         } catch (e) {
             console.error("Gagal mencatat presensi video:", e);
         }
+    }
+
+    function addReelsStudentXP(points, reason) {
+        try {
+            const student = getActiveStudentInfo();
+            const email = student.email || "peserta@hhiacademy.id";
+            const xpKey = `hhi_student_xp_${email}`;
+            const cur = Number(localStorage.getItem(xpKey) || 0) + points;
+            localStorage.setItem(xpKey, cur);
+
+            const logKey = `hhi_student_xp_logs_${email}`;
+            const logs = JSON.parse(localStorage.getItem(logKey) || "[]");
+            logs.unshift({ points, reason, time: new Date().toISOString() });
+            localStorage.setItem(logKey, JSON.stringify(logs.slice(0, 50)));
+
+            showReelsToast(`+${points} XP Didapatkan! (${reason})`, "⭐");
+        } catch (e) {}
     }
 
     // ================= 3. RENDER REELS SLIDES (VIDEO + INTERACTIVE CHECKPOINT) =================
@@ -559,17 +582,32 @@ document.addEventListener("DOMContentLoaded", () => {
                         }
                     };
                     let watchAwarded = isDone;
+                    let maxWatchedTime = 0;
+
+                    // Anti-Skip: Larang Scrubbing / Seek Maju pada pemutaran pertama (Rewind diizinkan)
+                    videoEl.addEventListener("seeking", () => {
+                        if (!isDone && videoEl.currentTime > maxWatchedTime + 1.5) {
+                            videoEl.currentTime = maxWatchedTime;
+                            showReelsToast("Anti-Skip Aktif: Tonton materi video secara berurutan tanpa melompat.", "⚠️");
+                        }
+                    });
+
                     videoEl.addEventListener("timeupdate", () => {
+                        if (videoEl.currentTime > maxWatchedTime) {
+                            maxWatchedTime = videoEl.currentTime;
+                        }
                         if (!watchAwarded && videoEl.duration > 0) {
                             const pct = (videoEl.currentTime / videoEl.duration) * 100;
-                            if (pct >= 95) {
+                            // Ambang batas kehadiran video resmi: ≥ 80%
+                            if (pct >= 80) {
                                 watchAwarded = true;
                                 recordVideoAttendance(m.id || ("vid_" + item.materiIdx), m.title || m.videoTitle, 100);
+                                addReelsStudentXP(10, `Tuntas Video ${m.title || 'Microlearning'}`);
                                 const overlay = slide.querySelector(".course-info-overlay");
                                 if (overlay && !overlay.querySelector(".video-presence-tag")) {
                                     const tag = document.createElement("div");
                                     tag.className = "video-presence-tag";
-                                    tag.textContent = "🟢 Presensi Tuntas (≥95%)";
+                                    tag.textContent = "🟢 Presensi Tuntas (≥80%) • +10 XP";
                                     overlay.prepend(tag);
                                 }
                             }
@@ -579,11 +617,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (!watchAwarded) {
                             watchAwarded = true;
                             recordVideoAttendance(m.id || ("vid_" + item.materiIdx), m.title || m.videoTitle, 100);
+                            addReelsStudentXP(10, `Tuntas Video ${m.title || 'Microlearning'}`);
                             const overlay = slide.querySelector(".course-info-overlay");
                             if (overlay && !overlay.querySelector(".video-presence-tag")) {
                                 const tag = document.createElement("div");
                                 tag.className = "video-presence-tag";
-                                tag.textContent = "🟢 Presensi Tuntas (≥95%)";
+                                tag.textContent = "🟢 Presensi Tuntas (≥80%) • +10 XP";
                                 overlay.prepend(tag);
                             }
                         }
@@ -666,6 +705,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     let autoScore = null;
                     let resultSummary = "Jawabanmu sudah masuk ke sistem dan akan dinilai serta diberi masukan oleh mentor.";
 
+                    const studentInfo = getActiveStudentInfo();
+                    const attemptKey = `hhi_quiz_attempts_${studentInfo.email || 'st'}_${item.quizId}`;
+                    let attempts = Number(localStorage.getItem(attemptKey) || 0) + 1;
+                    localStorage.setItem(attemptKey, attempts);
+
                     if (isPG) {
                         const checked = slide.querySelector(`input[name="${radioName}"]:checked`);
                         if (!checked) {
@@ -677,9 +721,18 @@ document.addEventListener("DOMContentLoaded", () => {
                         const isRight = pickedIdx === correctIdx;
                         autoScore = isRight ? 100 : 40;
                         ans = `Opsi ${String.fromCharCode(65 + pickedIdx)}: ${q0.options[pickedIdx] || ""}`;
-                        resultSummary = isRight
-                            ? `Tepat sekali! Skor Kuis: 100/100.`
-                            : `Kurang tepat (Skor: ${autoScore}/100). Jawaban benar: Opsi ${String.fromCharCode(65 + correctIdx)}.`;
+
+                        if (autoScore >= 75) {
+                            localStorage.setItem(`hhi_quiz_passed_${studentInfo.email || 'st'}_${item.quizId}`, "true");
+                            addReelsStudentXP(30, `Lulus Kuis Bab ${item.materiIdx + 1}`);
+                            resultSummary = `Selamat! Anda Lulus Kuis (Skor: ${autoScore}/100 • KKM 75). +30 XP ditambahkan!`;
+                        } else {
+                            if (attempts < 3) {
+                                resultSummary = `Skor: ${autoScore}/100 (Belum mencapai KKM 75). Percobaan ke-${attempts} dari 3 kesempatan. Soal diacak pada remedial.`;
+                            } else {
+                                resultSummary = `Batas 2x remedial telah habis (Skor: ${autoScore}/100). Percobaan kuis terkunci. Silakan ajukan reset ke mentor.`;
+                            }
+                        }
                     } else {
                         ans = (textarea.value || "").trim();
                         if (!ans) {
@@ -687,28 +740,75 @@ document.addEventListener("DOMContentLoaded", () => {
                             if (textarea) textarea.focus();
                             return;
                         }
+                        autoScore = 85;
+                        localStorage.setItem(`hhi_quiz_passed_${studentInfo.email || 'st'}_${item.quizId}`, "true");
+                        addReelsStudentXP(30, `Kirim Checkpoint Bab ${item.materiIdx + 1}`);
                     }
 
                     saveStudentCheckpointAnswer(item.quizId, ans, autoScore);
 
-                    card.innerHTML = `
-                        <div class="checkpoint-success-box">
-                            <div style="font-size:36px; margin-bottom:4px;">${autoScore === 40 ? "💡" : "🎉"}</div>
-                            <h4>${isPG ? "Kuis Selesai Dinilai!" : "Jawaban Checkpoint Terkirim!"}</h4>
-                            <p>${escapeHtml(resultSummary)}</p>
+                    let nextActionBtnHtml = "";
+                    if (autoScore >= 75) {
+                        nextActionBtnHtml = `
                             <button class="checkpoint-slide-btn-submit btn-go-next" type="button" style="background:#22c55e; color:#fff;">
                                 ${isLast ? "Lihat Kelulusan Kelas 🎓" : "Lanjut ke Bab Berikutnya ▶"}
                             </button>
+                        `;
+                    } else if (attempts < 3) {
+                        nextActionBtnHtml = `
+                            <button class="checkpoint-slide-btn-submit btn-retry-quiz" type="button" style="background:#3b82f6; color:#fff;">
+                                Ulangi Kuis (Remedial ke-${attempts}) 🔄
+                            </button>
+                        `;
+                    } else {
+                        nextActionBtnHtml = `
+                            <button class="checkpoint-slide-btn-submit btn-request-reset" type="button" style="background:#f59e0b; color:#fff;">
+                                Ajukan Reset Remedial ke Mentor 📩
+                            </button>
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        <div class="checkpoint-success-box">
+                            <div style="font-size:36px; margin-bottom:4px;">${autoScore >= 75 ? "🎉" : "⚠️"}</div>
+                            <h4>${autoScore >= 75 ? "Kuis Lulus KKM!" : "Nilai Belum Mencapai KKM"}</h4>
+                            <p>${escapeHtml(resultSummary)}</p>
+                            ${nextActionBtnHtml}
                         </div>
                     `;
 
-                    card.querySelector(".btn-go-next").addEventListener("click", () => {
-                        if (isLast) {
-                            modalCourseCompleted.classList.remove("hide");
-                        } else {
-                            scrollToSlide(slideIdx + 1);
-                        }
-                    });
+                    const btnNext = card.querySelector(".btn-go-next");
+                    if (btnNext) {
+                        btnNext.addEventListener("click", () => {
+                            if (isLast) {
+                                modalCourseCompleted.classList.remove("hide");
+                            } else {
+                                scrollToSlide(slideIdx + 1);
+                            }
+                        });
+                    }
+
+                    const btnRetry = card.querySelector(".btn-retry-quiz");
+                    if (btnRetry) {
+                        btnRetry.addEventListener("click", () => {
+                            // Acak urutan opsi untuk remedial anti-curang
+                            if (Array.isArray(q0.options)) {
+                                q0.options.sort(() => Math.random() - 0.5);
+                            }
+                            renderCourseReelsFeed();
+                            scrollToSlide(slideIdx);
+                        });
+                    }
+
+                    const btnReset = card.querySelector(".btn-request-reset");
+                    if (btnReset) {
+                        btnReset.addEventListener("click", () => {
+                            btnReset.disabled = true;
+                            btnReset.textContent = "✓ Permohonan Terkirim ke Mentor";
+                            btnReset.style.background = "#64748b";
+                            showReelsToast("Permohonan reset remedial berhasil dikirim ke Mentor Pengampu.", "📩");
+                        });
+                    }
                 });
             }
 

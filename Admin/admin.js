@@ -3025,6 +3025,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (tabKey === "tabBankSoal") {
             renderPemahamanCards();
         }
+        if (tabKey === "tabMonitoring") {
+            renderMonitoringPembelajaran();
+        }
     }
 
     // Render Tabel Daftar Kelas Pusat Kurikulum (Sesuai Gambar 1)
@@ -3082,12 +3085,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const statTotalMateri = document.getElementById("statPusatTotalMateri");
         if (statTotalMateri) {
-            const sumM = (db.classes || []).reduce((acc, c) => acc + (c.materialsCount || (c.chapters ? c.chapters.reduce((a, b) => a + (b.parts ? b.parts.length : 0), 0) : 10)), 0);
-            statTotalMateri.textContent = sumM || 48;
+            const sumM = (db.classes || []).reduce((acc, c) => acc + (c.materialsCount || (c.chapters ? c.chapters.reduce((a, b) => a + (b.parts ? b.parts.length : 0), 0) : (window.IS_ZERO_STATE ? 0 : 10))), 0);
+            statTotalMateri.textContent = window.IS_ZERO_STATE ? sumM : (sumM || 48);
         }
 
         const statBankSoal = document.getElementById("statPusatDraftMateri");
         if (statBankSoal) statBankSoal.textContent = getPemahamanDB().length;
+
+        const statMentor = document.getElementById("statPusatMentorAktif");
+        if (statMentor) {
+            const mentors = (getUsersDB() || []).filter(u => u.role === "mentor" && (u.status === "aktif" || u.status === "approved" || !u.status));
+            statMentor.textContent = window.IS_ZERO_STATE ? mentors.length : (mentors.length || 8);
+        }
 
         // Update pagination info
         const infoEl = document.getElementById("paginationKurikulumInfo");
@@ -3214,6 +3223,96 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 tbodyAdminKelasList.appendChild(tr);
             });
+        }
+    }
+
+    // Render Monitoring Pembelajaran (OBE)
+    function renderMonitoringPembelajaran() {
+        const isZero = window.IS_ZERO_STATE;
+        const users = getUsersDB() || [];
+        const students = users.filter(u => u.role === "peserta");
+        const kurikulum = getKurikulumDB();
+        const classes = kurikulum.classes || [];
+
+        const countPeserta = students.length;
+        const elPeserta = document.getElementById("statMonitoringPesertaAktif");
+        if (elPeserta) elPeserta.textContent = countPeserta;
+
+        let totalAccess = 0;
+        let totalScore = 0;
+        let scoreCount = 0;
+        let totalTugas = 0;
+
+        classes.forEach(cls => {
+            if (Array.isArray(cls.students) && cls.students.length > 0) {
+                cls.students.forEach(st => {
+                    if (st.avgScore) {
+                        totalScore += Number(st.avgScore);
+                        scoreCount++;
+                    }
+                    if (st.tugasScore !== undefined && st.tugasScore !== null) {
+                        totalTugas++;
+                    }
+                    if (st.completedVideos && st.completedVideos.length > 0) {
+                        totalAccess++;
+                    }
+                });
+            }
+        });
+
+        try {
+            const rawAssess = localStorage.getItem("hhi_chapter_assessments_v1");
+            if (rawAssess) {
+                const assessArr = JSON.parse(rawAssess);
+                if (Array.isArray(assessArr) && assessArr.length > 0) {
+                    assessArr.forEach(a => {
+                        if (a.score !== null && a.score !== undefined) {
+                            totalScore += Number(a.score);
+                            scoreCount++;
+                        }
+                    });
+                }
+            }
+        } catch (e) {}
+
+        const avgScoreVal = scoreCount > 0 ? (totalScore / scoreCount).toFixed(1) : 0;
+        const tingkatAksesVal = countPeserta > 0 ? Math.min(100, Math.round((totalAccess / countPeserta) * 100)) : 0;
+
+        const elAkses = document.getElementById("statMonitoringTingkatAkses");
+        if (elAkses) elAkses.textContent = isZero && countPeserta === 0 ? "0%" : `${tingkatAksesVal}%`;
+
+        const elNilai = document.getElementById("statMonitoringRataNilai");
+        if (elNilai) elNilai.textContent = isZero && scoreCount === 0 ? "0" : avgScoreVal;
+
+        const elTugas = document.getElementById("statMonitoringTugasTerkumpul");
+        if (elTugas) elTugas.textContent = isZero && totalTugas === 0 ? "0" : totalTugas;
+
+        const elDonutVal = document.getElementById("statMonitoringDonutVal");
+        const elLegSelesai = document.getElementById("statMonitoringLegendSelesai");
+        const elLegProses = document.getElementById("statMonitoringLegendProses");
+        const elLegBelum = document.getElementById("statMonitoringLegendBelum");
+
+        if (isZero && countPeserta === 0) {
+            if (elDonutVal) elDonutVal.textContent = "0%";
+            if (elLegSelesai) elLegSelesai.textContent = "0%";
+            if (elLegProses) elLegProses.textContent = "0%";
+            if (elLegBelum) elLegBelum.textContent = "100%";
+        } else {
+            if (elDonutVal) elDonutVal.textContent = `${tingkatAksesVal}%`;
+            if (elLegSelesai) elLegSelesai.textContent = `${Math.min(100, Math.round(tingkatAksesVal * 0.7))}%`;
+            if (elLegProses) elLegProses.textContent = `${Math.min(100, Math.round(tingkatAksesVal * 0.3))}%`;
+            if (elLegBelum) elLegBelum.textContent = `${Math.max(0, 100 - tingkatAksesVal)}%`;
+        }
+
+        const activityListEl = document.getElementById("pusatRecentActivityList");
+        if (activityListEl && isZero && countPeserta === 0 && totalAccess === 0) {
+            activityListEl.innerHTML = `
+                <div style="background:var(--bg-card); border:1.5px dashed var(--border-color); border-radius:12px; padding:32px 16px; text-align:center;">
+                    <div style="font-size:32px; margin-bottom:8px;">📊</div>
+                    <div style="font-size:13px; font-weight:800; color:var(--text-main);">Belum Ada Aktivitas Pembelajaran</div>
+                    <p style="font-size:11px; color:var(--text-muted); margin:4px 0 0 0;">Aktivitas penyelesaian materi video, kuis pemahaman, dan tugas peserta akan tercatat di sini secara realtime.</p>
+                </div>
+            `;
         }
     }
 
@@ -7371,24 +7470,33 @@ document.addEventListener("DOMContentLoaded", () => {
                         </button>
                     </div>
                 `;
-            } else if (status === "rejected") {
+            } else if (status === "takedown_pending" || status === "rejected") {
+                const expiresAt = vid.takedown_expires_at ? Number(vid.takedown_expires_at) : (Date.now() + 24 * 3600 * 1000);
+                const diffMs = Math.max(0, expiresAt - Date.now());
+                const hoursLeft = Math.floor(diffMs / (3600 * 1000));
+                const minsLeft = Math.floor((diffMs % (3600 * 1000)) / (60 * 1000));
+                const countdownStr = diffMs > 0 ? `${hoursLeft}j ${minsLeft}m` : "Kedaluwarsa";
+
                 statusBadgeHtml = `
-                    <span style="position:absolute; top:10px; left:10px; z-index:3; font-size:10px; font-weight:900; background:rgba(239,68,68,0.15); color:#ef4444; border:1px solid rgba(239,68,68,0.3); padding:4px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,0.18);">
-                        🚫 Ditolak
+                    <span style="position:absolute; top:10px; left:10px; z-index:3; font-size:10px; font-weight:900; background:rgba(245,158,11,0.2); color:#f59e0b; border:1px solid rgba(245,158,11,0.4); padding:4px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,0.18);">
+                        ⏳ Takedown (${countdownStr})
                     </span>
                 `;
                 moderationBtnHtml = `
                     <div style="display:flex; gap:6px; margin-bottom:8px;">
                         <button type="button" onclick="approveReel('${vid.id}')" style="flex:1; background:rgba(16,185,129,0.12); color:#10b981; border:1px solid rgba(16,185,129,0.3); font-weight:800; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; gap:4px;" title="Pulihkan status dan tayangkan kembali">
-                            <span>✓</span> <span>Pulihkan &amp; Setujui</span>
+                            <span>✓</span> <span>Pulihkan</span>
+                        </button>
+                        <button type="button" onclick="openModalConfirmDeleteReel('${vid.id}')" style="flex:1; background:rgba(239,68,68,0.12); color:#ef4444; border:1px solid rgba(239,68,68,0.3); font-weight:800; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; gap:4px;" title="Hapus permanen sekarang">
+                            <span>🗑️</span> <span>Hapus Permanen</span>
                         </button>
                     </div>
                 `;
             }
 
-            const rejectNoticeHtml = (status === "rejected" && vid.rejectReason) ? `
-                <div style="background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); border-radius:8px; padding:6px 10px; font-size:11px; color:#ef4444; margin:6px 0; line-height:1.4;">
-                    <strong>Catatan:</strong> ${escapeHtml(vid.rejectReason)}
+            const rejectNoticeHtml = ((status === "rejected" || status === "takedown_pending") && vid.rejectReason) ? `
+                <div style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:6px 10px; font-size:11px; color:#d97706; margin:6px 0; line-height:1.4;">
+                    <strong>Alasan Takedown (24 Jam):</strong> ${escapeHtml(vid.rejectReason)}
                 </div>
             ` : '';
 
@@ -7450,6 +7558,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         vid.status = "approved";
         delete vid.rejectReason;
+        delete vid.takedown_expires_at;
 
         saveVideosDB(reels);
 
@@ -7459,7 +7568,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         renderExploreModerationGrid();
         refreshDashboardStats();
-        showAdminToast("Video Disetujui!", `Konten "${vid.title}" resmi tayang di publik.`, "success");
+        showAdminToast("Video Disetujui / Dipulihkan!", `Konten "${vid.title}" resmi aktif tayang di feed publik.`, "success");
     }
 
     // Aksi Moderasi: Tolak / Takedown Reel Modal
@@ -7516,8 +7625,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const vid = reels.find(v => v.id === inputId.value);
         if (!vid) return;
 
-        vid.status = "rejected";
+        vid.status = "takedown_pending";
         vid.rejectReason = reason;
+        vid.takedown_expires_at = Date.now() + (24 * 60 * 60 * 1000); // Masa tenggang 24 jam
 
         saveVideosDB(reels);
 
@@ -7528,7 +7638,7 @@ document.addEventListener("DOMContentLoaded", () => {
         closeModalTolakVideoReel();
         renderExploreModerationGrid();
         refreshDashboardStats();
-        showAdminToast("Video Ditolak / Takedown", `Konten "${vid.title}" berhasil disembunyikan dari aplikasi.`, "error");
+        showAdminToast("Video Masuk Status Takedown (24 Jam)", `Konten "${vid.title}" disembunyikan sementara selama masa tenggang 24 jam.`, "warning");
     }
 
     // Modal Konfirmasi Hapus Video (Pengganti confirm() browser)
@@ -10028,13 +10138,20 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
             if (!raw) {
+                if (window.IS_ZERO_STATE) return [];
                 localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(DEFAULT_NOTIFICATIONS));
                 return DEFAULT_NOTIFICATIONS;
             }
             const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : DEFAULT_NOTIFICATIONS;
+            if (Array.isArray(parsed)) {
+                if (window.IS_ZERO_STATE && JSON.stringify(parsed) === JSON.stringify(DEFAULT_NOTIFICATIONS)) {
+                    return [];
+                }
+                return parsed;
+            }
+            return window.IS_ZERO_STATE ? [] : DEFAULT_NOTIFICATIONS;
         } catch (e) {
-            return DEFAULT_NOTIFICATIONS;
+            return window.IS_ZERO_STATE ? [] : DEFAULT_NOTIFICATIONS;
         }
     }
 
@@ -10050,13 +10167,20 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const raw = localStorage.getItem(BROADCAST_STORAGE_KEY);
             if (!raw) {
+                if (window.IS_ZERO_STATE) return [];
                 localStorage.setItem(BROADCAST_STORAGE_KEY, JSON.stringify(DEFAULT_BROADCASTS));
                 return DEFAULT_BROADCASTS;
             }
             const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : DEFAULT_BROADCASTS;
+            if (Array.isArray(parsed)) {
+                if (window.IS_ZERO_STATE && JSON.stringify(parsed) === JSON.stringify(DEFAULT_BROADCASTS)) {
+                    return [];
+                }
+                return parsed;
+            }
+            return window.IS_ZERO_STATE ? [] : DEFAULT_BROADCASTS;
         } catch (e) {
-            return DEFAULT_BROADCASTS;
+            return window.IS_ZERO_STATE ? [] : DEFAULT_BROADCASTS;
         }
     }
 
