@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (splashLayer) {
             splashLayer.style.opacity = "0";
             splashLayer.style.display = "none";
+            splashLayer.style.pointerEvents = "none";
         }
         if (authContainer) authContainer.style.opacity = "1";
     }

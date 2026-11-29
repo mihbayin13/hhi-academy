@@ -793,12 +793,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Pasang listener pada seluruh elemen navigasi (Sidebar & Bottom Nav)
     const navTriggers = [
-        { id: "navMentorKurikulum", view: "viewKelas" },
+        { id: "navMentorKurikulum", view: "viewKurikulum" },
         { id: "navMentorExplore", view: "viewExplore" },
         { id: "navMentorTambah", view: "viewTambah" },
         { id: "navMentorSearch", view: "viewSearch" },
         { id: "navMentorProfil", view: "viewProfil" },
-        { id: "btnBottomNavKurikulum", view: "viewKelas" },
+        { id: "btnBottomNavKurikulum", view: "viewKurikulum" },
         { id: "btnBottomNavExplore", view: "viewExplore" },
         { id: "btnBottomNavTambah", view: "viewTambah" },
         { id: "btnBottomNavSearch", view: "viewSearch" },
@@ -806,7 +806,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
     navTriggers.forEach(t => {
         const el = document.getElementById(t.id);
-        if (el) el.addEventListener("click", () => switchMentorView(t.view));
+        if (el) el.addEventListener("click", () => switchMentorView(el.dataset.view || t.view));
     });
 
     // ================= 4. RENDER DAFTAR KELAS & RBAC (BIKIN MATERI) =================
