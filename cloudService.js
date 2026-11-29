@@ -1215,11 +1215,19 @@ var CloudService = window.CloudService || (() => {
                     }
                 });
 
-                if (!regErr && regAuth && regAuth.user) {
+                if (regErr) {
+                    return { success: false, message: regErr.message || "Supabase menolak pendaftaran." };
+                }
+                if (!regAuth || !regAuth.user) {
+                    return { success: false, message: "Supabase tidak mengembalikan data akun baru." };
+                }
+                if (regAuth.user.identities && regAuth.user.identities.length === 0) {
+                    return { success: false, message: "Email tersebut sudah terdaftar." };
+                }
+                if (regAuth && regAuth.user) {
                     newUser.id = regAuth.user.id;
                     // Simpan profil ke public.users
-                    try {
-                        await sb.from("users").upsert({
+                    const { error: profileError } = await sb.from("users").upsert({
                             id: regAuth.user.id,
                             full_name: newUser.full_name,
                             username: cleanUsername,
@@ -1232,13 +1240,19 @@ var CloudService = window.CloudService || (() => {
                             status: statusInitial,
                             portfolio_url: newUser.portfolio_url
                         });
-                    } catch (upErr) {
-                        console.warn("[CloudService] Upsert profile error:", upErr);
+                    if (profileError) {
+                        console.warn("[CloudService] Upsert profile error:", profileError);
+                        return { success: false, message: profileError.message || "Profil gagal disimpan ke Supabase." };
                     }
+                } else {
+                    return { success: false, message: "Pendaftaran Supabase gagal." };
                 }
             } catch (authRegErr) {
                 console.warn("[CloudService] Supabase signUp exception:", authRegErr);
+                return { success: false, message: authRegErr.message || "Koneksi pendaftaran Supabase gagal." };
             }
+        } else {
+            return { success: false, message: "Layanan Supabase tidak tersedia. Periksa koneksi dan konfigurasi." };
         }
 
         // 2. Simpan ke Local State agar tetap sinkron offline

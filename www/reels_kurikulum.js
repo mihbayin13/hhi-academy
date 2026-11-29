@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (f) return f;
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
         return null;
     }
 
@@ -177,7 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const p = JSON.parse(rawProf);
                 if (p && p.name) return { name: p.name, email: p.email || "" };
             }
-        } catch (e) {}
+        } catch (e) { }
         return { name: "Hilal Hilmawan", email: "hilal@hhiacademy.id" };
     }
 
@@ -232,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 targetPem.submissions.unshift(submission);
                 localStorage.setItem("hhi_pemahaman_db_v2", JSON.stringify(pemList));
             }
-        } catch (e) {}
+        } catch (e) { }
 
         // Catat ke progres & skor siswa pada kelas aktif di hhi_kurikulum_db_v4
         try {
@@ -283,7 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 localStorage.setItem("hhi_kurikulum_db_v4", JSON.stringify(db));
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // ================= SISTEM PRESENSI OTOMATIS BERBASIS KETUNTASAN VIDEO (≥95%) =================
@@ -435,7 +435,7 @@ document.addEventListener("DOMContentLoaded", () => {
             localStorage.setItem(logKey, JSON.stringify(logs.slice(0, 50)));
 
             showReelsToast(`+${points} XP Didapatkan! (${reason})`, "⭐");
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // ================= 3. RENDER REELS SLIDES (VIDEO + INTERACTIVE CHECKPOINT) =================
@@ -578,7 +578,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (videoEl.src !== fallbackCdn) {
                             videoEl.src = fallbackCdn;
                             videoEl.load();
-                            videoEl.play().catch(() => {});
+                            videoEl.play().catch(() => { });
                         }
                     };
                     let watchAwarded = isDone;
@@ -859,7 +859,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     if (video) {
                         video.muted = globalIsMuted;
-                        video.play().catch(() => {});
+                        video.play().catch(() => { });
                     }
                 } else {
                     if (video) {

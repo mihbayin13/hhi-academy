@@ -505,6 +505,25 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             }
 
+            // Cek duplikat sebelum CloudService menyinkronkan akun baru ke database lokal.
+            let users = [];
+            try {
+                const raw = localStorage.getItem(USERS_KEY);
+                if (raw) users = JSON.parse(raw);
+            } catch (err) {
+                console.warn("Gagal membaca database pengguna lokal:", err);
+            }
+            const duplicateUser = users.some(u =>
+                (u.username && u.username.trim().toLowerCase() === username) ||
+                (u.email && u.email.trim().toLowerCase() === email)
+            );
+            if (duplicateUser) {
+                btnSubmitRegister.disabled = false;
+                btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran</span>`;
+                showError(regErrorMessage, `Username @${username} atau email tersebut sudah digunakan.`);
+                return;
+            }
+
             // Kirim ke CloudService (Supabase & Sync)
             const isMentor = selectedRole === "mentor";
             const userPayload = {
@@ -522,10 +541,25 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (typeof CloudService !== "undefined" && typeof CloudService.registerUser === "function") {
                 try {
-                    await CloudService.registerUser(userPayload);
+                    const registerResult = await CloudService.registerUser(userPayload);
+                    if (!registerResult || registerResult.success === false) {
+                        throw new Error(registerResult?.message || "Pendaftaran gagal disimpan.");
+                    }
+                    if (registerResult.user && registerResult.user.id) {
+                        userPayload.id = registerResult.user.id;
+                    }
                 } catch (e) {
                     console.warn("CloudService register error:", e);
+                    btnSubmitRegister.disabled = false;
+                    btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran</span>`;
+                    showError(regErrorMessage, e.message || "Pendaftaran gagal. Silakan coba kembali.");
+                    return;
                 }
+            } else {
+                btnSubmitRegister.disabled = false;
+                btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran</span>`;
+                showError(regErrorMessage, "Layanan pendaftaran Supabase tidak tersedia.");
+                return;
             }
 
             let users = [];
@@ -535,7 +569,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             } catch (err) {}
 
             // Cek duplikasi username di lokal
-            if (users.some(u => u.username.toLowerCase() === username)) {
+            if (false && users.some(u => u.username.toLowerCase() === username)) {
                 btnSubmitRegister.disabled = false;
                 btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran ✨</span>`;
                 showError(regErrorMessage, `Username @${username} sudah digunakan, silakan pilih username lain.`);
@@ -557,7 +591,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 joinedAt: new Date().toISOString().split("T")[0]
             };
 
-            users.push(newUser);
+            if (!users.some(u => u.username && u.username.toLowerCase() === username)) {
+                users.push(newUser);
+            }
             localStorage.setItem(USERS_KEY, JSON.stringify(users));
 
             btnSubmitRegister.disabled = false;
