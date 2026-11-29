@@ -46,8 +46,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             splashLayer.style.opacity = "0";
             splashLayer.style.display = "none";
             splashLayer.style.pointerEvents = "none";
+            splashLayer.classList.add("hidden", "splash-hidden", "pointer-events-none");
+            splashLayer.setAttribute("aria-hidden", "true");
         }
-        if (authContainer) authContainer.style.opacity = "1";
+        if (authContainer) {
+            authContainer.style.opacity = "1";
+            authContainer.style.pointerEvents = "auto";
+        }
     }
 
     // Fast Demo Buttons
@@ -287,20 +292,37 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // ================= 4. TOGGLE ROLE DAFTAR (PESERTA VS MENTOR) =================
     const roleRadios = document.querySelectorAll('input[name="regRole"]');
+    function updateRoleUI(role) {
+        selectedRole = role;
+        if (selectedRole === "peserta") {
+            if (labelRolePeserta) labelRolePeserta.className = "p-2.5 rounded-xl border border-blue-500/60 bg-blue-600/15 flex items-center gap-2 cursor-pointer transition";
+            if (labelRoleMentor) labelRoleMentor.className = "p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 flex items-center gap-2 cursor-pointer transition";
+            if (mentorCvSection) mentorCvSection.classList.add("hidden");
+        } else {
+            if (labelRoleMentor) labelRoleMentor.className = "p-2.5 rounded-xl border border-amber-500/60 bg-amber-600/15 flex items-center gap-2 cursor-pointer transition";
+            if (labelRolePeserta) labelRolePeserta.className = "p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 flex items-center gap-2 cursor-pointer transition";
+            if (mentorCvSection) mentorCvSection.classList.remove("hidden");
+        }
+    }
     roleRadios.forEach(radio => {
         radio.addEventListener("change", (e) => {
-            selectedRole = e.target.value;
-            if (selectedRole === "peserta") {
-                labelRolePeserta.className = "p-2.5 rounded-xl border border-blue-500/60 bg-blue-600/15 flex items-center gap-2 cursor-pointer transition";
-                labelRoleMentor.className = "p-2.5 rounded-xl border border-white/10 bg-slate-900 flex items-center gap-2 cursor-pointer transition";
-                if (mentorCvSection) mentorCvSection.classList.add("hidden");
-            } else {
-                labelRoleMentor.className = "p-2.5 rounded-xl border border-amber-500/60 bg-amber-600/15 flex items-center gap-2 cursor-pointer transition";
-                labelRolePeserta.className = "p-2.5 rounded-xl border border-white/10 bg-slate-900 flex items-center gap-2 cursor-pointer transition";
-                if (mentorCvSection) mentorCvSection.classList.remove("hidden");
-            }
+            updateRoleUI(e.target.value);
         });
     });
+    if (labelRolePeserta) {
+        labelRolePeserta.addEventListener("click", () => {
+            const r = labelRolePeserta.querySelector('input[type="radio"]');
+            if (r) r.checked = true;
+            updateRoleUI("peserta");
+        });
+    }
+    if (labelRoleMentor) {
+        labelRoleMentor.addEventListener("click", () => {
+            const r = labelRoleMentor.querySelector('input[type="radio"]');
+            if (r) r.checked = true;
+            updateRoleUI("mentor");
+        });
+    }
 
     // ================= 5. TOGGLE GESER UNGGAH CV MENTOR =================
     if (btnToggleCvLink && btnToggleCvFile) {
@@ -580,7 +602,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return;
             }
 
-            let users = [];
             try {
                 const raw = localStorage.getItem(USERS_KEY);
                 if (raw) users = JSON.parse(raw);
@@ -672,9 +693,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    if (btnSubmitRegister && formRegister) {
+        btnSubmitRegister.addEventListener("click", (e) => {
+            if (formRegister.classList.contains("hidden")) return;
+            // Jika submit event form tidak terpanggil otomatis oleh browser
+            if (!formRegister.dataset.submitting) {
+                formRegister.dataset.submitting = "true";
+                formRegister.requestSubmit ? formRegister.requestSubmit() : formRegister.dispatchEvent(new Event("submit", { cancelable: true }));
+                setTimeout(() => { delete formRegister.dataset.submitting; }, 300);
+            }
+        });
+    }
+
     function showError(elem, msg) {
         if (!elem) return;
         elem.textContent = msg;
         elem.classList.remove("hidden");
+        try {
+            elem.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (e) {}
     }
 });

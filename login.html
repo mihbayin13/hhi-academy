@@ -40,6 +40,13 @@
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         }
+        #splashLayer.hidden, #splashLayer.splash-hidden {
+            display: none !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            visibility: hidden !important;
+            z-index: -9999 !important;
+        }
     </style>
 </head>
 
@@ -85,14 +92,19 @@
                 splash.style.opacity = "0";
                 splash.style.display = "none";
                 splash.style.pointerEvents = "none";
+                splash.classList.add("hidden", "splash-hidden", "pointer-events-none");
+                splash.setAttribute("aria-hidden", "true");
             }
-            if (form) form.style.opacity = "1";
+            if (form) {
+                form.style.opacity = "1";
+                form.style.pointerEvents = "auto";
+            }
         };
         window.__hhiSplashFailsafeTimer = setTimeout(window.__hhiRevealLogin, 2400);
     </script>
 
     <!-- ================= 2. AUTH CONTAINER (SESUAI GAMBAR 2) ================= -->
-    <div id="authContainer" class="w-full max-w-md mx-auto flex flex-col gap-4 opacity-0 transition-opacity duration-500 z-10 py-6">
+    <div id="authContainer" class="w-full max-w-md mx-auto flex flex-col gap-4 opacity-0 transition-opacity duration-500 relative z-20 pointer-events-auto py-6">
 
         <!-- Header Atas: Brand & Tombol Switch Tema Gelap Interaktif -->
         <header class="flex items-center justify-between px-1 mb-1">
@@ -191,7 +203,7 @@
             </form>
 
             <!-- ================= FORM 2: REGISTRASI TERPISAH ================= -->
-            <form id="formRegister" class="flex flex-col gap-3 hidden">
+            <form id="formRegister" class="flex flex-col gap-3 hidden" novalidate>
                 <!-- Pemilihan Role Pendaftaran -->
                 <div>
                     <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Daftar Sebagai:</label>

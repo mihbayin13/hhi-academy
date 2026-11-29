@@ -70,7 +70,7 @@
             <!-- Navigasi Utama Sesuai Dokumentasi Resmi & Sinkron Role Materi/Soal -->
             <ul class="mentor-nav-list">
                 <li>
-                    <button type="button" class="mentor-nav-item active" id="navMentorKurikulum" data-view="viewKurikulum">
+                    <button type="button" class="mentor-nav-item active" id="navMentorKurikulum" data-view="viewKelas">
                         <span class="mentor-nav-icon">📚</span>
                         <span>Kelola Kurikulum</span>
                         <span class="subtab-role-tag tag-materi"
@@ -1182,7 +1182,7 @@
                         </div>
                     </div>
 
-                    <button type="button" onclick="switchMentorView('viewKurikulum')" style="padding:10px 24px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                    <button type="button" onclick="switchMentorView('viewKelas')" style="padding:10px 24px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
                         Kembali
                     </button>
                 </div>
@@ -1223,7 +1223,7 @@
 
                     <!-- Tombol Footer Pratinjau: Kembali & Terbitkan -->
                     <div style="display:flex; justify-content:center; gap:12px; margin-top:14px;">
-                        <button type="button" onclick="switchMentorView('viewKurikulum')" style="padding:10px 22px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                        <button type="button" onclick="switchMentorView('viewKelas')" style="padding:10px 22px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
                             Kembali
                         </button>
                         <button type="button" onclick="submitKreasiVideo()" style="padding:10px 26px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
@@ -1294,14 +1294,14 @@
                             <div class="profile-counter-item">
                                 <span style="color:#ef4444; font-size:16px;">❤️</span>
                                 <div>
-                                    <div class="profile-counter-val">85.6K</div>
+                                    <div class="profile-counter-val" id="profMentorLikes">85.6K</div>
                                     <div class="profile-counter-label">Suka</div>
                                 </div>
                             </div>
                             <div class="profile-counter-item">
                                 <span style="color:#3b82f6; font-size:16px;">▶</span>
                                 <div>
-                                    <div class="profile-counter-val">120.5K</div>
+                                    <div class="profile-counter-val" id="profMentorViews">120.5K</div>
                                     <div class="profile-counter-label">Penonton</div>
                                 </div>
                             </div>
@@ -1485,7 +1485,7 @@
 
     <!-- ================= BOTTOM NAVIGATION BAR (FIXED DOCKED BOTTOM SESUAI REQUEST) ================= -->
     <nav class="mentor-bottom-nav" id="mentorBottomNav">
-        <button type="button" class="mentor-bottom-item active" id="btnBottomNavKurikulum" data-view="viewKurikulum">
+        <button type="button" class="mentor-bottom-item active" id="btnBottomNavKurikulum" data-view="viewKelas">
             <span class="mentor-bottom-icon">📚</span>
             <span class="mentor-bottom-label">Kurikulum</span>
         </button>
@@ -1910,7 +1910,7 @@
                     </div>
 
                     <div>
-                        <label class="mentor-form-label">SAMBULAN KELAS / THUMBNAIL</label>
+                        <label class="mentor-form-label">SAMPUL KELAS / THUMBNAIL</label>
                         <div class="edit-class-thumb-box">
                             <img id="createMentorClassThumbPreview"
                                 src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=600&q=80"
@@ -2044,7 +2044,7 @@
                     </div>
 
                     <div>
-                        <label class="mentor-form-label">SAMBULAN KELAS / THUMBNAIL</label>
+                        <label class="mentor-form-label">SAMPUL KELAS / THUMBNAIL</label>
                         <div class="edit-class-thumb-box">
                             <img id="editMentorClassThumbPreview"
                                 src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=600&q=80"

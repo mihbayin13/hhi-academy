@@ -283,6 +283,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (profileStudentBio) profileStudentBio.textContent = currentStudent.bio || `${currentStudent.email} • Semester 7`;
         if (inputEditProfileName) inputEditProfileName.value = currentStudent.name;
         if (inputEditProfileBio) inputEditProfileBio.value = currentStudent.bio || "";
+        renderProfileXPAndLevel();
+        renderObeRaporUI();
     }
 
     // ================= 4. PENGATURAN MODE TAMPILAN 100% NATIVE RESPONSIVE =================
@@ -2298,8 +2300,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         }
 
-        if (profileAvgScore) profileAvgScore.textContent = isEnrolled ? `IPK: ${ipk} (${finalScoreVal})` : `IPK: 0.00 (Belum Ada Nilai)`;
+        if (profileAvgScore) profileAvgScore.textContent = isEnrolled ? `${ipk}` : "0.00";
         if (metricIpkValue) metricIpkValue.textContent = isEnrolled ? ipk : "0.00";
+        const elPresensi = document.getElementById("profStatPresensi");
+        if (elPresensi) elPresensi.textContent = isEnrolled ? `${vScore}%` : "0%";
         if (profScoreVideo) profScoreVideo.textContent = isEnrolled ? `${vScore} / 100` : "-";
         if (profScoreQuiz) profScoreQuiz.textContent = isEnrolled ? `${qScore} / 100` : "-";
         if (profScoreCheckpoint) profScoreCheckpoint.textContent = isEnrolled ? `${cpScore} / 100` : "-";

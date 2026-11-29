@@ -793,12 +793,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Pasang listener pada seluruh elemen navigasi (Sidebar & Bottom Nav)
     const navTriggers = [
-        { id: "navMentorKurikulum", view: "viewKurikulum" },
+        { id: "navMentorKurikulum", view: "viewKelas" },
         { id: "navMentorExplore", view: "viewExplore" },
         { id: "navMentorTambah", view: "viewTambah" },
         { id: "navMentorSearch", view: "viewSearch" },
         { id: "navMentorProfil", view: "viewProfil" },
-        { id: "btnBottomNavKurikulum", view: "viewKurikulum" },
+        { id: "btnBottomNavKurikulum", view: "viewKelas" },
         { id: "btnBottomNavExplore", view: "viewExplore" },
         { id: "btnBottomNavTambah", view: "viewTambah" },
         { id: "btnBottomNavSearch", view: "viewSearch" },
@@ -866,6 +866,23 @@ document.addEventListener("DOMContentLoaded", () => {
             const unGraded = penilaianList.filter(r => r.tugas === null || r.tugas === undefined).length;
             const elBelumDinilai = document.getElementById("statMentorTugasBelumDinilai");
             if (elBelumDinilai) elBelumDinilai.textContent = `${unGraded} Menunggu`;
+
+            const elTopComp = document.getElementById("statMentorTopComponent");
+            if (elTopComp) {
+                if (window.IS_ZERO_STATE && (!penilaianList || penilaianList.length === 0)) {
+                    elTopComp.textContent = "-";
+                } else if (penilaianList && penilaianList.length > 0) {
+                    const validScores = penilaianList.filter(r => r.total && !isNaN(r.total));
+                    if (validScores.length > 0) {
+                        const avgScore = Math.round(validScores.reduce((acc, c) => acc + c.total, 0) / validScores.length);
+                        elTopComp.textContent = `${avgScore}%`;
+                    } else {
+                        elTopComp.textContent = "-";
+                    }
+                } else {
+                    elTopComp.textContent = window.IS_ZERO_STATE ? "-" : "88%";
+                }
+            }
 
             if (classesToRender.length > 0) {
                 const sortedByRating = [...classesToRender].sort((a, b) => parseFloat(b.rating || 0) - parseFloat(a.rating || 0));
@@ -1550,6 +1567,16 @@ document.addEventListener("DOMContentLoaded", () => {
         if (status !== "all") {
             students = students.filter(s => s.status.toLowerCase() === status.toLowerCase());
         }
+
+        // Sinkronkan metrik aktivitas mahasiswa (Zero-State aman)
+        const elTotalSt = document.getElementById("statAktivitasTotalStudents");
+        const elActiveSt = document.getElementById("statAktivitasActiveStudents");
+        const elModerateSt = document.getElementById("statAktivitasModerateStudents");
+        const elAttentionSt = document.getElementById("statAktivitasAttentionStudents");
+        if (elTotalSt) elTotalSt.textContent = students.length;
+        if (elActiveSt) elActiveSt.textContent = students.filter(s => (s.status || "").toLowerCase().includes("sangat")).length;
+        if (elModerateSt) elModerateSt.textContent = students.filter(s => (s.status || "").toLowerCase().includes("cukup")).length;
+        if (elAttentionSt) elAttentionSt.textContent = students.filter(s => (s.status || "").toLowerCase().includes("perhatian")).length;
 
         const totalItems = students.length;
         const totalPages = Math.max(1, Math.ceil(totalItems / mentorAktivitasPageSize));
@@ -5729,7 +5756,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const profFollowers = document.getElementById("profMentorFollowers");
         if (profFollowers) {
-            profFollowers.textContent = isFollowing ? "14.3K" : "14.2K";
+            profFollowers.textContent = isFollowing
+                ? (window.IS_ZERO_STATE ? "1" : "14.3K")
+                : (window.IS_ZERO_STATE ? "0" : "14.2K");
         }
 
         // Sinkronisasi Persisten ke Supabase (Optimistic UI)
@@ -6558,6 +6587,40 @@ document.addEventListener("DOMContentLoaded", () => {
         if (roleEl) roleEl.textContent = curProf.role || "Tata Kelola Negara & Advokasi";
         if (dateEl) dateEl.textContent = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
+        if (window.IS_ZERO_STATE) {
+            const tbody = modal?.querySelector("table tbody");
+            if (tbody) {
+                const curCls = mentorClassesDB || [];
+                const totalStudents = curCls.reduce((acc, c) => acc + (c.studentsCount || (Array.isArray(c.students) ? c.students.length : 0)), 0);
+                tbody.innerHTML = `
+                    <tr>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Total Siswa Terbimbing</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">-</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">${totalStudents} Siswa</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:${totalStudents > 0 ? '#10b981' : 'var(--text-muted)'}; font-weight:800;">${totalStudents > 0 ? 'Aktif' : 'Belum Ada'}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Jam Tayang Microlearning</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">-</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">0 Jam</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:var(--text-muted); font-weight:800;">Belum Ada</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Tingkat Kelulusan Evaluasi Bab</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">-</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">0.0%</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:var(--text-muted); font-weight:800;">Belum Ada</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Skor Kepuasan Pembelajaran</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">-</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">0.0 / 5.0</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:var(--text-muted); font-weight:800;">Belum Ada</td>
+                    </tr>
+                `;
+            }
+        }
+
         if (modal) modal.style.display = "flex";
     };
 
@@ -6633,6 +6696,22 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch(e) {}
     }
     loadStoredMentorProfile();
+
+    function syncMentorZeroStateUI() {
+        if (!window.IS_ZERO_STATE) return;
+        const elFollowers = document.getElementById("profMentorFollowers");
+        const elLikes = document.getElementById("profMentorLikes");
+        const elViews = document.getElementById("profMentorViews");
+        if (elFollowers) elFollowers.textContent = "0";
+        if (elLikes) elLikes.textContent = "0";
+        if (elViews) elViews.textContent = "0";
+
+        const elBelumDinilai = document.getElementById("statMentorTugasBelumDinilai");
+        if (elBelumDinilai && elBelumDinilai.textContent.includes("12")) {
+            elBelumDinilai.textContent = "0 Menunggu";
+        }
+    }
+    syncMentorZeroStateUI();
 
     // Helper escape HTML
     function escapeHtml(str) {
