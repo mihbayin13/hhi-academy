@@ -984,15 +984,19 @@ var CloudService = window.CloudService || (() => {
     }
 
     async function logoutUser() {
+        // Hapus sesi lokal sebelum meminta Supabase signOut agar navigasi login tidak
+        // mengulang sesi lama jika permintaan jaringan lambat atau gagal.
+        localStorage.removeItem(AUTH_SESSION_KEY);
         try {
             const sb = getSupabaseClient();
             if (sb && sb.auth && typeof sb.auth.signOut === "function") {
-                await sb.auth.signOut();
+                Promise.resolve(sb.auth.signOut()).catch((e) => {
+                    console.warn("[CloudService] Supabase signOut error:", e);
+                });
             }
         } catch (e) {
             console.warn("[CloudService] Supabase signOut error:", e);
         }
-        localStorage.removeItem(AUTH_SESSION_KEY);
     }
 
     async function verifyCurrentSession() {

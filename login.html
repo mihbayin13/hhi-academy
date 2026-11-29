@@ -76,6 +76,20 @@
         </div>
     </div>
 
+    <script>
+        // Fallback terpisah dari login.js agar form tetap tampil bila skrip lain gagal dimuat.
+        window.__hhiRevealLogin = function () {
+            var splash = document.getElementById("splashLayer");
+            var form = document.getElementById("authContainer");
+            if (splash) {
+                splash.style.opacity = "0";
+                splash.style.display = "none";
+            }
+            if (form) form.style.opacity = "1";
+        };
+        window.__hhiSplashFailsafeTimer = setTimeout(window.__hhiRevealLogin, 2400);
+    </script>
+
     <!-- ================= 2. AUTH CONTAINER (SESUAI GAMBAR 2) ================= -->
     <div id="authContainer" class="w-full max-w-md mx-auto flex flex-col gap-4 opacity-0 transition-opacity duration-500 z-10 py-6">
 

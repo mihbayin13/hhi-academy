@@ -34,6 +34,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     const splashStatusText = document.getElementById("splashStatusText");
     const authContainer = document.getElementById("authContainer");
 
+    let splashIsFinished = false;
+    function finishSplashScreen() {
+        if (splashIsFinished) return;
+        splashIsFinished = true;
+        if (window.__hhiSplashFailsafeTimer) {
+            clearTimeout(window.__hhiSplashFailsafeTimer);
+            window.__hhiSplashFailsafeTimer = null;
+        }
+        if (splashLayer) {
+            splashLayer.style.opacity = "0";
+            splashLayer.style.display = "none";
+        }
+        if (authContainer) authContainer.style.opacity = "1";
+    }
+
     // Fast Demo Buttons
     const btnDemoAdmin = document.getElementById("btnDemoAdmin");
     const btnDemoMentor = document.getElementById("btnDemoMentor");
@@ -101,7 +116,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         splashProgressBar.style.width = "40%";
         await new Promise((r) => setTimeout(r, 220));
 
-        const existingUser = AuthGuard.getCurrentUser();
+        const existingUser = window.AuthGuard?.getCurrentUser?.() || null;
         splashProgressBar.style.width = "85%";
         await new Promise((r) => setTimeout(r, 220));
 
@@ -143,33 +158,35 @@ document.addEventListener("DOMContentLoaded", async () => {
         await new Promise((r) => setTimeout(r, 180));
 
         // Transisi Halus dari Splash Screen ke Halaman Login (Stagger Cards Animation)
-        if (typeof gsap !== "undefined") {
-            gsap.to(splashLayer, {
-                opacity: 0,
-                duration: 0.45,
-                ease: "power2.inOut",
-                onComplete: () => {
-                    splashLayer.style.display = "none";
-                    authContainer.style.opacity = "1";
-
-                    gsap.from("#authContainer > *", {
-                        y: 18,
-                        opacity: 0,
-                        duration: 0.55,
-                        stagger: 0.08,
-                        ease: "power3.out"
-                    });
-                }
+        if (typeof gsap !== "undefined" && splashLayer) {
+            await new Promise(resolve => {
+                gsap.to(splashLayer, {
+                    opacity: 0,
+                    duration: 0.45,
+                    ease: "power2.inOut",
+                    onComplete: resolve
+                });
             });
         } else {
-            splashLayer.style.opacity = "0";
-            setTimeout(() => {
-                splashLayer.style.display = "none";
-                authContainer.style.opacity = "1";
-            }, 300);
+            await new Promise(resolve => setTimeout(resolve, 300));
         }
     }
-    runSplashScreen();
+    (async () => {
+        let timeoutId;
+        try {
+            await Promise.race([
+                runSplashScreen(),
+                new Promise(resolve => {
+                    timeoutId = setTimeout(resolve, 2300);
+                })
+            ]);
+        } catch (error) {
+            console.warn("[Login] Inisialisasi splash gagal:", error);
+        } finally {
+            clearTimeout(timeoutId);
+            finishSplashScreen();
+        }
+    })();
 
     // ================= 2. FAST DEMO 1-CLICK LOGIN & PORTAL SEPARATION =================
     const appTarget = (
