@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const KURIKULUM_KEY = "hhi_kurikulum_db_v4";
     const VIDEOS_KEY = "hhi_videos_db_v3";
     const THEME_KEY = "hhi_theme_preference";
+    let hasLoadedSupabaseUsers = false;
 
     // ================= 1. PENGELOLA TEMA (GELAP / TERANG) =================
     // Dikelola terpusat dan sinkron oleh AuthGuard v2.1
@@ -119,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return defaultSeedUsers;
             } else {
                 users = JSON.parse(raw);
-                if (!window.IS_ZERO_STATE) {
+                if (!window.IS_ZERO_STATE && !hasLoadedSupabaseUsers) {
                     let modified = false;
                     defaultSeedUsers.forEach(sm => {
                         if (!users.some(u => u.username === sm.username)) {
@@ -141,6 +142,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function saveUsersDB(users) {
         localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function normalizeSupabaseUser(user) {
+        const roleValue = String(user.role || "peserta").trim().toLowerCase();
+        const role = roleValue === "admin" ? "Admin" : roleValue === "mentor" ? "Mentor" : "Peserta";
+        const portfolioUrl = user.portfolio_url || user.portfolioLink || user.cvLink || "";
+        const fullName = user.full_name || user.namaLengkap || user.nama || user.username || "Pengguna";
+        return {
+            ...user,
+            nama: fullName,
+            namaLengkap: fullName,
+            role,
+            status: String(user.status || "Aktif").trim(),
+            noTlp: user.phone || user.noTlp || "",
+            alamat: user.address || user.alamat || "",
+            alamatDomisili: user.address || user.alamatDomisili || user.alamat || "",
+            angkatan: user.angkatan || "",
+            joinedAt: user.created_at ? String(user.created_at).slice(0, 10) : (user.joinedAt || ""),
+            cvLink: portfolioUrl,
+            cvName: user.cvName || (portfolioUrl ? "CV / Portofolio" : ""),
+            portfolio_url: portfolioUrl,
+            portfolioLink: portfolioUrl,
+            portfolioName: user.portfolioName || (portfolioUrl ? "CV / Portofolio" : "")
+        };
+    }
+
+    async function syncUsersFromSupabase() {
+        if (typeof CloudService === "undefined" || typeof CloudService.fetchUsersFromSupabase !== "function") return false;
+        try {
+            const rows = await CloudService.fetchUsersFromSupabase({ localFallback: false });
+            if (!Array.isArray(rows)) return false;
+            hasLoadedSupabaseUsers = true;
+            saveUsersDB(rows.map(normalizeSupabaseUser));
+            refreshDashboardStats();
+            if (document.getElementById("viewApproval")?.style.display !== "none") renderApprovalQueue();
+            if (document.getElementById("viewUsers")?.style.display !== "none") renderMasterUsersTable();
+            return true;
+        } catch (error) {
+            console.warn("[Admin] Gagal sinkronisasi pengguna dari Supabase:", error);
+            return false;
+        }
     }
 
     // ================= 3. NAVIGASI TAB VIEW & RESPONSIVE MOBILE DRAWER =================
@@ -229,8 +271,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Refresh dynamic view contents
         if (viewId === "viewDashboard") refreshDashboardStats();
-        if (viewId === "viewApproval") renderApprovalQueue();
-        if (viewId === "viewUsers") renderMasterUsersTable();
+        if (viewId === "viewApproval") {
+            renderApprovalQueue();
+            syncUsersFromSupabase();
+        }
+        if (viewId === "viewUsers") {
+            renderMasterUsersTable();
+            syncUsersFromSupabase();
+        }
         if (viewId === "viewNotifikasi") renderPusatNotifikasiView();
         if (viewId === "viewKurikulum") {
             const listEl = document.getElementById("kurikulumViewList");
@@ -761,7 +809,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (modal) modal.style.display = "none";
     };
 
-    window.executeApprovalConfirm = function () {
+    window.executeApprovalConfirm = async function () {
         if (!currentApprovalMentorId) {
             closeKonfirmasiModal();
             return;
@@ -775,22 +823,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const wasApprove = (currentApprovalAction === "approve");
+        const nextStatus = wasApprove ? "Aktif" : "Ditolak";
+        if (typeof CloudService === "undefined" || typeof CloudService.updateUserInSupabase !== "function") {
+            showAdminToast("Gagal Menyimpan", "Layanan Supabase tidak tersedia. Status mentor belum diperbarui.", "error");
+            return;
+        }
+        const savedToSupabase = await CloudService.updateUserInSupabase(mentor.id, { status: nextStatus });
+        if (!savedToSupabase) {
+            showAdminToast("Gagal Menyimpan", "Status mentor gagal diperbarui di Supabase. Silakan coba kembali.", "error");
+            await syncUsersFromSupabase();
+            return;
+        }
+        mentor.status = nextStatus;
+        saveUsersDB(users);
         if (wasApprove) {
-            mentor.status = "Aktif";
-            saveUsersDB(users);
-            if (typeof CloudService !== "undefined" && typeof CloudService.updateUserInSupabase === "function") {
-                CloudService.updateUserInSupabase(mentor.id, { status: "Aktif" });
-            }
             closeKonfirmasiModal();
             renderApprovalQueue();
             refreshDashboardStats();
             showAdminToast("Mentor Berhasil Disetujui!", `Akun ${mentor.nama} kini telah aktif di platform.`, "success");
         } else {
-            mentor.status = "Ditolak";
-            saveUsersDB(users);
-            if (typeof CloudService !== "undefined" && typeof CloudService.updateUserInSupabase === "function") {
-                CloudService.updateUserInSupabase(mentor.id, { status: "Nonaktif" });
-            }
             closeKonfirmasiModal();
             renderApprovalQueue();
             refreshDashboardStats();
@@ -882,7 +933,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const matchSearch = (u.nama && u.nama.toLowerCase().includes(searchQuery)) ||
                 (u.username && u.username.toLowerCase().includes(searchQuery)) ||
                 (u.email && u.email.toLowerCase().includes(searchQuery));
-            const matchRole = roleFilter === "Semua" || u.role === roleFilter;
+            const matchRole = roleFilter === "Semua" || String(u.role || "").toLowerCase() === roleFilter.toLowerCase();
             return matchSearch && matchRole;
         });
 
@@ -968,15 +1019,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
         pagedUsers.forEach(u => {
             let roleBadgeClass = "peserta";
-            if (u.role === "Admin") roleBadgeClass = "admin";
-            else if (u.role === "Mentor") roleBadgeClass = "mentor";
+            if (String(u.role || "").toLowerCase() === "admin") roleBadgeClass = "admin";
+            else if (String(u.role || "").toLowerCase() === "mentor") roleBadgeClass = "mentor";
 
             let statusClass = "aktif";
             let statusText = "🟢 Aktif";
-            if (u.status === "pending_approval") {
+            const normalizedStatus = String(u.status || "").toLowerCase();
+            if (["pending_approval", "pending"].includes(normalizedStatus)) {
                 statusClass = "pending";
                 statusText = "🟡 Menunggu";
-            } else if (u.status === "Nonaktif" || u.status === "Ditolak") {
+            } else if (["nonaktif", "ditolak", "rejected"].includes(normalizedStatus)) {
                 statusClass = "nonaktif";
                 statusText = "🔴 Nonaktif";
             }
@@ -11205,13 +11257,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         CloudService.subscribeToTable("users", () => {
             console.log("⚡ Realtime: Perubahan akun pengguna terdeteksi di Supabase!");
-            refreshDashboardStats();
-            if (document.getElementById("viewApproval") && document.getElementById("viewApproval").style.display !== "none") {
-                renderApprovalQueue();
-            }
-            if (document.getElementById("viewUsers") && document.getElementById("viewUsers").style.display !== "none") {
-                renderMasterUsersTable();
-            }
+            syncUsersFromSupabase();
         });
     }
 
@@ -11260,5 +11306,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Inisialisasi awal & Realtime Subscriptions
     initAdminRealtimeSubscriptions();
+    syncUsersFromSupabase();
     switchAdminSection("viewDashboard");
 });

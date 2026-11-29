@@ -1027,7 +1027,8 @@ var CloudService = window.CloudService || (() => {
         return true;
     }
 
-    async function fetchUsersFromSupabase() {
+    async function fetchUsersFromSupabase(options = {}) {
+        const useLocalFallback = options.localFallback !== false;
         const cfg = getConfig();
         if (isSupabaseReady()) {
             try {
@@ -1035,12 +1036,14 @@ var CloudService = window.CloudService || (() => {
                     headers: getSupabaseHeaders()
                 });
                 if (res.ok) {
-                    const rows = await res.json();
-                    if (rows && rows.length > 0) return rows;
+                    return await res.json();
                 }
-            } catch (e) {}
+                console.warn("[CloudService] Gagal mengambil pengguna Supabase:", res.status, await res.text());
+            } catch (e) {
+                console.warn("[CloudService] Gagal mengambil pengguna Supabase:", e);
+            }
         }
-        return getLocalUsers();
+        return useLocalFallback ? getLocalUsers() : null;
     }
 
     async function loginUser(usernameOrEmail, password) {
@@ -1332,14 +1335,30 @@ var CloudService = window.CloudService || (() => {
 
     async function updateUserInSupabase(id, updateData) {
         const cfg = getConfig();
-        if (isSupabaseReady()) {
-            try {
-                await fetch(`${cfg.supabaseUrl}/rest/v1/users?id=eq.${encodeURIComponent(id)}`, {
-                    method: "PATCH",
-                    headers: getSupabaseHeaders(),
-                    body: JSON.stringify(updateData)
-                });
-            } catch (e) {}
+        if (!isSupabaseReady()) return false;
+        try {
+            const headers = getSupabaseHeaders();
+            const sb = getSupabaseClient();
+            if (sb && sb.auth && typeof sb.auth.getSession === "function") {
+                const { data } = await sb.auth.getSession();
+                if (data && data.session && data.session.access_token) {
+                    headers.Authorization = `Bearer ${data.session.access_token}`;
+                }
+            }
+            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/users?id=eq.${encodeURIComponent(id)}`, {
+                method: "PATCH",
+                headers,
+                body: JSON.stringify(updateData)
+            });
+            if (!res.ok) {
+                console.warn("[CloudService] Gagal memperbarui pengguna Supabase:", res.status, await res.text());
+                return false;
+            }
+            const updatedRows = await res.json();
+            if (Array.isArray(updatedRows) && updatedRows.length === 0) return false;
+        } catch (e) {
+            console.warn("[CloudService] Gagal memperbarui pengguna Supabase:", e);
+            return false;
         }
         // Sinkronisasi lokal
         const local = getLocalUsers();
