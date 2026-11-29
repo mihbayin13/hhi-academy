@@ -536,7 +536,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         return;
                     }
                     try {
-                        btnSubmitRegister.innerHTML = `<span>Mengunggah CV ke Cloudinary CDN...</span>`;
+                        btnSubmitRegister.innerHTML = `<span>Sedang mendaftar...</span>`;
                         finalCv = await CloudService.uploadToCloudinary(fileObj);
                     } catch (uploadErr) {
                         console.warn("Cloudinary CV upload fallback:", uploadErr);
@@ -592,7 +592,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                     console.warn("CloudService register error:", e);
                     btnSubmitRegister.disabled = false;
                     btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran</span>`;
-                    showError(regErrorMessage, e.message || "Pendaftaran gagal. Silakan coba kembali.");
+                    let errorMsg = e.message || "Pendaftaran gagal. Silakan coba kembali.";
+                    if (errorMsg.toLowerCase().includes("after 15 seconds") || errorMsg.toLowerCase().includes("rate limit") || errorMsg.toLowerCase().includes("over_email_send_rate_limit")) {
+                        errorMsg = "Terlalu banyak percobaan, silakan tunggu 15 detik lalu coba lagi.";
+                    }
+                    showError(regErrorMessage, errorMsg);
                     return;
                 }
             } else {

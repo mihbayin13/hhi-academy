@@ -1125,8 +1125,9 @@ var CloudService = window.CloudService || (() => {
                 if (dbRes.ok) {
                     const dbUsers = await dbRes.json();
                     if (dbUsers && Array.isArray(dbUsers) && dbUsers.length > 0) {
+                        const hashedPass = await hashPasswordSHA256(cleanPass);
                         const matched = dbUsers.find((u) =>
-                            (u.password_hash === cleanPass || u.password === cleanPass)
+                            (u.password_hash === cleanPass || u.password === cleanPass || (u.password_hash && u.password_hash === hashedPass))
                         );
                         if (matched) {
                             const role = (matched.role || "peserta").toLowerCase();
@@ -1177,18 +1178,49 @@ var CloudService = window.CloudService || (() => {
         return { success: false, message: "Email/Username atau Kata Sandi salah." };
     }
 
+    // Helper Hashing Password SHA-256 (Kriptografis Standar Web Crypto)
+    async function hashPasswordSHA256(password) {
+        if (!password) return "sha256_empty";
+        try {
+            if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(password);
+                const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+            }
+        } catch (e) {
+            console.warn("[CloudService] WebCrypto SHA-256 fallback:", e);
+        }
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < password.length; i++) {
+            const ch = password.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 2654435761);
+            h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+        h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+        h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        const hex = (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+        return "sha256_" + hex.padStart(16, "0");
+    }
+
     async function registerUser(userData) {
         const cleanUsername = (userData.username || "").trim().toLowerCase();
         const cleanEmail = (userData.email || "").trim().toLowerCase();
         const cleanPass = (userData.password || "123456").trim();
         const roleClean = (userData.role || "peserta").toLowerCase();
         const statusInitial = roleClean === "mentor" ? "Pending" : "Aktif";
+        const passwordHash = await hashPasswordSHA256(cleanPass);
 
         const newUser = {
             id: userData.id || `usr_${Date.now()}`,
             full_name: userData.full_name || "Pengguna Baru",
             username: cleanUsername,
             email: cleanEmail,
+            password: cleanPass,
+            password_hash: passwordHash,
             phone: userData.phone || "",
             role: roleClean,
             angkatan: userData.angkatan || "2026",
@@ -1220,7 +1252,11 @@ var CloudService = window.CloudService || (() => {
                 });
 
                 if (regErr) {
-                    return { success: false, message: regErr.message || "Supabase menolak pendaftaran." };
+                    let errMsg = regErr.message || "Supabase menolak pendaftaran.";
+                    if (errMsg.toLowerCase().includes("after 15 seconds") || errMsg.toLowerCase().includes("rate limit") || errMsg.toLowerCase().includes("over_email_send_rate_limit") || errMsg.toLowerCase().includes("too many requests")) {
+                        errMsg = "Terlalu banyak percobaan, silakan tunggu 15 detik lalu coba lagi.";
+                    }
+                    return { success: false, message: errMsg };
                 }
                 if (!regAuth || !regAuth.user) {
                     return { success: false, message: "Supabase tidak mengembalikan data akun baru." };
@@ -1230,12 +1266,13 @@ var CloudService = window.CloudService || (() => {
                 }
                 if (regAuth && regAuth.user) {
                     newUser.id = regAuth.user.id;
-                    // Simpan profil ke public.users
+                    // Simpan profil ke public.users (password_hash selalu terisi, jangan pernah null)
                     const { error: profileError } = await sb.from("users").upsert({
                             id: regAuth.user.id,
                             full_name: newUser.full_name,
                             username: cleanUsername,
                             email: cleanEmail,
+                            password_hash: passwordHash,
                             phone: newUser.phone,
                             role: roleClean,
                             angkatan: newUser.angkatan,
@@ -1253,7 +1290,11 @@ var CloudService = window.CloudService || (() => {
                 }
             } catch (authRegErr) {
                 console.warn("[CloudService] Supabase signUp exception:", authRegErr);
-                return { success: false, message: authRegErr.message || "Koneksi pendaftaran Supabase gagal." };
+                let catchMsg = authRegErr.message || "Koneksi pendaftaran Supabase gagal.";
+                if (catchMsg.toLowerCase().includes("after 15 seconds") || catchMsg.toLowerCase().includes("rate limit") || catchMsg.toLowerCase().includes("over_email_send_rate_limit") || catchMsg.toLowerCase().includes("too many requests")) {
+                    catchMsg = "Terlalu banyak percobaan, silakan tunggu 15 detik lalu coba lagi.";
+                }
+                return { success: false, message: catchMsg };
             }
         } else {
             return { success: false, message: "Layanan Supabase tidak tersedia. Periksa koneksi dan konfigurasi." };

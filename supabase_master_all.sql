@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS public.users (
     bio TEXT DEFAULT '',                       -- Bio profil mahasiswa / pengajar
     birth_date DATE DEFAULT '2004-05-15',      -- Tanggal Lahir
     address TEXT DEFAULT '',                   -- Alamat domisili
-    status TEXT DEFAULT 'Aktif',               -- 'Aktif', 'Nonaktif', 'Alumni'
+    portfolio_url TEXT DEFAULT '',             -- URL Berkas Portofolio / CV Calon Mentor
+    status TEXT DEFAULT 'Aktif',               -- 'Aktif', 'Pending', 'Nonaktif', 'Alumni'
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -49,6 +50,8 @@ CREATE TABLE IF NOT EXISTS public.videos (
     is_student_upload BOOLEAN DEFAULT FALSE,   -- Penanda upload dari sisi peserta
     likes INTEGER DEFAULT 0,                   -- Total like
     views INTEGER DEFAULT 120,                 -- Total penayangan
+    status TEXT DEFAULT 'approved',            -- 'approved', 'flagged', 'taken_down'
+    takedown_expires_at BIGINT DEFAULT NULL,   -- Timestamp batas akhir 24 jam takedown grace period
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -89,6 +92,7 @@ CREATE TABLE IF NOT EXISTS public.classes (
     category TEXT DEFAULT 'Umum',              -- 'Hukum & Sosial', 'Politik', dll
     instructor_name TEXT DEFAULT 'Mentor HHI', -- Pengampu kelas
     banner_gradient TEXT DEFAULT '',           -- Gaya visual header
+    thumbnail TEXT DEFAULT '',                 -- URL Sampul / Thumbnail Kelas
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
