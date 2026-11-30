@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id" data-theme="light">
 
 <head>
@@ -20,6 +20,7 @@
         // Satpam: Khusus Mentor
         AuthGuard.protectMentorPage();
     </script>
+    <script>window.__APP_CONFIG__ = { APP_TARGET: "CLIENT", ZERO_STATE_MODE: true };</script>
 </head>
 
 <body>
@@ -45,7 +46,7 @@
                     <button type="button" class="btn-header-notif" id="btnMentorNotifDesktop"
                         onclick="toggleMentorNotifDrawer()" title="Pusat Notifikasi"
                         style="position:relative; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); cursor:pointer;">
-                        <span style="font-size:15px; line-height:1;">ðŸ””</span>
+                        <span style="font-size:15px; line-height:1;">🔔</span>
                         <span id="badgeMentorNotifDesktop" class="notif-badge-pill" style="display:none;">0</span>
                     </button>
                     <!-- Tombol Burger Collapse Desktop (Mempersingkat Sidebar) -->
@@ -61,12 +62,12 @@
                     <!-- Tombol Ubah Tema -->
                     <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggle"
                         title="Ubah Tema (Gelap / Terang)">
-                        <span id="mentorThemeToggleIcon">ðŸŒ™</span>
+                        <span id="mentorThemeToggleIcon">🌙</span>
                     </button>
                     <!-- Tombol Tutup Sidebar Mobile Drawer -->
                     <button type="button" class="btn-sidebar-close-mobile" id="btnCloseMentorMobileSidebar"
                         onclick="closeMentorMobileSidebar()" title="Tutup Menu">
-                        âœ•
+                        ✕
                     </button>
                 </div>
             </div>
@@ -75,7 +76,7 @@
             <ul class="mentor-nav-list">
                 <li>
                     <button type="button" class="mentor-nav-item active" id="navMentorKurikulum" data-view="viewKelas">
-                        <span class="mentor-nav-icon">ðŸ“š</span>
+                        <span class="mentor-nav-icon">📚</span>
                         <span>Kelola Kurikulum</span>
                         <span class="subtab-role-tag tag-materi"
                             style="font-size:9.5px; margin-left:auto; padding:2px 8px;">Materi &amp; Soal</span>
@@ -83,7 +84,7 @@
                 </li>
                 <li>
                     <button type="button" class="mentor-nav-item" id="navMentorExplore" data-view="viewExplore">
-                        <span class="mentor-nav-icon">ðŸ“¹</span>
+                        <span class="mentor-nav-icon">📹</span>
                         <span>Eksplorasi Video</span>
                     </button>
                 </li>
@@ -95,13 +96,13 @@
                 </li>
                 <li>
                     <button type="button" class="mentor-nav-item" id="navMentorSearch" data-view="viewSearch">
-                        <span class="mentor-nav-icon">ðŸ”</span>
+                        <span class="mentor-nav-icon">🔍</span>
                         <span>Search</span>
                     </button>
                 </li>
                 <li>
                     <button type="button" class="mentor-nav-item" id="navMentorProfil" data-view="viewProfil">
-                        <span class="mentor-nav-icon">ðŸ‘¤</span>
+                        <span class="mentor-nav-icon">👤</span>
                         <span>Profil Pengampu</span>
                     </button>
                 </li>
@@ -112,11 +113,11 @@
         <div class="mentor-sidebar-footer">
             <a href="../Peserta/peserta.html" target="_blank" rel="noopener noreferrer" class="btn-open-student-tab"
                 title="Buka Portal Siswa di Tab Baru">
-                <span>ðŸ‘¨â€ðŸŽ“ Tampilan Peserta</span>
-                <span>â†— Tab Baru</span>
+                <span>👨‍🎓 Tampilan Peserta</span>
+                <span>↗ Tab Baru</span>
             </a>
             <div style="font-size:10px; color:var(--text-muted); text-align:center;">
-                Hilal Hilmawan Institute â€” Portal Resmi Pengajar &amp; Mentor
+                Hilal Hilmawan Institute — Portal Resmi Pengajar &amp; Mentor
             </div>
         </div>
     </aside>
@@ -141,12 +142,12 @@
             <button type="button" class="btn-header-notif" id="btnMentorNotifMobile" title="Pusat Notifikasi"
                 onclick="toggleMentorNotifDrawer()"
                 style="position:relative; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); cursor:pointer;">
-                <span style="font-size:15px; line-height:1;">ðŸ””</span>
+                <span style="font-size:15px; line-height:1;">🔔</span>
                 <span id="badgeMentorNotifMobile" class="notif-badge-pill" style="display:none;">0</span>
             </button>
             <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggleMobile" title="Ubah Tema"
                 onclick="document.getElementById('btnMentorThemeToggle')?.click()">
-                <span>ðŸŒ™</span>
+                <span>🌙</span>
             </button>
         </div>
     </header>
@@ -160,10 +161,10 @@
             <div class="kurikulum-tabs-header"
                 style="display:flex; gap:10px; margin-bottom:20px; border-bottom:2px solid var(--border-color); padding-bottom:12px;">
                 <button type="button" class="btn-kurikulum-sub active" onclick="switchSubKurikulumTab('kelas')">
-                    <span>ðŸ“š</span> <span>Kelas Bimbingan</span>
+                    <span>📚</span> <span>Kelas Bimbingan</span>
                 </button>
                 <button type="button" class="btn-kurikulum-sub" onclick="switchSubKurikulumTab('bankSoal')">
-                    <span>ðŸ“</span> <span>Bank Soal &amp; Pemahaman</span>
+                    <span>📝</span> <span>Bank Soal &amp; Pemahaman</span>
                 </button>
             </div>
 
@@ -187,10 +188,10 @@
                 style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <div
                     style="font-size:12px; font-weight:800; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-                    <span>ðŸ“Š DASHBOARD RINGKAS &amp; PINTASAN MENTOR</span>
+                    <span>📊 DASHBOARD RINGKAS &amp; PINTASAN MENTOR</span>
                     <span
                         style="font-size:10px; padding:2px 8px; border-radius:10px; background:rgba(37,99,235,0.1); color:var(--primary); font-weight:700;">Swipe
-                        â†”</span>
+                        ↔</span>
                 </div>
                 <div style="font-size:11px; color:var(--text-muted);">Klik kartu untuk aksi cepat</div>
             </div>
@@ -201,17 +202,17 @@
                     title="Klik untuk membuka daftar seluruh kelas &amp; rincian mahasiswa">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <span class="mentor-stat-label">JUMLAH KELAS &amp; SISWA</span>
-                        <span style="font-size:18px;">ðŸ“š</span>
+                        <span style="font-size:18px;">📚</span>
                     </div>
                     <div class="mentor-stat-val" style="font-size:22px; margin:6px 0 2px;">
                         <span id="statMentorKelasCount">0</span> <span
-                            style="font-size:13px; font-weight:700; color:var(--text-muted);">Kelas</span> â€¢ <span
+                            style="font-size:13px; font-weight:700; color:var(--text-muted);">Kelas</span> • <span
                             id="statMentorSiswaCount">0</span> <span
                             style="font-size:13px; font-weight:700; color:var(--text-muted);">Siswa</span>
                     </div>
                     <div
                         style="font-size:11px; color:var(--primary); font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
-                        <span>Buka Rincian Mahasiswa</span> <span>â†’</span>
+                        <span>Buka Rincian Mahasiswa</span> <span>→</span>
                     </div>
                 </div>
 
@@ -220,7 +221,7 @@
                     title="Klik untuk membuka antrean pemeriksaan tugas mandiri, checkpoint &amp; kuis">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <span class="mentor-stat-label">TUGAS BELUM DINILAI</span>
-                        <span style="font-size:18px;">â³</span>
+                        <span style="font-size:18px;">⏳</span>
                     </div>
                     <div class="mentor-stat-val" style="font-size:22px; color:#f59e0b; margin:6px 0 2px;"
                         id="statMentorTugasBelumDinilai">
@@ -228,7 +229,7 @@
                     </div>
                     <div
                         style="font-size:11px; color:#f59e0b; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
-                        <span>Koreksi &amp; Nilai Sekarang</span> <span>â†’</span>
+                        <span>Koreksi &amp; Nilai Sekarang</span> <span>→</span>
                     </div>
                 </div>
 
@@ -237,15 +238,15 @@
                     title="Klik untuk membuka rincian dasbor analitik pemahaman mahasiswa">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <span class="mentor-stat-label">EFEKTIVITAS PEMAHAMAN</span>
-                        <span style="font-size:18px;">ðŸ“ˆ</span>
+                        <span style="font-size:18px;">📈</span>
                     </div>
                     <div class="mentor-stat-val" style="font-size:20px; color:#10b981; margin:6px 0 2px;">
-                        <span id="statMentorTopComponent">-</span> â€¢ <span
+                        <span id="statMentorTopComponent">-</span> • <span
                             style="font-size:14px; font-weight:700; color:var(--text-muted);">Kuis -</span>
                     </div>
                     <div
                         style="font-size:11px; color:#10b981; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
-                        <span>Buka Analitik Mendalam</span> <span>â†’</span>
+                        <span>Buka Analitik Mendalam</span> <span>→</span>
                     </div>
                 </div>
 
@@ -254,7 +255,7 @@
                     title="Klik untuk membuka detail kelas dengan rating &amp; ulasan tertinggi">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <span class="mentor-stat-label">KELAS TERFAVORIT</span>
-                        <span style="font-size:18px;">â­</span>
+                        <span style="font-size:18px;">⭐</span>
                     </div>
                     <div class="mentor-stat-val"
                         style="font-size:16px; font-weight:900; margin:6px 0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
@@ -263,7 +264,7 @@
                     </div>
                     <div style="font-size:11px; color:#eab308; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;"
                         id="statMentorFavoritRating">
-                        â­ 4.9 / 5.0 (42 Feedback)
+                        ⭐ 4.9 / 5.0 (42 Feedback)
                     </div>
                 </div>
             </div>
@@ -279,7 +280,7 @@
                             placeholder="Cari nama atau kode kelas bimbingan..."
                             style="width:100%; padding:9px 12px 9px 34px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12.5px; box-sizing:border-box; outline:none;">
                         <span
-                            style="position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:13px; opacity:0.6;">ðŸ”</span>
+                            style="position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:13px; opacity:0.6;">🔍</span>
                     </div>
                     <!-- Filter Cakupan Kelas (RBAC Bimbingan vs Semua Platform) -->
                     <select id="filterMentorKelasScope"
@@ -317,17 +318,17 @@
             </div>
         </section>
 
-        <!-- VIEW 1B: DETAIL KELAS & SILABUS BERGEMBOK (ðŸ”’ - BIKIN MATERI) -->
+        <!-- VIEW 1B: DETAIL KELAS & SILABUS BERGEMBOK (🔒 - BIKIN MATERI) -->
         <section id="viewDetailKelasSilabus" class="mentor-section-view" style="display:none;">
             <!-- Top Nav Bar -->
             <div class="mentor-detail-topnav">
                 <button type="button" id="btnBackToMentorClasses" class="mentor-detail-pill-btn"
                     onclick="switchMentorView('viewKelas')">
-                    â† Detail Kelas
+                    ← Detail Kelas
                 </button>
                 <button type="button" id="btnMentorCopyClassCode" class="mentor-detail-pill-btn"
                     onclick="copyMentorClassCode()" title="Salin Kode Kelas ke Clipboard">
-                    <span>ðŸ”‘</span> <span>Salin Kode</span>
+                    <span>🔑</span> <span>Salin Kode</span>
                 </button>
             </div>
 
@@ -349,11 +350,11 @@
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <button type="button" id="btnMentorEditKelasDetail" class="mentor-btn-hero-edit"
                             onclick="openModalMentorEditKelasCurrent()" title="Edit Informasi Kelas">
-                            âœï¸ Edit
+                            ✏️ Edit
                         </button>
                         <button type="button" id="btnMentorDeleteKelasDetail" class="mentor-btn-hero-delete"
                             title="Hapus Kelas Bimbingan">
-                            ðŸ—‘ï¸ Hapus
+                            🗑️ Hapus
                         </button>
                     </div>
                 </div>
@@ -388,13 +389,13 @@
             <!-- Subtabs Navigasi Detail Kelas -->
             <div class="curriculum-tabs-wrapper">
                 <button type="button" id="tabMentorSilabusBab" class="curriculum-tab-link active">
-                    ðŸ“š Materi Pembelajaran
+                    📚 Materi Pembelajaran
                 </button>
                 <button type="button" id="tabMentorAktivitasSiswa" class="curriculum-tab-link">
-                    ðŸ‘¥ Aktivitas Peserta
+                    👥 Aktivitas Peserta
                 </button>
                 <button type="button" id="tabMentorRaporOBE" class="curriculum-tab-link">
-                    ðŸ“Š Penilaian Kelas
+                    📊 Penilaian Kelas
                 </button>
             </div>
 
@@ -405,7 +406,7 @@
                     title="Putar Metode Belajar Microlearning Vertikal">
                     <button type="button" class="reels-play-round-btn"
                         onclick="event.stopPropagation(); startMentorReelsSession();" aria-label="Putar Reels">
-                        â–¶
+                        ▶
                     </button>
                     <div>
                         <div style="font-weight:900; font-size:15.5px;">Metode Belajar Microlearning Vertikal</div>
@@ -423,7 +424,7 @@
                             Kelas</h3>
                         <div id="detailMentorClassSilabusMeta"
                             style="font-size:12px; font-weight:600; color:var(--text-muted); margin-top:2px;">
-                            0 Bab â€¢ 0 Video
+                            0 Bab • 0 Video
                         </div>
                     </div>
                     <button type="button" id="btnTambahBabBaruSilabus" class="btn-create-bab-blue">
@@ -495,7 +496,7 @@
                                 <input type="text" id="inputSearchMentorAktivitas" placeholder="Cari nama mahasiswa..."
                                     style="padding:8px 12px 8px 30px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none;">
                                 <span
-                                    style="position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:0.6;">ðŸ”</span>
+                                    style="position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:0.6;">🔍</span>
                             </div>
                             <select id="filterMentorAktivitasStatus"
                                 style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; cursor:pointer; outline:none;">
@@ -536,7 +537,7 @@
                         style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
                         <div
                             style="width:40px; height:40px; border-radius:12px; background:rgba(37,99,235,0.1); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:18px;">
-                            ðŸ“Š</div>
+                            📊</div>
                         <div>
                             <div
                                 style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
@@ -549,7 +550,7 @@
                         style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
                         <div
                             style="width:40px; height:40px; border-radius:12px; background:rgba(16,185,129,0.1); color:#10b981; display:flex; align-items:center; justify-content:center; font-size:18px;">
-                            ðŸŽ“</div>
+                            🎓</div>
                         <div>
                             <div
                                 style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
@@ -562,7 +563,7 @@
                         style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
                         <div
                             style="width:40px; height:40px; border-radius:12px; background:rgba(245,158,11,0.1); color:#f59e0b; display:flex; align-items:center; justify-content:center; font-size:18px;">
-                            â³</div>
+                            ⏳</div>
                         <div>
                             <div
                                 style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
@@ -575,7 +576,7 @@
                         style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
                         <div
                             style="width:40px; height:40px; border-radius:12px; background:rgba(139,92,246,0.1); color:#8b5cf6; display:flex; align-items:center; justify-content:center; font-size:18px;">
-                            ðŸŽ¯</div>
+                            🎯</div>
                         <div>
                             <div
                                 style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
@@ -608,7 +609,7 @@
                                 <input type="text" id="inputSearchMentorPenilaian" placeholder="Cari nama peserta..."
                                     style="padding:8px 12px 8px 30px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none;">
                                 <span
-                                    style="position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:0.6;">ðŸ”</span>
+                                    style="position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:0.6;">🔍</span>
                             </div>
                             <select id="filterMentorStatusPenilaian"
                                 style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; cursor:pointer; outline:none;">
@@ -624,12 +625,12 @@
                             <button type="button" onclick="exportMentorPenilaianExcel()"
                                 style="background:var(--bg-page); color:var(--text-main); border:1px solid var(--border-color); padding:8px 14px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s;"
                                 title="Unduh format spreadsheet Excel (.xlsx)">
-                                <span>ðŸ“¥</span> <span>Export Excel</span>
+                                <span>📥</span> <span>Export Excel</span>
                             </button>
                             <button type="button" onclick="printMentorRaporPDF()"
                                 style="background:var(--bg-page); color:var(--text-main); border:1px solid var(--border-color); padding:8px 14px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s;"
                                 title="Cetak rapor atau simpan sebagai PDF">
-                                <span>ðŸ“„</span> <span>Cetak Rapor PDF</span>
+                                <span>📄</span> <span>Cetak Rapor PDF</span>
                             </button>
                             <button type="button" onclick="openModalMentorTambahNilai()"
                                 style="background:var(--primary); color:#ffffff; border:none; padding:8px 16px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:var(--shadow-sm);"
@@ -646,7 +647,7 @@
                             style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; text-align:center;">
                             <span
                                 style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">VIDEO
-                                (â‰¥80%) &amp; FLASHCARD</span>
+                                (≥80%) &amp; FLASHCARD</span>
                             <span style="font-size:14px; font-weight:900; color:#10b981;">Bobot 20%</span>
                         </div>
                         <div
@@ -699,10 +700,10 @@
             <div class="kurikulum-tabs-header"
                 style="display:flex; gap:10px; margin-bottom:20px; border-bottom:2px solid var(--border-color); padding-bottom:12px;">
                 <button type="button" class="btn-kurikulum-sub" onclick="switchSubKurikulumTab('kelas')">
-                    <span>ðŸ“š</span> <span>Kelas Bimbingan</span>
+                    <span>📚</span> <span>Kelas Bimbingan</span>
                 </button>
                 <button type="button" class="btn-kurikulum-sub active" onclick="switchSubKurikulumTab('bankSoal')">
-                    <span>ðŸ“</span> <span>Bank Soal &amp; Pemahaman</span>
+                    <span>📝</span> <span>Bank Soal &amp; Pemahaman</span>
                 </button>
             </div>
 
@@ -720,28 +721,28 @@
             <!-- 4 Metric Pills Sesuai APK -->
             <div class="pemahaman-metrics-grid">
                 <div class="pemahaman-metric-pill" onclick="filterMentorPemahamanType('Pilihan Ganda')">
-                    <div class="pemahaman-metric-icon">ðŸ“</div>
+                    <div class="pemahaman-metric-icon">📝</div>
                     <div class="pemahaman-metric-info">
                         <span class="pemahaman-metric-label">SOAL KUIS PG</span>
                         <span class="pemahaman-metric-val" id="mentorMetricKuisPG">0</span>
                     </div>
                 </div>
                 <div class="pemahaman-metric-pill" onclick="filterMentorPemahamanType('Checkpoint')">
-                    <div class="pemahaman-metric-icon">ðŸ“</div>
+                    <div class="pemahaman-metric-icon">📍</div>
                     <div class="pemahaman-metric-info">
                         <span class="pemahaman-metric-label">CHECKPOINT BAB</span>
                         <span class="pemahaman-metric-val" id="mentorMetricCheckpoint">0</span>
                     </div>
                 </div>
                 <div class="pemahaman-metric-pill" onclick="filterMentorPemahamanType('Flash Card')">
-                    <div class="pemahaman-metric-icon">ðŸŽ´</div>
+                    <div class="pemahaman-metric-icon">🎴</div>
                     <div class="pemahaman-metric-info">
                         <span class="pemahaman-metric-label">FLASH CARD 3D</span>
                         <span class="pemahaman-metric-val" id="mentorMetricFlashcard">0</span>
                     </div>
                 </div>
                 <div class="pemahaman-metric-pill" onclick="filterMentorPemahamanType('Tugas')">
-                    <div class="pemahaman-metric-icon">ðŸ“‹</div>
+                    <div class="pemahaman-metric-icon">📋</div>
                     <div class="pemahaman-metric-info">
                         <span class="pemahaman-metric-label">PENUGASAN SISWA</span>
                         <span class="pemahaman-metric-val" id="mentorMetricTugas">0</span>
@@ -752,7 +753,7 @@
             <!-- Search & Action Bar -->
             <div class="pemahaman-search-action-bar">
                 <div class="pemahaman-search-box">
-                    <span class="search-icon">ðŸ”</span>
+                    <span class="search-icon">🔍</span>
                     <input type="text" id="inputSearchMentorPemahaman"
                         placeholder="Cari topik soal, pertanyaan, atau kelas tertaut..."
                         oninput="onMentorPemahamanSearchChange()">
@@ -767,13 +768,13 @@
                 <button type="button" class="pemahaman-filter-tag active" data-filter="all"
                     onclick="filterMentorPemahamanType('all')">Semua Tipe Soal</button>
                 <button type="button" class="pemahaman-filter-tag" data-filter="Pilihan Ganda"
-                    onclick="filterMentorPemahamanType('Pilihan Ganda')">ðŸ“ Kuis PG</button>
+                    onclick="filterMentorPemahamanType('Pilihan Ganda')">📝 Kuis PG</button>
                 <button type="button" class="pemahaman-filter-tag" data-filter="Checkpoint"
-                    onclick="filterMentorPemahamanType('Checkpoint')">ðŸ“ Checkpoint</button>
+                    onclick="filterMentorPemahamanType('Checkpoint')">📍 Checkpoint</button>
                 <button type="button" class="pemahaman-filter-tag" data-filter="Flash Card"
-                    onclick="filterMentorPemahamanType('Flash Card')">ðŸŽ´ Flash Card</button>
+                    onclick="filterMentorPemahamanType('Flash Card')">🎴 Flash Card</button>
                 <button type="button" class="pemahaman-filter-tag" data-filter="Tugas"
-                    onclick="filterMentorPemahamanType('Tugas')">ðŸ“‹ Tugas</button>
+                    onclick="filterMentorPemahamanType('Tugas')">📋 Tugas</button>
             </div>
 
             <!-- Container Pemahaman List -->
@@ -811,7 +812,7 @@
             <!-- Stepper Tracker -->
             <div class="builder-stepper">
                 <div class="stepper-item completed">
-                    <span class="stepper-circle">âœ“</span>
+                    <span class="stepper-circle">✓</span>
                     <span>1. Jenis Uji</span>
                 </div>
                 <div class="stepper-line"></div>
@@ -894,7 +895,7 @@
                             <div style="font-size:10px; color:var(--text-muted);">Ditampilkan di perangkat peserta</div>
                         </div>
                         <button type="button" class="btn-remove-option" onclick="clearMentorBuilderMedia()"
-                            title="Hapus Gambar">âœ•</button>
+                            title="Hapus Gambar">✕</button>
                     </div>
 
                     <!-- MODE 1: FORM KUIS PG -->
@@ -980,7 +981,7 @@
                                     style="font-size:12px; font-weight:900; color:var(--primary);">Kartu #1
                                     (Bolak-Balik)</span>
                                 <button type="button" onclick="testFlipMentorBuilderCard()"
-                                    class="btn-builder-secondary" style="padding:4px 10px; font-size:11px;">ðŸ”„ Coba
+                                    class="btn-builder-secondary" style="padding:4px 10px; font-size:11px;">🔄 Coba
                                     Balik Kartu</button>
                             </div>
 
@@ -1041,11 +1042,11 @@
                         <button type="button" class="btn-builder-tool primary" id="btnMentorBuilderBottomTambah"
                             onclick="handleMentorBuilderTambahItem()">+ Tambah Soal</button>
                         <button type="button" class="btn-builder-tool"
-                            onclick="document.getElementById('inputMentorBuilderMediaFile').click()">ðŸ“· Tambah
+                            onclick="document.getElementById('inputMentorBuilderMediaFile').click()">📷 Tambah
                             Gambar</button>
-                        <button type="button" class="btn-builder-tool" onclick="handleMentorBuilderDuplicate()">ðŸ“‘
+                        <button type="button" class="btn-builder-tool" onclick="handleMentorBuilderDuplicate()">📑
                             Duplikat Soal</button>
-                        <button type="button" class="btn-builder-tool danger" onclick="handleMentorBuilderHapus()">ðŸ—‘ï¸
+                        <button type="button" class="btn-builder-tool danger" onclick="handleMentorBuilderHapus()">🗑️
                             Hapus Soal</button>
                     </div>
                 </div>
@@ -1064,7 +1065,7 @@
                         <div onclick="document.getElementById('inputMentorBuilderMediaFile').click()"
                             style="cursor:pointer; padding:10px 14px; border:1.5px dashed var(--border-color); border-radius:12px; background:var(--bg-page); display:flex; align-items:center; justify-content:space-between; gap:10px;">
                             <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="font-size:18px;">ðŸ“</span>
+                                <span style="font-size:18px;">📁</span>
                                 <div style="font-size:11px; font-weight:700; color:var(--text-muted);"
                                     id="mentorBuilderMediaFileLabel">Format JPG/PNG (Maks. 2MB)</div>
                             </div>
@@ -1182,7 +1183,7 @@
 
             <!-- Bottom Navigation Bar -->
             <div class="builder-bottom-nav">
-                <button type="button" class="btn-builder-secondary" onclick="closeDedicatedMentorBuilderSoal()">â†
+                <button type="button" class="btn-builder-secondary" onclick="closeDedicatedMentorBuilderSoal()">←
                     Kembali ke Bank Soal</button>
                 <div style="display:flex; gap:10px;">
                     <button type="button" class="btn-builder-secondary"
@@ -1210,7 +1211,7 @@
                             id="lblReelsCommentsCountHeader">(5.7K)</span>
                     </div>
                     <button type="button" onclick="closeMentorReelComments()"
-                        style="background:none; border:none; color:#ffffff; font-size:18px; cursor:pointer; line-height:1;">âœ•</button>
+                        style="background:none; border:none; color:#ffffff; font-size:18px; cursor:pointer; line-height:1;">✕</button>
                 </div>
                 <div class="reels-comments-list" id="reelsCommentList">
                     <!-- Populated dynamically via JS -->
@@ -1254,7 +1255,7 @@
                             onclick="document.getElementById('inputKreasiFileVideo').click()">
                             <div
                                 style="width:48px; height:48px; border-radius:12px; border:1.5px solid var(--border-color); background:var(--bg-card); display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:10px; color:var(--primary);">
-                                âž•ðŸ“
+                                ➕📁
                             </div>
                             <div style="font-size:12.5px; font-weight:800; color:var(--text-main);"
                                 id="lblKreasiDropzoneText">Tambah Video</div>
@@ -1300,7 +1301,7 @@
                         <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Pratinjau
                             Tampilan</h3>
                         <span id="kreasiFormatBadge"
-                            style="font-size:11px; font-weight:800; color:var(--primary); background:rgba(37,99,235,0.1); padding:4px 10px; border-radius:12px;">ðŸ“±
+                            style="font-size:11px; font-weight:800; color:var(--primary); background:rgba(37,99,235,0.1); padding:4px 10px; border-radius:12px;">📱
                             Format Adaptif</span>
                     </div>
 
@@ -1324,13 +1325,13 @@
                                 style="width:26px; height:26px; border-radius:50%; background:#ffffff; overflow:hidden; border:1px solid #ffffff;">
                                 <img src="../logo_hilal_yellow.png" style="width:100%; height:100%; object-fit:cover;">
                             </div>
-                            <div style="color:#ffffff; font-size:14px; text-shadow:0 1px 4px rgba(0,0,0,0.8);">â¤ï¸</div>
+                            <div style="color:#ffffff; font-size:14px; text-shadow:0 1px 4px rgba(0,0,0,0.8);">❤️</div>
                             <div style="font-size:8px; font-weight:800; color:#ffffff; margin-top:-6px;">Like</div>
-                            <div style="color:#ffffff; font-size:14px; text-shadow:0 1px 4px rgba(0,0,0,0.8);">ðŸ’¬</div>
+                            <div style="color:#ffffff; font-size:14px; text-shadow:0 1px 4px rgba(0,0,0,0.8);">💬</div>
                             <div style="font-size:8px; font-weight:800; color:#ffffff; margin-top:-6px;">Komen</div>
                             <div
                                 style="width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.3); border:1px solid #ffffff; display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:9px;">
-                                â†—</div>
+                                ↗</div>
                         </div>
 
                         <!-- Sisi Kiri Bawah: Text Judul & Deskripsi Mockup -->
@@ -1372,7 +1373,7 @@
             <!-- Search Input Pill (Foto 6) -->
             <div style="position:relative; max-width:680px; margin-bottom:18px;">
                 <span
-                    style="position:absolute; left:18px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--text-muted);">ðŸ”</span>
+                    style="position:absolute; left:18px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--text-muted);">🔍</span>
                 <input type="text" id="inputSearchTerpadu" value="tema tema website"
                     placeholder="Ketik kata kunci pencarian..." oninput="filterSearchTerpadu(this.value)"
                     style="width:100%; padding:14px 20px 14px 48px; border-radius:999px; border:1.5px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:14px; font-weight:700; outline:none; box-shadow:var(--shadow-sm);">
@@ -1422,21 +1423,21 @@
                         <span class="profile-badge-mentor">Mentor Pengampu Resmi</span>
                         <div class="profile-counters-row">
                             <div class="profile-counter-item">
-                                <span style="color:#2563eb; font-size:16px;">ðŸ‘¤</span>
+                                <span style="color:#2563eb; font-size:16px;">👤</span>
                                 <div>
                                     <div class="profile-counter-val" id="profMentorFollowers">14.2K</div>
                                     <div class="profile-counter-label">Pengikut</div>
                                 </div>
                             </div>
                             <div class="profile-counter-item">
-                                <span style="color:#ef4444; font-size:16px;">â¤ï¸</span>
+                                <span style="color:#ef4444; font-size:16px;">❤️</span>
                                 <div>
                                     <div class="profile-counter-val" id="profMentorLikes">85.6K</div>
                                     <div class="profile-counter-label">Suka</div>
                                 </div>
                             </div>
                             <div class="profile-counter-item">
-                                <span style="color:#3b82f6; font-size:16px;">â–¶</span>
+                                <span style="color:#3b82f6; font-size:16px;">▶</span>
                                 <div>
                                     <div class="profile-counter-val" id="profMentorViews">120.5K</div>
                                     <div class="profile-counter-label">Penonton</div>
@@ -1448,11 +1449,11 @@
                 <div class="profile-top-actions">
                     <button type="button" class="btn-profile-settings" onclick="switchProfileTab('pengaturan')"
                         title="Buka Pengaturan Akun">
-                        <span>âš™ï¸</span> <span>Pengaturan Akun</span>
+                        <span>⚙️</span> <span>Pengaturan Akun</span>
                     </button>
                     <button type="button" class="btn-profile-logout" onclick="AuthGuard.logout(false)"
                         title="Keluar Akun">
-                        <span>ðŸšª</span> <span>Keluar Akun (Logout)</span>
+                        <span>🚪</span> <span>Keluar Akun (Logout)</span>
                     </button>
                 </div>
             </div>
@@ -1465,7 +1466,7 @@
                     <div style="display:flex; align-items:center; gap:10px;">
                         <div
                             style="width:36px; height:36px; border-radius:10px; background:rgba(139,92,246,0.15); color:#8b5cf6; display:flex; align-items:center; justify-content:center; font-size:18px;">
-                            ðŸ›¡ï¸</div>
+                            🛡️</div>
                         <div>
                             <h3 style="margin:0; font-size:14px; font-weight:900; color:var(--text-main);">Hak Akses
                                 &amp; Wewenang Akademik (Mentor)</h3>
@@ -1480,22 +1481,22 @@
                 <div
                     style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; font-size:11.5px; color:var(--text-muted);">
                     <div style="display:flex; align-items:flex-start; gap:8px;">
-                        <span style="color:#10b981;">âœ“</span>
+                        <span style="color:#10b981;">✓</span>
                         <span><b>Kelola Silabus Kelas Binaan:</b> Menyusun bab, mengunggah video reels microlearning,
                             &amp; modul.</span>
                     </div>
                     <div style="display:flex; align-items:flex-start; gap:8px;">
-                        <span style="color:#10b981;">âœ“</span>
+                        <span style="color:#10b981;">✓</span>
                         <span><b>Evaluasi OBE &amp; Grading:</b> Menilai kuis checkpoint, tugas studi kasus, &amp;
                             memberikan catatan bimbingan kualitatif.</span>
                     </div>
                     <div style="display:flex; align-items:flex-start; gap:8px;">
-                        <span style="color:#10b981;">âœ“</span>
+                        <span style="color:#10b981;">✓</span>
                         <span><b>Authoring Bank Soal:</b> Membuat instrumen Pilihan Ganda, Flashcard konsep, &amp;
                             refleksi studi kasus.</span>
                     </div>
                     <div style="display:flex; align-items:flex-start; gap:8px;">
-                        <span style="color:#10b981;">âœ“</span>
+                        <span style="color:#10b981;">✓</span>
                         <span><b>Diskusi &amp; Reset Remedial:</b> Membimbing peserta di forum kelas &amp; menyetujui
                             permohonan reset kuis siswa.</span>
                     </div>
@@ -1507,19 +1508,19 @@
                 <div class="profile-tabs-left">
                     <button type="button" class="profile-tab-btn active" id="btnProfTabVideo"
                         onclick="switchProfileTab('video')">
-                        <span>ðŸŽ¬</span> <span>Video Saya</span>
+                        <span>🎬</span> <span>Video Saya</span>
                     </button>
                     <button type="button" class="profile-tab-btn" id="btnProfTabSaved"
                         onclick="switchProfileTab('saved')">
-                        <span>ðŸ”–</span> <span>Tersimpan</span>
+                        <span>🔖</span> <span>Tersimpan</span>
                     </button>
                     <button type="button" class="profile-tab-btn" id="btnProfTabLiked"
                         onclick="switchProfileTab('liked')">
-                        <span>â¤ï¸</span> <span>Disukai</span>
+                        <span>❤️</span> <span>Disukai</span>
                     </button>
                     <button type="button" class="profile-tab-btn" id="btnProfTabPengaturan"
                         onclick="switchProfileTab('pengaturan')">
-                        <span>âš™ï¸</span> <span>Pengaturan</span>
+                        <span>⚙️</span> <span>Pengaturan</span>
                     </button>
                 </div>
             </div>
@@ -1530,7 +1531,7 @@
                     <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Video Microlearning
                         yang Diterbitkan</h3>
                     <button type="button" onclick="switchMentorView('viewTambah')"
-                        style="background:#2563eb; color:#ffffff; border:none; padding:10px 18px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">âž•
+                        style="background:#2563eb; color:#ffffff; border:none; padding:10px 18px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">➕
                         Unggah Video Baru</button>
                 </div>
                 <div class="search-cards-grid" id="profileMyVideosGrid">
@@ -1542,7 +1543,7 @@
             <div id="paneProfileSaved" class="profile-tab-pane" style="display:none;">
                 <div
                     style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
-                    <span style="font-size:36px; display:block; margin-bottom:10px;">ðŸ”–</span>
+                    <span style="font-size:36px; display:block; margin-bottom:10px;">🔖</span>
                     <b style="font-size:15px; color:var(--text-main); display:block; margin-bottom:6px;">Belum Ada Video
                         Tersimpan</b>
                     <span style="font-size:12px;">Tekan tombol bookmark pada video di halaman Eksplorasi untuk
@@ -1570,7 +1571,7 @@
                                 pribadi, kualifikasi pengampu, dan preferensi akun Anda.</p>
                         </div>
                         <span
-                            style="font-size:11px; font-weight:800; color:#10b981; background:rgba(16,185,129,0.12); padding:4px 12px; border-radius:8px;">ðŸŸ¢
+                            style="font-size:11px; font-weight:800; color:#10b981; background:rgba(16,185,129,0.12); padding:4px 12px; border-radius:8px;">🟢
                             Terverifikasi Resmi</span>
                     </div>
 
@@ -1655,7 +1656,7 @@
                             </button>
                             <button type="submit"
                                 style="padding:10px 26px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
-                                ðŸ’¾ Simpan Pengaturan
+                                💾 Simpan Pengaturan
                             </button>
                         </div>
                     </form>
@@ -1668,7 +1669,7 @@
                 <div>
                     <div
                         style="font-weight:800; font-size:13.5px; color:#e11d48; display:flex; align-items:center; gap:6px;">
-                        <span>ðŸšª</span> <span>Sesi &amp; Keamanan Akun</span>
+                        <span>🚪</span> <span>Sesi &amp; Keamanan Akun</span>
                     </div>
                     <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
                         Keluar dari sesi Mentor di perangkat ini secara aman.
@@ -1676,7 +1677,7 @@
                 </div>
                 <button type="button" onclick="AuthGuard.logout(false)" class="btn-profile-logout"
                     style="padding:10px 20px; border-radius:12px; background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s ease;">
-                    <span>ðŸšª</span> <span>Keluar Akun (Logout)</span>
+                    <span>🚪</span> <span>Keluar Akun (Logout)</span>
                 </button>
             </div>
         </section>
@@ -1686,11 +1687,11 @@
     <!-- ================= BOTTOM NAVIGATION BAR (FIXED DOCKED BOTTOM SESUAI REQUEST) ================= -->
     <nav class="mentor-bottom-nav" id="mentorBottomNav">
         <button type="button" class="mentor-bottom-item active" id="btnBottomNavKurikulum" data-view="viewKelas">
-            <span class="mentor-bottom-icon">ðŸ“š</span>
+            <span class="mentor-bottom-icon">📚</span>
             <span class="mentor-bottom-label">Kurikulum</span>
         </button>
         <button type="button" class="mentor-bottom-item" id="btnBottomNavExplore" data-view="viewExplore">
-            <span class="mentor-bottom-icon">ðŸ“¹</span>
+            <span class="mentor-bottom-icon">📹</span>
             <span class="mentor-bottom-label">Eksplorasi</span>
         </button>
         <button type="button" class="mentor-bottom-tambah-btn" id="btnBottomNavTambah" data-view="viewTambah"
@@ -1698,11 +1699,11 @@
             <span style="line-height:1;">+</span>
         </button>
         <button type="button" class="mentor-bottom-item" id="btnBottomNavSearch" data-view="viewSearch">
-            <span class="mentor-bottom-icon">ðŸ”</span>
+            <span class="mentor-bottom-icon">🔍</span>
             <span class="mentor-bottom-label">Pencarian</span>
         </button>
         <button type="button" class="mentor-bottom-item" id="btnBottomNavProfil" data-view="viewProfil">
-            <span class="mentor-bottom-icon">ðŸ‘¤</span>
+            <span class="mentor-bottom-icon">👤</span>
             <span class="mentor-bottom-label">Profil</span>
         </button>
     </nav>
@@ -1756,11 +1757,11 @@
                             style="display:flex; gap:4px; background:var(--bg-page); padding:3px; border-radius:8px; border:1px solid var(--border-color);">
                             <button type="button" id="tabMentorPartSourceLibrary"
                                 onclick="switchMentorPartVideoSource('library')"
-                                style="border:none; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; background:var(--primary); color:#ffffff;">ðŸ“
+                                style="border:none; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; background:var(--primary); color:#ffffff;">📁
                                 Dari Library</button>
                             <button type="button" id="tabMentorPartSourceUpload"
                                 onclick="switchMentorPartVideoSource('upload')"
-                                style="border:none; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; background:transparent; color:var(--text-muted);">ðŸ“¤
+                                style="border:none; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; background:transparent; color:var(--text-muted);">📤
                                 Upload Video Baru</button>
                         </div>
                     </div>
@@ -1779,7 +1780,7 @@
                             onchange="handleMentorPartVideoFileUpload(this)">
                         <div onclick="document.getElementById('inputMentorPartFile').click()"
                             style="cursor:pointer; padding:12px; border:1.5px dashed var(--primary); border-radius:10px; background:var(--primary-soft); text-align:center; transition:all 0.2s ease; margin-bottom:8px;">
-                            <span style="font-size:20px; display:block; margin-bottom:2px;">ðŸ“±</span>
+                            <span style="font-size:20px; display:block; margin-bottom:2px;">📱</span>
                             <div style="font-weight:800; font-size:12px; color:var(--primary);">Pilih Video Vertikal
                                 9:16 dari Komputer</div>
                             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Format MP4 / WebM
@@ -1799,11 +1800,11 @@
                         style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11.5px;">
                         <span
                             style="display:flex; align-items:center; gap:6px; font-weight:800; color:var(--text-main);">
-                            <span style="color:#ef4444;">ðŸ”´</span> Pratinjau Video (Portrait 9:16)
+                            <span style="color:#ef4444;">🔴</span> Pratinjau Video (Portrait 9:16)
                         </span>
                         <div style="display:flex; align-items:center; gap:10px;">
                             <span id="previewMentorPartDurationText"
-                                style="font-weight:700; color:var(--text-muted); font-size:11px;">â± 1:17</span>
+                                style="font-weight:700; color:var(--text-muted); font-size:11px;">⏱ 1:17</span>
                         </div>
                     </div>
 
@@ -1817,7 +1818,7 @@
                         <button type="button" id="btnPreviewMentorPartBigPlay"
                             onclick="togglePlayMentorPartModalVideo()"
                             style="position:absolute; width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.9); border:none; display:flex; align-items:center; justify-content:center; font-size:18px; color:#0f172a; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.35); z-index:5;">
-                            â–¶
+                            ▶
                         </button>
 
                         <!-- Bottom Controls Bar Overlay -->
@@ -1825,12 +1826,12 @@
                             style="position:absolute; bottom:0; left:0; right:0; padding:6px 10px; background:linear-gradient(transparent, rgba(0,0,0,0.85)); display:flex; align-items:center; justify-content:space-between; color:#ffffff; font-size:10px; font-weight:700; z-index:4;">
                             <span id="previewMentorPartCurrentTime">0:00</span>
                             <span onclick="toggleMuteMentorPartModalVideo()" style="cursor:pointer;"
-                                id="previewMentorPartMuteBtn" title="Mute/Unmute">ðŸ”Š</span>
+                                id="previewMentorPartMuteBtn" title="Mute/Unmute">🔊</span>
                         </div>
                     </div>
 
                     <div style="margin-top:8px; font-size:11px; color:var(--text-muted); line-height:1.4;">
-                        ðŸ’¡ Format vertikal 9:16 pas layar reels mobile. Putar video di atas untuk mereview materi
+                        💡 Format vertikal 9:16 pas layar reels mobile. Putar video di atas untuk mereview materi
                         sebelum disimpan.
                     </div>
                 </div>
@@ -1843,7 +1844,7 @@
                         <div>
                             <div
                                 style="font-size:12px; font-weight:900; color:var(--text-main); display:flex; align-items:center; gap:6px;">
-                                <span>ðŸ“</span> <span>Mau tambah soal dari Bank Soal?</span>
+                                <span>📝</span> <span>Mau tambah soal dari Bank Soal?</span>
                                 <span
                                     style="font-size:10px; font-weight:700; color:var(--text-muted); background:var(--bg-card); padding:2px 6px; border-radius:6px; border:1px solid var(--border-color);">Opsional</span>
                             </div>
@@ -1905,7 +1906,7 @@
             <div class="modal-pilih-2x2-grid">
                 <!-- Card 1: Kuis Pilihan Ganda -->
                 <div class="pilih-jenis-card-2x2" onclick="openDedicatedMentorBuilderSoal('Pilihan Ganda')">
-                    <div class="icon-circle bg-blue">ðŸ“</div>
+                    <div class="icon-circle bg-blue">📝</div>
                     <div class="info-content">
                         <div class="title-text">Kuis Pilihan Ganda</div>
                         <div class="desc-text">Buat latihan soal pilihan ganda dengan kunci jawaban otomatis untuk
@@ -1915,7 +1916,7 @@
 
                 <!-- Card 2: Checkpoint / Essay -->
                 <div class="pilih-jenis-card-2x2" onclick="openDedicatedMentorBuilderSoal('Checkpoint')">
-                    <div class="icon-circle bg-orange">ðŸ“–</div>
+                    <div class="icon-circle bg-orange">📖</div>
                     <div class="info-content">
                         <div class="title-text">Checkpoint / Essay</div>
                         <div class="desc-text">Buat pertanyaan terbuka atau studi kasus singkat untuk menguji pemahaman
@@ -1925,7 +1926,7 @@
 
                 <!-- Card 3: Flashcard -->
                 <div class="pilih-jenis-card-2x2" onclick="openDedicatedMentorBuilderSoal('Flash Card')">
-                    <div class="icon-circle bg-purple">ðŸŽ´</div>
+                    <div class="icon-circle bg-purple">🎴</div>
                     <div class="info-content">
                         <div class="title-text">Flashcard</div>
                         <div class="desc-text">Buat kartu bolak-balik interaktif berisi istilah dan penjelasan untuk
@@ -1935,7 +1936,7 @@
 
                 <!-- Card 4: Tugas -->
                 <div class="pilih-jenis-card-2x2" onclick="openDedicatedMentorBuilderSoal('Tugas')">
-                    <div class="icon-circle bg-amber">ðŸ“</div>
+                    <div class="icon-circle bg-amber">📁</div>
                     <div class="info-content">
                         <div class="title-text">Tugas</div>
                         <div class="desc-text">Buat tugas pengumpulan karya, analisis, atau studi kasus dengan upload
@@ -1959,7 +1960,7 @@
             <div
                 style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <span id="previewMentorPemahamanIcon" style="font-size:20px;">ðŸ“</span>
+                    <span id="previewMentorPemahamanIcon" style="font-size:20px;">📝</span>
                     <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;"
                         id="previewMentorPemahamanTitle">Pratinjau Pemahaman</h3>
                 </div>
@@ -1975,7 +1976,7 @@
             <div
                 style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color); padding-top:12px;">
                 <span id="previewMentorPemahamanTag"
-                    style="font-size:11px; font-weight:700; color:var(--text-muted);">ðŸ”— Terkait di Kelas</span>
+                    style="font-size:11px; font-weight:700; color:var(--text-muted);">🔗 Terkait di Kelas</span>
                 <button type="button" onclick="closeModalMentorPreviewPemahaman()"
                     style="padding:8px 18px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
                     Tutup Pratinjau
@@ -2051,7 +2052,7 @@
                             <label class="mentor-form-label" style="margin:0;">KODE KELAS</label>
                             <button type="button" onclick="generateRandomMentorClassCode('inputMentorBuatKelasCode')"
                                 style="background:none; border:none; color:var(--primary); font-size:11.5px; font-weight:800; cursor:pointer;">
-                                ðŸŽ² Acak Kode
+                                🎲 Acak Kode
                             </button>
                         </div>
                         <input type="text" id="inputMentorBuatKelasCode" class="mentor-form-control"
@@ -2185,7 +2186,7 @@
                             <label class="mentor-form-label" style="margin:0;">KODE KELAS</label>
                             <button type="button" onclick="generateRandomMentorClassCode('inputMentorEditKelasCode')"
                                 style="background:none; border:none; color:var(--primary); font-size:11.5px; font-weight:800; cursor:pointer;">
-                                ðŸŽ² Acak Kode
+                                🎲 Acak Kode
                             </button>
                         </div>
                         <input type="text" id="inputMentorEditKelasCode" class="mentor-form-control"
@@ -2273,7 +2274,7 @@
             <div
                 style="display:flex; justify-content:space-between; align-items:center; margin-top:22px; padding-top:16px; border-top:1px solid var(--border-color); gap:10px; flex-wrap:wrap;">
                 <button type="button" id="btnMentorEditModalHapusKelas" class="mentor-btn-hero-delete">
-                    ðŸ—‘ï¸ Hapus Kelas
+                    🗑️ Hapus Kelas
                 </button>
                 <div style="display:flex; gap:10px; align-items:center;">
                     <button type="button" onclick="closeModalMentorEditKelas()"
@@ -2294,7 +2295,7 @@
         <div class="mentor-modal-content"
             style="max-width: 580px; width:95%; padding: 24px; border-radius: 20px; max-height: 90vh; overflow-y: auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                <h3 style="font-size:17px; font-weight:900; color:var(--text-main); margin:0;">ðŸ–¼ï¸ Pilih Gambar Sampul
+                <h3 style="font-size:17px; font-weight:900; color:var(--text-main); margin:0;">🖼️ Pilih Gambar Sampul
                     Kelas</h3>
                 <button type="button" onclick="closeMentorThumbnailPickerModal()"
                     style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height: 1;">&times;</button>
@@ -2335,7 +2336,7 @@
             <div
                 style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:18px;">ðŸ’¬</span>
+                    <span style="font-size:18px;">💬</span>
                     <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Beri Catatan
                         Bimbingan</h3>
                 </div>
@@ -2386,7 +2387,7 @@
         <div class="mentor-modal-content" style="max-width:440px; padding:28px 24px; text-align:center;">
             <div id="mentorConfirmIconCircle"
                 style="width:54px; height:54px; border-radius:50%; background:rgba(239,68,68,0.1); color:#ef4444; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 16px;">
-                âš ï¸
+                ⚠️
             </div>
             <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin-bottom:8px;"
                 id="mentorConfirmTitle">
@@ -2415,7 +2416,7 @@
             style="max-width:440px; padding:20px; border-radius:24px; background:var(--bg-card); position:relative;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:16px;">ðŸŽ¬</span>
+                    <span style="font-size:16px;">🎬</span>
                     <h3 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;"
                         id="mentorPreviewReelTitle">Pratinjau Video Microlearning</h3>
                 </div>
@@ -2439,7 +2440,7 @@
                 </p>
                 <div id="mentorPreviewReelRejectionBox"
                     style="display:none; margin-top:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 12px; font-size:11.5px; color:#b91c1c;">
-                    <b>âš ï¸ Catatan / Alasan Penolakan Admin:</b>
+                    <b>⚠️ Catatan / Alasan Penolakan Admin:</b>
                     <div id="mentorPreviewReelRejectionMsg" style="margin-top:2px;">-</div>
                 </div>
             </div>
@@ -2455,7 +2456,7 @@
                 <div style="display:flex; align-items:center; gap:10px;">
                     <div
                         style="width:38px; height:38px; border-radius:10px; background:rgba(245,158,11,0.12); color:#f59e0b; display:flex; align-items:center; justify-content:center; font-size:18px;">
-                        â³</div>
+                        ⏳</div>
                     <div>
                         <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Antrean
                             Pemeriksaan Jawaban Siswa</h3>
@@ -2470,13 +2471,13 @@
             <!-- Filter Kategori Evaluasi Tabs Sesuai Dokumen MD Poin 2 -->
             <div style="display:flex; gap:8px; margin-bottom:16px; overflow-x:auto; padding-bottom:4px;">
                 <button type="button" class="pemahaman-filter-tag active" id="tabAntreanKategoriTugas"
-                    onclick="filterAntreanKoreksiKategori('tugas')">ðŸ“ Tugas Praktik Mandiri (<span
+                    onclick="filterAntreanKoreksiKategori('tugas')">📁 Tugas Praktik Mandiri (<span
                         id="countAntreanTugas">2</span>)</button>
                 <button type="button" class="pemahaman-filter-tag" id="tabAntreanKategoriCheckpoint"
-                    onclick="filterAntreanKoreksiKategori('checkpoint')">ðŸ“ Checkpoint / Esai (<span
+                    onclick="filterAntreanKoreksiKategori('checkpoint')">📝 Checkpoint / Esai (<span
                         id="countAntreanCheckpoint">1</span>)</button>
                 <button type="button" class="pemahaman-filter-tag" id="tabAntreanKategoriKuis"
-                    onclick="filterAntreanKoreksiKategori('kuis')">ðŸ“‹ Kuis Pilihan Ganda (Otomatis)</button>
+                    onclick="filterAntreanKoreksiKategori('kuis')">📋 Kuis Pilihan Ganda (Otomatis)</button>
             </div>
 
             <!-- List Jawaban Peserta Container -->
@@ -2495,7 +2496,7 @@
                 <div style="display:flex; align-items:center; gap:10px;">
                     <div
                         style="width:38px; height:38px; border-radius:10px; background:rgba(16,185,129,0.12); color:#10b981; display:flex; align-items:center; justify-content:center; font-size:18px;">
-                        ðŸ“ˆ</div>
+                        📈</div>
                     <div>
                         <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Dasbor Analitik
                             Efektivitas Pemahaman Peserta</h3>
@@ -2515,7 +2516,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <span
                             style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
-                            <span>ðŸŽ¬</span> <span>Video Microlearning Vertikal</span>
+                            <span>🎬</span> <span>Video Microlearning Vertikal</span>
                         </span>
                         <span style="font-size:13px; font-weight:900; color:#10b981;">92% Sangat Efektif</span>
                     </div>
@@ -2532,7 +2533,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <span
                             style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
-                            <span>ðŸ“</span> <span>Kuis Pilihan Ganda Interaktif</span>
+                            <span>📝</span> <span>Kuis Pilihan Ganda Interaktif</span>
                         </span>
                         <span style="font-size:13px; font-weight:900; color:#2563eb;">85% Akurasi Konsep</span>
                     </div>
@@ -2549,7 +2550,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <span
                             style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
-                            <span>ðŸŽ“</span> <span>Tugas Praktik &amp; Studi Kasus</span>
+                            <span>🎓</span> <span>Tugas Praktik &amp; Studi Kasus</span>
                         </span>
                         <span style="font-size:13px; font-weight:900; color:#8b5cf6;">88% Kompetensi Aplikasi</span>
                     </div>
@@ -2566,7 +2567,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <span
                             style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
-                            <span>ðŸ“Œ</span> <span>Checkpoint Esai Reflektif</span>
+                            <span>📌</span> <span>Checkpoint Esai Reflektif</span>
                         </span>
                         <span style="font-size:13px; font-weight:900; color:#f59e0b;">78% Kedalaman Argumen</span>
                     </div>
@@ -2581,7 +2582,7 @@
             <!-- Insight Cerdas Otomatis -->
             <div
                 style="padding:14px 18px; border-radius:14px; background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.2); display:flex; align-items:flex-start; gap:10px;">
-                <span style="font-size:18px;">ðŸ’¡</span>
+                <span style="font-size:18px;">💡</span>
                 <div>
                     <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:2px;">Rekomendasi
                         Pintar Sistem untuk Mentor:</div>
@@ -2598,7 +2599,7 @@
     <!-- ================= FLOATING TOAST NOTIFICATION MENTOR ================= -->
     <div id="mentorToast" class="mentor-toast-card" style="display:none;">
         <div class="mentor-toast-icon success" id="mentorToastIconCircle">
-            âœ”
+            ✔
         </div>
         <div style="flex:1;">
             <div class="mentor-toast-title" id="mentorToastTitle">Notifikasi Mentor</div>
@@ -2620,11 +2621,11 @@
                         <div style="font-size:12px; font-weight:700; color:var(--primary);">LAPORAN KINERJA PEMBELAJARAN
                             &amp; EVALUASI OBE (OUTCOME-BASED EDUCATION)</div>
                         <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Periode Akademik: Semester
-                            Ganjil 2026/2027 â€¢ Pengampu Resmi</div>
+                            Ganjil 2026/2027 • Pengampu Resmi</div>
                     </div>
                 </div>
                 <button type="button" onclick="closeModalLaporanPdf()"
-                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">âœ•</button>
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">✕</button>
             </div>
 
             <div
@@ -2697,7 +2698,7 @@
                 </button>
                 <button type="button" onclick="window.print()"
                     style="padding:10px 24px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
-                    <span>ðŸ–¨</span> <span>Cetak Laporan / Simpan PDF</span>
+                    <span>🖨</span> <span>Cetak Laporan / Simpan PDF</span>
                 </button>
             </div>
         </div>
@@ -2710,7 +2711,7 @@
         <div
             style="padding:16px 20px; border-bottom:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between; background:var(--bg-card);">
             <div style="display:flex; align-items:center; gap:10px;">
-                <span style="font-size:18px;">ðŸ””</span>
+                <span style="font-size:18px;">🔔</span>
                 <div>
                     <h3 style="font-size:14px; font-weight:800; color:var(--text-main); margin:0;">Pusat Notifikasi
                         Mentor</h3>
@@ -2725,7 +2726,7 @@
             <div style="display:flex; align-items:center; gap:8px;">
                 <button type="button" onclick="markAllMentorNotifsRead()" title="Tandai semua dibaca"
                     style="background:#eff6ff; border:1px solid #bfdbfe; color:#2563eb; font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:4px;">
-                    <span>âœ“</span> <span>Baca Semua</span>
+                    <span>✓</span> <span>Baca Semua</span>
                 </button>
                 <button type="button" onclick="toggleMentorNotifDrawer(false)"
                     style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; padding:2px 6px;">&times;</button>
@@ -2738,11 +2739,11 @@
             <button type="button" class="notif-filter-chip active" data-filter="all"
                 onclick="filterMentorNotifs('all', this)">Semua</button>
             <button type="button" class="notif-filter-chip" data-filter="student"
-                onclick="filterMentorNotifs('student', this)">ðŸŽ“ Siswa & Tugas</button>
+                onclick="filterMentorNotifs('student', this)">🎓 Siswa & Tugas</button>
             <button type="button" class="notif-filter-chip" data-filter="comment"
-                onclick="filterMentorNotifs('comment', this)">ðŸ’¬ Komentar</button>
+                onclick="filterMentorNotifs('comment', this)">💬 Komentar</button>
             <button type="button" class="notif-filter-chip" data-filter="system"
-                onclick="filterMentorNotifs('system', this)">ðŸ“¢ Sistem</button>
+                onclick="filterMentorNotifs('system', this)">📢 Sistem</button>
         </div>
 
         <!-- Container List Notifikasi -->
