@@ -450,7 +450,7 @@ var CloudService = window.CloudService || (() => {
                 title: v.title,
                 description: v.description || "",
                 videoUrl: v.video_url,
-                author: v.author || "@kreator.reels",
+                author: v.author || "",
                 authorRole: v.author_role || "mentor",
                 status: v.status || "approved",
                 category: v.category || "Umum",

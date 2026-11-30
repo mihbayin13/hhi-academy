@@ -470,6 +470,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 setTimeout(() => {
                     if (isRoleAdmin(roleLower) || isAdmin) {
+                        // Guard: Blokir redirect admin pada mode CLIENT agar tidak terjadi bounce loop
+                        if (isClient) {
+                            btnSubmitLogin.disabled = false;
+                            btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
+                            showError(loginErrorMessage, "⛔ Akses Super Admin hanya tersedia melalui Portal Web Admin resmi. Gunakan akun Mentor atau Peserta untuk masuk di aplikasi ini.");
+                            return;
+                        }
                         window.location.replace("Admin/admin.html");
                     } else if (roleLower === "mentor") {
                         window.location.replace("Mentor/mentor.html");

@@ -1,4 +1,4 @@
-// ==========================================================================
+﻿// ==========================================================================
 // LOGIKA PORTAL MENTOR HILAL HILMAWAN INSTITUTE
 // Pure Vanilla JavaScript (Tanpa Framework)
 // ==========================================================================
@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Auto-repair LocalStorage dari URL video usang (commondatastorage -> Cloudinary CDN)
     try {
-        const cloudFallback = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        const cloudFallback = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
         ["hhi_kurikulum_db_v4", "hhi_videos_db_v3", "HHI_SHARED_VIDEOS"].forEach(k => {
             const raw = localStorage.getItem(k);
             if (raw && raw.includes("commondatastorage.googleapis.com")) {
@@ -54,13 +54,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (icon) {
             if (type === "success") {
                 icon.className = "mentor-toast-icon success";
-                icon.textContent = "✔";
+                icon.textContent = "âœ”";
             } else if (type === "warning") {
                 icon.className = "mentor-toast-icon warning";
-                icon.textContent = "⚠️";
+                icon.textContent = "âš ï¸";
             } else {
                 icon.className = "mentor-toast-icon error";
-                icon.textContent = "✖";
+                icon.textContent = "âœ–";
             }
         }
 
@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (btnCancel) btnCancel.textContent = options.cancelText || "Batal";
         if (iconCircle) {
-            iconCircle.textContent = options.icon || (isDangerMode ? "⚠️" : "ℹ️");
+            iconCircle.textContent = options.icon || (isDangerMode ? "âš ï¸" : "â„¹ï¸");
             iconCircle.style.background = isDangerMode ? "rgba(239,68,68,0.1)" : "rgba(37,99,235,0.1)";
             iconCircle.style.color = isDangerMode ? "#ef4444" : "#2563eb";
         }
@@ -238,7 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: "bab_" + Date.now(),
                 title: title,
                 parts: window.IS_ZERO_STATE ? [] : [
-                    { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengantar Materi", duration: "1:00", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
+                    { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengantar Materi", duration: "1:00", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                     { id: "p_" + (Date.now() + 1), type: "checkpoint", title: "Checkpoint Pemahaman Kasus", duration: "0:45", linkedQuizId: "pm_1", linkedQuizTitle: "Checkpoint Evaluasi Bab 1: Logika Advokasi" }
                 ]
             };
@@ -262,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@badra.dev",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-9495",
-            icon: "🏛️",
+            icon: "ðŸ›ï¸",
             chaptersCount: 2,
             materialsCount: 2,
             studentsCount: 3,
@@ -275,7 +275,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 1: Konstitusi & Lembaga Tinggi Negara",
                     desc: "Memahami peran legislatif, eksekutif, dan yudikatif.",
                     parts: [
-                        { id: "p_tk1", title: "01 Pengantar Konstitusi Dasar", type: "video", duration: "1:20", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
+                        { id: "p_tk1", title: "01 Pengantar Konstitusi Dasar", type: "video", duration: "1:20", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                         { id: "p_tk2", title: "Evaluasi: Checkpoint Tata Negara", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
                     ]
                 }
@@ -289,7 +289,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@badra.dev",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-ADV-01",
-            icon: "🏛️",
+            icon: "ðŸ›ï¸",
             chaptersCount: 2,
             materialsCount: 2,
             studentsCount: 5,
@@ -302,7 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 1: Logika Demonstrasi & Partisipasi Sipil",
                     desc: "Pengantar kerangka strategis advokasi dan tata kelola kebijakan publik.",
                     parts: [
-                        { id: "p1", title: "01 Video Perdana Cloudinary", type: "video", duration: "1:17", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
+                        { id: "p1", title: "01 Video Perdana Cloudinary", type: "video", duration: "1:17", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                         { id: "p2", title: "Evaluasi: Kuis Logika Demonstrasi & DPR", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
                     ]
                 },
@@ -311,7 +311,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 2: Desain Komunikasi Aspirasi",
                     desc: "Tata cara menyusun draft rekomendasi kebijakan pemerintah.",
                     parts: [
-                        { id: "p3", title: "01 Desain UI Mobile Reels", type: "video", duration: "1:17", locked: true, videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
+                        { id: "p3", title: "01 Desain UI Mobile Reels", type: "video", duration: "1:17", locked: true, videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                         { id: "p4", title: "Evaluasi: Checkpoint Bab 1: Tata Kelola Negara", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
                     ]
                 }
@@ -325,7 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@badra.dev",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-POL-02",
-            icon: "📢",
+            icon: "ðŸ“¢",
             chaptersCount: 1,
             materialsCount: 1,
             studentsCount: 3,
@@ -338,7 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 1: Narasi & Framing Publik",
                     desc: "Membangun pesan yang efektif bagi pemilih dan publik.",
                     parts: [
-                        { id: "p_pol1", title: "Strategi Komunikasi Digital", type: "video", duration: "06:30", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
+                        { id: "p_pol1", title: "Strategi Komunikasi Digital", type: "video", duration: "06:30", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                     ]
                 }
             ]
@@ -351,7 +351,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@sitiaminah",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-KEP-03",
-            icon: "👥",
+            icon: "ðŸ‘¥",
             chaptersCount: 4,
             materialsCount: 14,
             studentsCount: 28,
@@ -364,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Materi 1 : Etika & Karakter Pemimpin",
                     desc: "Fondasi integritas dan pengambilan keputusan berbobot.",
                     parts: [
-                        { id: "p_kep1", title: "Integritas dalam Kepemimpinan", type: "video", duration: "07:15", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
+                        { id: "p_kep1", title: "Integritas dalam Kepemimpinan", type: "video", duration: "07:15", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                     ]
                 }
             ]
@@ -377,7 +377,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@budisantoso",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-DMK-04",
-            icon: "⚖️",
+            icon: "âš–ï¸",
             chaptersCount: 4,
             materialsCount: 10,
             studentsCount: 20,
@@ -390,7 +390,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Materi 1 : Sejarah Demokrasi & Partisipasi",
                     desc: "Menelusuri sejarah kebebasan berpendapat dan pemilu berkala.",
                     parts: [
-                        { id: "p_dmk1", title: "Materi Ringkasan Demokrasi", type: "video", duration: "05:50", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
+                        { id: "p_dmk1", title: "Materi Ringkasan Demokrasi", type: "video", duration: "05:50", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                     ]
                 }
             ]
@@ -593,7 +593,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Eksplorasi ikon SVG modern, bottom sheet komentar, dan integrasi autoplay video di HTML.",
                 mentor: "Hilal Institute",
                 mentorName: "Hilal Institute",
-                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 856,
                 category: "Animasi & Interaktivitas",
                 status: "approved"
@@ -604,7 +604,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Microlearning vertikal format 9:16 pertama diunggah ke Cloudinary CDN.",
                 mentor: "Hilal Institute",
                 mentorName: "Hilal Institute",
-                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 1240,
                 category: "Pemrograman Web",
                 status: "approved"
@@ -626,7 +626,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Strategi public speaking dan penyampaian argumen rasional di hadapan audiens publik.",
                 mentor: "Ahmad Subari",
                 mentorName: "Ahmad Subari",
-                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 180,
                 category: "Advokasi & Kebijakan",
                 status: "pending"
@@ -637,7 +637,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Ulasan kritis terhadap kebijakan fiskal dan suku bunga pinjaman daerah.",
                 mentor: "Ir. H. Badra",
                 mentorName: "Ir. H. Badra",
-                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 45,
                 category: "Microlearning",
                 status: "rejected",
@@ -904,7 +904,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const elFavTitle = document.getElementById("statMentorFavoritTitle");
                 const elFavRating = document.getElementById("statMentorFavoritRating");
                 if (elFavTitle && topFav) elFavTitle.textContent = topFav.name || "Tata Kelola Negara";
-                if (elFavRating && topFav) elFavRating.textContent = `⭐ ${topFav.rating || "4.9"} / 5.0 (${topFav.reviewsCount || 42} Feedback)`;
+                if (elFavRating && topFav) elFavRating.textContent = `â­ ${topFav.rating || "4.9"} / 5.0 (${topFav.reviewsCount || 42} Feedback)`;
             }
         } catch (e) {
             console.warn("Update carousel stats error:", e);
@@ -947,7 +947,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (classesToRender.length === 0) {
             mentorClassGridContainer.innerHTML = `
                 <div style="grid-column: 1 / -1; background:var(--bg-card); border-radius:18px; border:1px solid var(--border-color); padding:40px; text-align:center;">
-                    <div style="font-size:36px; margin-bottom:10px;">📚</div>
+                    <div style="font-size:36px; margin-bottom:10px;">ðŸ“š</div>
                     <h3 style="font-size:16px; font-weight:800; color:var(--text-main);">Tidak Ada Kelas yang Cocok</h3>
                     <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Coba ubah filter status, cakupan bimbingan, atau kata kunci pencarian.</p>
                 </div>
@@ -976,23 +976,23 @@ document.addEventListener("DOMContentLoaded", () => {
                             <span>KODE: ${escapeHtml(cls.code || "KLS")}</span>
                             <button type="button" class="btn-copy-card-code" title="Salin Kode Kelas" data-code="${cls.code || 'KLS'}"
                                 style="background:none; border:none; color:inherit; cursor:pointer; font-size:11px; padding:0;">
-                                📋
+                                ðŸ“‹
                             </button>
                         </span>
                         <div style="display:flex; align-items:center; gap:6px;">
-                            ${!isMyClass ? `<span style="background:rgba(100,116,139,0.12); color:var(--text-muted); padding:3px 8px; border-radius:6px; font-size:10.5px; font-weight:800;">👤 ${escapeHtml(cls.mentor || 'Mentor Lain')}</span>` : ''}
-                            <span class="status-pill ${statusClass}">● ${escapeHtml(cls.status || "Published")}</span>
+                            ${!isMyClass ? `<span style="background:rgba(100,116,139,0.12); color:var(--text-muted); padding:3px 8px; border-radius:6px; font-size:10.5px; font-weight:800;">ðŸ‘¤ ${escapeHtml(cls.mentor || 'Mentor Lain')}</span>` : ''}
+                            <span class="status-pill ${statusClass}">â— ${escapeHtml(cls.status || "Published")}</span>
                         </div>
                     </div>
                     <h3 class="mentor-course-name">${escapeHtml(cls.name)}</h3>
                     <p class="mentor-course-desc">${escapeHtml(cls.desc || "Materi kurikulum pembelajaran komprehensif.")}</p>
                     <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        ${cls.angkatan ? `<span style="background:var(--primary-soft); color:var(--primary); padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800;">🎓 ${escapeHtml(cls.angkatan)}</span>` : ''}
-                        <span>📖 ${babCount} Bab Silabus</span>
-                        <span>•</span>
-                        <span>⭐ ${cls.rating || '5.0'}</span>
-                        <span>•</span>
-                        <span>👥 ${cls.studentsCount || 0} Mahasiswa</span>
+                        ${cls.angkatan ? `<span style="background:var(--primary-soft); color:var(--primary); padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800;">ðŸŽ“ ${escapeHtml(cls.angkatan)}</span>` : ''}
+                        <span>ðŸ“– ${babCount} Bab Silabus</span>
+                        <span>â€¢</span>
+                        <span>â­ ${cls.rating || '5.0'}</span>
+                        <span>â€¢</span>
+                        <span>ðŸ‘¥ ${cls.studentsCount || 0} Mahasiswa</span>
                     </div>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-color); gap:8px; flex-wrap:wrap;">
@@ -1001,21 +1001,21 @@ document.addEventListener("DOMContentLoaded", () => {
                             <button type="button" class="btn-edit-course" data-id="${cls.id}"
                                 style="padding:6px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:11.5px; font-weight:800; cursor:pointer;"
                                 title="Edit Info Kelas Bimbingan">
-                                ✏️ Edit
+                                âœï¸ Edit
                             </button>
                             <button type="button" class="btn-delete-course" data-id="${cls.id}"
                                 style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-page); color:#ef4444; font-size:11.5px; font-weight:800; cursor:pointer;"
                                 title="Hapus Kelas Bimbingan">
-                                🗑️
+                                ðŸ—‘ï¸
                             </button>
                         ` : `
                             <span style="font-size:11px; font-weight:700; color:var(--text-muted); padding:4px 8px; background:var(--bg-page); border-radius:6px; border:1px solid var(--border-color);">
-                                🔒 Terkunci Pengampu
+                                ðŸ”’ Terkunci Pengampu
                             </span>
                         `}
                     </div>
                     <button type="button" class="mentor-btn-masuk btn-open-class" style="width:auto; padding:8px 16px; font-size:12px;" data-id="${cls.id}">
-                        ${isMyClass ? 'Buka Silabus Bab ›' : 'Lihat Silabus (Read-Only) ›'}
+                        ${isMyClass ? 'Buka Silabus Bab â€º' : 'Lihat Silabus (Read-Only) â€º'}
                     </button>
                 </div>
             `;
@@ -1082,7 +1082,7 @@ document.addEventListener("DOMContentLoaded", () => {
         showMentorToast("Kelas Dihapus", `Kelas "${targetCls ? targetCls.name : ''}" berhasil dihapus dari kurikulum!`, "warning");
     }
 
-    // ================= 5. DETAIL KELAS, AKTIVITAS & BAB BERGEMBOK (🔒 - BIKIN MATERI) =================
+    // ================= 5. DETAIL KELAS, AKTIVITAS & BAB BERGEMBOK (ðŸ”’ - BIKIN MATERI) =================
     const detailClassTitle = document.getElementById("detailClassTitle");
     const detailClassDesc = document.getElementById("detailClassDesc");
     const detailBreadcrumbCode = document.getElementById("detailBreadcrumbCode");
@@ -1167,7 +1167,7 @@ document.addEventListener("DOMContentLoaded", () => {
             detailClassProgressBar.style.width = `${pct}%`;
         }
         if (detailMentorClassSilabusMeta) {
-            detailMentorClassSilabusMeta.textContent = `${chapters.length} Bab • ${totalVideos} Video`;
+            detailMentorClassSilabusMeta.textContent = `${chapters.length} Bab â€¢ ${totalVideos} Video`;
         }
     }
 
@@ -1175,16 +1175,16 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!detailClassMetaBadges || !cls) return;
         const badges = [];
         if (cls.angkatan) {
-            badges.push(`<span class="mentor-detail-meta-pill">🎓 ${escapeHtml(cls.angkatan)}</span>`);
+            badges.push(`<span class="mentor-detail-meta-pill">ðŸŽ“ ${escapeHtml(cls.angkatan)}</span>`);
         }
         const cats = Array.isArray(cls.categories) && cls.categories.length > 0
             ? cls.categories
             : (cls.category ? [cls.category] : []);
         if (cats.length > 0) {
-            badges.push(`<span class="mentor-detail-meta-pill">🏷️ ${escapeHtml(cats[0])}</span>`);
+            badges.push(`<span class="mentor-detail-meta-pill">ðŸ·ï¸ ${escapeHtml(cats[0])}</span>`);
         }
         if (!isMyClass && cls.mentor) {
-            badges.push(`<span class="mentor-detail-meta-pill">👤 ${escapeHtml(cls.mentor)} (Read-Only)</span>`);
+            badges.push(`<span class="mentor-detail-meta-pill">ðŸ‘¤ ${escapeHtml(cls.mentor)} (Read-Only)</span>`);
         }
         detailClassMetaBadges.innerHTML = badges.join("");
     }
@@ -1275,7 +1275,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!list || !classId || !CloudService?.fetchClassDiscussions) return;
         const rows = await CloudService.fetchClassDiscussions(classId);
         if (selectedClass?.id !== classId) return;
-        list.innerHTML = rows.length ? rows.map(row => `<article style="padding:9px 0; border-bottom:1px solid var(--border-color);"><strong>${escapeHtml(row.sender_name || "Peserta")} · ${escapeHtml(row.sender_role || "Peserta")}</strong><div style="margin-top:4px; white-space:pre-wrap;">${escapeHtml(row.message || "")}</div></article>`).join("") : '<p style="color:var(--text-muted);">Belum ada diskusi di kelas ini.</p>';
+        list.innerHTML = rows.length ? rows.map(row => `<article style="padding:9px 0; border-bottom:1px solid var(--border-color);"><strong>${escapeHtml(row.sender_name || "Peserta")} Â· ${escapeHtml(row.sender_role || "Peserta")}</strong><div style="margin-top:4px; white-space:pre-wrap;">${escapeHtml(row.message || "")}</div></article>`).join("") : '<p style="color:var(--text-muted);">Belum ada diskusi di kelas ini.</p>';
     }
 
     document.getElementById("mentorClassDiscussionForm")?.addEventListener("submit", async event => {
@@ -1470,10 +1470,10 @@ document.addEventListener("DOMContentLoaded", () => {
             if (raw) return JSON.parse(raw);
         } catch (e) {}
         return [
-            { icon: "📝", bg: "rgba(37,99,235,0.1)", color: "#2563eb", title: "Rian Pratama menyelesaikan Kuis Checkpoint", time: "1-2 menit lalu" },
-            { icon: "▶", bg: "rgba(16,185,129,0.1)", color: "#10b981", title: "Ahmad Subari menonton Materi Video 1", time: "5 menit lalu" },
-            { icon: "⭐", bg: "rgba(245,158,11,0.1)", color: "#f59e0b", title: "Siti Aminah memberikan rating 5.0 pada silabus", time: "15 menit lalu" },
-            { icon: "👤", bg: "rgba(100,116,139,0.1)", color: "#475569", title: "Peserta baru bergabung ke Kelas Bimbingan", time: "30 menit lalu" }
+            { icon: "ðŸ“", bg: "rgba(37,99,235,0.1)", color: "#2563eb", title: "Rian Pratama menyelesaikan Kuis Checkpoint", time: "1-2 menit lalu" },
+            { icon: "â–¶", bg: "rgba(16,185,129,0.1)", color: "#10b981", title: "Ahmad Subari menonton Materi Video 1", time: "5 menit lalu" },
+            { icon: "â­", bg: "rgba(245,158,11,0.1)", color: "#f59e0b", title: "Siti Aminah memberikan rating 5.0 pada silabus", time: "15 menit lalu" },
+            { icon: "ðŸ‘¤", bg: "rgba(100,116,139,0.1)", color: "#475569", title: "Peserta baru bergabung ke Kelas Bimbingan", time: "30 menit lalu" }
         ];
     }
 
@@ -1501,7 +1501,7 @@ document.addEventListener("DOMContentLoaded", () => {
             feedEl.innerHTML = activities.slice(0, 4).map(item => `
                 <div style="display:flex; align-items:flex-start; gap:10px; transition: all 0.25s ease;">
                     <div style="width:28px; height:28px; border-radius:8px; background:${item.bg || 'rgba(37,99,235,0.1)'}; color:${item.color || '#2563eb'}; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0;">
-                        ${item.icon || '📌'}
+                        ${item.icon || 'ðŸ“Œ'}
                     </div>
                     <div>
                         <div style="font-size:12px; font-weight:800; color:var(--text-main);">${escapeHtml(item.title)}</div>
@@ -1582,7 +1582,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     quizAvg: Number(s.avgScore || s.quizScore || 0),
                     avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
                     logs: [
-                        { time: "Terbaru", desc: `- Progres kelas ${pct}% • Nilai rata-rata ${s.avgScore || 0}`, muted: false }
+                        { time: "Terbaru", desc: `- Progres kelas ${pct}% â€¢ Nilai rata-rata ${s.avgScore || 0}`, muted: false }
                     ]
                 });
             });
@@ -1683,11 +1683,11 @@ document.addEventListener("DOMContentLoaded", () => {
         pagedStudents.forEach(st => {
             const tr = document.createElement("tr");
 
-            let statusPill = `<span class="status-pill published">● ${escapeHtml(st.status)}</span>`;
+            let statusPill = `<span class="status-pill published">â— ${escapeHtml(st.status)}</span>`;
             if (st.status === "Butuh Perhatian") {
-                statusPill = `<span class="status-pill" style="background:rgba(239,68,68,0.12); color:#ef4444; font-weight:800;">● Butuh Perhatian</span>`;
+                statusPill = `<span class="status-pill" style="background:rgba(239,68,68,0.12); color:#ef4444; font-weight:800;">â— Butuh Perhatian</span>`;
             } else if (st.status === "Cukup Aktif") {
-                statusPill = `<span class="status-pill draft">● Cukup Aktif</span>`;
+                statusPill = `<span class="status-pill draft">â— Cukup Aktif</span>`;
             }
 
             const isLastActiveRed = st.status === "Butuh Perhatian";
@@ -1851,7 +1851,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btnMentorKirimPengingatApp.addEventListener("click", () => {
             const studentName = currentMentorLogSelectedStudent?.student?.name || "Peserta";
             mentorRecentActivityFeed.unshift({
-                icon: "🔔",
+                icon: "ðŸ””",
                 bg: "rgba(37,99,235,0.12)",
                 color: "#2563eb",
                 title: `Mentor mengirim pengingat ke ${studentName}`,
@@ -1894,7 +1894,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (found && typeof window.previewMentorPemahamanItem === "function") {
             window.previewMentorPemahamanItem(found.id);
         } else {
-            showMentorToast("Pratinjau Evaluasi", `${part.title || "Uji Pemahaman"} — Ketuk Bank Soal untuk melihat atau menyunting butir soal terkait.`, "info");
+            showMentorToast("Pratinjau Evaluasi", `${part.title || "Uji Pemahaman"} â€” Ketuk Bank Soal untuk melihat atau menyunting butir soal terkait.`, "info");
         }
     }
 
@@ -1913,7 +1913,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (chapters.length === 0) {
             containerListBabBergembok.innerHTML = `
                 <div class="silabus-bab-card" style="text-align:center; padding:42px 24px;">
-                    <div style="font-size:36px; margin-bottom:10px;">📖</div>
+                    <div style="font-size:36px; margin-bottom:10px;">ðŸ“–</div>
                     <h3 style="font-size:16px; font-weight:800; color:var(--text-main);">Silabus Masih Kosong</h3>
                     <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">Klik tombol "+ Buat Bab Baru" di kanan atas untuk menyusun silabus modul microlearning.</p>
                 </div>
@@ -1946,23 +1946,23 @@ document.addEventListener("DOMContentLoaded", () => {
                     partsHtml += `
                         <div class="silabus-part-row btn-open-part-quiz" data-bidx="${bIdx}" data-pidx="${pIdx}" style="cursor:pointer;">
                             <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
-                                <div class="silabus-part-quiz-icon">📝</div>
+                                <div class="silabus-part-quiz-icon">ðŸ“</div>
                                 <div style="min-width:0; flex:1;">
                                     <div style="font-size:13.5px; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                         ${escapeHtml(cleanEvalTitle)}
                                     </div>
                                     <div style="display:flex; align-items:center; gap:6px; margin-top:3px; flex-wrap:wrap;">
                                         <span class="silabus-part-eval-badge">${badgeLabel}</span>
-                                        <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">• Ketuk untuk buka kuis</span>
+                                        <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">â€¢ Ketuk untuk buka kuis</span>
                                     </div>
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
-                                <span style="font-size:16px; color:var(--text-muted); font-weight:700;">›</span>
+                                <span style="font-size:16px; color:var(--text-muted); font-weight:700;">â€º</span>
                                 ${isMyClass ? `
                                     <button type="button" class="btn-hapus-part" data-bidx="${bIdx}" data-pidx="${pIdx}"
                                         style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:14px; font-weight:800; padding:4px 6px;"
-                                        title="Hapus Part">✕</button>
+                                        title="Hapus Part">âœ•</button>
                                 ` : ''}
                             </div>
                         </div>
@@ -1979,22 +1979,22 @@ document.addEventListener("DOMContentLoaded", () => {
                                         ${escapeHtml(part.title || (`Video Part ${videoCounter}`))}
                                     </div>
                                     <div style="font-size:11.5px; color:var(--text-muted); font-weight:600; margin-top:2px;">
-                                        Part ${videoCounter}${part.linkedQuizTitle ? ` • Tautan: ${escapeHtml(part.linkedQuizTitle)}` : ''}
+                                        Part ${videoCounter}${part.linkedQuizTitle ? ` â€¢ Tautan: ${escapeHtml(part.linkedQuizTitle)}` : ''}
                                     </div>
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
-                                <span style="font-size:11.5px; color:var(--text-muted); font-weight:700;">⏱ ${escapeHtml(part.duration || "1:00")}</span>
+                                <span style="font-size:11.5px; color:var(--text-muted); font-weight:700;">â± ${escapeHtml(part.duration || "1:00")}</span>
                                 <button type="button" class="btn-part-mini-play btn-preview-part-video"
                                     data-url="${escapeHtml(part.videoUrl || '')}"
                                     data-title="${escapeHtml(part.title || ('Part ' + videoCounter))}"
                                     title="Putar Video Part">
-                                    ▶
+                                    â–¶
                                 </button>
                                 ${isMyClass ? `
                                     <button type="button" class="btn-hapus-part" data-bidx="${bIdx}" data-pidx="${pIdx}"
                                         style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:14px; font-weight:800; padding:4px 6px;"
-                                        title="Hapus Video">✕</button>
+                                        title="Hapus Video">âœ•</button>
                                 ` : ''}
                             </div>
                         </div>
@@ -2010,21 +2010,21 @@ document.addEventListener("DOMContentLoaded", () => {
                             ${escapeHtml(formattedBabTitle)}
                         </h4>
                         <div style="font-size:12px; color:var(--text-muted); font-weight:600;">
-                            ${videoParts.length} Video Part • Part ${bIdx + 1} • ${quizParts.length > 0 ? '<span style="color:var(--text-muted);">📝 Ada Checkpoint</span>' : 'Uji Pemahaman'}
+                            ${videoParts.length} Video Part â€¢ Part ${bIdx + 1} â€¢ ${quizParts.length > 0 ? '<span style="color:var(--text-muted);">ðŸ“ Ada Checkpoint</span>' : 'Uji Pemahaman'}
                         </div>
                     </div>
 
                     <div class="bab-more-wrapper" style="display:flex; align-items:center; gap:8px; flex-shrink:0; position:relative;">
-                        <button type="button" class="btn-bab-play-round" title="Putar Video Bab Ini">▶</button>
+                        <button type="button" class="btn-bab-play-round" title="Putar Video Bab Ini">â–¶</button>
                         ${isMyClass ? `
-                            <button type="button" class="btn-bab-more-menu" title="Opsi Kelola Bab">•••</button>
+                            <button type="button" class="btn-bab-more-menu" title="Opsi Kelola Bab">â€¢â€¢â€¢</button>
                             <div class="bab-action-menu" style="display:none; top:44px; right:0;">
-                                <button type="button" class="bab-action-menu-item btn-edit-bab">✏️ Edit Judul Bab</button>
-                                <button type="button" class="bab-action-menu-item danger btn-hapus-bab">🗑️ Hapus Bab</button>
+                                <button type="button" class="bab-action-menu-item btn-edit-bab">âœï¸ Edit Judul Bab</button>
+                                <button type="button" class="bab-action-menu-item danger btn-hapus-bab">ðŸ—‘ï¸ Hapus Bab</button>
                             </div>
                         ` : `
                             <span style="font-size:11px; font-weight:700; color:var(--text-muted); padding:4px 9px; background:var(--bg-page); border-radius:8px; border:1px solid var(--border-color);">
-                                🔒 Read-Only
+                                ðŸ”’ Read-Only
                             </span>
                         `}
                     </div>
@@ -2059,7 +2059,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
 
-            // Dropdown menu toggle ••• + Edit/Hapus/Tambah Part
+            // Dropdown menu toggle â€¢â€¢â€¢ + Edit/Hapus/Tambah Part
             if (isMyClass) {
                 const moreBtn = babCard.querySelector(".btn-bab-more-menu");
                 const dropdownMenu = babCard.querySelector(".bab-action-menu");
@@ -2174,7 +2174,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (descEl) descEl.textContent = vidObj.desc || "Materi pembelajaran microlearning.";
         if (badgeEl) {
             badgeEl.className = "reels-status-badge approved";
-            badgeEl.textContent = "🎬 Video Silabus";
+            badgeEl.textContent = "ðŸŽ¬ Video Silabus";
         }
         if (rejectBox) rejectBox.style.display = "none";
         if (player) {
@@ -2360,9 +2360,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     ? await CloudService.saveChapterAssessment(payload)
                     : false;
                 if (cloudSaved) {
-                    showMentorToast("Nilai Bab Tersimpan (Cloud)", `${studentName} · ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
+                    showMentorToast("Nilai Bab Tersimpan (Cloud)", `${studentName} Â· ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
                 } else if (localSaved) {
-                    showMentorToast("Nilai Bab Tersimpan (Lokal)", `${studentName} · ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
+                    showMentorToast("Nilai Bab Tersimpan (Lokal)", `${studentName} Â· ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
                 } else {
                     showMentorToast("Gagal Menyimpan", "Tidak dapat menyimpan nilai bab.", "error");
                 }
@@ -2397,7 +2397,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let nilaiAkhir = null;
         let gradeLetter = "C";
         let status = "belum_lengkap";
-        let statusText = "🟡 Belum Lengkap";
+        let statusText = "ðŸŸ¡ Belum Lengkap";
         let statusPill = "default";
 
         if (k1 !== null && k2 !== null && tg !== null) {
@@ -2406,17 +2406,17 @@ document.addEventListener("DOMContentLoaded", () => {
             if (nilaiAkhir >= 85) {
                 gradeLetter = "A";
                 status = "lulus";
-                statusText = "🟢 Grade A (Sangat Kompeten)";
+                statusText = "ðŸŸ¢ Grade A (Sangat Kompeten)";
                 statusPill = "active";
             } else if (nilaiAkhir >= 75) {
                 gradeLetter = "B";
                 status = "lulus";
-                statusText = "🟢 Grade B (Kompeten)";
+                statusText = "ðŸŸ¢ Grade B (Kompeten)";
                 statusPill = "active";
             } else {
                 gradeLetter = "C";
                 status = "tidak_lulus";
-                statusText = "🔴 Grade C (Remedial)";
+                statusText = "ðŸ”´ Grade C (Remedial)";
                 statusPill = "danger";
             }
         }
@@ -2586,7 +2586,7 @@ document.addEventListener("DOMContentLoaded", () => {
             tbody.innerHTML = `
                 <tr>
                     <td colspan="7" style="text-align:center; padding:36px 16px; color:var(--text-muted); font-size:12.5px;">
-                        🔍 Tidak ada data penilaian peserta yang cocok dengan filter atau pencarian.
+                        ðŸ” Tidak ada data penilaian peserta yang cocok dengan filter atau pencarian.
                     </td>
                 </tr>
             `;
@@ -2640,11 +2640,11 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div style="display:inline-flex; gap:6px;">
                             <button type="button" onclick="openModalMentorKoreksiNilai('${item.id}')" title="Koreksi nilai & feedback"
                                 style="padding:5px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:11.5px; font-weight:800; cursor:pointer;">
-                                ✏️ Koreksi
+                                âœï¸ Koreksi
                             </button>
                             <button type="button" onclick="deleteMentorPenilaianPeserta('${item.id}')" title="Hapus catatan nilai"
                                 style="padding:5px 9px; border-radius:8px; border:1px solid rgba(239,68,68,0.28); background:rgba(239,68,68,0.06); color:#ef4444; font-size:11.5px; font-weight:800; cursor:pointer;">
-                                🗑️
+                                ðŸ—‘ï¸
                             </button>
                         </div>
                     </td>
@@ -2663,7 +2663,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!modal) return;
 
         document.getElementById("inputMentorKoreksiStudentId").value = item.id;
-        document.getElementById("mentorKoreksiStudentNameHeader").textContent = `✏️ Koreksi Nilai – ${item.name}`;
+        document.getElementById("mentorKoreksiStudentNameHeader").textContent = `âœï¸ Koreksi Nilai â€“ ${item.name}`;
         document.getElementById("textMentorKoreksiStudentName").textContent = item.name;
         document.getElementById("textMentorKoreksiStudentEmail").textContent = item.email;
         const avatarEl = document.getElementById("imgMentorKoreksiStudentAvatar");
@@ -2799,7 +2799,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 `"${cleanStr(r.kuis2 !== null ? r.kuis2 : "-")}"`,
                 `"${cleanStr(r.tugas !== null ? r.tugas : "-")}"`,
                 `"${cleanStr(info.nilaiAkhir !== null ? info.nilaiAkhir : "-")}"`,
-                `"${cleanStr(info.statusText.replace(/[🟢🔴🟡]/g, "").trim())}"`,
+                `"${cleanStr(info.statusText.replace(/[ðŸŸ¢ðŸ”´ðŸŸ¡]/g, "").trim())}"`,
                 `"${cleanStr(r.feedback || "-")}"`
             ].join(","));
         });
@@ -2867,7 +2867,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <Cell><Data ss:Type="${r.kuis2 !== null ? "Number" : "String"}">${r.kuis2 !== null ? r.kuis2 : "-"}</Data></Cell>
     <Cell><Data ss:Type="${r.tugas !== null ? "Number" : "String"}">${r.tugas !== null ? r.tugas : "-"}</Data></Cell>
     <Cell><Data ss:Type="${info.nilaiAkhir !== null ? "Number" : "String"}">${info.nilaiAkhir !== null ? info.nilaiAkhir : "-"}</Data></Cell>
-    <Cell><Data ss:Type="String">${escapeHtml(info.statusText.replace(/[🟢🔴🟡]/g, "").trim())}</Data></Cell>
+    <Cell><Data ss:Type="String">${escapeHtml(info.statusText.replace(/[ðŸŸ¢ðŸ”´ðŸŸ¡]/g, "").trim())}</Data></Cell>
     <Cell><Data ss:Type="String">${escapeHtml(r.feedback || "-")}</Data></Cell>
    </Row>`;
         });
@@ -2966,7 +2966,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td>${r.kuis2 !== null ? r.kuis2 : "-"}</td>
                     <td>${r.tugas !== null ? r.tugas : "-"}</td>
                     <td><strong>${info.nilaiAkhir !== null ? info.nilaiAkhir : "-"}</strong></td>
-                    <td class="${statusCls}">${escapeHtml(info.statusText.replace(/[🟢🔴🟡]/g, "").trim())}</td>
+                    <td class="${statusCls}">${escapeHtml(info.statusText.replace(/[ðŸŸ¢ðŸ”´ðŸŸ¡]/g, "").trim())}</td>
                 </tr>`;
             }).join("")}
         </tbody>
@@ -3039,7 +3039,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (unGradedTugas.length === 0) {
                 container.innerHTML = `
                     <div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
-                        <span style="font-size:28px; display:block; margin-bottom:6px;">🎉</span>
+                        <span style="font-size:28px; display:block; margin-bottom:6px;">ðŸŽ‰</span>
                         <b>Semua tugas mandiri telah selesai dinilai!</b>
                         <p style="font-size:11.5px; margin:4px 0 0;">Tidak ada antrean tugas praktik yang tertunda saat ini.</p>
                     </div>
@@ -3058,13 +3058,13 @@ document.addEventListener("DOMContentLoaded", () => {
                             </div>
                         </div>
                         <span style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:8px; background:rgba(245,158,11,0.15); color:#f59e0b;">
-                            ⏳ Menunggu Penilaian
+                            â³ Menunggu Penilaian
                         </span>
                     </div>
 
                     <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:12px; font-size:12px;">
                         <div style="font-weight:800; color:var(--text-main); margin-bottom:4px;">
-                            🎓 Tugas Praktik: ${escapeHtml(item.tugasTitle || "Analisis Advokasi Regulasi Daerah")}
+                            ðŸŽ“ Tugas Praktik: ${escapeHtml(item.tugasTitle || "Analisis Advokasi Regulasi Daerah")}
                         </div>
                         <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
                             Status pengumpulan: Berkas video mandiri 9:16 tersimpan di Cloudinary CDN.
@@ -3072,7 +3072,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         ${item.tugasVideoUrl ? `
                         <div style="margin-top:8px;">
                             <a href="${item.tugasVideoUrl}" target="_blank" style="font-size:11px; color:var(--primary); font-weight:bold; text-decoration:none;">
-                                🎬 Tonton Video Tugas Siswa ↗
+                                ðŸŽ¬ Tonton Video Tugas Siswa â†—
                             </a>
                         </div>` : ''}
                     </div>
@@ -3091,7 +3091,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         </div>
                         <button type="button" onclick="submitKoreksiCepat('${item.id}')"
                             style="padding:9px 16px; border-radius:8px; border:none; background:var(--primary); color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap;">
-                            Simpan Nilai ✓
+                            Simpan Nilai âœ“
                         </button>
                     </div>
                 </div>
@@ -3113,7 +3113,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             container.innerHTML = `
                 <div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
-                    <span style="font-size:28px; display:block; margin-bottom:6px;">🤖</span>
+                    <span style="font-size:28px; display:block; margin-bottom:6px;">ðŸ¤–</span>
                     <b>Kuis Pilihan Ganda Dinilai Otomatis oleh Sistem</b>
                     <p style="font-size:11.5px; margin:4px 0 0;">Nilai langsung tercatat otomatis ke lembar rekap sesaat setelah siswa menyelesaikan kuis.</p>
                 </div>
@@ -3165,7 +3165,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const sorted = [...classes].sort((a, b) => parseFloat(b.rating || 0) - parseFloat(a.rating || 0));
             const topFav = sorted[0];
             openDetailClass(topFav.id);
-            showMentorToast("Kelas Terfavorit", `Membuka detail kelas "${topFav.name}" (${topFav.rating || '4.9'} ⭐).`, "info");
+            showMentorToast("Kelas Terfavorit", `Membuka detail kelas "${topFav.name}" (${topFav.rating || '4.9'} â­).`, "info");
         }
     };
 
@@ -3315,7 +3315,7 @@ document.addEventListener("DOMContentLoaded", () => {
         box.innerHTML = `
             <input type="text" class="mentor-form-control quick-cat-input" placeholder="Nama kategori baru..." style="padding:6px 10px; font-size:12px;">
             <button type="button" class="btn-save-quick-cat" style="padding:7px 12px; border-radius:9px; border:none; background:var(--primary); color:#fff; font-weight:800; font-size:11.5px; cursor:pointer;">Simpan</button>
-            <button type="button" class="btn-cancel-quick-cat" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-muted); font-weight:800; font-size:11.5px; cursor:pointer;">✕</button>
+            <button type="button" class="btn-cancel-quick-cat" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-muted); font-weight:800; font-size:11.5px; cursor:pointer;">âœ•</button>
         `;
         container.parentElement.appendChild(box);
         const inputEl = box.querySelector(".quick-cat-input");
@@ -3362,7 +3362,7 @@ document.addEventListener("DOMContentLoaded", () => {
         box.innerHTML = `
             <input type="text" class="mentor-form-control quick-mentor-input" placeholder="Nama lengkap mentor & gelar..." style="padding:6px 10px; font-size:12px;">
             <button type="button" class="btn-save-quick-mentor" style="padding:7px 12px; border-radius:9px; border:none; background:var(--primary); color:#fff; font-weight:800; font-size:11.5px; cursor:pointer;">Pilih</button>
-            <button type="button" class="btn-cancel-quick-mentor" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-muted); font-weight:800; font-size:11.5px; cursor:pointer;">✕</button>
+            <button type="button" class="btn-cancel-quick-mentor" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-muted); font-weight:800; font-size:11.5px; cursor:pointer;">âœ•</button>
         `;
         parent.appendChild(box);
         const inputEl = box.querySelector(".quick-mentor-input");
@@ -3378,7 +3378,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!exists) {
                 const newOpt = document.createElement("option");
                 newOpt.value = val;
-                newOpt.textContent = `👤 ${val}`;
+                newOpt.textContent = `ðŸ‘¤ ${val}`;
                 selectEl.appendChild(newOpt);
             }
             selectEl.value = val;
@@ -3408,7 +3408,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!exists) {
             const opt = document.createElement("option");
             opt.value = mentorName;
-            opt.textContent = `👤 ${mentorName}`;
+            opt.textContent = `ðŸ‘¤ ${mentorName}`;
             selectEl.prepend(opt);
         }
         selectEl.value = mentorName;
@@ -3590,7 +3590,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         id: "bab_" + Date.now(),
                         title: "Pengantar & Dasar Konsep",
                         parts: [
-                            { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengenalan Silabus", duration: "1:00", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
+                            { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengenalan Silabus", duration: "1:00", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                             { id: "p_" + (Date.now() + 1), type: "checkpoint", title: "Checkpoint Pemahaman Awal", duration: "0:45", linkedQuizId: "pm_1", linkedQuizTitle: "Checkpoint Evaluasi Bab 1: Logika Pembahasan" }
                         ]
                     }
@@ -3805,7 +3805,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // Default fallback sample
             if (reels.length === 0) {
                 const optSample = document.createElement("option");
-                optSample.value = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+                optSample.value = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
                 optSample.textContent = "Tips Animasi Like & Komentar (Sample Vertical)";
                 optSample.setAttribute("data-duration", "1:17");
                 optSample.selected = true;
@@ -3836,10 +3836,10 @@ document.addEventListener("DOMContentLoaded", () => {
         pemahamanList.forEach(item => {
             const opt = document.createElement("option");
             opt.value = item.id;
-            let ico = "📝";
-            if (item.type === "Checkpoint") ico = "📍";
-            else if (item.type === "Flash Card") ico = "🎴";
-            else if (item.type === "Tugas") ico = "📋";
+            let ico = "ðŸ“";
+            if (item.type === "Checkpoint") ico = "ðŸ“";
+            else if (item.type === "Flash Card") ico = "ðŸŽ´";
+            else if (item.type === "Tugas") ico = "ðŸ“‹";
             opt.textContent = `${ico} [${item.type}] ${item.title}`;
             opt.setAttribute("data-title", item.title);
             selectMentorPartLinkedQuiz.appendChild(opt);
@@ -3874,7 +3874,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (url) {
             previewMentorPartModalVideo.src = url;
             if (previewMentorPartDurationText) {
-                previewMentorPartDurationText.textContent = `⏱ ${selOpt.getAttribute('data-duration') || '1:17'}`;
+                previewMentorPartDurationText.textContent = `â± ${selOpt.getAttribute('data-duration') || '1:17'}`;
             }
             if (btnPreviewMentorPartBigPlay) btnPreviewMentorPartBigPlay.style.display = "flex";
         }
@@ -3938,7 +3938,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!previewMentorPartModalVideo) return;
         previewMentorPartModalVideo.muted = !previewMentorPartModalVideo.muted;
         if (previewMentorPartMuteBtn) {
-            previewMentorPartMuteBtn.textContent = previewMentorPartModalVideo.muted ? "🔇" : "🔊";
+            previewMentorPartMuteBtn.textContent = previewMentorPartModalVideo.muted ? "ðŸ”‡" : "ðŸ”Š";
         }
     };
 
@@ -3983,7 +3983,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 videoUrl = inputMentorPartVideoUrl ? inputMentorPartVideoUrl.value.trim() : "";
                 if (pendingMentorPartFile) {
                     btnSubmitMentorPart.disabled = true;
-                    btnSubmitMentorPart.textContent = "⏳ Mengunggah ke Cloudinary...";
+                    btnSubmitMentorPart.textContent = "â³ Mengunggah ke Cloudinary...";
                     try {
                         if (typeof CloudService !== "undefined" && typeof CloudService.uploadToCloudinary === "function") {
                             videoUrl = await CloudService.uploadToCloudinary(pendingMentorPartFile);
@@ -4012,7 +4012,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
             if (!videoUrl) {
-                videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+                videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
             }
             videoUrl = CloudService?.optimizeCloudinaryUrl ? CloudService.optimizeCloudinaryUrl(videoUrl, "video") : videoUrl;
 
@@ -4090,7 +4090,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (filtered.length === 0) {
             container.innerHTML = `
                 <div style="text-align:center; padding:40px 20px; color:var(--text-muted); font-size:13px; font-weight:700;">
-                    🔍 Tidak ada butir soal yang cocok dengan filter atau pencarian Anda.
+                    ðŸ” Tidak ada butir soal yang cocok dengan filter atau pencarian Anda.
                 </div>
             `;
             return;
@@ -4103,25 +4103,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
             let typeClass = "pg";
             let typeLabel = "KUIS PILIHAN GANDA";
-            let typeIcon = "📝";
+            let typeIcon = "ðŸ“";
             if (item.type === "Checkpoint") {
                 typeClass = "checkpoint";
                 typeLabel = "CHECKPOINT EVALUASI";
-                typeIcon = "📍";
+                typeIcon = "ðŸ“";
             } else if (item.type === "Flash Card") {
                 typeClass = "flashcard";
                 typeLabel = "FLASH CARD 3D";
-                typeIcon = "🎴";
+                typeIcon = "ðŸŽ´";
             } else if (item.type === "Tugas") {
                 typeClass = "tugas";
                 typeLabel = "TUGAS & STUDI KASUS";
-                typeIcon = "📋";
+                typeIcon = "ðŸ“‹";
             }
 
             const isLinked = item.linkedClassName && item.linkedClassName.trim() !== "";
             const tagHtml = isLinked 
-                ? `<span class="pemahaman-card-tag">🔗 Terkait di ${escapeHtml(item.linkedClassName)} ${item.linkedBab ? '(' + escapeHtml(item.linkedBab) + ')' : ''}</span>`
-                : `<span class="pemahaman-card-tag draft">📄 Draf Bebas (Belum Tertaut)</span>`;
+                ? `<span class="pemahaman-card-tag">ðŸ”— Terkait di ${escapeHtml(item.linkedClassName)} ${item.linkedBab ? '(' + escapeHtml(item.linkedBab) + ')' : ''}</span>`
+                : `<span class="pemahaman-card-tag draft">ðŸ“„ Draf Bebas (Belum Tertaut)</span>`;
 
             card.innerHTML = `
                 <div class="pemahaman-card-top-row">
@@ -4137,13 +4137,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Dibuat: ${escapeHtml(item.date || 'Terbaru')}</span>
                     <div class="pemahaman-card-actions">
                         <button type="button" class="btn-pemahaman-action" onclick="previewMentorPemahamanItem('${item.id}')">
-                            <span>👁️</span> Pratinjau
+                            <span>ðŸ‘ï¸</span> Pratinjau
                         </button>
                         <button type="button" class="btn-pemahaman-action" onclick="editMentorPemahamanItem('${item.id}')">
-                            <span>✏️</span> Edit
+                            <span>âœï¸</span> Edit
                         </button>
                         <button type="button" class="btn-pemahaman-action danger" onclick="deleteMentorPemahamanItem('${item.id}')">
-                            <span>🗑️</span> Hapus
+                            <span>ðŸ—‘ï¸</span> Hapus
                         </button>
                     </div>
                 </div>
@@ -4289,7 +4289,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (previewBox) previewBox.style.display = "flex";
             if (thumbImg) thumbImg.src = item.mediaUrl;
             if (thumbName) thumbName.textContent = item.mediaName || "Lampiran Gambar";
-            if (lbl) lbl.textContent = `📎 ${item.mediaName || "Lampiran Tersimpan"}`;
+            if (lbl) lbl.textContent = `ðŸ“Ž ${item.mediaName || "Lampiran Tersimpan"}`;
         } else {
             if (previewBox) previewBox.style.display = "none";
             if (thumbImg) thumbImg.src = "";
@@ -4522,8 +4522,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 <input type="radio" name="mentorRadioKunciPG" value="${idx}" ${opt.isCorrect ? 'checked' : ''} onchange="setMentorBuilderPGKunci(${idx})">
                 <span style="font-weight:800; font-size:12px; width:18px;">${char}</span>
                 <input type="text" value="${escapeHtml(opt.text)}" placeholder="Ketik pilihan jawaban ${char}..." oninput="onMentorBuilderPGOptionTextChange(${idx}, this.value)">
-                ${opt.isCorrect ? '<span class="badge-kunci-jawaban">✓ Kunci Jawaban</span>' : ''}
-                <button type="button" class="btn-remove-option" onclick="hapusMentorPGOpsi(${idx})" title="Hapus opsi">✕</button>
+                ${opt.isCorrect ? '<span class="badge-kunci-jawaban">âœ“ Kunci Jawaban</span>' : ''}
+                <button type="button" class="btn-remove-option" onclick="hapusMentorPGOpsi(${idx})" title="Hapus opsi">âœ•</button>
             `;
             container.appendChild(row);
         });
@@ -4600,7 +4600,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             screen.innerHTML = `
-                <div style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase; margin-bottom:3px;">📝 Butir #${itemNum} dari ${totalItems} • Kuis PG</div>
+                <div style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase; margin-bottom:3px;">ðŸ“ Butir #${itemNum} dari ${totalItems} â€¢ Kuis PG</div>
                 ${mediaImgHtml}
                 <div style="font-size:11.5px; font-weight:900; color:var(--text-main); margin-bottom:8px; line-height:1.4;">${escapeHtml(question)}</div>
                 <div style="display:flex; flex-direction:column;">
@@ -4614,7 +4614,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const question = document.getElementById("inputMentorCPPertanyaan")?.value || "Jelaskan prinsip refleksi...";
             const timerTxt = document.getElementById("inputMentorCPTimerReels")?.value || "30 Detik";
             screen.innerHTML = `
-                <div style="font-size:9.5px; font-weight:800; color:#d97706; text-transform:uppercase; margin-bottom:3px;">📍 Checkpoint #${itemNum}/${totalItems}</div>
+                <div style="font-size:9.5px; font-weight:800; color:#d97706; text-transform:uppercase; margin-bottom:3px;">ðŸ“ Checkpoint #${itemNum}/${totalItems}</div>
                 ${mediaImgHtml}
                 <div style="font-size:11.5px; font-weight:900; color:var(--text-main); margin-bottom:8px; line-height:1.4;">${escapeHtml(question)}</div>
                 <div style="font-size:9.5px; color:var(--text-muted); margin-bottom:8px;">Jawab pertanyaan refleksi di bawah ini sebelum melanjutkan bab berikutnya.</div>
@@ -4628,23 +4628,23 @@ document.addEventListener("DOMContentLoaded", () => {
             const back = document.getElementById("inputMentorFCBack")?.value || "Definisi konsep penting.";
             const fcMode = document.getElementById("selectMentorFCMode")?.value || "Acak";
             screen.innerHTML = `
-                <div style="font-size:9.5px; font-weight:800; color:#7c3aed; text-transform:uppercase; margin-bottom:6px;">🎴 Flash Card 3D (${itemNum}/${totalItems})</div>
+                <div style="font-size:9.5px; font-weight:800; color:#7c3aed; text-transform:uppercase; margin-bottom:6px;">ðŸŽ´ Flash Card 3D (${itemNum}/${totalItems})</div>
                 ${mediaImgHtml}
                 <div class="flashcard-3d-scene" style="height:${activeItem.mediaUrl ? '155px' : '210px'}; margin:0;" onclick="this.querySelector('.flashcard-3d-box').classList.toggle('flipped')">
                     <div class="flashcard-3d-box ${mentorBuilderCardFlipped ? 'flipped' : ''}">
                         <div class="flashcard-face front" style="padding:16px;">
-                            <span style="font-size:24px; margin-bottom:6px;">💡</span>
+                            <span style="font-size:24px; margin-bottom:6px;">ðŸ’¡</span>
                             <div style="font-size:13px; font-weight:900; line-height:1.3;">${escapeHtml(front)}</div>
-                            <span style="margin-top:10px; font-size:9px; opacity:0.85; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px;">🔄 Ketuk untuk membalik</span>
+                            <span style="margin-top:10px; font-size:9px; opacity:0.85; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px;">ðŸ”„ Ketuk untuk membalik</span>
                         </div>
                         <div class="flashcard-face back" style="padding:16px;">
-                            <span style="font-size:22px; margin-bottom:4px;">🎯</span>
+                            <span style="font-size:22px; margin-bottom:4px;">ðŸŽ¯</span>
                             <div style="font-size:10.5px; line-height:1.4; color:var(--text-main); font-weight:600;">${escapeHtml(back)}</div>
-                            <span style="margin-top:8px; font-size:9px; color:var(--text-muted);">🔄 Ketuk lagi untuk balik muka</span>
+                            <span style="margin-top:8px; font-size:9px; color:var(--text-muted);">ðŸ”„ Ketuk lagi untuk balik muka</span>
                         </div>
                     </div>
                 </div>
-                <div style="font-size:9px; color:var(--text-muted); text-align:center; margin-top:auto;">Mode: ${escapeHtml(fcMode)} • ${totalItems} Kartu</div>
+                <div style="font-size:9px; color:var(--text-muted); text-align:center; margin-top:auto;">Mode: ${escapeHtml(fcMode)} â€¢ ${totalItems} Kartu</div>
             `;
         } else if (type === "Tugas") {
             const petunjuk = document.getElementById("inputMentorTGPetunjuk")?.value || "Petunjuk tugas mandiri...";
@@ -4652,12 +4652,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const allowLink = document.getElementById("chkMentorFormatLink")?.checked;
             const formatLabel = [allowPDF ? "PDF" : "", allowLink ? "Link" : ""].filter(Boolean).join(" / ") || "Teks Esai";
             screen.innerHTML = `
-                <div style="font-size:9.5px; font-weight:800; color:#059669; text-transform:uppercase; margin-bottom:3px;">📋 Tugas Studi Kasus (${itemNum}/${totalItems})</div>
+                <div style="font-size:9.5px; font-weight:800; color:#059669; text-transform:uppercase; margin-bottom:3px;">ðŸ“‹ Tugas Studi Kasus (${itemNum}/${totalItems})</div>
                 ${mediaImgHtml}
                 <div style="font-size:11.5px; font-weight:900; color:var(--text-main); margin-bottom:6px;">${escapeHtml(title)}</div>
                 <div style="font-size:9.5px; color:var(--text-muted); line-height:1.4; margin-bottom:10px; max-height:80px; overflow-y:auto;">${escapeHtml(petunjuk)}</div>
                 <div style="border:1.5px dashed var(--border-color); border-radius:8px; padding:12px; text-align:center; background:var(--bg-page); margin-bottom:8px;">
-                    <span style="font-size:20px;">📤</span>
+                    <span style="font-size:20px;">ðŸ“¤</span>
                     <div style="font-size:10px; font-weight:800; color:var(--primary); margin-top:2px;">Upload Tugas (${escapeHtml(formatLabel)})</div>
                     <div style="font-size:8.5px; color:var(--text-muted);">Maks. 15MB</div>
                 </div>
@@ -4937,36 +4937,36 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!bodyEl) return;
 
         titleEl.textContent = item.title;
-        tagEl.textContent = item.linkedClassName ? `🔗 Terkait di ${item.linkedClassName}` : `📄 Draf Bebas (Belum Tertaut)`;
+        tagEl.textContent = item.linkedClassName ? `ðŸ”— Terkait di ${item.linkedClassName}` : `ðŸ“„ Draf Bebas (Belum Tertaut)`;
 
         if (item.type === "Flash Card") {
-            iconEl.textContent = "🎴";
+            iconEl.textContent = "ðŸŽ´";
             bodyEl.innerHTML = `
                 <div class="flashcard-3d-scene" onclick="this.querySelector('.flashcard-3d-box').classList.toggle('flipped')">
                     <div class="flashcard-3d-box">
                         <div class="flashcard-face front">
-                            <span style="font-size:32px; margin-bottom:8px;">💡</span>
+                            <span style="font-size:32px; margin-bottom:8px;">ðŸ’¡</span>
                             <h3 style="font-size:16px; font-weight:900; margin:0 0 6px 0;">${escapeHtml(item.title)}</h3>
                             <p style="font-size:12.5px; opacity:0.9; margin:0;">${escapeHtml(item.desc)}</p>
-                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px;">🔄 Ketuk Kartu Untuk Membalik</span>
+                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px;">ðŸ”„ Ketuk Kartu Untuk Membalik</span>
                         </div>
                         <div class="flashcard-face back">
-                            <span style="font-size:32px; margin-bottom:8px;">🎯</span>
+                            <span style="font-size:32px; margin-bottom:8px;">ðŸŽ¯</span>
                             <h4 style="font-size:14px; font-weight:900; margin:0 0 6px 0; color:var(--primary);">Penjelasan &amp; Definisi:</h4>
                             <p style="font-size:12.5px; line-height:1.5; margin:0; white-space:pre-line;">${escapeHtml(item.flashcardBack || 'Definisi konsep penting.')}</p>
-                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; color:var(--text-muted);">🔄 Ketuk Lagi Untuk Membalik Sisi Muka</span>
+                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; color:var(--text-muted);">ðŸ”„ Ketuk Lagi Untuk Membalik Sisi Muka</span>
                         </div>
                     </div>
                 </div>
             `;
         } else if (item.type === "Pilihan Ganda") {
-            iconEl.textContent = "📝";
+            iconEl.textContent = "ðŸ“";
             const options = item.options || ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"];
             let optHtml = "";
             options.forEach((opt, idx) => {
                 const isCorrect = (idx === (item.correctIndex || 0));
                 optHtml += `
-                    <div class="quiz-preview-option" onclick="this.parentElement.querySelectorAll('.quiz-preview-option').forEach(el=>el.style.borderColor='var(--border-color)'); this.style.borderColor='${isCorrect ? '#10b981' : '#ef4444'}'; showMentorToast('${isCorrect ? 'Jawaban Benar! ✔' : 'Kurang Tepat ✖'}', '${isCorrect ? 'Pilihan Anda sudah tepat sesuai kunci jawaban.' : 'Opsi ini bukan jawaban yang benar, silakan tinjau kembali.'}', '${isCorrect ? 'success' : 'error'}')" style="display:flex; align-items:center; gap:10px; padding:10px 14px; border:1.5px solid var(--border-color); border-radius:10px; background:var(--bg-page); cursor:pointer; font-size:12.5px; font-weight:700; transition:all 0.15s ease; margin-bottom:8px;">
+                    <div class="quiz-preview-option" onclick="this.parentElement.querySelectorAll('.quiz-preview-option').forEach(el=>el.style.borderColor='var(--border-color)'); this.style.borderColor='${isCorrect ? '#10b981' : '#ef4444'}'; showMentorToast('${isCorrect ? 'Jawaban Benar! âœ”' : 'Kurang Tepat âœ–'}', '${isCorrect ? 'Pilihan Anda sudah tepat sesuai kunci jawaban.' : 'Opsi ini bukan jawaban yang benar, silakan tinjau kembali.'}', '${isCorrect ? 'success' : 'error'}')" style="display:flex; align-items:center; gap:10px; padding:10px 14px; border:1.5px solid var(--border-color); border-radius:10px; background:var(--bg-page); cursor:pointer; font-size:12.5px; font-weight:700; transition:all 0.15s ease; margin-bottom:8px;">
                         <span style="width:22px; height:22px; border-radius:50%; background:var(--bg-card); display:flex; align-items:center; justify-content:center; font-size:11px; border:1px solid var(--border-color);">${String.fromCharCode(65 + idx)}</span>
                         <span>${escapeHtml(opt)}</span>
                     </div>
@@ -4975,13 +4975,13 @@ document.addEventListener("DOMContentLoaded", () => {
             bodyEl.innerHTML = `
                 <div style="font-size:13px; font-weight:800; color:var(--text-main); margin-bottom:12px; line-height:1.5;">${escapeHtml(item.desc)}</div>
                 <div style="display:flex; flex-direction:column;">${optHtml}</div>
-                <div style="font-size:11px; color:var(--text-muted); margin-top:6px; font-style:italic;">💡 Simulasi kuis interaktif: Klik salah satu opsi di atas untuk menguji penilaian langsung.</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:6px; font-style:italic;">ðŸ’¡ Simulasi kuis interaktif: Klik salah satu opsi di atas untuk menguji penilaian langsung.</div>
             `;
         } else if (item.type === "Checkpoint") {
-            iconEl.textContent = "📍";
+            iconEl.textContent = "ðŸ“";
             bodyEl.innerHTML = `
                 <div style="background:var(--bg-page); border:1.5px solid rgba(245, 158, 11, 0.3); border-radius:14px; padding:18px;">
-                    <span style="font-size:11px; font-weight:800; color:#d97706; text-transform:uppercase;">📍 Checkpoint Evaluasi Syarat Kelulusan Bab</span>
+                    <span style="font-size:11px; font-weight:800; color:#d97706; text-transform:uppercase;">ðŸ“ Checkpoint Evaluasi Syarat Kelulusan Bab</span>
                     <h4 style="font-size:15px; font-weight:900; color:var(--text-main); margin:6px 0 10px 0;">${escapeHtml(item.title)}</h4>
                     <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${escapeHtml(item.desc)}</p>
                     <div style="margin-top:14px; padding:10px; border-radius:8px; background:rgba(245, 158, 11, 0.08); font-size:11.5px; font-weight:700; color:#b45309;">
@@ -4990,10 +4990,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
             `;
         } else {
-            iconEl.textContent = "📋";
+            iconEl.textContent = "ðŸ“‹";
             bodyEl.innerHTML = `
                 <div style="background:var(--bg-page); border:1.5px solid rgba(16, 185, 129, 0.3); border-radius:14px; padding:18px;">
-                    <span style="font-size:11px; font-weight:800; color:#059669; text-transform:uppercase;">📋 Tugas Praktik &amp; Analisis Kasus</span>
+                    <span style="font-size:11px; font-weight:800; color:#059669; text-transform:uppercase;">ðŸ“‹ Tugas Praktik &amp; Analisis Kasus</span>
                     <h4 style="font-size:15px; font-weight:900; color:var(--text-main); margin:6px 0 10px 0;">${escapeHtml(item.title)}</h4>
                     <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${escapeHtml(item.desc)}</p>
                     <div style="margin-top:14px; padding:10px; border-radius:8px; background:rgba(16, 185, 129, 0.08); font-size:11.5px; font-weight:700; color:#047857;">
@@ -5049,7 +5049,7 @@ document.addEventListener("DOMContentLoaded", () => {
             let fileUrl = "";
             if (fileInput && fileInput.files && fileInput.files[0]) {
                 btnMentorUploadVideo.disabled = true;
-                btnMentorUploadVideo.textContent = "⏳ Mengunggah ke Cloudinary...";
+                btnMentorUploadVideo.textContent = "â³ Mengunggah ke Cloudinary...";
                 try {
                     if (typeof CloudService !== "undefined" && typeof CloudService.uploadToCloudinary === "function") {
                         fileUrl = await CloudService.uploadToCloudinary(fileInput.files[0]);
@@ -5070,7 +5070,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 showMentorToast("Video Wajib Diunggah", "Pilih berkas materi untuk diunggah ke Cloudinary.", "warning");
                 return;
             }
-            if (!fileUrl) fileUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            if (!fileUrl) fileUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
             fileUrl = CloudService?.optimizeCloudinaryUrl ? CloudService.optimizeCloudinaryUrl(fileUrl, "video") : fileUrl;
 
             targetClass.chapters[0].parts.push({
@@ -5214,7 +5214,7 @@ document.addEventListener("DOMContentLoaded", () => {
             showMentorToast("Video Wajib Diunggah", "Unggah file video ke Cloudinary sebelum menyimpan materi.", "warning");
             return;
         }
-        if (!videoUrl) videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        if (!videoUrl) videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
         videoUrl = CloudService?.optimizeCloudinaryUrl ? CloudService.optimizeCloudinaryUrl(videoUrl, "video") : videoUrl;
 
         const mentorName = syncCurrentMentorProfile();
@@ -5276,7 +5276,7 @@ document.addEventListener("DOMContentLoaded", () => {
             likesCount: 155000,
             comments: "5.7K",
             shares: "11K",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
             liked: false,
             bookmarked: false,
             following: false
@@ -5291,7 +5291,7 @@ document.addEventListener("DOMContentLoaded", () => {
             likesCount: 89400,
             comments: "2.1K",
             shares: "4.3K",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
             liked: false,
             bookmarked: false,
             following: false
@@ -5306,7 +5306,7 @@ document.addEventListener("DOMContentLoaded", () => {
             likesCount: 112000,
             comments: "3.4K",
             shares: "8.2K",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
             liked: false,
             bookmarked: false,
             following: false
@@ -5321,7 +5321,7 @@ document.addEventListener("DOMContentLoaded", () => {
             likesCount: 46200,
             comments: "1.4K",
             shares: "2.8K",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
             liked: false,
             bookmarked: false,
             following: false
@@ -5375,28 +5375,28 @@ document.addEventListener("DOMContentLoaded", () => {
                     <video id="video_${r.id}" class="reels-video-element" data-src="${r.videoUrl}" ${idx <= 1 ? `src="${r.videoUrl}"` : ''} preload="${idx <= 1 ? 'metadata' : 'none'}" playsinline loop ${idx === 0 ? '' : 'muted'} onclick="togglePlayPauseReelById('${r.id}')" ondblclick="onReelDoubleTapById('${r.id}', event)"></video>
 
                     <!-- Big Pop Heart saat Double Click -->
-                    <div id="popHeart_${r.id}" class="big-pop-heart" style="display:none;">❤️</div>
+                    <div id="popHeart_${r.id}" class="big-pop-heart" style="display:none;">â¤ï¸</div>
 
                     <!-- Big Play Icon Overlay saat Pause -->
                     <div id="centerPlay_${r.id}" onclick="togglePlayPauseReelById('${r.id}')" style="position:absolute; width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(6px); color:#ffffff; display:none; align-items:center; justify-content:center; font-size:26px; cursor:pointer; z-index:8; border:1.5px solid rgba(255,255,255,0.3);">
-                        ▶
+                        â–¶
                     </div>
 
                     <!-- Floating Action Column di Kanan -->
                     <div class="reels-floating-actions">
                         <!-- Like Button -->
                         <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" id="btnLike_${r.id}" onclick="toggleLikeReelById('${r.id}')" style="${r.liked ? 'transform:scale(1.15); filter:drop-shadow(0 0 8px #ef4444); color:#ef4444;' : ''}" title="Sukai Video">❤️</button>
+                            <button type="button" class="reels-action-circle" id="btnLike_${r.id}" onclick="toggleLikeReelById('${r.id}')" style="${r.liked ? 'transform:scale(1.15); filter:drop-shadow(0 0 8px #ef4444); color:#ef4444;' : ''}" title="Sukai Video">â¤ï¸</button>
                             <span class="reels-action-label" id="lblLikes_${r.id}">${r.likes}</span>
                         </div>
                         <!-- Comment Button -->
                         <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" onclick="openMentorReelComments('${r.id}')" title="Komentar">💬</button>
+                            <button type="button" class="reels-action-circle" onclick="openMentorReelComments('${r.id}')" title="Komentar">ðŸ’¬</button>
                             <span class="reels-action-label">${r.comments}</span>
                         </div>
                         <!-- Bookmark / Share Button -->
                         <div style="display:flex; flex-direction:column; align-items:center;">
-                            <button type="button" class="reels-action-circle" id="btnBookmark_${r.id}" onclick="toggleBookmarkReelById('${r.id}')" style="${r.bookmarked ? 'background:#f59e0b; color:#ffffff;' : ''}" title="Simpan / Bookmark Video">🔖</button>
+                            <button type="button" class="reels-action-circle" id="btnBookmark_${r.id}" onclick="toggleBookmarkReelById('${r.id}')" style="${r.bookmarked ? 'background:#f59e0b; color:#ffffff;' : ''}" title="Simpan / Bookmark Video">ðŸ”–</button>
                             <span class="reels-action-label">${r.shares}</span>
                         </div>
                     </div>
@@ -5408,7 +5408,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 <img src="../logo_hilal_yellow.png" alt="Avatar" style="width:100%; height:100%; object-fit:cover;">
                             </div>
                             <span class="reels-author-handle">${escapeHtml(r.authorHandle)}</span>
-                            <button type="button" class="btn-reels-follow" id="btnFollow_${r.id}" onclick="toggleFollowAuthorByHandle('${r.authorHandle}')" style="${r.following ? 'background:#334155;' : 'background:#ef4444;'}">${r.following ? '✓ Mengikuti' : 'Ikuti'}</button>
+                            <button type="button" class="btn-reels-follow" id="btnFollow_${r.id}" onclick="toggleFollowAuthorByHandle('${r.authorHandle}')" style="${r.following ? 'background:#334155;' : 'background:#ef4444;'}">${r.following ? 'âœ“ Mengikuti' : 'Ikuti'}</button>
                         </div>
                         <div class="reels-caption-text">${escapeHtml(r.title)}</div>
                     </div>
@@ -5418,7 +5418,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <input type="range" class="reels-scrub-input" id="scrub_${r.id}" min="0" max="100" value="0" step="0.1" oninput="onScrubReelById('${r.id}', this.value)">
                         <div class="reels-controls-row">
                             <div style="display:flex; align-items:center; gap:8px;">
-                                <button type="button" onclick="togglePlayPauseReelById('${r.id}')" id="btnPlayPause_${r.id}" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">❚❚</button>
+                                <button type="button" onclick="togglePlayPauseReelById('${r.id}')" id="btnPlayPause_${r.id}" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">âšâš</button>
                                 <span id="timeLbl_${r.id}">00:00 / 01:17</span>
                             </div>
                             <div style="display:flex; align-items:center; gap:12px;">
@@ -5428,8 +5428,8 @@ document.addEventListener("DOMContentLoaded", () => {
                                 </label>
                                 <button type="button" onclick="cycleSpeedReelById('${r.id}')" id="btnSpeed_${r.id}" style="background:none; border:none; color:#ffffff; font-weight:800; cursor:pointer; font-size:11px;">1.0x</button>
                                 <button type="button" onclick="showMentorToast('Subtitle (CC)', 'Subtitle otomatis bahasa Indonesia aktif.', 'info')" style="background:none; border:1px solid rgba(255,255,255,0.4); border-radius:4px; padding:1px 5px; color:#ffffff; font-size:10px; cursor:pointer;">CC</button>
-                                <button type="button" onclick="toggleMuteReelById('${r.id}')" id="btnMute_${r.id}" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">🔊</button>
-                                <button type="button" onclick="showMentorToast('Opsi Video', 'Format 9:16 Cloudinary siap pakai.', 'info')" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">•••</button>
+                                <button type="button" onclick="toggleMuteReelById('${r.id}')" id="btnMute_${r.id}" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">ðŸ”Š</button>
+                                <button type="button" onclick="showMentorToast('Opsi Video', 'Format 9:16 Cloudinary siap pakai.', 'info')" style="background:none; border:none; color:#ffffff; font-size:13px; cursor:pointer;">â€¢â€¢â€¢</button>
                             </div>
                         </div>
                     </div>
@@ -5469,7 +5469,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             if (distance === 0) {
                                 // Slide aktif: Putar video
                                 sVid.play().catch(e => console.log("Play interrupted:", e));
-                                if (sPlayBtn) sPlayBtn.textContent = "❚❚";
+                                if (sPlayBtn) sPlayBtn.textContent = "âšâš";
                                 if (sCenter) sCenter.style.display = "none";
                             } else {
                                 // Buffer tetangga: Pause agar tidak bersuara bersamaan
@@ -5482,7 +5482,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 sVid.removeAttribute("src");
                                 sVid.load(); // Membebaskan memori RAM/buffer hardware
                             }
-                            if (sPlayBtn) sPlayBtn.textContent = "▶";
+                            if (sPlayBtn) sPlayBtn.textContent = "â–¶";
                             if (sCenter) sCenter.style.display = "flex";
                         }
                     });
@@ -5594,19 +5594,19 @@ document.addEventListener("DOMContentLoaded", () => {
                             slideEl.innerHTML = `
                                 <div class="reels-viewport-box ${r.orientation === 'landscape' ? 'is-landscape' : ''}" id="viewport_${r.id}">
                                     <video id="video_${r.id}" class="reels-video-element" data-src="${r.videoUrl}" preload="none" playsinline loop muted onclick="togglePlayPauseReelById('${r.id}')" ondblclick="onReelDoubleTapById('${r.id}', event)"></video>
-                                    <div id="popHeart_${r.id}" class="big-pop-heart" style="display:none;">❤️</div>
-                                    <div id="centerPlay_${r.id}" onclick="togglePlayPauseReelById('${r.id}')" style="position:absolute; width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(6px); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:26px; cursor:pointer; z-index:8; border:1.5px solid rgba(255,255,255,0.3);">▶</div>
+                                    <div id="popHeart_${r.id}" class="big-pop-heart" style="display:none;">â¤ï¸</div>
+                                    <div id="centerPlay_${r.id}" onclick="togglePlayPauseReelById('${r.id}')" style="position:absolute; width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(6px); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:26px; cursor:pointer; z-index:8; border:1.5px solid rgba(255,255,255,0.3);">â–¶</div>
                                     <div class="reels-floating-actions">
                                         <div style="display:flex; flex-direction:column; align-items:center;">
-                                            <button type="button" class="reels-action-circle" id="btnLike_${r.id}" onclick="toggleLikeReelById('${r.id}')">❤️</button>
+                                            <button type="button" class="reels-action-circle" id="btnLike_${r.id}" onclick="toggleLikeReelById('${r.id}')">â¤ï¸</button>
                                             <span class="reels-action-label" id="lblLikes_${r.id}">${r.likes || 0}</span>
                                         </div>
                                         <div style="display:flex; flex-direction:column; align-items:center;">
-                                            <button type="button" class="reels-action-circle" onclick="openMentorReelComments('${r.id}')">💬</button>
+                                            <button type="button" class="reels-action-circle" onclick="openMentorReelComments('${r.id}')">ðŸ’¬</button>
                                             <span class="reels-action-label">0</span>
                                         </div>
                                         <div style="display:flex; flex-direction:column; align-items:center;">
-                                            <button type="button" class="reels-action-circle" id="btnBookmark_${r.id}" onclick="toggleBookmarkReelById('${r.id}')">🔖</button>
+                                            <button type="button" class="reels-action-circle" id="btnBookmark_${r.id}" onclick="toggleBookmarkReelById('${r.id}')">ðŸ”–</button>
                                             <span class="reels-action-label">0</span>
                                         </div>
                                     </div>
@@ -5647,10 +5647,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
     window.addEventListener("hhi_realtime_like", () => {
-        showMentorToast("Suka Baru ❤️", "Seseorang baru saja menyukai video reels edukasi Anda!", "info");
+        showMentorToast("Suka Baru â¤ï¸", "Seseorang baru saja menyukai video reels edukasi Anda!", "info");
     });
     window.addEventListener("hhi_realtime_comment", () => {
-        showMentorToast("Komentar Baru 💬", "Terdapat komentar baru pada video microlearning Anda.", "info");
+        showMentorToast("Komentar Baru ðŸ’¬", "Terdapat komentar baru pada video microlearning Anda.", "info");
     });
 
     // Navigasi Keyboard TikTok (ArrowUp / ArrowDown / Spasi)
@@ -5714,11 +5714,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (vid.paused) {
             vid.play().catch(() => {});
-            if (playBtn) playBtn.textContent = "❚❚";
+            if (playBtn) playBtn.textContent = "âšâš";
             if (centerPlay) centerPlay.style.display = "none";
         } else {
             vid.pause();
-            if (playBtn) playBtn.textContent = "▶";
+            if (playBtn) playBtn.textContent = "â–¶";
             if (centerPlay) centerPlay.style.display = "flex";
         }
     };
@@ -5760,7 +5760,7 @@ document.addEventListener("DOMContentLoaded", () => {
             CloudService.toggleReelLike(reelId, currentUser.id, isLiked);
         }
 
-        showMentorToast(isLiked ? "Disukai ❤️" : "Batal Suka", isLiked ? "Video ditambahkan ke daftar Disukai pada profil Anda." : "Video dihapus dari favorit.", "success");
+        showMentorToast(isLiked ? "Disukai â¤ï¸" : "Batal Suka", isLiked ? "Video ditambahkan ke daftar Disukai pada profil Anda." : "Video dihapus dari favorit.", "success");
         if (typeof renderProfileLikedVideos === "function") renderProfileLikedVideos();
     };
 
@@ -5784,7 +5784,7 @@ document.addEventListener("DOMContentLoaded", () => {
             CloudService.toggleReelSave(reelId, currentUser.id, isSaved);
         }
 
-        showMentorToast(isSaved ? "Tersimpan 🔖" : "Dihapus dari Simpanan", isSaved ? "Video berhasil disimpan ke tab Tersimpan di profil." : "Bookmark video dihapus.", "info");
+        showMentorToast(isSaved ? "Tersimpan ðŸ”–" : "Dihapus dari Simpanan", isSaved ? "Video berhasil disimpan ke tab Tersimpan di profil." : "Bookmark video dihapus.", "info");
         if (typeof renderProfileSaved === "function") renderProfileSaved();
     };
 
@@ -5800,7 +5800,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (author === handle) {
                 const btn = slide.querySelector(".btn-reels-follow");
                 if (btn) {
-                    btn.textContent = isFollowing ? "✓ Mengikuti" : "Ikuti";
+                    btn.textContent = isFollowing ? "âœ“ Mengikuti" : "Ikuti";
                     btn.style.background = isFollowing ? "#334155" : "#ef4444";
                 }
             }
@@ -5820,7 +5820,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         showMentorToast(
-            isFollowing ? "Mengikuti Pengampu ✨" : "Batal Mengikuti",
+            isFollowing ? "Mengikuti Pengampu âœ¨" : "Batal Mengikuti",
             isFollowing ? `Anda kini mengikuti ${handle}. Konten terbaru akan tampil di feed.` : `Berhenti mengikuti ${handle}.`,
             "info"
         );
@@ -5845,7 +5845,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const btn = document.getElementById("btnMute_" + reelId);
         if (!vid) return;
         vid.muted = !vid.muted;
-        if (btn) btn.textContent = vid.muted ? "🔇" : "🔊";
+        if (btn) btn.textContent = vid.muted ? "ðŸ”‡" : "ðŸ”Š";
         showMentorToast(vid.muted ? "Video Dibisukan" : "Audio Aktif", vid.muted ? "Audio dimatikan." : "Audio video diaktifkan.", "info");
     };
 
@@ -5895,7 +5895,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="reels-comment-footer">
                         <span>${c.time}</span>
                         <span style="cursor:pointer;" onclick="showMentorToast('Balas Komentar', 'Fitur balas komentar siswa aktif.', 'info')">Balas</span>
-                        <span style="cursor:pointer; margin-left:auto;">🤍 ${c.likes}</span>
+                        <span style="cursor:pointer; margin-left:auto;">ðŸ¤ ${c.likes}</span>
                     </div>
                 </div>
             </div>
@@ -5981,8 +5981,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 if (badge) {
                     badge.textContent = isLandscape 
-                        ? `🖥️ Landscape (${mockVid.videoWidth}x${mockVid.videoHeight})` 
-                        : `📱 Portrait (${mockVid.videoWidth}x${mockVid.videoHeight})`;
+                        ? `ðŸ–¥ï¸ Landscape (${mockVid.videoWidth}x${mockVid.videoHeight})` 
+                        : `ðŸ“± Portrait (${mockVid.videoWidth}x${mockVid.videoHeight})`;
                 }
             };
             mockVid.play().catch(() => {});
@@ -5994,7 +5994,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateKreasiMockupPreview();
         const mockVid = document.getElementById("mockupKreasiVideo");
         if (mockVid && !mockVid.src) {
-            mockVid.src = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            mockVid.src = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
             mockVid.play().catch(() => {});
         }
     };
@@ -6033,7 +6033,7 @@ document.addEventListener("DOMContentLoaded", () => {
             showMentorToast("Video Wajib Diunggah", "Pilih berkas video kreasi untuk diunggah ke Cloudinary.", "warning");
             return;
         }
-        if (!videoUrl) videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        if (!videoUrl) videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
         videoUrl = CloudService?.optimizeCloudinaryUrl ? CloudService.optimizeCloudinaryUrl(videoUrl, "video") : videoUrl;
 
         const mockVid = document.getElementById("mockupKreasiVideo");
@@ -6091,14 +6091,14 @@ document.addEventListener("DOMContentLoaded", () => {
             badge: "MACAM2 DESAIN WEBSITE",
             likes: "633",
             author: "sunsites",
-            authorBadge: "★",
+            authorBadge: "â˜…",
             authorBadgeBg: "#a855f7",
             date: "2024-5-2",
             bg: "linear-gradient(135deg, #09090b 0%, #1e1b4b 50%, #312e81 100%)",
             centerText: "<div style='color:#ffffff; text-align:center;'><div style='font-size:11px; opacity:0.8;'>MACAM2</div><div style='font-size:18px; font-weight:900; letter-spacing:0.5px;'>DESAINWEBSITE</div></div>",
             textColor: "#ffffff",
             category: "Teratas",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
         },
         {
             id: "st_2",
@@ -6106,14 +6106,14 @@ document.addEventListener("DOMContentLoaded", () => {
             badge: "REFERENSI BIKIN WEBSITE 100 JT",
             likes: "7882",
             author: "Rifqy Yusuf",
-            authorBadge: "●",
+            authorBadge: "â—",
             authorBadgeBg: "#10b981",
             date: "8-24",
             bg: "linear-gradient(135deg, #18181b 0%, #27272a 100%)",
             centerText: "<div style='font-size:10px; font-weight:900; background:rgba(255,255,255,0.92); color:#000; padding:6px 8px; border-radius:6px;'>REFERENSI TEMPAT<br>BIKIN WEBSITE SEHARGA<br>100 JT DIBANTU CLAUDE AI</div>",
             textColor: "#ffffff",
             category: "Video",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
         },
         {
             id: "st_3",
@@ -6128,22 +6128,22 @@ document.addEventListener("DOMContentLoaded", () => {
             centerText: "<div style='color:#ffffff; text-align:left; padding-left:10px;'><span style='font-size:32px; font-weight:900; line-height:1; display:block;'>6</span><span style='font-size:14px; font-weight:900; line-height:1.2; display:block;'>STYLE<br>DESIGN<br>WEBSITE</span></div>",
             textColor: "#ffffff",
             category: "Materi",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
         },
         {
             id: "st_4",
-            title: "Scroll ➔ kamera ikut terbang kelilin...",
+            title: "Scroll âž” kamera ikut terbang kelilin...",
             badge: "Banyak disukai",
             likes: "14.9K",
             author: "Reed Code",
-            authorBadge: "👤",
+            authorBadge: "ðŸ‘¤",
             authorBadgeBg: "#64748b",
             date: "10-24",
             bg: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)",
             centerText: "<div style='background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px; box-shadow:0 4px 10px rgba(0,0,0,0.06); text-align:left; color:#0f172a;'><div style='font-size:9px; font-weight:800; color:#dc2626;'>nadi.</div><div style='font-size:13px; font-weight:900; margin-top:2px;'>r Terbaik.<br>Antre.</div><div style='font-size:8px; color:#64748b; margin-top:4px;'>24/7 Support</div></div>",
             textColor: "#0f172a",
             category: "Teratas",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
         },
         {
             id: "st_5",
@@ -6158,7 +6158,7 @@ document.addEventListener("DOMContentLoaded", () => {
             centerText: "<div style='color:#0f172a; text-align:center;'><div style='font-size:11px; font-weight:800;'>Website kamu<br><span style='border:1px solid #94a3b8; padding:1px 5px; border-radius:4px;'>kaku?</span></div><div style='font-size:9.5px; font-weight:800; color:#2563eb; margin-top:6px;'>Desain yang<br>terasa hidup.</div></div>",
             textColor: "#0f172a",
             category: "Materi",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
         },
         {
             id: "st_6",
@@ -6173,7 +6173,7 @@ document.addEventListener("DOMContentLoaded", () => {
             centerText: "<div style='text-align:center; color:#ffffff;'><div style='font-size:8px; font-weight:800; background:rgba(255,255,255,0.2); padding:2px 6px; border-radius:10px; display:inline-block; margin-bottom:4px;'>DESA DIGITAL</div><div style='font-size:11px; font-weight:900;'>SELAMAT DATANG DI<br>WEBSITE RESMI<br>DESA SUKAMAJU</div></div>",
             textColor: "#ffffff",
             category: "Video",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
         },
         {
             id: "st_7",
@@ -6188,7 +6188,7 @@ document.addEventListener("DOMContentLoaded", () => {
             centerText: "<div style='text-align:center;'><div style='background:#ef4444; color:#fff; font-size:10px; font-weight:900; padding:4px 8px; border-radius:4px; display:inline-block;'>GIMANA BUAT INI?</div><div style='font-size:9px; color:#cbd5e1; margin-top:6px;'>Coding live demo</div></div>",
             textColor: "#ffffff",
             category: "Video",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
         },
         {
             id: "st_8",
@@ -6203,7 +6203,7 @@ document.addEventListener("DOMContentLoaded", () => {
             centerText: "<div style='text-align:center; color:#92400e;'><div style='font-size:8px; font-weight:900; background:#f59e0b; color:#fff; padding:2px 6px; border-radius:4px; display:inline-block; margin-bottom:4px;'>TUGAS AKHIR / SKRIPSI</div><div style='font-size:13px; font-weight:900;'>50 ide website<br>buat tugas akhir</div></div>",
             textColor: "#92400e",
             category: "Soal",
-            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+            videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
         }
     ];
 
@@ -6242,7 +6242,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (items.length === 0) {
             container.innerHTML = `
                 <div style="grid-column:1/-1; background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
-                    🔍 Tidak ada hasil pencarian untuk kategori "<b>${escapeHtml(activeSearchCategory)}</b>".
+                    ðŸ” Tidak ada hasil pencarian untuk kategori "<b>${escapeHtml(activeSearchCategory)}</b>".
                 </div>
             `;
             return;
@@ -6255,7 +6255,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         ${item.centerText}
                     </div>
                     <div style="position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:4px; color:#ffffff; font-size:10.5px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:3;">
-                        <span>🤍</span>
+                        <span>ðŸ¤</span>
                         <span>${item.likes}</span>
                     </div>
                 </div>
@@ -6339,7 +6339,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const status = vid.status || "approved";
         if (badgeEl) {
             badgeEl.className = "reels-status-badge " + status;
-            badgeEl.textContent = status === "approved" ? "🟢 Tayang Publik" : status === "pending" ? "🟡 Menunggu Review" : "🔴 Ditolak Admin";
+            badgeEl.textContent = status === "approved" ? "ðŸŸ¢ Tayang Publik" : status === "pending" ? "ðŸŸ¡ Menunggu Review" : "ðŸ”´ Ditolak Admin";
         }
 
         const reasonTxt = vid.alasanTolak || vid.rejectReason || "";
@@ -6353,7 +6353,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (player) {
-            const fallbackCdn = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            const fallbackCdn = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
             player.onerror = () => {
                 console.warn("[MentorPreview] Video gagal dimuat, beralih ke Cloudinary CDN fallback.");
                 if (player.src !== fallbackCdn) {
@@ -6411,11 +6411,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 item.style.cursor = "pointer";
                 item.innerHTML = `
                     <div>
-                        <span class="mentor-course-badge">📚 KELAS • ${escapeHtml(c.code || 'KLS')}</span>
+                        <span class="mentor-course-badge">ðŸ“š KELAS â€¢ ${escapeHtml(c.code || 'KLS')}</span>
                         <h3 class="mentor-course-name">${escapeHtml(c.name)}</h3>
                         <p class="mentor-course-desc">${escapeHtml(c.desc || '-')}</p>
                     </div>
-                    <button type="button" class="mentor-btn-masuk" style="margin-top:8px;">Buka Silabus Bab ›</button>
+                    <button type="button" class="mentor-btn-masuk" style="margin-top:8px;">Buka Silabus Bab â€º</button>
                 `;
                 item.addEventListener("click", () => {
                     selectedClass = c;
@@ -6436,11 +6436,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 item.style.cursor = "pointer";
                 item.innerHTML = `
                     <div>
-                        <span class="mentor-course-badge" style="background:rgba(245,158,11,0.14); color:#d97706;">📝 ${escapeHtml(p.type || 'Soal')}</span>
+                        <span class="mentor-course-badge" style="background:rgba(245,158,11,0.14); color:#d97706;">ðŸ“ ${escapeHtml(p.type || 'Soal')}</span>
                         <h3 class="mentor-course-name">${escapeHtml(p.title)}</h3>
                         <p class="mentor-course-desc">${escapeHtml(p.desc || '-')}</p>
                     </div>
-                    <button type="button" class="mentor-btn-masuk" style="margin-top:8px;">Pratinjau Soal ›</button>
+                    <button type="button" class="mentor-btn-masuk" style="margin-top:8px;">Pratinjau Soal â€º</button>
                 `;
                 item.addEventListener("click", () => previewMentorPemahamanItem(p.id));
                 mentorSearchResultsContainer.appendChild(item);
@@ -6458,11 +6458,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 item.style.cursor = "pointer";
                 item.innerHTML = `
                     <div>
-                        <span class="mentor-course-badge">🎬 REELS • ${escapeHtml(v.category || 'Umum')}</span>
+                        <span class="mentor-course-badge">ðŸŽ¬ REELS â€¢ ${escapeHtml(v.category || 'Umum')}</span>
                         <h3 class="mentor-course-name">${escapeHtml(v.title)}</h3>
                         <p class="mentor-course-desc">${escapeHtml(v.description || '-')}</p>
                     </div>
-                    <button type="button" class="mentor-btn-masuk" style="margin-top:8px;">▶ Putar Video</button>
+                    <button type="button" class="mentor-btn-masuk" style="margin-top:8px;">â–¶ Putar Video</button>
                 `;
                 item.addEventListener("click", () => openModalMentorPreviewVideoReel(v.id));
                 mentorSearchResultsContainer.appendChild(item);
@@ -6471,7 +6471,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (totalFound === 0) {
                 mentorSearchResultsContainer.innerHTML = `
                     <div style="grid-column:1/-1; background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
-                        🔍 Tidak ada kelas, soal, atau video yang cocok dengan "<b>${escapeHtml(query)}</b>".
+                        ðŸ” Tidak ada kelas, soal, atau video yang cocok dengan "<b>${escapeHtml(query)}</b>".
                     </div>
                 `;
             }
@@ -6504,7 +6504,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (videos.length === 0) {
             container.innerHTML = `
                 <div style="grid-column:1/-1; background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
-                    🎬 Anda belum menerbitkan video microlearning. Klik "Unggah Video Baru" untuk memulai.
+                    ðŸŽ¬ Anda belum menerbitkan video microlearning. Klik "Unggah Video Baru" untuk memulai.
                 </div>
             `;
             return;
@@ -6514,7 +6514,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="search-card-thumb-wrap" style="background:#0f172a;">
                     <video src="${v.videoUrl}" style="width:100%; height:100%; object-fit:cover;" muted></video>
                     <div style="position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:4px; color:#ffffff; font-size:10.5px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:3;">
-                        <span>🤍</span>
+                        <span>ðŸ¤</span>
                         <span>${v.likes || 12}</span>
                     </div>
                 </div>
@@ -6522,7 +6522,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="search-card-title">${escapeHtml(v.title)}</div>
                     <div class="search-card-meta" style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; margin-top:auto;">
                         <span>${escapeHtml(v.category || 'Materi')}</span>
-                        <span>🟢 Tayang</span>
+                        <span>ðŸŸ¢ Tayang</span>
                     </div>
                 </div>
             </div>
@@ -6550,7 +6550,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (savedList.length === 0) {
             pane.innerHTML = `
                 <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
-                    <span style="font-size:36px; display:block; margin-bottom:10px;">🔖</span>
+                    <span style="font-size:36px; display:block; margin-bottom:10px;">ðŸ”–</span>
                     <b style="font-size:15px; color:var(--text-main); display:block; margin-bottom:6px;">Belum Ada Video Tersimpan</b>
                     <span style="font-size:12px;">Tekan tombol bookmark pada video di halaman Eksplorasi untuk menyimpannya di sini.</span>
                 </div>
@@ -6565,7 +6565,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div class="search-card-thumb-wrap" style="background:#0f172a;">
                             <video src="${item.videoUrl}" style="width:100%; height:100%; object-fit:cover;" muted></video>
                             <div style="position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:4px; color:#ffffff; font-size:10.5px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:3;">
-                                <span>🔖</span>
+                                <span>ðŸ”–</span>
                                 <span>Tersimpan</span>
                             </div>
                         </div>
@@ -6573,7 +6573,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             <div class="search-card-title">${escapeHtml(item.title)}</div>
                             <div class="search-card-meta" style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; margin-top:auto;">
                                 <span>${escapeHtml(item.authorName || item.authorHandle)}</span>
-                                <span style="color:#ef4444; font-weight:800; cursor:pointer;" onclick="event.stopPropagation(); toggleBookmarkReelById('${item.id}'); renderProfileSaved();">Hapus ✕</span>
+                                <span style="color:#ef4444; font-weight:800; cursor:pointer;" onclick="event.stopPropagation(); toggleBookmarkReelById('${item.id}'); renderProfileSaved();">Hapus âœ•</span>
                             </div>
                         </div>
                     </div>
@@ -6592,9 +6592,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (likedList.length === 0) {
             container.innerHTML = `
                 <div style="grid-column:1/-1; background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
-                    <span style="font-size:36px; display:block; margin-bottom:10px;">❤️</span>
+                    <span style="font-size:36px; display:block; margin-bottom:10px;">â¤ï¸</span>
                     <b style="font-size:15px; color:var(--text-main); display:block; margin-bottom:6px;">Belum Ada Video yang Disukai</b>
-                    <span style="font-size:12px;">Sukai video pembelajaran di halaman Eksplorasi (tekan ❤️ atau double click) untuk melihatnya di sini.</span>
+                    <span style="font-size:12px;">Sukai video pembelajaran di halaman Eksplorasi (tekan â¤ï¸ atau double click) untuk melihatnya di sini.</span>
                 </div>
             `;
             return;
@@ -6605,7 +6605,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="search-card-thumb-wrap" style="background:#0f172a;">
                     <video src="${item.videoUrl}" style="width:100%; height:100%; object-fit:cover;" muted></video>
                     <div style="position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:4px; color:#ffffff; font-size:10.5px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:3;">
-                        <span>❤️</span>
+                        <span>â¤ï¸</span>
                         <span>${item.likes}</span>
                     </div>
                 </div>
@@ -6681,7 +6681,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     window.showDayChartDetail = function(dayName, hours, students) {
-        showMentorToast(`Statistik Hari ${dayName}`, `${hours} Jam Tayang • ${students} Siswa Aktif Mengikuti Materi`, "info");
+        showMentorToast(`Statistik Hari ${dayName}`, `${hours} Jam Tayang â€¢ ${students} Siswa Aktif Mengikuti Materi`, "info");
     };
 
     window.saveMentorProfileSettings = function() {
@@ -6700,7 +6700,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const roleEl = document.querySelector(".profile-badge-mentor");
         if (roleEl && role) roleEl.textContent = role;
 
-        showMentorToast("Pengaturan Disimpan! 💾", "Informasi profil dan preferensi akun Anda berhasil diperbarui.", "success");
+        showMentorToast("Pengaturan Disimpan! ðŸ’¾", "Informasi profil dan preferensi akun Anda berhasil diperbarui.", "success");
         switchProfileTab("video");
     };
 
@@ -6779,11 +6779,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (selectedClass?.id) ensureMentorChapterAssessments(selectedClass.id);
         });
         CloudService.subscribeToTable("classes", () => {
-            console.log("⚡ Realtime: Perubahan kelas terdeteksi di Supabase!");
+            console.log("âš¡ Realtime: Perubahan kelas terdeteksi di Supabase!");
             renderMentorClasses();
         });
         CloudService.subscribeToTable("curriculum_modules", () => {
-            console.log("⚡ Realtime: Perubahan silabus modul terdeteksi di Supabase!");
+            console.log("âš¡ Realtime: Perubahan silabus modul terdeteksi di Supabase!");
             if (selectedClass) renderChaptersListWithLocks(selectedClass);
         });
         CloudService.subscribeToTable("class_discussions", (payload) => {
@@ -6794,16 +6794,16 @@ document.addEventListener("DOMContentLoaded", () => {
     // ================= SINKRONISASI REALTIME ANTAR-TAB BROWSER =================
     window.addEventListener("storage", (e) => {
         if (e.key === "hhi_pemahaman_db_v2") {
-            console.log("⚡ Mentor Realtime Inter-Tab: Terdeteksi perubahan pada Bank Soal & Evaluasi!");
+            console.log("âš¡ Mentor Realtime Inter-Tab: Terdeteksi perubahan pada Bank Soal & Evaluasi!");
             if (typeof renderMentorPemahamanCards === "function") renderMentorPemahamanCards();
         }
         if (e.key === "hhi_kurikulum_db_v4") {
-            console.log("⚡ Mentor Realtime Inter-Tab: Terdeteksi perubahan pada Kurikulum / Kelas!");
+            console.log("âš¡ Mentor Realtime Inter-Tab: Terdeteksi perubahan pada Kurikulum / Kelas!");
             if (typeof renderMentorClasses === "function") renderMentorClasses();
             if (selectedClass && typeof renderChaptersListWithLocks === "function") renderChaptersListWithLocks(selectedClass);
         }
         if (e.key === "hhi_videos_db_v3" || e.key === "HHI_SHARED_VIDEOS") {
-            console.log("⚡ Mentor Realtime Inter-Tab: Terdeteksi perubahan status Moderasi Video Reels!");
+            console.log("âš¡ Mentor Realtime Inter-Tab: Terdeteksi perubahan status Moderasi Video Reels!");
             if (typeof renderMentorExplore === "function") renderMentorExplore();
         }
     });
@@ -6841,7 +6841,7 @@ document.addEventListener("DOMContentLoaded", () => {
             CloudService.markRoleNotificationsAsRead("mentor");
         }
         renderMentorNotifications();
-        showMentorToast("Notifikasi Dibaca ✓", "Seluruh notifikasi telah ditandai sebagai dibaca.", "success");
+        showMentorToast("Notifikasi Dibaca âœ“", "Seluruh notifikasi telah ditandai sebagai dibaca.", "success");
     };
 
     async function renderMentorNotifications() {
@@ -6883,7 +6883,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (filtered.length === 0) {
             container.innerHTML = `
                 <div style="text-align:center; padding:36px 16px; color:var(--text-muted);">
-                    <div style="font-size:32px; margin-bottom:8px;">🔕</div>
+                    <div style="font-size:32px; margin-bottom:8px;">ðŸ”•</div>
                     <div style="font-size:12.5px; font-weight:700; color:var(--text-main);">Tidak ada notifikasi</div>
                     <div style="font-size:11px; margin-top:2px;">Semua aktivitas bimbingan telah diperbarui.</div>
                 </div>
@@ -6894,7 +6894,7 @@ document.addEventListener("DOMContentLoaded", () => {
         container.innerHTML = filtered.map(item => `
             <div class="notif-card-item ${item.isRead ? '' : 'unread'}" onclick="handleMentorNotifClick('${item.id}')">
                 <div class="notif-icon-circle">
-                    ${item.icon || '🔔'}
+                    ${item.icon || 'ðŸ””'}
                 </div>
                 <div style="flex:1; min-width:0;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
@@ -6940,7 +6940,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
         addMentorLiveActivity({
-            icon: notif.type === "tugas" ? "📝" : "🔔",
+            icon: notif.type === "tugas" ? "ðŸ“" : "ðŸ””",
             bg: "rgba(37,99,235,0.1)",
             color: "#2563eb",
             title: notif.title || "Aktivitas baru diterima",
@@ -6951,7 +6951,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("hhi_realtime_comment", (e) => {
         const c = e.detail || {};
         addMentorLiveActivity({
-            icon: "💬",
+            icon: "ðŸ’¬",
             bg: "rgba(245,158,11,0.1)",
             color: "#f59e0b",
             title: `Komentar baru dari ${c.author_name || c.username || 'Peserta'}`,
@@ -6961,7 +6961,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.addEventListener("hhi_realtime_like", () => {
         addMentorLiveActivity({
-            icon: "❤️",
+            icon: "â¤ï¸",
             bg: "rgba(239,68,68,0.1)",
             color: "#ef4444",
             title: "Peserta menyukai materi kreasi video Anda",
@@ -6976,7 +6976,7 @@ document.addEventListener("DOMContentLoaded", () => {
         CloudService.subscribeToTable("classes", (payload) => {
             if (payload.eventType === "UPDATE") {
                 addMentorLiveActivity({
-                    icon: "📚",
+                    icon: "ðŸ“š",
                     bg: "rgba(16,185,129,0.1)",
                     color: "#10b981",
                     title: "Kurikulum & silabus kelas berhasil disinkronkan",
@@ -6995,3 +6995,4 @@ document.addEventListener("DOMContentLoaded", () => {
     // Inisialisasi awal
     switchMentorView("viewKelas");
 });
+

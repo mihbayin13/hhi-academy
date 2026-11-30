@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Video Explorer - Reels Modern & Seamless MVP</title>
     <link rel="icon" type="image/png" href="logo-hhi.png">
+    <link rel="apple-touch-icon" href="logo-hhi.png">
+    <link rel="shortcut icon" type="image/png" href="logo-hhi.png">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="theme.css">
     <script src="env.js"></script>
@@ -30,7 +32,7 @@
             <div class="sidebar-content">
                 <!-- Header Profil Kreator -->
                 <div class="sidebar-header">
-                    <div class="drawer-user-avatar">👤</div>
+                    <div class="drawer-user-avatar">ðŸ‘¤</div>
                     <div class="drawer-user-info">
                         <div class="drawer-user-name">Kreator Reels</div>
                         <span class="drawer-user-badge">Pro Member</span>
@@ -41,58 +43,58 @@
                 <!-- Menu Navigasi Samping -->
                 <div class="sidebar-menu">
                     <button class="drawer-link active" data-target="beranda" type="button">
-                        <span class="drawer-link-icon">🏠</span>
+                        <span class="drawer-link-icon">ðŸ </span>
                         <span>Beranda (Reels)</span>
                     </button>
                     <button class="drawer-link" data-target="kelola" type="button">
-                        <span class="drawer-link-icon">📁</span>
+                        <span class="drawer-link-icon">ðŸ“</span>
                         <span>Kelola Video (CRUD)</span>
                     </button>
                     <button class="drawer-link" id="btnBukaKurikulum" type="button">
-                        <span class="drawer-link-icon">📚</span>
+                        <span class="drawer-link-icon">ðŸ“š</span>
                         <span>Kelola Kurikulum</span>
                         <span class="drawer-link-badge" style="background:#3b82f6;">Baru</span>
                     </button>
                     <!-- Tombol Membuka Aplikasi Peserta -->
                     <button class="drawer-link" id="btnBukaPesertaApp" type="button" style="background:rgba(37,99,235,0.18); border:1px solid rgba(59,130,246,0.35); border-radius:10px; margin:4px 0; text-align:left;">
-                        <span class="drawer-link-icon">👨‍🎓</span>
+                        <span class="drawer-link-icon">ðŸ‘¨â€ðŸŽ“</span>
                         <span style="font-weight:700; color:#93c5fd;">Lihat Aplikasi Peserta</span>
-                        <span class="drawer-link-badge" style="background:#2563eb; color:#fff;">↗ Tab Baru</span>
+                        <span class="drawer-link-badge" style="background:#2563eb; color:#fff;">â†— Tab Baru</span>
                     </button>
                     <!-- Tab Baru: Kelola Pengguna -->
                     <button class="drawer-link" data-target="pengguna" id="btnKelolaPengguna" type="button">
-                        <span class="drawer-link-icon">👥</span>
+                        <span class="drawer-link-icon">ðŸ‘¥</span>
                         <span>Kelola Pengguna</span>
                         <span class="drawer-link-badge" style="background:#10b981;">Role</span>
                     </button>
                     <!-- Tombol Switch Mode: Web Desktop vs HP Mobile -->
                     <button class="drawer-link" id="btnToggleDeviceMode" type="button" style="background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.3); border-radius:10px; margin:4px 0; text-align:left;">
-                        <span class="drawer-link-icon" id="deviceModeIcon">💻</span>
+                        <span class="drawer-link-icon" id="deviceModeIcon">ðŸ’»</span>
                         <span id="deviceModeText">Mode: Web Desktop</span>
                         <span class="drawer-link-badge" id="deviceModeBadge" style="background:#8b5cf6; color:#fff;">Ubah</span>
                     </button>
                     <button class="drawer-link" data-target="upload" type="button">
-                        <span class="drawer-link-icon">📹</span>
+                        <span class="drawer-link-icon">ðŸ“¹</span>
                         <span>Upload Video Baru</span>
                     </button>
                     <button class="drawer-link" data-target="notifikasi" type="button">
-                        <span class="drawer-link-icon">🔔</span>
+                        <span class="drawer-link-icon">ðŸ””</span>
                         <span>Aktivitas & Notif</span>
                         <span id="drawerNotifBadge" class="drawer-link-badge hide">Baru</span>
                     </button>
                     <button class="drawer-link" id="btnBukaCloudModal" type="button">
-                        <span class="drawer-link-icon">☁️</span>
+                        <span class="drawer-link-icon">â˜ï¸</span>
                         <span>Integrasi Cloud</span>
                     </button>
                     <!-- Tombol Ubah Tema: Clean Minimalist Modern -->
                     <button class="drawer-link btn-toggle-theme" id="btnSidebarThemeToggle" type="button" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; margin:4px 0; text-align:left;">
-                        <span class="drawer-link-icon theme-icon">✨</span>
+                        <span class="drawer-link-icon theme-icon">âœ¨</span>
                         <span class="theme-text">Tema: Minimalist</span>
                         <span class="drawer-link-badge" style="background:#3b82f6; color:#fff;">2026</span>
                     </button>
                     <!-- Tombol Logout (Sistem Satpam) -->
                     <button class="drawer-link btn-action-logout" id="btnSidebarLogout" type="button" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.25); border-radius:10px; margin:4px 0; text-align:left; color:#f87171; cursor:pointer;" onclick="AuthGuard.logout(false)">
-                        <span class="drawer-link-icon">🚪</span>
+                        <span class="drawer-link-icon">ðŸšª</span>
                         <span style="font-weight:700;">Keluar Akun (Logout)</span>
                     </button>
                 </div>
@@ -129,7 +131,7 @@
 
                     <!-- Search Bar Modern (Sesuai Screenshot TikTok Web) -->
                     <div class="web-search-bar-center">
-                        <span class="web-search-icon">🔍</span>
+                        <span class="web-search-icon">ðŸ”</span>
                         <input type="text" id="webFeedSearchInput" placeholder="Temukan konten microlearning terkait...">
                     </div>
 
@@ -151,11 +153,11 @@
 
                 <!-- Tombol Navigasi Naik / Turun Antar Video (Sesuai Tombol ^ dan v TikTok Web) -->
                 <div class="web-video-nav-arrows">
-                    <button type="button" class="web-nav-arrow-btn" id="btnPrevVideoFeed" title="Video Sebelumnya (Atas)">▲</button>
-                    <button type="button" class="web-nav-arrow-btn" id="btnNextVideoFeed" title="Video Selanjutnya (Bawah)">▼</button>
+                    <button type="button" class="web-nav-arrow-btn" id="btnPrevVideoFeed" title="Video Sebelumnya (Atas)">â–²</button>
+                    <button type="button" class="web-nav-arrow-btn" id="btnNextVideoFeed" title="Video Selanjutnya (Bawah)">â–¼</button>
                 </div>
 
-                <!-- Floating Bottom Bar Minimalis di Layar Mobile [ ☰ Kelola | + Upload ] -->
+                <!-- Floating Bottom Bar Minimalis di Layar Mobile [ â˜° Kelola | + Upload ] -->
                 <div class="floating-bottom-bar">
                     <button id="btnBukaKelola" class="bar-btn" type="button" title="Kelola Video">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -179,11 +181,11 @@
                 <!-- Header Kreator Video -->
                 <div class="web-panel-creator-header">
                     <div style="display:flex; align-items:center; gap:12px;">
-                        <div class="web-creator-avatar" id="webPanelCreatorAvatar">👨‍🏫</div>
+                        <div class="web-creator-avatar" id="webPanelCreatorAvatar">ðŸ‘¨â€ðŸ«</div>
                         <div>
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span class="web-creator-name" id="webPanelCreatorName">Hilal Institute</span>
-                                <span class="web-verified-badge">✓</span>
+                                <span class="web-verified-badge">âœ“</span>
                             </div>
                             <span class="web-creator-handle" id="webPanelCreatorHandle">@mentor.hhi</span>
                         </div>
@@ -196,7 +198,7 @@
                     <h3 class="web-panel-title" id="webPanelVideoTitle">Judul Video Microlearning</h3>
                     <p class="web-panel-desc" id="webPanelVideoDesc">Deskripsi materi video dan penjelasan konsep pembelajaran OBE.</p>
                     <div class="web-panel-audio">
-                        <span>🎵</span>
+                        <span>ðŸŽµ</span>
                         <span id="webPanelAudioName">Audio Asli - Hilal Learning</span>
                     </div>
                 </div>
@@ -205,20 +207,20 @@
                 <div class="web-panel-action-bar">
                     <div style="display:flex; align-items:center; gap:16px;">
                         <button type="button" class="web-action-pill-btn" id="btnWebLikeVideo">
-                            <span class="web-action-icon" id="webActionHeartIcon">❤️</span>
+                            <span class="web-action-icon" id="webActionHeartIcon">â¤ï¸</span>
                             <span id="webPanelLikesCount">0</span>
                         </button>
                         <button type="button" class="web-action-pill-btn" id="btnWebCommentTrigger">
-                            <span class="web-action-icon">💬</span>
+                            <span class="web-action-icon">ðŸ’¬</span>
                             <span id="webPanelCommentsCount">0</span>
                         </button>
                         <button type="button" class="web-action-pill-btn" id="btnWebBookmark">
-                            <span class="web-action-icon">🔖</span>
+                            <span class="web-action-icon">ðŸ”–</span>
                             <span>Simpan</span>
                         </button>
                     </div>
                     <button type="button" class="btn-copy-link-pill" id="btnWebCopyLink">
-                        Salin Tautan 🔗
+                        Salin Tautan ðŸ”—
                     </button>
                 </div>
 
@@ -256,7 +258,7 @@
             <!-- Toolbar Pencarian & Filter -->
             <div class="kelola-toolbar">
                 <div class="search-box">
-                    <span>🔍</span>
+                    <span>ðŸ”</span>
                     <input type="text" id="searchVideoInput" placeholder="Cari judul video...">
                 </div>
                 <span id="kelolaTotalBadge" class="count-pill">0 Video</span>
@@ -279,7 +281,7 @@
 
                 <!-- Area Pilih Video -->
                 <label class="upload-dropzone">
-                    <span class="upload-camera-icon">📹</span>
+                    <span class="upload-camera-icon">ðŸ“¹</span>
                     <b class="upload-main-text">Tambah Video</b>
                     <p class="upload-sub-text">Pilih video dari galeri HP / PC</p>
                     <span id="selectedFileBadge" class="selected-file-badge"></span>
@@ -301,7 +303,7 @@
 
             <div class="screen-footer btn-dual">
                 <button id="btnKembaliUpload" class="btn-gray" type="button">Kembali</button>
-                <button id="btnLanjutPreview" class="btn-blue" type="button">Lanjut Preview →</button>
+                <button id="btnLanjutPreview" class="btn-blue" type="button">Lanjut Preview â†’</button>
             </div>
         </div>
 
@@ -339,8 +341,8 @@
             <!-- Tab Filter Notifikasi -->
             <div class="tab-filter-bar">
                 <button class="tab-btn active" data-tab="semua">Semua</button>
-                <button class="tab-btn" data-tab="suka">Suka ❤️</button>
-                <button class="tab-btn" data-tab="komentar">Komentar 💬</button>
+                <button class="tab-btn" data-tab="suka">Suka â¤ï¸</button>
+                <button class="tab-btn" data-tab="komentar">Komentar ðŸ’¬</button>
             </div>
 
             <!-- List Notifikasi -->
@@ -385,7 +387,7 @@
             <div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; background: #0b1120; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0;">
                 <div style="display: flex; gap: 8px; align-items: center;">
                     <div style="flex: 1; position: relative;">
-                        <input type="text" id="inputSearchUsers" placeholder="🔍 Cari nama, username, email, no tlp..." style="width: 100%; box-sizing: border-box; background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 7px 12px; color: #fff; font-size: 11px; outline: none;">
+                        <input type="text" id="inputSearchUsers" placeholder="ðŸ” Cari nama, username, email, no tlp..." style="width: 100%; box-sizing: border-box; background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 7px 12px; color: #fff; font-size: 11px; outline: none;">
                     </div>
                     <div style="display: flex; gap: 4px;">
                         <button type="button" class="btn-filter-role active" data-filter="all" style="padding: 6px 10px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: #2563eb; color: #fff; cursor: pointer;">Semua</button>
@@ -483,7 +485,7 @@
         <!-- ================= 8. MODAL KONFIRMASI HAPUS (DELETE) ================= -->
         <div id="modalHapusVideo" class="modal-backdrop hide">
             <div class="modal-box modal-box-alert">
-                <div class="alert-icon">🗑️</div>
+                <div class="alert-icon">ðŸ—‘ï¸</div>
                 <h4 class="alert-title">Hapus Video ini?</h4>
                 <p class="alert-desc">Apakah Anda yakin ingin menghapus video ini secara permanen?</p>
                 <input type="hidden" id="deleteTargetId">
@@ -499,7 +501,7 @@
         <div id="modalCloudConfig" class="modal-backdrop hide">
             <div class="modal-box">
                 <div class="modal-box-header">
-                    <h4>☁️ Pengaturan Cloud</h4>
+                    <h4>â˜ï¸ Pengaturan Cloud</h4>
                     <button id="btnCloseModalCloud" class="modal-close-x" type="button">&times;</button>
                 </div>
 
@@ -507,7 +509,7 @@
                     <!-- Cloudinary Config -->
                     <div class="cloud-provider-box">
                         <div class="cloud-provider-title">
-                            <span>📹 Cloudinary (Penyimpanan Video)</span>
+                            <span>ðŸ“¹ Cloudinary (Penyimpanan Video)</span>
                         </div>
                         <div class="form-field">
                             <label>Cloud Name</label>
@@ -522,7 +524,7 @@
                     <!-- Supabase Config -->
                     <div class="cloud-provider-box">
                         <div class="cloud-provider-title">
-                            <span>⚡ Supabase (Database Backend)</span>
+                            <span>âš¡ Supabase (Database Backend)</span>
                         </div>
                         <div class="form-field">
                             <label>Project URL</label>
@@ -548,7 +550,7 @@
                 <!-- Header Pop-up -->
                 <div style="padding: 16px 20px; background: #1e293b; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="font-size: 20px; background: rgba(37,99,235,0.2); border: 1px solid rgba(37,99,235,0.4); width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">👤</span>
+                        <span style="font-size: 20px; background: rgba(37,99,235,0.2); border: 1px solid rgba(37,99,235,0.4); width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">ðŸ‘¤</span>
                         <div>
                             <h4 id="popupModalTitle" style="font-size: 14px; font-weight: 800; color: #ffffff; margin: 0;">Detail & Edit Pengguna</h4>
                             <p style="font-size: 11px; color: #94a3b8; margin: 2px 0 0 0;">Kelola profil pengguna, hak akses role, kontak, dan kredensial</p>
@@ -590,16 +592,16 @@
                         <div>
                             <label style="display:block; font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase; margin-bottom:5px;">Role Pengguna</label>
                             <select id="popupFieldRole" style="width:100%; background:#1e293b; border:1px solid #334155; border-radius:8px; padding:9px 10px; color:#fff; font-size:12px; outline:none; box-sizing:border-box;">
-                                <option value="Peserta">👨‍🎓 Peserta</option>
-                                <option value="Mentor">👨‍🏫 Mentor</option>
+                                <option value="Peserta">ðŸ‘¨â€ðŸŽ“ Peserta</option>
+                                <option value="Mentor">ðŸ‘¨â€ðŸ« Mentor</option>
                             </select>
                         </div>
                         <div>
                             <label style="display:block; font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase; margin-bottom:5px;">Status Akun</label>
                             <select id="popupFieldStatus" style="width:100%; background:#1e293b; border:1px solid #334155; border-radius:8px; padding:9px 10px; color:#fff; font-size:12px; outline:none; box-sizing:border-box;">
-                                <option value="Aktif">🟢 Aktif</option>
-                                <option value="Alumni">🎓 Alumni</option>
-                                <option value="Nonaktif">🔴 Nonaktif</option>
+                                <option value="Aktif">ðŸŸ¢ Aktif</option>
+                                <option value="Alumni">ðŸŽ“ Alumni</option>
+                                <option value="Nonaktif">ðŸ”´ Nonaktif</option>
                             </select>
                         </div>
                         <div>
@@ -636,10 +638,10 @@
                     <div id="adminStudentIntentAnalyticsBox" style="background:rgba(15,23,42,0.9); border:1px solid rgba(59,130,246,0.25); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <span style="font-size:16px;">📊</span>
+                                <span style="font-size:16px;">ðŸ“Š</span>
                                 <span style="font-size:11px; font-weight:800; color:#93c5fd;">Dasbor Niat & Minat Belajar Mahasiswa</span>
                             </div>
-                            <span id="adminIntentBadge" style="font-size:10px; font-weight:800; background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.3); padding:2px 8px; border-radius:6px;">🔥 Sangat Tinggi</span>
+                            <span id="adminIntentBadge" style="font-size:10px; font-weight:800; background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.3); padding:2px 8px; border-radius:6px;">ðŸ”¥ Sangat Tinggi</span>
                         </div>
                         <div style="display:flex; align-items:center; gap:10px; background:#090d16; padding:8px 10px; border-radius:8px;">
                             <div style="font-size:20px; font-weight:900; color:#60a5fa;" id="adminIntentScoreVal">88%</div>
@@ -675,7 +677,7 @@
                 <div style="padding: 14px 20px; background: #111827; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: flex-end; align-items: center; gap: 10px;">
                     <button id="btnBatalPopupDetail" type="button" style="padding: 8px 18px; border-radius: 8px; background: #334155; color: #cbd5e1; font-weight: 700; font-size: 12px; border: none; cursor: pointer; transition: background 0.15s;">Batal</button>
                     <button id="btnSimpanPopupDetail" type="button" style="padding: 8px 20px; border-radius: 8px; background: #2563eb; color: #ffffff; font-weight: 700; font-size: 12px; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(37,99,235,0.4);">
-                        <span>Simpan Perubahan ✅</span>
+                        <span>Simpan Perubahan âœ…</span>
                     </button>
                 </div>
             </div>
@@ -693,3 +695,4 @@
 </body>
 
 </html>
+

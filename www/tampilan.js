@@ -120,6 +120,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function getLocalVideos() {
+        // ZERO_STATE: Jangan seed data dummy jika mode live aktif
+        if (window.IS_ZERO_STATE === true) return [];
         try {
             const data = localStorage.getItem(STORAGE_KEY + "_videos");
             if (!data) {
@@ -137,6 +139,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function getNotifs() {
+        // ZERO_STATE: Jangan seed notif dummy jika mode live aktif
+        if (window.IS_ZERO_STATE === true) return [];
         try {
             const data = localStorage.getItem(STORAGE_KEY + "_notifs");
             if (!data) {

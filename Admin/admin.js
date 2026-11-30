@@ -120,6 +120,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 return defaultSeedUsers;
             } else {
                 users = JSON.parse(raw);
+                // ZERO_STATE: Filter keras akun dummy dari cache localStorage
+                if (window.IS_ZERO_STATE) {
+                    const DUMMY_IDS = new Set(["usr_mentor_ahmad", "usr_mentor_siti", "usr_mentor_rian", "usr_mentor_budi"]);
+                    const DUMMY_USERNAMES = new Set(["ahmadsubari", "sitiaminah", "rianpratama", "budisantoso"]);
+                    return users.filter(u =>
+                        !DUMMY_IDS.has(u.id) &&
+                        !DUMMY_USERNAMES.has((u.username || "").toLowerCase())
+                    );
+                }
                 if (!window.IS_ZERO_STATE && !hasLoadedSupabaseUsers) {
                     let modified = false;
                     defaultSeedUsers.forEach(sm => {
@@ -219,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.body.classList.toggle("theme-dark", nextTheme === "dark");
             document.body.classList.toggle("theme-light", nextTheme !== "dark");
             const icons = document.querySelectorAll("#themeToggleIcon, #themeToggleIconMobile, .theme-icon");
-            icons.forEach(ic => ic.textContent = nextTheme === "dark" ? "☀️" : "🌙");
+            icons.forEach(ic => ic.textContent = nextTheme === "dark" ? "â˜€ï¸" : "ðŸŒ™");
         }
     };
 
@@ -354,10 +363,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const statPendingStatusText = document.getElementById("statPendingStatusText");
         if (statPendingStatusText) {
             if (pendingMentors.length > 0) {
-                statPendingStatusText.textContent = "● Butuh Tindakan";
+                statPendingStatusText.textContent = "â— Butuh Tindakan";
                 statPendingStatusText.style.color = "#ef4444";
             } else {
-                statPendingStatusText.textContent = "● Semua Terverifikasi";
+                statPendingStatusText.textContent = "â— Semua Terverifikasi";
                 statPendingStatusText.style.color = "#10b981";
             }
         }
@@ -370,10 +379,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     <tr>
                         <td>
                             <div style="font-weight:800; color:var(--text-main); font-size:12.5px;">${escapeHtml(c.title || c.nama || 'Kelas HHI')}</div>
-                            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(c.mentor || 'Pengampu')} • ${escapeHtml(c.code || 'KLS-01')}</div>
+                            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(c.mentor || 'Pengampu')} â€¢ ${escapeHtml(c.code || 'KLS-01')}</div>
                         </td>
                         <td>
-                            <span style="font-weight:800; color:var(--text-main);">👥 ${c.studentsCount || (c.students ? c.students.length : 24)} Siswa</span>
+                            <span style="font-weight:800; color:var(--text-main);">ðŸ‘¥ ${c.studentsCount || (c.students ? c.students.length : 24)} Siswa</span>
                         </td>
                         <td>
                             <span style="font-weight:900; color:#2563eb;">86.5 / 100</span>
@@ -419,11 +428,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (raw) return JSON.parse(raw);
         } catch (e) {}
         return [
-            { icon: "🎓", colorClass: "green", title: "Peserta menyelesaikan materi <b>'Pengenalan Advokasi'</b>", time: "2 menit yang lalu" },
-            { icon: "📄", colorClass: "orange", title: "Tugas baru dikumpulkan: <b>Analisis Kasus Politik</b>", time: "5 menit yang lalu" },
-            { icon: "📝", colorClass: "purple", title: "Kuis telah selesai dikerjakan oleh <b>24 peserta</b>", time: "10 menit yang lalu" },
-            { icon: "📢", colorClass: "blue", title: "Materi baru dipublikasikan: <b>Strategi Kampanye Digital</b>", time: "25 menit yang lalu" },
-            { icon: "👤", colorClass: "green", title: "Pendaftaran calon mentor baru menunggu verifikasi", time: "1 jam yang lalu" }
+            { icon: "ðŸŽ“", colorClass: "green", title: "Peserta menyelesaikan materi <b>'Pengenalan Advokasi'</b>", time: "2 menit yang lalu" },
+            { icon: "ðŸ“„", colorClass: "orange", title: "Tugas baru dikumpulkan: <b>Analisis Kasus Politik</b>", time: "5 menit yang lalu" },
+            { icon: "ðŸ“", colorClass: "purple", title: "Kuis telah selesai dikerjakan oleh <b>24 peserta</b>", time: "10 menit yang lalu" },
+            { icon: "ðŸ“¢", colorClass: "blue", title: "Materi baru dipublikasikan: <b>Strategi Kampanye Digital</b>", time: "25 menit yang lalu" },
+            { icon: "ðŸ‘¤", colorClass: "green", title: "Pendaftaran calon mentor baru menunggu verifikasi", time: "1 jam yang lalu" }
         ];
     }
 
@@ -446,7 +455,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const activities = getAdminActivities();
         container.innerHTML = activities.slice(0, 5).map(act => `
             <div class="pusat-activity-item" style="transition: all 0.25s ease;">
-                <div class="activity-icon ${act.colorClass || 'blue'}">${act.icon || '📌'}</div>
+                <div class="activity-icon ${act.colorClass || 'blue'}">${act.icon || 'ðŸ“Œ'}</div>
                 <div class="activity-text-wrap">
                     <div class="activity-title">${act.title}</div>
                     <div class="activity-time">${escapeHtml(act.time || 'Baru saja')}</div>
@@ -491,7 +500,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span style="font-weight:800; font-size:12.5px; color:var(--text-main);">${escapeHtml(f.nama || 'Pengguna')}</span>
                         <span style="font-size:10.5px; color:var(--text-muted); margin-left:4px;">(${escapeHtml(f.role || 'Peserta')})</span>
                     </div>
-                    <span style="font-size:11px; font-weight:800; color:#f59e0b;">${f.rating || '5.0'} ★</span>
+                    <span style="font-size:11px; font-weight:800; color:#f59e0b;">${f.rating || '5.0'} â˜…</span>
                 </div>
                 <div style="font-size:11.5px; color:var(--text-muted); line-height:1.4;">${escapeHtml(f.komentar || '')}</div>
                 <div style="font-size:10px; color:var(--text-muted); margin-top:4px; text-align:right;">${escapeHtml(f.waktu || 'Baru saja')}</div>
@@ -506,7 +515,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof CloudService !== "undefined" && CloudService.initRealtimeNotificationListener) {
             CloudService.initRealtimeNotificationListener((notif) => {
                 addAdminLiveActivity({
-                    icon: notif.type === "tugas" ? "📄" : (notif.type === "mentor" ? "📢" : "⚡"),
+                    icon: notif.type === "tugas" ? "ðŸ“„" : (notif.type === "mentor" ? "ðŸ“¢" : "âš¡"),
                     colorClass: notif.type === "tugas" ? "orange" : "blue",
                     title: `${escapeHtml(notif.title || 'Aktivitas Baru')} - <b>${escapeHtml(notif.desc || '')}</b>`,
                     time: "Baru saja"
@@ -524,7 +533,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 komentar: c.comment_text || c.text || "Memberikan feedback baru pada materi video."
             });
             addAdminLiveActivity({
-                icon: "💬",
+                icon: "ðŸ’¬",
                 colorClass: "purple",
                 title: `Feedback baru dari <b>${escapeHtml(c.author_name || c.username || 'Siswa')}</b>`,
                 time: "Baru saja"
@@ -534,7 +543,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.addEventListener("hhi_realtime_notif", (e) => {
             const n = e.detail || {};
             addAdminLiveActivity({
-                icon: "🔔",
+                icon: "ðŸ””",
                 colorClass: "blue",
                 title: `${escapeHtml(n.title || 'Notifikasi Sistem')}`,
                 time: "Baru saja"
@@ -546,7 +555,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (payload.eventType === "INSERT") {
                     const u = payload.new || {};
                     addAdminLiveActivity({
-                        icon: "👤",
+                        icon: "ðŸ‘¤",
                         colorClass: "green",
                         title: `Pendaftaran baru: <b>${escapeHtml(u.full_name || u.username || 'Pengguna')}</b> (${escapeHtml(u.role || 'Peserta')})`,
                         time: "Baru saja"
@@ -558,7 +567,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (payload.eventType === "INSERT" || payload.eventType === "UPDATE") {
                     const cls = payload.new || {};
                     addAdminLiveActivity({
-                        icon: "📚",
+                        icon: "ðŸ“š",
                         colorClass: "orange",
                         title: `Pembaruan Kurikulum Kelas: <b>${escapeHtml(cls.name || 'Kelas')}</b>`,
                         time: "Baru saja"
@@ -595,7 +604,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td colspan="6" style="padding: 56px 20px; text-align: center; border: none;">
                         <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 48px 24px; max-width: 520px; margin: 0 auto; box-shadow: var(--shadow-sm);">
                             <div style="width: 46px; height: 46px; border-radius: 8px; background: #dcfce7; color: #16a34a; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; margin-bottom: 14px;">
-                                ✔
+                                âœ”
                             </div>
                             <div style="font-size: 15px; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">
                                 Tidak Ada Antrean Pendaftaran Mentor
@@ -621,7 +630,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <td>
                     <div style="display:flex; align-items:center; gap:10px;">
                         <div style="width:36px; height:36px; border-radius:50%; overflow:hidden; background:var(--primary-soft); display:flex; align-items:center; justify-content:center; border:1px solid var(--border-color); flex-shrink:0;">
-                            ${m.photoUrl ? `<img src="${m.photoUrl}" style="width:100%; height:100%; object-fit:cover;">` : `<span style="font-size:16px;">👨‍🏫</span>`}
+                            ${m.photoUrl ? `<img src="${m.photoUrl}" style="width:100%; height:100%; object-fit:cover;">` : `<span style="font-size:16px;">ðŸ‘¨â€ðŸ«</span>`}
                         </div>
                         <div style="font-weight:800; color:var(--text-main); font-size:13px;">${escapeHtml(m.nama)}</div>
                     </div>
@@ -640,11 +649,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 <td>
                     <div style="display:flex; flex-direction:column; gap:4px;">
                         <a href="javascript:void(0)" class="pdf-file-link" onclick="previewSpecificMentorCv('${m.id}')" title="Klik untuk membuka dokumen CV">
-                            <span>📄</span>
+                            <span>ðŸ“„</span>
                             <span>${escapeHtml(cvFileName)}</span>
                         </a>
                         <a href="${m.portfolioLink || '#'}" class="pdf-file-link" onclick="if(!this.getAttribute('href')||this.getAttribute('href')==='#'){event.preventDefault(); showAdminToast('Pratinjau Portofolio', 'Membuka dokumen ${escapeHtml(portfolioFileName)}...', 'success');}">
-                            <span>📄</span>
+                            <span>ðŸ“„</span>
                             <span>${escapeHtml(portfolioFileName)}</span>
                         </a>
                     </div>
@@ -655,10 +664,10 @@ document.addEventListener("DOMContentLoaded", () => {
                             Cek Detail
                         </button>
                         <button type="button" class="btn-action-approve-emerald" onclick="openKonfirmasiModal('${m.id}', 'approve')">
-                            ✔ Approve
+                            âœ” Approve
                         </button>
                         <button type="button" class="btn-action-reject-rose" onclick="openKonfirmasiModal('${m.id}', 'reject')">
-                            ✖ Tolak
+                            âœ– Tolak
                         </button>
                     </div>
                 </td>
@@ -689,14 +698,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const btnTolak = document.getElementById("btnModalDetailTolak");
         const btnSetujui = document.getElementById("btnModalDetailSetujui");
 
-        if (titleHeader) titleHeader.textContent = `Detail Calon Mentor – ${m.nama}`;
+        if (titleHeader) titleHeader.textContent = `Detail Calon Mentor â€“ ${m.nama}`;
         if (namaEl) namaEl.textContent = m.namaLengkap || m.nama;
         if (usernameEl) usernameEl.textContent = `@${m.username}`;
         if (emailEl) emailEl.textContent = m.email;
         if (angkatanEl) angkatanEl.textContent = m.angkatanDetail || m.angkatan || "Angkatan 1";
         if (alamatEl) alamatEl.textContent = m.alamatDomisili || m.alamat || "-";
         if (passMaskEl) {
-            passMaskEl.textContent = "••••••••";
+            passMaskEl.textContent = "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢";
             passMaskEl.setAttribute("data-raw", m.password || "password123");
         }
         if (phoneEl) phoneEl.textContent = m.noTlp || "-";
@@ -708,11 +717,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (filesEl) {
             filesEl.innerHTML = `
                 <a href="javascript:void(0)" class="pdf-file-link" onclick="previewSpecificMentorCv('${m.id}')" title="Klik untuk membuka dokumen CV">
-                    <span>📄</span>
+                    <span>ðŸ“„</span>
                     <span>${escapeHtml(cvFileName)}</span>
                 </a>
                 <a href="${m.portfolioLink || '#'}" class="pdf-file-link" onclick="if(!this.getAttribute('href')||this.getAttribute('href')==='#'){event.preventDefault(); showAdminToast('Pratinjau Portofolio', 'Membuka dokumen ${escapeHtml(portfolioFileName)}...', 'success');}">
-                    <span>📄</span>
+                    <span>ðŸ“„</span>
                     <span>${escapeHtml(portfolioFileName)}</span>
                 </a>
             `;
@@ -748,9 +757,9 @@ document.addEventListener("DOMContentLoaded", () => {
     window.toggleDetailMentorPass = function () {
         const passMaskEl = document.getElementById("detailMentorPasswordMask");
         if (!passMaskEl) return;
-        const rawPass = passMaskEl.getAttribute("data-raw") || "••••••••";
+        const rawPass = passMaskEl.getAttribute("data-raw") || "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢";
         isDetailPassVisible = !isDetailPassVisible;
-        passMaskEl.textContent = isDetailPassVisible ? rawPass : "••••••••";
+        passMaskEl.textContent = isDetailPassVisible ? rawPass : "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢";
     };
 
     // ================= MODAL KONFIRMASI APPROVAL MENTOR (NOTIFIKASI TINDAKAN) =================
@@ -771,7 +780,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (action === "approve") {
             if (iconEl) {
                 iconEl.className = "confirm-icon-circle green";
-                iconEl.textContent = "✔";
+                iconEl.textContent = "âœ”";
             }
             if (titleEl) titleEl.textContent = "Konfirmasi Persetujuan Mentor";
             if (descEl) {
@@ -784,7 +793,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             if (iconEl) {
                 iconEl.className = "confirm-icon-circle red";
-                iconEl.textContent = "✖";
+                iconEl.textContent = "âœ–";
             }
             if (titleEl) titleEl.textContent = "Konfirmasi Penolakan Mentor";
             if (descEl) {
@@ -882,13 +891,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (icon) {
             if (type === "success") {
                 icon.className = "toast-icon-circle success";
-                icon.textContent = "✔";
+                icon.textContent = "âœ”";
             } else if (type === "warning") {
                 icon.className = "toast-icon-circle warning";
-                icon.textContent = "⚠️";
+                icon.textContent = "âš ï¸";
             } else {
                 icon.className = "toast-icon-circle error";
-                icon.textContent = "✖";
+                icon.textContent = "âœ–";
             }
         }
 
@@ -1023,14 +1032,14 @@ document.addEventListener("DOMContentLoaded", () => {
             else if (String(u.role || "").toLowerCase() === "mentor") roleBadgeClass = "mentor";
 
             let statusClass = "aktif";
-            let statusText = "🟢 Aktif";
+            let statusText = "ðŸŸ¢ Aktif";
             const normalizedStatus = String(u.status || "").toLowerCase();
             if (["pending_approval", "pending"].includes(normalizedStatus)) {
                 statusClass = "pending";
-                statusText = "🟡 Menunggu";
+                statusText = "ðŸŸ¡ Menunggu";
             } else if (["nonaktif", "ditolak", "rejected"].includes(normalizedStatus)) {
                 statusClass = "nonaktif";
-                statusText = "🔴 Nonaktif";
+                statusText = "ðŸ”´ Nonaktif";
             }
 
             const tr = document.createElement("tr");
@@ -1038,11 +1047,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 <td>
                     <div style="display:flex; align-items:center; gap:10px;">
                         <div style="width:36px; height:36px; border-radius:50%; overflow:hidden; background:var(--primary-soft); display:flex; align-items:center; justify-content:center; border:1px solid var(--border-color); flex-shrink:0;">
-                            ${u.photoUrl ? `<img src="${u.photoUrl}" style="width:100%; height:100%; object-fit:cover;">` : `<span style="font-size:16px;">${u.role === 'Admin' ? '👑' : u.role === 'Mentor' ? '👨‍🏫' : '👨‍🎓'}</span>`}
+                            ${u.photoUrl ? `<img src="${u.photoUrl}" style="width:100%; height:100%; object-fit:cover;">` : `<span style="font-size:16px;">${u.role === 'Admin' ? 'ðŸ‘‘' : u.role === 'Mentor' ? 'ðŸ‘¨â€ðŸ«' : 'ðŸ‘¨â€ðŸŽ“'}</span>`}
                         </div>
                         <div>
                             <div style="font-weight:800; color:var(--text-main); font-size:13px;">${escapeHtml(u.nama)}</div>
-                            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">@${escapeHtml(u.username)} • ${escapeHtml(u.email || '-')}</div>
+                            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">@${escapeHtml(u.username)} â€¢ ${escapeHtml(u.email || '-')}</div>
                         </div>
                     </div>
                 </td>
@@ -1182,7 +1191,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Curriculum Vitae – ${nama}</title>
+    <title>Curriculum Vitae â€“ ${nama}</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #0f172a; color: #1e293b; padding: 30px 16px; margin: 0; line-height: 1.6; }
         .cv-container { max-width: 800px; margin: 0 auto; background: #ffffff; border-radius: 18px; padding: 44px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); position: relative; }
@@ -1212,15 +1221,15 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="cv-container">
         <div class="cv-header">
             <div>
-                <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; margin-bottom:4px;">HILAL INSTITUTE • ACADEMY MENTOR PROFILE</div>
+                <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; margin-bottom:4px;">HILAL INSTITUTE â€¢ ACADEMY MENTOR PROFILE</div>
                 <h1 class="cv-title-h1">${nama}</h1>
                 <div class="cv-role-sub">${role} Pengampu Kurikulum HHI Academy</div>
             </div>
             <div style="text-align:right;">
-                <div class="cv-badge-status">🟢 ${status}</div>
+                <div class="cv-badge-status">ðŸŸ¢ ${status}</div>
                 <div style="margin-top:10px;">
                     <button type="button" class="btn-print-cv" onclick="window.print()">
-                        <span>🖨️ Cetak / Simpan PDF</span>
+                        <span>ðŸ–¨ï¸ Cetak / Simpan PDF</span>
                     </button>
                 </div>
             </div>
@@ -1261,25 +1270,25 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="cv-sec-title">Riwayat Pendidikan &amp; Lisensi Profesional</div>
         <div class="cv-item">
             <div class="cv-item-title">Pendidikan Akademik Terakhir</div>
-            <div class="cv-item-meta">Fakultas Terkait • Lulusan Berpredikat Pujian (Cum Laude)</div>
+            <div class="cv-item-meta">Fakultas Terkait â€¢ Lulusan Berpredikat Pujian (Cum Laude)</div>
             <div class="cv-item-desc">Memiliki rekam jejak riset, publikasi pengabdian masyarakat, dan sertifikasi instruktur nasional.</div>
         </div>
         <div class="cv-item">
             <div class="cv-item-title">Sertifikasi &amp; Asosiasi Pengajar</div>
-            <div class="cv-item-meta">Badan Nasional Standar Pendidikan • Pengampu Bersertifikat</div>
+            <div class="cv-item-meta">Badan Nasional Standar Pendidikan â€¢ Pengampu Bersertifikat</div>
             <div class="cv-item-desc">Tervalidasi dalam penguasaan kurikulum OBE (Outcome-Based Education) dan media microlearning digital.</div>
         </div>
 
         <div class="cv-sec-title">Portofolio Modul &amp; Kontribusi Materi</div>
         <div class="cv-item">
             <div class="cv-item-title">Pengembangan Materi Microlearning HHI</div>
-            <div class="cv-item-meta">Kurikulum Interaktif HHI Academy • 2026</div>
+            <div class="cv-item-meta">Kurikulum Interaktif HHI Academy â€¢ 2026</div>
             <div class="cv-item-desc">Telah memproduksi modul materi, video edukasi, checkpoint evaluasi soal, dan tugas mandiri siswa.</div>
         </div>
 
         <div class="cv-footer">
             <div>Dokumen Terverifikasi Digital oleh Super Admin HHI Academy</div>
-            <div>Sistem Pengelolaan Terpadu Hilal Institute • Indramayu</div>
+            <div>Sistem Pengelolaan Terpadu Hilal Institute â€¢ Indramayu</div>
         </div>
     </div>
 </body>
@@ -1366,7 +1375,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const cvFileNameEl = document.getElementById("editUserCvFileName");
             const cvMetaEl = document.getElementById("editUserCvMeta");
             if (cvFileNameEl) cvFileNameEl.textContent = tempReplacedCvName;
-            if (cvMetaEl) cvMetaEl.textContent = `File Baru Dipilih (${(file.size / 1024).toFixed(1)} KB) • Belum Disimpan`;
+            if (cvMetaEl) cvMetaEl.textContent = `File Baru Dipilih (${(file.size / 1024).toFixed(1)} KB) â€¢ Belum Disimpan`;
             showAdminToast("Berkas CV Dipilih", `Berkas baru "${file.name}" siap disimpan. Klik "Simpan" untuk memperbarui.`, "success");
         };
         reader.readAsDataURL(file);
@@ -1382,7 +1391,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tempReplacedCvName = "";
 
         editUserId.value = user.id;
-        if (editUserTitleHeader) editUserTitleHeader.textContent = `Detail Profil Pengguna – ${user.nama}`;
+        if (editUserTitleHeader) editUserTitleHeader.textContent = `Detail Profil Pengguna â€“ ${user.nama}`;
         if (editUserNama) editUserNama.value = user.namaLengkap || user.nama || "";
         if (editUserUsername) editUserUsername.value = user.username || "";
         if (editUserEmail) editUserEmail.value = user.email || "";
@@ -1409,8 +1418,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (cvFileNameEl) cvFileNameEl.textContent = cvName;
                 if (cvMetaEl) {
                     cvMetaEl.textContent = user.cvLink && user.cvLink !== "#" && user.cvLink.startsWith("data:")
-                        ? "Dokumen Asli Terlampir (Data URI) • Siap Dibuka"
-                        : "Dokumen CV Resmi Terverifikasi • Tersedia";
+                        ? "Dokumen Asli Terlampir (Data URI) â€¢ Siap Dibuka"
+                        : "Dokumen CV Resmi Terverifikasi â€¢ Tersedia";
                 }
             } else {
                 cvSection.style.display = "none";
@@ -1422,7 +1431,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (user.role === "Admin") roleClass = "admin";
             else if (user.role === "Mentor") roleClass = "mentor";
             editUserBadgeRoleStatus.className = `badge-role-user ${roleClass}`;
-            editUserBadgeRoleStatus.textContent = `${user.status === 'Aktif' ? '🟢' : '🔴'} ${user.role} • ${user.status}`;
+            editUserBadgeRoleStatus.textContent = `${user.status === 'Aktif' ? 'ðŸŸ¢' : 'ðŸ”´'} ${user.role} â€¢ ${user.status}`;
         }
 
         modalAdminEditUser.style.display = "flex";
@@ -1852,7 +1861,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@badra.dev",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-9495",
-            icon: "🏛️",
+            icon: "ðŸ›ï¸",
             chaptersCount: 2,
             materialsCount: 2,
             studentsCount: 3,
@@ -1865,7 +1874,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 1: Konstitusi & Lembaga Tinggi Negara",
                     desc: "Memahami peran legislatif, eksekutif, dan yudikatif.",
                     parts: [
-                        { id: "p_tk1", title: "01 Pengantar Konstitusi Dasar", type: "video", duration: "1:20", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
+                        { id: "p_tk1", title: "01 Pengantar Konstitusi Dasar", type: "video", duration: "1:20", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                         { id: "p_tk2", title: "Evaluasi: Checkpoint Tata Negara", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
                     ]
                 }
@@ -1879,7 +1888,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@badra.dev",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-ADV-01",
-            icon: "🏛️",
+            icon: "ðŸ›ï¸",
             chaptersCount: 2,
             materialsCount: 2,
             studentsCount: 5,
@@ -1892,7 +1901,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 1: Logika Demonstrasi & Partisipasi Sipil",
                     desc: "Pengantar kerangka strategis advokasi dan tata kelola kebijakan publik.",
                     parts: [
-                        { id: "p1", title: "01 Video Perdana Cloudinary", type: "video", duration: "1:17", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
+                        { id: "p1", title: "01 Video Perdana Cloudinary", type: "video", duration: "1:17", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                         { id: "p2", title: "Evaluasi: Kuis Logika Demonstrasi & DPR", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
                     ]
                 },
@@ -1901,7 +1910,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 2: Desain Komunikasi Aspirasi",
                     desc: "Tata cara menyusun draft rekomendasi kebijakan pemerintah.",
                     parts: [
-                        { id: "p3", title: "01 Desain UI Mobile Reels", type: "video", duration: "1:17", locked: true, videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
+                        { id: "p3", title: "01 Desain UI Mobile Reels", type: "video", duration: "1:17", locked: true, videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                         { id: "p4", title: "Evaluasi: Checkpoint Bab 1: Tata Kelola Negara", type: "quiz", duration: "Uji Pemahaman", videoUrl: "" }
                     ]
                 }
@@ -1915,7 +1924,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@badra.dev",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-POL-02",
-            icon: "📢",
+            icon: "ðŸ“¢",
             chaptersCount: 1,
             materialsCount: 1,
             studentsCount: 3,
@@ -1928,7 +1937,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "BAB 1: Narasi & Framing Publik",
                     desc: "Membangun pesan yang efektif bagi pemilih dan publik.",
                     parts: [
-                        { id: "p_pol1", title: "Strategi Komunikasi Digital", type: "video", duration: "06:30", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
+                        { id: "p_pol1", title: "Strategi Komunikasi Digital", type: "video", duration: "06:30", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                     ]
                 }
             ]
@@ -1941,7 +1950,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@sitiaminah",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-KEP-03",
-            icon: "👥",
+            icon: "ðŸ‘¥",
             chaptersCount: 4,
             materialsCount: 14,
             studentsCount: 28,
@@ -1954,7 +1963,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Materi 1 : Etika & Karakter Pemimpin",
                     desc: "Fondasi integritas dan pengambilan keputusan berbobot.",
                     parts: [
-                        { id: "p_kep1", title: "Integritas dalam Kepemimpinan", type: "video", duration: "07:15", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
+                        { id: "p_kep1", title: "Integritas dalam Kepemimpinan", type: "video", duration: "07:15", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                     ]
                 }
             ]
@@ -1967,7 +1976,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mentorHandle: "@budisantoso",
             mentorAvatar: "../logo_hilal_yellow.png",
             code: "KLS-DMK-04",
-            icon: "⚖️",
+            icon: "âš–ï¸",
             chaptersCount: 4,
             materialsCount: 10,
             studentsCount: 20,
@@ -1980,7 +1989,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Materi 1 : Sejarah Demokrasi & Partisipasi",
                     desc: "Menelusuri sejarah kebebasan berpendapat dan pemilu berkala.",
                     parts: [
-                        { id: "p_dmk1", title: "Materi Ringkasan Demokrasi", type: "video", duration: "05:50", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
+                        { id: "p_dmk1", title: "Materi Ringkasan Demokrasi", type: "video", duration: "05:50", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                     ]
                 }
             ]
@@ -1989,12 +1998,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Data Pustaka Materi Sesuai Gambar 2 Top-Right
     const seedPustakaMateri = [
-        { id: "mat_1", title: "Pengenalan Advokasi di Indonesia", type: "video", code: "KLS-ADV-01", duration: "08:45", icon: "▶", thumb: "https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=300&q=80", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
-        { id: "mat_2", title: "Konsep Dasar Kebijakan Publik", type: "artikel", code: "KLS-POL-02", duration: "Artikel", icon: "⚖️", thumb: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=300&q=80" },
-        { id: "mat_3", title: "Materi Ringkasan Demokrasi", type: "dokumen", code: "KLS-DMK-04", duration: "PDF (2.4 MB)", icon: "📄", thumb: "https://images.unsplash.com/photo-1450133064473-71024230f91b?w=300&q=80" },
-        { id: "mat_4", title: "Kuis: Pemahaman Kebijakan Publik", type: "kuis", code: "KLS-POL-02", duration: "5 Soal Kuis", icon: "📝", status: "Aktif" },
-        { id: "mat_5", title: "Tugas: Analisis Kasus", type: "tugas", code: "KLS-KEP-03", duration: "Deadline 3 Hari", icon: "📋", status: "Aktif" },
-        { id: "mat_6", title: "Forum Diskusi Politik", type: "diskusi", code: "KLS-ADV-01", duration: "12 Peserta Diskusi", icon: "💬", status: "Aktif" }
+        { id: "mat_1", title: "Pengenalan Advokasi di Indonesia", type: "video", code: "KLS-ADV-01", duration: "08:45", icon: "â–¶", thumb: "https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=300&q=80", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
+        { id: "mat_2", title: "Konsep Dasar Kebijakan Publik", type: "artikel", code: "KLS-POL-02", duration: "Artikel", icon: "âš–ï¸", thumb: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=300&q=80" },
+        { id: "mat_3", title: "Materi Ringkasan Demokrasi", type: "dokumen", code: "KLS-DMK-04", duration: "PDF (2.4 MB)", icon: "ðŸ“„", thumb: "https://images.unsplash.com/photo-1450133064473-71024230f91b?w=300&q=80" },
+        { id: "mat_4", title: "Kuis: Pemahaman Kebijakan Publik", type: "kuis", code: "KLS-POL-02", duration: "5 Soal Kuis", icon: "ðŸ“", status: "Aktif" },
+        { id: "mat_5", title: "Tugas: Analisis Kasus", type: "tugas", code: "KLS-KEP-03", duration: "Deadline 3 Hari", icon: "ðŸ“‹", status: "Aktif" },
+        { id: "mat_6", title: "Forum Diskusi Politik", type: "diskusi", code: "KLS-ADV-01", duration: "12 Peserta Diskusi", icon: "ðŸ’¬", status: "Aktif" }
     ];
 
     // Data Bank Soal Sesuai Gambar 2 Bottom-Left
@@ -2212,12 +2221,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                     <div class="kelola-kelas-card-desc">${cls.desc || 'Deskripsi kurikulum kelas pembelajaran.'}</div>
                     <div class="kelola-kelas-card-meta">
-                        <span>📖 ${babCount} Modul Materi</span>
-                        <span>•</span>
-                        <span>👥 ${studentCount} Siswa Terdaftar</span>
+                        <span>ðŸ“– ${babCount} Modul Materi</span>
+                        <span>â€¢</span>
+                        <span>ðŸ‘¥ ${studentCount} Siswa Terdaftar</span>
                     </div>
                 </div>
-                <div class="kelola-kelas-card-arrow">›</div>
+                <div class="kelola-kelas-card-arrow">â€º</div>
             `;
             container.appendChild(card);
         });
@@ -2265,7 +2274,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (filtered.length === 0) {
             container.innerHTML = `
                 <div style="text-align:center; padding:40px 20px; color:var(--text-muted); font-size:13px; font-weight:700;">
-                    🔍 Tidak ada pemahaman yang cocok dengan filter atau pencarian Anda.
+                    ðŸ” Tidak ada pemahaman yang cocok dengan filter atau pencarian Anda.
                 </div>
             `;
             return;
@@ -2278,25 +2287,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
             let typeClass = "pg";
             let typeLabel = "KUIS PILIHAN GANDA";
-            let typeIcon = "📝";
+            let typeIcon = "ðŸ“";
             if (item.type === "Checkpoint") {
                 typeClass = "checkpoint";
                 typeLabel = "CHECKPOINT EVALUASI";
-                typeIcon = "📍";
+                typeIcon = "ðŸ“";
             } else if (item.type === "Flash Card") {
                 typeClass = "flashcard";
                 typeLabel = "FLASH CARD 3D";
-                typeIcon = "🎴";
+                typeIcon = "ðŸŽ´";
             } else if (item.type === "Tugas") {
                 typeClass = "tugas";
                 typeLabel = "TUGAS & STUDI KASUS";
-                typeIcon = "📋";
+                typeIcon = "ðŸ“‹";
             }
 
             const isLinked = item.linkedClassName && item.linkedClassName.trim() !== "";
             const tagHtml = isLinked
-                ? `<span class="pemahaman-card-tag">🔗 Terkait di ${item.linkedClassName} ${item.linkedBab ? '(' + item.linkedBab + ')' : ''}</span>`
-                : `<span class="pemahaman-card-tag draft">📄 Draf Bebas (Belum Tertaut)</span>`;
+                ? `<span class="pemahaman-card-tag">ðŸ”— Terkait di ${item.linkedClassName} ${item.linkedBab ? '(' + item.linkedBab + ')' : ''}</span>`
+                : `<span class="pemahaman-card-tag draft">ðŸ“„ Draf Bebas (Belum Tertaut)</span>`;
 
             card.innerHTML = `
                 <div class="pemahaman-card-top-row">
@@ -2312,13 +2321,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Dibuat: ${item.date || 'Terbaru'}</span>
                     <div class="pemahaman-card-actions">
                         <button type="button" class="btn-pemahaman-action" onclick="previewPemahamanItem('${item.id}')">
-                            <span>👁️</span> Pratinjau
+                            <span>ðŸ‘ï¸</span> Pratinjau
                         </button>
                         <button type="button" class="btn-pemahaman-action" onclick="editPemahamanItem('${item.id}')">
-                            <span>✏️</span> Edit
+                            <span>âœï¸</span> Edit
                         </button>
                         <button type="button" class="btn-pemahaman-action danger" onclick="deletePemahamanItem('${item.id}')">
-                            <span>🗑️</span> Hapus
+                            <span>ðŸ—‘ï¸</span> Hapus
                         </button>
                     </div>
                 </div>
@@ -2519,8 +2528,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 <input type="radio" name="builderRadioKunciPG" value="${idx}" ${opt.isCorrect ? 'checked' : ''} onchange="setBuilderPGKunci(${idx})">
                 <span style="font-weight:800; font-size:12px; width:18px;">${char}</span>
                 <input type="text" value="${escapeHtml(opt.text)}" placeholder="Ketik pilihan jawaban ${char}..." oninput="onBuilderPGOptionTextChange(${idx}, this.value)">
-                ${opt.isCorrect ? '<span class="badge-kunci-jawaban">✓ Kunci Jawaban</span>' : ''}
-                <button type="button" class="btn-remove-option" onclick="hapusPGOpsi(${idx})" title="Hapus opsi">✕</button>
+                ${opt.isCorrect ? '<span class="badge-kunci-jawaban">âœ“ Kunci Jawaban</span>' : ''}
+                <button type="button" class="btn-remove-option" onclick="hapusPGOpsi(${idx})" title="Hapus opsi">âœ•</button>
             `;
             container.appendChild(row);
         });
@@ -2592,7 +2601,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             screen.innerHTML = `
-                <div style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase; margin-bottom:3px;">📝 Butir #1 • Kuis PG</div>
+                <div style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase; margin-bottom:3px;">ðŸ“ Butir #1 â€¢ Kuis PG</div>
                 <div style="font-size:11.5px; font-weight:900; color:var(--text-main); margin-bottom:8px; line-height:1.4;">${escapeHtml(question)}</div>
                 <div style="display:flex; flex-direction:column;">
                     ${optsHtml}
@@ -2604,7 +2613,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (type === "Checkpoint") {
             const question = document.getElementById("inputCPPertanyaan")?.value || "Jelaskan prinsip refleksi...";
             screen.innerHTML = `
-                <div style="font-size:9.5px; font-weight:800; color:#d97706; text-transform:uppercase; margin-bottom:3px;">📍 Checkpoint Pasca-Video</div>
+                <div style="font-size:9.5px; font-weight:800; color:#d97706; text-transform:uppercase; margin-bottom:3px;">ðŸ“ Checkpoint Pasca-Video</div>
                 <div style="font-size:11.5px; font-weight:900; color:var(--text-main); margin-bottom:8px; line-height:1.4;">${escapeHtml(question)}</div>
                 <div style="font-size:9.5px; color:var(--text-muted); margin-bottom:8px;">Jawab pertanyaan refleksi di bawah ini sebelum melanjutkan bab berikutnya.</div>
                 <textarea rows="4" placeholder="Ketik jawaban refleksi Anda di sini..." style="width:100%; padding:8px; border:1px solid var(--border-color); border-radius:8px; font-size:10px; font-family:inherit; background:var(--bg-page); color:var(--text-main); margin-bottom:8px; outline:none; resize:none;"></textarea>
@@ -2616,31 +2625,31 @@ document.addEventListener("DOMContentLoaded", () => {
             const front = document.getElementById("inputFCFront")?.value || "Istilah Kunci";
             const back = document.getElementById("inputFCBack")?.value || "Definisi konsep penting.";
             screen.innerHTML = `
-                <div style="font-size:9.5px; font-weight:800; color:#7c3aed; text-transform:uppercase; margin-bottom:6px;">🎴 Flash Card 3D</div>
+                <div style="font-size:9.5px; font-weight:800; color:#7c3aed; text-transform:uppercase; margin-bottom:6px;">ðŸŽ´ Flash Card 3D</div>
                 <div class="flashcard-3d-scene" style="height:210px; margin:0;" onclick="this.querySelector('.flashcard-3d-box').classList.toggle('flipped')">
                     <div class="flashcard-3d-box ${builderCardFlipped ? 'flipped' : ''}">
                         <div class="flashcard-face front" style="padding:16px;">
-                            <span style="font-size:24px; margin-bottom:6px;">💡</span>
+                            <span style="font-size:24px; margin-bottom:6px;">ðŸ’¡</span>
                             <div style="font-size:13px; font-weight:900; line-height:1.3;">${escapeHtml(front)}</div>
-                            <span style="margin-top:10px; font-size:9px; opacity:0.85; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px;">🔄 Ketuk untuk membalik</span>
+                            <span style="margin-top:10px; font-size:9px; opacity:0.85; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px;">ðŸ”„ Ketuk untuk membalik</span>
                         </div>
                         <div class="flashcard-face back" style="padding:16px;">
-                            <span style="font-size:22px; margin-bottom:4px;">🎯</span>
+                            <span style="font-size:22px; margin-bottom:4px;">ðŸŽ¯</span>
                             <div style="font-size:10.5px; line-height:1.4; color:var(--text-main); font-weight:600;">${escapeHtml(back)}</div>
-                            <span style="margin-top:8px; font-size:9px; color:var(--text-muted);">🔄 Ketuk lagi untuk balik muka</span>
+                            <span style="margin-top:8px; font-size:9px; color:var(--text-muted);">ðŸ”„ Ketuk lagi untuk balik muka</span>
                         </div>
                     </div>
                 </div>
-                <div style="font-size:9px; color:var(--text-muted); text-align:center; margin-top:auto;">Mode: Acak • Target: 100% Penguasaan</div>
+                <div style="font-size:9px; color:var(--text-muted); text-align:center; margin-top:auto;">Mode: Acak â€¢ Target: 100% Penguasaan</div>
             `;
         } else if (type === "Tugas") {
             const petunjuk = document.getElementById("inputTGPetunjuk")?.value || "Petunjuk tugas mandiri...";
             screen.innerHTML = `
-                <div style="font-size:9.5px; font-weight:800; color:#059669; text-transform:uppercase; margin-bottom:3px;">📋 Tugas Studi Kasus</div>
+                <div style="font-size:9.5px; font-weight:800; color:#059669; text-transform:uppercase; margin-bottom:3px;">ðŸ“‹ Tugas Studi Kasus</div>
                 <div style="font-size:11.5px; font-weight:900; color:var(--text-main); margin-bottom:6px;">${escapeHtml(title)}</div>
                 <div style="font-size:9.5px; color:var(--text-muted); line-height:1.4; margin-bottom:10px; max-height:80px; overflow-y:auto;">${escapeHtml(petunjuk)}</div>
                 <div style="border:1.5px dashed var(--border-color); border-radius:8px; padding:12px; text-align:center; background:var(--bg-page); margin-bottom:8px;">
-                    <span style="font-size:20px;">📤</span>
+                    <span style="font-size:20px;">ðŸ“¤</span>
                     <div style="font-size:10px; font-weight:800; color:var(--primary); margin-top:2px;">Upload Tugas (PDF / Link)</div>
                     <div style="font-size:8.5px; color:var(--text-muted);">Maks. 15MB</div>
                 </div>
@@ -2771,7 +2780,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!input || !input.files || input.files.length === 0) return;
         const file = input.files[0];
         const lbl = document.getElementById("builderMediaFileLabel");
-        if (lbl) lbl.textContent = `📎 ${file.name}`;
+        if (lbl) lbl.textContent = `ðŸ“Ž ${file.name}`;
         showAdminToast("Media Dipilih", `Berkas '${file.name}' siap dilampirkan.`, "info");
     }
 
@@ -2869,10 +2878,10 @@ document.addEventListener("DOMContentLoaded", () => {
             // Sinkronkan ke dropdown linked quiz jika modal Tambah Part sedang aktif
             const selectQuiz = document.getElementById("selectPartLinkedQuiz");
             if (selectQuiz) {
-                let ico = "📝";
-                if (pType === "Checkpoint") ico = "📍";
-                else if (pType === "Flash Card") ico = "🎴";
-                else if (pType === "Tugas") ico = "📋";
+                let ico = "ðŸ“";
+                if (pType === "Checkpoint") ico = "ðŸ“";
+                else if (pType === "Flash Card") ico = "ðŸŽ´";
+                else if (pType === "Tugas") ico = "ðŸ“‹";
                 const opt = document.createElement("option");
                 opt.value = newObj.id;
                 opt.textContent = `${ico} [${newObj.type}] ${newObj.title} (Baru)`;
@@ -2916,30 +2925,30 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!modal || !bodyEl) return;
 
         titleEl.textContent = item.title;
-        tagEl.textContent = item.linkedClassName ? `🔗 Terkait di ${item.linkedClassName}` : `📄 Draf Bebas (Belum Tertaut)`;
+        tagEl.textContent = item.linkedClassName ? `ðŸ”— Terkait di ${item.linkedClassName}` : `ðŸ“„ Draf Bebas (Belum Tertaut)`;
 
         if (item.type === "Flash Card") {
-            iconEl.textContent = "🎴";
+            iconEl.textContent = "ðŸŽ´";
             bodyEl.innerHTML = `
                 <div class="flashcard-3d-scene" onclick="this.querySelector('.flashcard-3d-box').classList.toggle('flipped')">
                     <div class="flashcard-3d-box">
                         <div class="flashcard-face front">
-                            <span style="font-size:32px; margin-bottom:8px;">💡</span>
+                            <span style="font-size:32px; margin-bottom:8px;">ðŸ’¡</span>
                             <h3 style="font-size:16px; font-weight:900; margin:0 0 6px 0;">${item.title}</h3>
                             <p style="font-size:12.5px; opacity:0.9; margin:0;">${item.desc}</p>
-                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px;">🔄 Ketuk Kartu Untuk Membalik</span>
+                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px;">ðŸ”„ Ketuk Kartu Untuk Membalik</span>
                         </div>
                         <div class="flashcard-face back">
-                            <span style="font-size:32px; margin-bottom:8px;">📖</span>
+                            <span style="font-size:32px; margin-bottom:8px;">ðŸ“–</span>
                             <h4 style="font-size:14px; font-weight:900; color:#2563eb; margin:0 0 6px 0;">Penjelasan Konsep</h4>
                             <p style="font-size:12.5px; color:var(--text-main); margin:0; line-height:1.5;">${item.flashcardBack || item.desc}</p>
-                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; color:var(--text-muted);">🔄 Ketuk lagi untuk balik ke depan</span>
+                            <span style="margin-top:14px; font-size:10.5px; font-weight:800; color:var(--text-muted);">ðŸ”„ Ketuk lagi untuk balik ke depan</span>
                         </div>
                     </div>
                 </div>
             `;
         } else if (item.type === "Pilihan Ganda") {
-            iconEl.textContent = "📝";
+            iconEl.textContent = "ðŸ“";
             const opts = item.options || ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"];
             const optsHtml = opts.map((opt, i) => `
                 <div class="preview-pg-opt" onclick="checkPreviewQuizAnswer(this, ${i}, ${item.correctIndex || 0})" style="padding:10px 14px; border:1.5px solid var(--border-color); border-radius:10px; background:var(--bg-page); color:var(--text-main); font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:all 0.15s ease;">
@@ -2958,34 +2967,34 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div id="previewQuizFeedback" style="margin-top:10px; font-size:12px; font-weight:800; display:none;"></div>
             `;
         } else if (item.type === "Checkpoint") {
-            iconEl.textContent = "📍";
+            iconEl.textContent = "ðŸ“";
             bodyEl.innerHTML = `
                 <div style="text-align:center; padding:10px 0;">
                     <div style="width:60px; height:60px; border-radius:50%; background:rgba(245,158,11,0.15); color:#d97706; display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 12px auto;">
-                        📍
+                        ðŸ“
                     </div>
                     <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0 0 6px 0;">Checkpoint Evaluasi Modul</h3>
                     <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 16px 0; line-height:1.5;">${item.desc}</p>
                     <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:12px; text-align:left; font-size:11.5px;">
-                        <div style="font-weight:800; color:var(--text-main); margin-bottom:4px;">🔒 Syarat Buka Video Berikutnya:</div>
+                        <div style="font-weight:800; color:var(--text-main); margin-bottom:4px;">ðŸ”’ Syarat Buka Video Berikutnya:</div>
                         <div style="color:var(--text-muted);">Siswa wajib menjawab kuis checkpoint ini minimal 80% benar untuk melanjutkan reels bab selanjutnya.</div>
                     </div>
                 </div>
             `;
         } else {
-            iconEl.textContent = "📋";
+            iconEl.textContent = "ðŸ“‹";
             bodyEl.innerHTML = `
                 <div style="padding:10px 0;">
                     <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-                        <span style="font-size:28px;">📋</span>
+                        <span style="font-size:28px;">ðŸ“‹</span>
                         <div>
                             <h4 style="font-size:15px; font-weight:900; color:var(--text-main); margin:0;">${item.title}</h4>
-                            <span style="font-size:11px; color:#10b981; font-weight:800;">● Tugas Mandiri / Analisis Kasus</span>
+                            <span style="font-size:11px; color:#10b981; font-weight:800;">â— Tugas Mandiri / Analisis Kasus</span>
                         </div>
                     </div>
                     <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin:0 0 16px 0;">${item.desc}</p>
                     <div style="border:1.5px dashed var(--border-color); border-radius:12px; padding:16px; text-align:center; background:var(--bg-page);">
-                        <span style="font-size:22px; display:block; margin-bottom:4px;">📤</span>
+                        <span style="font-size:22px; display:block; margin-bottom:4px;">ðŸ“¤</span>
                         <div style="font-size:12px; font-weight:800; color:var(--text-main);">Area Pengumpulan Tugas Peserta</div>
                         <div style="font-size:11px; color:var(--text-muted);">Format didukung: PDF, DOCX, Link Google Drive (Maks 10 MB)</div>
                     </div>
@@ -3009,22 +3018,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 opt.style.background = "rgba(16, 185, 129, 0.15)";
                 opt.style.borderColor = "#10b981";
                 opt.style.color = "#047857";
-                if (st) st.textContent = "✅ Benar";
+                if (st) st.textContent = "âœ… Benar";
             } else if (idx === selectedIdx && selectedIdx !== correctIdx) {
                 opt.style.background = "rgba(239, 68, 68, 0.15)";
                 opt.style.borderColor = "#ef4444";
                 opt.style.color = "#b91c1c";
-                if (st) st.textContent = "❌ Kurang Tepat";
+                if (st) st.textContent = "âŒ Kurang Tepat";
             }
         });
 
         feedback.style.display = "block";
         if (selectedIdx === correctIdx) {
             feedback.style.color = "#10b981";
-            feedback.textContent = "🎉 Jawaban Benar! Konsep terverifikasi.";
+            feedback.textContent = "ðŸŽ‰ Jawaban Benar! Konsep terverifikasi.";
         } else {
             feedback.style.color = "#ef4444";
-            feedback.textContent = "💡 Belum tepat, perhatikan kembali pembahasan materi video.";
+            feedback.textContent = "ðŸ’¡ Belum tepat, perhatikan kembali pembahasan materi video.";
         }
     }
 
@@ -3222,7 +3231,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             pagedClasses.forEach(cls => {
                 const tr = document.createElement("tr");
-                const iconSymbol = cls.icon || "🏛️";
+                const iconSymbol = cls.icon || "ðŸ›ï¸";
                 const totalBabs = cls.chaptersCount || (cls.chapters || []).length;
                 const totalMateri = cls.materialsCount || (cls.chapters ? cls.chapters.reduce((acc, b) => acc + (b.parts ? b.parts.length : 0), 0) : 10);
                 const statusCls = (cls.status || "Published").toLowerCase();
@@ -3250,19 +3259,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
                     <td><b>${totalBabs} Bab</b></td>
                     <td><b>${totalMateri} Materi</b></td>
-                    <td>👥 ${cls.studentsCount || 0}</td>
+                    <td>ðŸ‘¥ ${cls.studentsCount || 0}</td>
                     <td>
                         <span class="status-pill ${statusCls}">
-                            ● ${escapeHtml(cls.status || 'Published')}
+                            â— ${escapeHtml(cls.status || 'Published')}
                         </span>
                     </td>
                     <td>
                         <div class="action-btn-group">
                             <button type="button" class="btn-action-sm btn-manage-class" data-id="${cls.id}" style="background:#2563eb; color:#ffffff; font-weight:800; border-radius:8px; border:none; padding:7px 14px; font-size:11px; cursor:pointer; display:flex; align-items:center; gap:6px;">
-                                <span>Buka Kelas</span> <span>➔</span>
+                                <span>Buka Kelas</span> <span>âž”</span>
                             </button>
                             <button type="button" class="btn-action-sm btn-quick-edit-class" data-id="${cls.id}" style="background:var(--primary-soft); color:var(--primary); font-weight:800; border-radius:8px; border:none; padding:7px 10px; font-size:11px; cursor:pointer;" title="Edit Data Kelas">
-                                ✏️
+                                âœï¸
                             </button>
                         </div>
                     </td>
@@ -3360,7 +3369,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (activityListEl && isZero && countPeserta === 0 && totalAccess === 0) {
             activityListEl.innerHTML = `
                 <div style="background:var(--bg-card); border:1.5px dashed var(--border-color); border-radius:12px; padding:32px 16px; text-align:center;">
-                    <div style="font-size:32px; margin-bottom:8px;">📊</div>
+                    <div style="font-size:32px; margin-bottom:8px;">ðŸ“Š</div>
                     <div style="font-size:13px; font-weight:800; color:var(--text-main);">Belum Ada Aktivitas Pembelajaran</div>
                     <p style="font-size:11px; color:var(--text-muted); margin:4px 0 0 0;">Aktivitas penyelesaian materi video, kuis pemahaman, dan tugas peserta akan tercatat di sini secara realtime.</p>
                 </div>
@@ -3401,7 +3410,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const thumbHtml = hasThumb ? `
                 <div class="pustaka-card-thumb">
                     <img src="${mat.thumb}" alt="${escapeHtml(mat.title)}" onerror="this.style.display='none'">
-                    ${mat.type === 'video' ? '<div class="pustaka-play-overlay">▶</div>' : ''}
+                    ${mat.type === 'video' ? '<div class="pustaka-play-overlay">â–¶</div>' : ''}
                     <div class="pustaka-duration-badge">${escapeHtml(mat.duration)}</div>
                 </div>
             ` : `
@@ -3415,8 +3424,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="pustaka-card-body">
                     <div class="pustaka-card-title">${escapeHtml(mat.title)}</div>
                     <div class="pustaka-card-meta">
-                        <span>${escapeHtml(mat.code)} • ${escapeHtml(mat.type.toUpperCase())}</span>
-                        ${mat.status ? '<span style="color:#10b981; font-weight:800;">● Aktif</span>' : '<span>⭐ 4.9</span>'}
+                        <span>${escapeHtml(mat.code)} â€¢ ${escapeHtml(mat.type.toUpperCase())}</span>
+                        ${mat.status ? '<span style="color:#10b981; font-weight:800;">â— Aktif</span>' : '<span>â­ 4.9</span>'}
                     </div>
                 </div>
             `;
@@ -3532,9 +3541,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         pagedQuestions.forEach(q => {
             const tr = document.createElement("tr");
-            let diffPill = `<span class="status-pill published">● Mudah</span>`;
-            if (q.difficulty === "Sedang") diffPill = `<span class="status-pill draft">● Sedang</span>`;
-            if (q.difficulty === "Sulit") diffPill = `<span class="status-pill arsip" style="background:rgba(239,68,68,0.12); color:#ef4444;">● Sulit</span>`;
+            let diffPill = `<span class="status-pill published">â— Mudah</span>`;
+            if (q.difficulty === "Sedang") diffPill = `<span class="status-pill draft">â— Sedang</span>`;
+            if (q.difficulty === "Sulit") diffPill = `<span class="status-pill arsip" style="background:rgba(239,68,68,0.12); color:#ef4444;">â— Sulit</span>`;
 
             tr.innerHTML = `
                 <td style="font-weight:700; color:var(--text-main);">${escapeHtml(q.question)}</td>
@@ -3544,9 +3553,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 <td>
                     <div class="action-btn-group">
                         <button type="button" class="btn-kelola-dropdown" onclick="showAdminToast('Kelola Soal: ${escapeHtml(q.question.substring(0, 20))}...', 'info')">
-                            <span>Kelola</span> <span>▾</span>
+                            <span>Kelola</span> <span>â–¾</span>
                         </button>
-                        <button type="button" class="btn-icon-dots" title="Hapus Soal" onclick="deleteBankSoal('${q.id}')">⋮</button>
+                        <button type="button" class="btn-icon-dots" title="Hapus Soal" onclick="deleteBankSoal('${q.id}')">â‹®</button>
                     </div>
                 </td>
             `;
@@ -3672,7 +3681,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const totalVideos = chapters.reduce((acc, b) => acc + (b.parts || []).filter(p => p.type === "video").length, 0);
         const silabusMetaEl = document.getElementById("detailClassSilabusMeta");
         if (silabusMetaEl) {
-            silabusMetaEl.textContent = `${chapters.length} Bab • ${totalVideos} Video`;
+            silabusMetaEl.textContent = `${chapters.length} Bab â€¢ ${totalVideos} Video`;
         }
 
         // Update Progress Bar Sesuai Gambar 2
@@ -3759,7 +3768,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (chapters.length === 0) {
             curriculumBabListContainer.innerHTML = `
                 <div style="text-align: center; padding: 40px 20px; background: var(--bg-card); border: 1.5px dashed var(--border-color); border-radius: 16px;">
-                    <span style="font-size: 32px; display:block; margin-bottom: 8px;">📖</span>
+                    <span style="font-size: 32px; display:block; margin-bottom: 8px;">ðŸ“–</span>
                     <div style="font-weight: 800; font-size: 14px; color: var(--text-main); margin-bottom: 4px;">Belum Ada Bab Silabus</div>
                     <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Mulai buat bab pembelajaran baru untuk kurikulum kelas ini.</div>
                     <button type="button" onclick="openAdminKurikulumBabModal()" class="btn-create-bab-blue" style="background:#2563eb; color:#ffffff; border:none; padding:8px 18px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">
@@ -3804,9 +3813,9 @@ document.addEventListener("DOMContentLoaded", () => {
                                     </div>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:12px;">
-                                    <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">⏱ ${escapeHtml(part.duration || "1:17")}</span>
-                                    <button type="button" class="btn-play-part-preview" data-bab-idx="${bIdx}" data-part-idx="${pIdx}" title="Putar Video Part" style="width:30px; height:30px; border-radius:50%; background:var(--primary-soft); color:var(--primary); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:12px; transition:transform 0.2s ease;">▶</button>
-                                    <button type="button" class="btn-delete-part" data-bab-id="${bab.id}" data-part-idx="${pIdx}" title="Hapus Part" style="background:none; border:none; cursor:pointer; font-size:13px; color:#ef4444; padding:4px;">✕</button>
+                                    <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">â± ${escapeHtml(part.duration || "1:17")}</span>
+                                    <button type="button" class="btn-play-part-preview" data-bab-idx="${bIdx}" data-part-idx="${pIdx}" title="Putar Video Part" style="width:30px; height:30px; border-radius:50%; background:var(--primary-soft); color:var(--primary); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:12px; transition:transform 0.2s ease;">â–¶</button>
+                                    <button type="button" class="btn-delete-part" data-bab-id="${bab.id}" data-part-idx="${pIdx}" title="Hapus Part" style="background:none; border:none; cursor:pointer; font-size:13px; color:#ef4444; padding:4px;">âœ•</button>
                                 </div>
                             </div>
                         `;
@@ -3815,18 +3824,18 @@ document.addEventListener("DOMContentLoaded", () => {
                         partsHtml += `
                             <div class="silabus-part-row checkpoint-row" data-part-id="${part.id}" data-bab-idx="${bIdx}" data-part-idx="${pIdx}" style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; margin-bottom:8px; cursor:pointer; transition:all 0.15s ease;">
                                 <div style="display:flex; align-items:center; gap:14px;">
-                                    <div style="width:28px; height:28px; border-radius:8px; background:#fef3c7; color:#d97706; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">📝</div>
+                                    <div style="width:28px; height:28px; border-radius:8px; background:#fef3c7; color:#d97706; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">ðŸ“</div>
                                     <div>
                                         <div style="font-size:13px; font-weight:800; color:var(--text-main); margin-bottom:3px;">${escapeHtml(part.title)}</div>
                                         <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-muted); font-weight:600;">
                                             <span style="background:rgba(37,99,235,0.1); color:var(--primary); padding:1px 6px; border-radius:4px; font-weight:800; font-size:10px;">Uji Pemahaman</span>
-                                            <span>• Ketuk untuk buka kuis</span>
+                                            <span>â€¢ Ketuk untuk buka kuis</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:12px;">
-                                    <span style="font-size:18px; color:var(--text-muted); font-weight:800;">›</span>
-                                    <button type="button" class="btn-delete-part" data-bab-id="${bab.id}" data-part-idx="${pIdx}" title="Hapus Checkpoint" style="background:none; border:none; cursor:pointer; font-size:13px; color:#ef4444; padding:4px;">✕</button>
+                                    <span style="font-size:18px; color:var(--text-muted); font-weight:800;">â€º</span>
+                                    <button type="button" class="btn-delete-part" data-bab-id="${bab.id}" data-part-idx="${pIdx}" title="Hapus Checkpoint" style="background:none; border:none; cursor:pointer; font-size:13px; color:#ef4444; padding:4px;">âœ•</button>
                                 </div>
                             </div>
                         `;
@@ -3843,17 +3852,17 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span class="bab-tag-pill" style="display:inline-block; font-size:10px; font-weight:800; background:rgba(37,99,235,0.1); color:var(--primary); padding:2px 8px; border-radius:6px; letter-spacing:0.5px; margin-bottom:6px;">BAB ${bIdx + 1}</span>
                         <h3 class="bab-card-title" style="font-size:16px; font-weight:900; color:var(--text-main); margin:0 0 4px 0;">Bab ${bIdx + 1}: ${escapeHtml(cleanBabTitle)}</h3>
                         <div class="bab-card-sub" style="font-size:11.5px; color:var(--text-muted); font-weight:600;">
-                            ${videoParts.length} Video Part • Part ${bIdx + 1} • ${hasCheckpoint ? '📝 Ada Checkpoint' : 'Uji Pemahaman'}
+                            ${videoParts.length} Video Part â€¢ Part ${bIdx + 1} â€¢ ${hasCheckpoint ? 'ðŸ“ Ada Checkpoint' : 'Uji Pemahaman'}
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <button type="button" class="btn-bab-play-round btn-play-bab-first" data-bab-idx="${bIdx}" title="Putar Bab Pertama" style="width:36px; height:36px; border-radius:50%; background:#2563eb; color:#ffffff; border:none; display:flex; align-items:center; justify-content:center; font-size:14px; cursor:pointer; box-shadow:0 4px 10px rgba(37,99,235,0.3); transition:transform 0.2s ease;">▶</button>
+                        <button type="button" class="btn-bab-play-round btn-play-bab-first" data-bab-idx="${bIdx}" title="Putar Bab Pertama" style="width:36px; height:36px; border-radius:50%; background:#2563eb; color:#ffffff; border:none; display:flex; align-items:center; justify-content:center; font-size:14px; cursor:pointer; box-shadow:0 4px 10px rgba(37,99,235,0.3); transition:transform 0.2s ease;">â–¶</button>
                         <div class="bab-options-dropdown" style="position:relative;">
-                            <button type="button" class="btn-bab-options-trigger" data-bab-id="${bab.id}" title="Opsi Bab" style="width:36px; height:36px; border-radius:10px; background:var(--bg-page); border:1px solid var(--border-color); color:var(--text-main); display:flex; align-items:center; justify-content:center; font-size:14px; cursor:pointer; font-weight:900;">•••</button>
+                            <button type="button" class="btn-bab-options-trigger" data-bab-id="${bab.id}" title="Opsi Bab" style="width:36px; height:36px; border-radius:10px; background:var(--bg-page); border:1px solid var(--border-color); color:var(--text-main); display:flex; align-items:center; justify-content:center; font-size:14px; cursor:pointer; font-weight:900;">â€¢â€¢â€¢</button>
                             <div class="bab-options-menu" id="menuBab_${bab.id}" style="display:none; position:absolute; right:0; top:42px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.15); z-index:50; min-width:170px; padding:6px;">
-                                <button type="button" class="btn-reorder-bab-sections" data-bab-id="${bab.id}" style="width:100%; text-align:left; padding:8px 12px; background:none; border:none; font-size:11.5px; font-weight:700; color:var(--text-main); cursor:pointer; border-radius:6px; display:flex; align-items:center; gap:6px;">📑 Atur Urutan Materi &amp; Kuis</button>
-                                <button type="button" class="btn-edit-bab" data-bab-id="${bab.id}" style="width:100%; text-align:left; padding:8px 12px; background:none; border:none; font-size:11.5px; font-weight:700; color:var(--text-main); cursor:pointer; border-radius:6px; display:flex; align-items:center; gap:6px;">✏️ Edit Judul Bab</button>
-                                <button type="button" class="btn-delete-bab" data-bab-id="${bab.id}" style="width:100%; text-align:left; padding:8px 12px; background:none; border:none; font-size:11.5px; font-weight:700; color:#ef4444; cursor:pointer; border-radius:6px; display:flex; align-items:center; gap:6px;">🗑️ Hapus Bab</button>
+                                <button type="button" class="btn-reorder-bab-sections" data-bab-id="${bab.id}" style="width:100%; text-align:left; padding:8px 12px; background:none; border:none; font-size:11.5px; font-weight:700; color:var(--text-main); cursor:pointer; border-radius:6px; display:flex; align-items:center; gap:6px;">ðŸ“‘ Atur Urutan Materi &amp; Kuis</button>
+                                <button type="button" class="btn-edit-bab" data-bab-id="${bab.id}" style="width:100%; text-align:left; padding:8px 12px; background:none; border:none; font-size:11.5px; font-weight:700; color:var(--text-main); cursor:pointer; border-radius:6px; display:flex; align-items:center; gap:6px;">âœï¸ Edit Judul Bab</button>
+                                <button type="button" class="btn-delete-bab" data-bab-id="${bab.id}" style="width:100%; text-align:left; padding:8px 12px; background:none; border:none; font-size:11.5px; font-weight:700; color:#ef4444; cursor:pointer; border-radius:6px; display:flex; align-items:center; gap:6px;">ðŸ—‘ï¸ Hapus Bab</button>
                             </div>
                         </div>
                     </div>
@@ -3969,7 +3978,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (targetInput) targetInput.value = babId;
         const cleanBabTitle = (bab.title || "").replace(/^Bab\s*\d+\s*:\s*/i, "").replace(/^Materi\s*\d+\s*:\s*/i, "").trim() || `Modul ${bIdx + 1}`;
-        if (titleEl) titleEl.textContent = `📑 Atur Urutan: Bab ${bIdx + 1} - ${cleanBabTitle}`;
+        if (titleEl) titleEl.textContent = `ðŸ“‘ Atur Urutan: Bab ${bIdx + 1} - ${cleanBabTitle}`;
         if (subEl) subEl.textContent = `Susun urutan tayang video dan kuis checkpoint di bab ini.`;
 
         renderSectionReorderList(babId);
@@ -4011,8 +4020,8 @@ document.addEventListener("DOMContentLoaded", () => {
             row.style.cssText = "display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; gap:10px;";
 
             const badgeType = isVideo
-                ? `<span style="background:rgba(37,99,235,0.1); color:#2563eb; font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px;">🎥 Part ${videoIdx}</span>`
-                : `<span style="background:rgba(217,119,6,0.12); color:#d97706; font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px;">📝 Checkpoint</span>`;
+                ? `<span style="background:rgba(37,99,235,0.1); color:#2563eb; font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px;">ðŸŽ¥ Part ${videoIdx}</span>`
+                : `<span style="background:rgba(217,119,6,0.12); color:#d97706; font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px;">ðŸ“ Checkpoint</span>`;
 
             row.innerHTML = `
                 <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0;">
@@ -4023,14 +4032,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         </div>
                         <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
                             ${badgeType}
-                            <span style="font-size:10.5px; color:var(--text-muted); font-weight:600;">⏱ ${escapeHtml(p.duration || '1:17')}</span>
+                            <span style="font-size:10.5px; color:var(--text-muted); font-weight:600;">â± ${escapeHtml(p.duration || '1:17')}</span>
                         </div>
                     </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:4px;">
-                    <button type="button" class="btn-move-up" title="Pindah ke Atas" ${idx === 0 ? 'disabled style="opacity:0.35; cursor:not-allowed;"' : 'style="cursor:pointer;"'} style="width:28px; height:28px; border-radius:6px; background:var(--bg-card); border:1px solid var(--border-color); color:var(--text-main); font-size:10px; font-weight:900; display:flex; align-items:center; justify-content:center;">▲</button>
-                    <button type="button" class="btn-move-down" title="Pindah ke Bawah" ${idx === parts.length - 1 ? 'disabled style="opacity:0.35; cursor:not-allowed;"' : 'style="cursor:pointer;"'} style="width:28px; height:28px; border-radius:6px; background:var(--bg-card); border:1px solid var(--border-color); color:var(--text-main); font-size:10px; font-weight:900; display:flex; align-items:center; justify-content:center;">▼</button>
-                    <button type="button" class="btn-delete-section" title="Hapus Section" style="width:28px; height:28px; border-radius:6px; background:none; border:none; color:#ef4444; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-left:4px;">✕</button>
+                    <button type="button" class="btn-move-up" title="Pindah ke Atas" ${idx === 0 ? 'disabled style="opacity:0.35; cursor:not-allowed;"' : 'style="cursor:pointer;"'} style="width:28px; height:28px; border-radius:6px; background:var(--bg-card); border:1px solid var(--border-color); color:var(--text-main); font-size:10px; font-weight:900; display:flex; align-items:center; justify-content:center;">â–²</button>
+                    <button type="button" class="btn-move-down" title="Pindah ke Bawah" ${idx === parts.length - 1 ? 'disabled style="opacity:0.35; cursor:not-allowed;"' : 'style="cursor:pointer;"'} style="width:28px; height:28px; border-radius:6px; background:var(--bg-card); border:1px solid var(--border-color); color:var(--text-main); font-size:10px; font-weight:900; display:flex; align-items:center; justify-content:center;">â–¼</button>
+                    <button type="button" class="btn-delete-section" title="Hapus Section" style="width:28px; height:28px; border-radius:6px; background:none; border:none; color:#ef4444; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-left:4px;">âœ•</button>
                 </div>
             `;
 
@@ -4307,11 +4316,11 @@ document.addEventListener("DOMContentLoaded", () => {
         pagedStudents.forEach(st => {
             const tr = document.createElement("tr");
 
-            let statusPill = `<span class="status-pill published">● ${escapeHtml(st.status)}</span>`;
+            let statusPill = `<span class="status-pill published">â— ${escapeHtml(st.status)}</span>`;
             if (st.status === "Butuh Perhatian") {
-                statusPill = `<span class="status-pill" style="background:rgba(239,68,68,0.12); color:#ef4444; font-weight:800;">● Butuh Perhatian</span>`;
+                statusPill = `<span class="status-pill" style="background:rgba(239,68,68,0.12); color:#ef4444; font-weight:800;">â— Butuh Perhatian</span>`;
             } else if (st.status === "Cukup Aktif") {
-                statusPill = `<span class="status-pill draft">● Cukup Aktif</span>`;
+                statusPill = `<span class="status-pill draft">â— Cukup Aktif</span>`;
             }
 
             const isLastActiveRed = st.status === "Butuh Perhatian";
@@ -4668,7 +4677,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (saved) {
                     chapterAssessmentCache = chapterAssessmentCache.filter(row => !(row.student_email === studentEmail && row.student_name === studentName && row.chapter_id === chapter.id));
                     chapterAssessmentCache.push(payload);
-                    showAdminToast("Nilai Bab Tersimpan", `${studentName} · ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
+                    showAdminToast("Nilai Bab Tersimpan", `${studentName} Â· ${chapter.title}: ${score ?? "belum dinilai"}`, "success");
                 } else {
                     showAdminToast("Gagal Menyimpan", "Nilai belum tersinkron. Periksa koneksi dan migrasi Supabase.", "error");
                 }
@@ -4683,23 +4692,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let nilaiAkhir = null;
         let status = "belum_lengkap";
-        let statusText = "🟡 Belum Lengkap";
+        let statusText = "ðŸŸ¡ Belum Lengkap";
         let statusPill = "default";
 
         if (k1 !== null && k2 !== null && tg !== null) {
             nilaiAkhir = Math.round(((k1 * 0.3) + (k2 * 0.3) + (tg * 0.4)) * 10) / 10;
             if (nilaiAkhir >= 75) {
                 status = "lulus";
-                statusText = "🟢 Lulus (Kompeten)";
+                statusText = "ðŸŸ¢ Lulus (Kompeten)";
                 statusPill = "active";
             } else {
                 status = "tidak_lulus";
-                statusText = "🔴 Belum Lulus (Remedial)";
+                statusText = "ðŸ”´ Belum Lulus (Remedial)";
                 statusPill = "danger";
             }
         } else if (tg === null) {
             status = "belum_lengkap";
-            statusText = "🟡 Belum Lengkap";
+            statusText = "ðŸŸ¡ Belum Lengkap";
             statusPill = "default";
         }
 
@@ -4852,7 +4861,7 @@ document.addEventListener("DOMContentLoaded", () => {
             tbody.innerHTML = `
                 <tr>
                     <td colspan="7" style="text-align:center; padding:36px 16px; color:var(--text-muted); font-size:12.5px;">
-                        🔍 Tidak ada data penilaian peserta yang cocok dengan filter atau pencarian.
+                        ðŸ” Tidak ada data penilaian peserta yang cocok dengan filter atau pencarian.
                     </td>
                 </tr>
             `;
@@ -4896,10 +4905,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td style="text-align:right;">
                         <div style="display:inline-flex; gap:6px;">
                             <button type="button" onclick="openModalKoreksiNilai('${item.id}')" title="Koreksi nilai & feedback" style="padding:5px 9px; border-radius:7px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:11px; font-weight:700; cursor:pointer;">
-                                ✏️ Koreksi
+                                âœï¸ Koreksi
                             </button>
                             <button type="button" onclick="deletePenilaianPeserta('${item.id}')" title="Hapus catatan nilai" style="padding:5px 9px; border-radius:7px; border:1px solid rgba(239,68,68,0.3); background:rgba(239,68,68,0.06); color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">
-                                🗑️
+                                ðŸ—‘ï¸
                             </button>
                         </div>
                     </td>
@@ -4918,7 +4927,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!modal) return;
 
         document.getElementById("inputKoreksiStudentId").value = item.id;
-        document.getElementById("koreksiStudentNameHeader").textContent = `✏️ Koreksi Nilai – ${item.name}`;
+        document.getElementById("koreksiStudentNameHeader").textContent = `âœï¸ Koreksi Nilai â€“ ${item.name}`;
         document.getElementById("textKoreksiStudentName").textContent = item.name;
         document.getElementById("textKoreksiStudentEmail").textContent = item.email;
         if (document.getElementById("imgKoreksiStudentAvatar")) {
@@ -5052,7 +5061,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 `"${cleanStr(r.kuis2 !== null ? r.kuis2 : '-')}"`,
                 `"${cleanStr(r.tugas !== null ? r.tugas : '-')}"`,
                 `"${cleanStr(info.nilaiAkhir !== null ? info.nilaiAkhir : '-')}"`,
-                `"${cleanStr(info.statusText.replace(/[🟢🔴🟡]/g, '').trim())}"`,
+                `"${cleanStr(info.statusText.replace(/[ðŸŸ¢ðŸ”´ðŸŸ¡]/g, '').trim())}"`,
                 `"${cleanStr(r.feedback || '-')}"`
             ];
             csvRows.push(row.join(","));
@@ -5220,7 +5229,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ================= MENTOR MANUAL CRUD OPSI =================
     let availableMentors = [
-        "🛡️ Admin Portal (Kelas Admin)",
+        "ðŸ›¡ï¸ Admin Portal (Kelas Admin)",
         "Ir. H. Badra",
         "Dr. Siti Aminah",
         "Dr. Budi Santoso",
@@ -5233,7 +5242,7 @@ document.addEventListener("DOMContentLoaded", () => {
         availableMentors.forEach(m => {
             const opt = document.createElement("option");
             opt.value = m;
-            opt.textContent = m.startsWith("🛡️") ? m : `👤 ${m}`;
+            opt.textContent = m.startsWith("ðŸ›¡ï¸") ? m : `ðŸ‘¤ ${m}`;
             if (m === selectedVal) opt.selected = true;
             selectEl.appendChild(opt);
         });
@@ -5536,7 +5545,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 mentor: mentor,
                 mentorAvatar: "../logo_hilal_yellow.png",
                 code: code,
-                icon: "🏛️",
+                icon: "ðŸ›ï¸",
                 angkatan: angkatan,
                 thumbnail: thumbnail,
                 categories: categories.length ? categories : ["Politik & Hukum"],
@@ -5553,7 +5562,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         title: "Materi 1 : Dasar Pembelajaran",
                         desc: "Pengantar materi dasar kelas.",
                         parts: [
-                            { id: "p1", title: "Part 1 - Pengantar", type: "video", duration: "05:00", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
+                            { id: "p1", title: "Part 1 - Pengantar", type: "video", duration: "05:00", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" }
                         ]
                     }
                 ]
@@ -5796,14 +5805,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (babId) {
             const targetBab = (cls.chapters || []).find(b => b.id === babId);
             if (targetBab) {
-                if (modalTitle) modalTitle.textContent = "✏️ Edit Bab Silabus";
+                if (modalTitle) modalTitle.textContent = "âœï¸ Edit Bab Silabus";
                 if (idInput) idInput.value = targetBab.id;
                 if (titleInput) titleInput.value = targetBab.title;
                 if (descInput) descInput.value = targetBab.desc || "";
             }
         } else {
             const nextBabNum = (cls.chapters || []).length + 1;
-            if (modalTitle) modalTitle.textContent = "📖 Tambah Bab Silabus Baru";
+            if (modalTitle) modalTitle.textContent = "ðŸ“– Tambah Bab Silabus Baru";
             if (idInput) idInput.value = "";
             if (titleInput) titleInput.value = `Bab ${nextBabNum}: `;
             if (descInput) descInput.value = "";
@@ -5920,7 +5929,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; padding:10px 12px; margin-top:4px;">
                         <div>
                             <div style="font-weight:800; color:var(--text-main); font-size:12px;">${escapeHtml(qText)}</div>
-                            <div style="font-size:10px; color:var(--primary); font-weight:700;">● Terhubung dengan Video</div>
+                            <div style="font-size:10px; color:var(--primary); font-weight:700;">â— Terhubung dengan Video</div>
                         </div>
                         <span style="background:rgba(16,185,129,0.12); color:#10b981; font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px;">1 Soal Aktif</span>
                     </div>
@@ -5946,7 +5955,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 videoUrl = selectLib?.value || "";
             }
             if (!videoUrl) {
-                videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+                videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
             }
             if (previewVideo) {
                 if (previewVideo.src !== videoUrl) {
@@ -6059,7 +6068,7 @@ document.addEventListener("DOMContentLoaded", () => {
             titleInput.value = firstVideo?.title || `Part ${nextPartIndex}`;
         }
         if (videoUrlInput) {
-            videoUrlInput.value = firstVideo?.videoUrl || "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            videoUrlInput.value = firstVideo?.videoUrl || "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
         }
 
         const bigPlayBtn = document.getElementById("btnPreviewPartBigPlay");
@@ -6098,14 +6107,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (durText && previewVideo.duration) {
                         const durM = Math.floor(previewVideo.duration / 60);
                         const durS = Math.floor(previewVideo.duration % 60);
-                        durText.textContent = `⏱ ${durM}:${String(durS).padStart(2, '0')}`;
+                        durText.textContent = `â± ${durM}:${String(durS).padStart(2, '0')}`;
                     }
                 });
                 previewVideo._hasPartVideoListeners = true;
             }
         }
         if (durationText) {
-            durationText.textContent = `⏱ ${firstVideo?.duration || '1:17'}`;
+            durationText.textContent = `â± ${firstVideo?.duration || '1:17'}`;
         }
 
         // Populate Tautkan Kuis / Bank Soal (Sesuai Permintaan User: "Mau tambah soal dari Bank Soal?")
@@ -6116,14 +6125,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const pemahamanList = getPemahamanDB();
             if (pemahamanList.length > 0) {
                 const grpPemahaman = document.createElement("optgroup");
-                grpPemahaman.label = "📁 Butir Soal dari Bank Soal & Evaluasi";
+                grpPemahaman.label = "ðŸ“ Butir Soal dari Bank Soal & Evaluasi";
                 pemahamanList.forEach(pm => {
                     const opt = document.createElement("option");
                     opt.value = pm.id;
-                    let ico = "📝";
-                    if (pm.type === "Checkpoint") ico = "📍";
-                    else if (pm.type === "Flash Card") ico = "🎴";
-                    else if (pm.type === "Tugas") ico = "📋";
+                    let ico = "ðŸ“";
+                    if (pm.type === "Checkpoint") ico = "ðŸ“";
+                    else if (pm.type === "Flash Card") ico = "ðŸŽ´";
+                    else if (pm.type === "Tugas") ico = "ðŸ“‹";
                     opt.textContent = `${ico} [${pm.type}] ${pm.title}`;
                     opt.setAttribute("data-title", pm.title);
                     grpPemahaman.appendChild(opt);
@@ -6224,7 +6233,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const isPg = title.toLowerCase().includes("pg") || opt?.textContent.includes("[Pilihan Ganda]");
 
         if (badgeType) badgeType.textContent = isPg ? "PILIHAN GANDA" : "CHECKPOINT EVALUASI";
-        if (textTitle) textTitle.textContent = title.replace(/^📝\s*\[[^\]]+\]\s*/, "");
+        if (textTitle) textTitle.textContent = title.replace(/^ðŸ“\s*\[[^\]]+\]\s*/, "");
         if (previewBox) previewBox.style.display = "block";
 
         autoSaveVideoPartDraft();
@@ -6264,7 +6273,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (selectQuiz) {
             const opt = document.createElement("option");
             opt.value = newId;
-            opt.textContent = `📝 [Pilihan Ganda] ${newPm.title}`;
+            opt.textContent = `ðŸ“ [Pilihan Ganda] ${newPm.title}`;
             opt.setAttribute("data-title", newPm.title);
             selectQuiz.insertBefore(opt, selectQuiz.children[1] || null);
             selectQuiz.value = newId;
@@ -6314,7 +6323,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         previewVideo.muted = !previewVideo.muted;
         if (muteBtn) {
-            muteBtn.textContent = previewVideo.muted ? "🔇" : "🔊";
+            muteBtn.textContent = previewVideo.muted ? "ðŸ”‡" : "ðŸ”Š";
         }
     };
 
@@ -6386,7 +6395,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (titleInput && title) titleInput.value = title;
         if (descInput && desc) descInput.value = desc;
-        if (durationText) durationText.textContent = `⏱ ${duration}`;
+        if (durationText) durationText.textContent = `â± ${duration}`;
         if (bigPlayBtn) bigPlayBtn.style.display = "flex";
         if (previewVideo && videoUrl) {
             previewVideo.pause();
@@ -6457,7 +6466,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (!videoUrl) {
-            videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
         }
 
         const db = getKurikulumDB();
@@ -6486,7 +6495,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const quizTitle = quizOpt.getAttribute("data-title") || quizOpt.textContent;
             targetBab.parts.push({
                 id: "part_quiz_" + Date.now(),
-                title: "Evaluasi: " + quizTitle.replace(/^📝\s*\[[^\]]+\]\s*/, ""),
+                title: "Evaluasi: " + quizTitle.replace(/^ðŸ“\s*\[[^\]]+\]\s*/, ""),
                 type: "quiz",
                 duration: "Uji Pemahaman",
                 videoUrl: ""
@@ -6502,7 +6511,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const chapters = cls.chapters || [];
         const totalVideos = chapters.reduce((acc, b) => acc + (b.parts || []).filter(p => p.type === "video").length, 0);
         const silabusMetaEl = document.getElementById("detailClassSilabusMeta");
-        if (silabusMetaEl) silabusMetaEl.textContent = `${chapters.length} Bab • ${totalVideos} Video`;
+        if (silabusMetaEl) silabusMetaEl.textContent = `${chapters.length} Bab â€¢ ${totalVideos} Video`;
 
         const progressText = document.getElementById("detailClassProgressText");
         if (progressText) progressText.textContent = `0/${totalVideos} Video Selesai (0%)`;
@@ -6526,7 +6535,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const chapters = cls.chapters || [];
             const totalVideos = chapters.reduce((acc, b) => acc + (b.parts || []).filter(p => p.type === "video").length, 0);
             const silabusMetaEl = document.getElementById("detailClassSilabusMeta");
-            if (silabusMetaEl) silabusMetaEl.textContent = `${chapters.length} Bab • ${totalVideos} Video`;
+            if (silabusMetaEl) silabusMetaEl.textContent = `${chapters.length} Bab â€¢ ${totalVideos} Video`;
 
             const progressText = document.getElementById("detailClassProgressText");
             if (progressText) progressText.textContent = `0/${totalVideos} Video Selesai (0%)`;
@@ -6582,7 +6591,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         title: `${ch.title || 'Bab ' + (chIdx + 1)}: ${p.title || 'Part ' + (pIdx + 1)}`,
                         videoTitle: p.title || 'Video Microlearning',
                         videoUrl: p.videoUrl || "https://res.cloudinary.com/f8yfccb6/video/upload/v1794139905/osaocjepqyfe5twed8zs.mp4",
-                        competency: p.competency || `🎯 CPL-0${chIdx + 1}: Pemahaman Esensial OBE`,
+                        competency: p.competency || `ðŸŽ¯ CPL-0${chIdx + 1}: Pemahaman Esensial OBE`,
                         desc: p.description || ch.description || "Materi pembelajaran microlearning berbasis pemahaman praktis dan evaluasi OBE.",
                         linkedQuiz: {
                             question: p.quizQuestion || `Evaluasi Pemahaman: ${p.title || ch.title}?`,
@@ -6615,7 +6624,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Bab 1: Video Perdana Cloudinary",
                     videoTitle: "Video Perdana Cloudinary",
                     videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/v1794139905/osaocjepqyfe5twed8zs.mp4",
-                    competency: "🎯 CPL-01: Kebijakan Publik OBE",
+                    competency: "ðŸŽ¯ CPL-01: Kebijakan Publik OBE",
                     desc: "Membangun fondasi pemahaman kebijakan publik secara strategis dan sistematis.",
                     linkedQuiz: {
                         question: "Apa tujuan utama dari advokasi kebijakan publik?",
@@ -6641,7 +6650,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Bab 2: Desain UI Mobile Reels",
                     videoTitle: "Desain UI Mobile Reels",
                     videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
-                    competency: "🎯 CPL-02: Komunikasi Publik & Media",
+                    competency: "ðŸŽ¯ CPL-02: Komunikasi Publik & Media",
                     desc: "Penerapan teknik komunikasi visual dan penyampaian pesan aspirasi masyarakat di era digital.",
                     linkedQuiz: {
                         question: "Unsur apa yang paling krusial dalam konten microlearning?",
@@ -6732,7 +6741,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Update Text
         if (babBadge) babBadge.textContent = cur.chapterTitle || `Bab ${simCurrentIndex + 1}`;
         if (partIndexText) partIndexText.textContent = `Part ${simCurrentIndex + 1} / ${simMateriList.length}`;
-        if (partTag) partTag.textContent = cur.competency || "🎯 Microlearning OBE";
+        if (partTag) partTag.textContent = cur.competency || "ðŸŽ¯ Microlearning OBE";
         if (partTitle) partTitle.textContent = cur.videoTitle || cur.title;
         if (partDesc) partDesc.textContent = cur.desc || "";
         if (likeCount) likeCount.textContent = cur.likes || 42;
@@ -6806,7 +6815,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const icon = document.getElementById("simSoundIcon");
         simIsMuted = !simIsMuted;
         if (video) video.muted = simIsMuted;
-        if (icon) icon.textContent = simIsMuted ? "🔇" : "🔊";
+        if (icon) icon.textContent = simIsMuted ? "ðŸ”‡" : "ðŸ”Š";
     };
 
     // Like Action
@@ -6815,7 +6824,7 @@ document.addEventListener("DOMContentLoaded", () => {
         simMateriList[simCurrentIndex].likes = (simMateriList[simCurrentIndex].likes || 0) + 1;
         const likeEl = document.getElementById("simLikeCount");
         if (likeEl) likeEl.textContent = simMateriList[simCurrentIndex].likes;
-        showAdminToast("Disukai ❤️", "Video microlearning ini berhasil disukai.", "success");
+        showAdminToast("Disukai â¤ï¸", "Video microlearning ini berhasil disukai.", "success");
     };
 
     // Kuis Checkpoint Interaktif
@@ -6874,11 +6883,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (chosenIdx === correctIdx) {
                 feedbackEl.style.background = "rgba(16, 185, 129, 0.2)";
                 feedbackEl.style.color = "#34d399";
-                feedbackEl.innerHTML = `✔ <b>Jawaban Tepat!</b> ${escapeHtml(cur.linkedQuiz.explanation || 'Pemahaman kompetensi OBE berhasil dicapai.')}`;
+                feedbackEl.innerHTML = `âœ” <b>Jawaban Tepat!</b> ${escapeHtml(cur.linkedQuiz.explanation || 'Pemahaman kompetensi OBE berhasil dicapai.')}`;
             } else {
                 feedbackEl.style.background = "rgba(239, 68, 68, 0.2)";
                 feedbackEl.style.color = "#f87171";
-                feedbackEl.innerHTML = `✖ <b>Kurang Tepat.</b> Jawaban yang benar adalah pilihan bertanda hijau.`;
+                feedbackEl.innerHTML = `âœ– <b>Kurang Tepat.</b> Jawaban yang benar adalah pilihan bertanda hijau.`;
             }
         }
     };
@@ -6897,7 +6906,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!listEl) return;
         listEl.innerHTML = (simMateriList || []).map((m, idx) => `
             <div class="sim-playlist-item ${idx === simCurrentIndex ? 'active' : ''}" onclick="selectSimPart(${idx})">
-                <span style="font-size:14px;">${idx === simCurrentIndex ? '▶' : '📄'}</span>
+                <span style="font-size:14px;">${idx === simCurrentIndex ? 'â–¶' : 'ðŸ“„'}</span>
                 <div style="flex:1;">
                     <div style="font-weight:800; color:#fff;">${escapeHtml(m.videoTitle || m.title)}</div>
                     <div style="font-size:10px; color:#94a3b8;">${escapeHtml(m.chapterTitle || 'Bab')}</div>
@@ -6983,7 +6992,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             description: p.desc || cls.desc || "Materi pembelajaran microlearning kurikulum.",
                             mentor: cls.mentor || "Hilal Institute",
                             mentorHandle: "@" + (cls.mentor || "mentor.hhi").toLowerCase().replace(/[^a-z0-9]/g, ""),
-                            videoUrl: p.videoUrl || "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                            videoUrl: p.videoUrl || "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                             likes: p.likes || Math.floor(Math.random() * 20) + 12,
                             audioTitle: "Audio Asli - " + (p.title || "Microlearning"),
                             category: cls.name || "Microlearning",
@@ -7009,7 +7018,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: partData?.desc || cls?.desc || "Video pembelajaran microlearning.",
                 mentor: cls?.mentor || "Hilal Institute",
                 mentorHandle: "@" + (cls?.mentor || "mentor.hhi").toLowerCase().replace(/[^a-z0-9]/g, ""),
-                videoUrl: videoUrl || "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                videoUrl: videoUrl || "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 24,
                 audioTitle: "Audio Asli - " + (title || "Microlearning"),
                 category: cls?.name || "Microlearning",
@@ -7243,7 +7252,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Eksplorasi ikon SVG modern, bottom sheet komentar, dan integrasi autoplay video di HTML.",
                 mentor: "Hilal Institute",
                 mentorHandle: "@mentor.hhi",
-                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 856,
                 audioTitle: "Audio Asli - Tips Animasi Like & Komentar",
                 category: "Animasi & Interaktivitas",
@@ -7259,7 +7268,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Microlearning vertikal format 9:16 pertama diunggah ke Cloudinary CDN.",
                 mentor: "Hilal Institute",
                 mentorHandle: "@mentor.hhi",
-                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 1240,
                 audioTitle: "Audio Asli - Video Perdana Cloudinary",
                 category: "Pemrograman Web",
@@ -7291,7 +7300,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Strategi public speaking dan penyampaian argumen rasional di hadapan audiens publik.",
                 mentor: "Ahmad Subari",
                 mentorHandle: "@ahmadsubari",
-                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 180,
                 audioTitle: "Audio Asli - Teknik Retorika & Debat Advokasi",
                 category: "Advokasi & Kebijakan",
@@ -7305,7 +7314,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 description: "Ulasan kritis terhadap kebijakan fiskal dan suku bunga pinjaman daerah.",
                 mentor: "Siti Aminah",
                 mentorHandle: "@sitiaminah",
-                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
+                videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto:good,vc_auto/v1794139905/osaocjepqyfe5twed8zs.mp4",
                 likes: 45,
                 audioTitle: "Audio Asli - Kritik Kebijakan Moneter",
                 category: "Microlearning",
@@ -7480,7 +7489,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (filtered.length === 0) {
             containerAdminReelsGrid.innerHTML = `
                 <div style="grid-column:1/-1; background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:48px 24px; text-align:center; color:var(--text-muted); box-shadow:var(--shadow-sm);">
-                    <div style="font-size:36px; margin-bottom:8px;">🎬</div>
+                    <div style="font-size:36px; margin-bottom:8px;">ðŸŽ¬</div>
                     <div style="font-weight:800; font-size:15px; color:var(--text-main);">Tidak ada video microlearning yang sesuai filter</div>
                     <p style="font-size:12px; margin-top:4px;">Ganti status filter atau klik "Unggah Video (Cloudinary)" untuk menambahkan konten baru.</p>
                 </div>
@@ -7496,29 +7505,29 @@ document.addEventListener("DOMContentLoaded", () => {
             if (status === "pending") {
                 statusBadgeHtml = `
                     <span style="position:absolute; top:10px; left:10px; z-index:3; font-size:10px; font-weight:900; background:#fffbeb; color:#b45309; border:1px solid #fde68a; padding:4px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,0.18);">
-                        ⏳ Menunggu Moderasi
+                        â³ Menunggu Moderasi
                     </span>
                 `;
                 moderationBtnHtml = `
                     <div style="display:flex; gap:6px; margin-bottom:8px;">
                         <button type="button" onclick="approveReel('${vid.id}')" style="flex:1; background:#10b981; color:#ffffff; font-weight:800; border-radius:8px; border:none; padding:7px 10px; cursor:pointer; font-size:11.5px; display:flex; align-items:center; justify-content:center; gap:4px;" title="Setujui dan tayangkan ke feed siswa">
-                            <span>✓</span> <span>Setujui</span>
+                            <span>âœ“</span> <span>Setujui</span>
                         </button>
                         <button type="button" onclick="openModalTolakReel('${vid.id}')" style="flex:1; background:#fee2e2; color:#ef4444; font-weight:800; border-radius:8px; border:none; padding:7px 10px; cursor:pointer; font-size:11.5px; display:flex; align-items:center; justify-content:center; gap:4px;" title="Tolak dan beri alasan ke mentor">
-                            <span>✕</span> <span>Tolak</span>
+                            <span>âœ•</span> <span>Tolak</span>
                         </button>
                     </div>
                 `;
             } else if (status === "approved") {
                 statusBadgeHtml = `
                     <span style="position:absolute; top:10px; left:10px; z-index:3; font-size:10px; font-weight:900; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; padding:4px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,0.18);">
-                        ✅ Tayang Publik
+                        âœ… Tayang Publik
                     </span>
                 `;
                 moderationBtnHtml = `
                     <div style="display:flex; gap:6px; margin-bottom:8px;">
                         <button type="button" onclick="openModalTolakReel('${vid.id}')" style="flex:1; background:var(--bg-page); color:#ef4444; border:1px solid rgba(239,68,68,0.3); font-weight:800; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; gap:4px;" title="Takedown / sembunyikan video dari publik">
-                            <span>🚫</span> <span>Takedown</span>
+                            <span>ðŸš«</span> <span>Takedown</span>
                         </button>
                     </div>
                 `;
@@ -7531,16 +7540,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 statusBadgeHtml = `
                     <span style="position:absolute; top:10px; left:10px; z-index:3; font-size:10px; font-weight:900; background:rgba(245,158,11,0.2); color:#f59e0b; border:1px solid rgba(245,158,11,0.4); padding:4px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,0.18);">
-                        ⏳ Takedown (${countdownStr})
+                        â³ Takedown (${countdownStr})
                     </span>
                 `;
                 moderationBtnHtml = `
                     <div style="display:flex; gap:6px; margin-bottom:8px;">
                         <button type="button" onclick="approveReel('${vid.id}')" style="flex:1; background:rgba(16,185,129,0.12); color:#10b981; border:1px solid rgba(16,185,129,0.3); font-weight:800; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; gap:4px;" title="Pulihkan status dan tayangkan kembali">
-                            <span>✓</span> <span>Pulihkan</span>
+                            <span>âœ“</span> <span>Pulihkan</span>
                         </button>
                         <button type="button" onclick="openModalConfirmDeleteReel('${vid.id}')" style="flex:1; background:rgba(239,68,68,0.12); color:#ef4444; border:1px solid rgba(239,68,68,0.3); font-weight:800; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; gap:4px;" title="Hapus permanen sekarang">
-                            <span>🗑️</span> <span>Hapus Permanen</span>
+                            <span>ðŸ—‘ï¸</span> <span>Hapus Permanen</span>
                         </button>
                     </div>
                 `;
@@ -7559,9 +7568,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     ${statusBadgeHtml}
                     <video class="reel-video-preview" src="${vid.videoUrl}" preload="metadata" muted playsinline></video>
                     <div class="reel-play-overlay">
-                        <div class="reel-play-btn-circle">▶</div>
+                        <div class="reel-play-btn-circle">â–¶</div>
                     </div>
-                    <span class="reel-badge-cdn">☁️ Cloudinary</span>
+                    <span class="reel-badge-cdn">â˜ï¸ Cloudinary</span>
                 </div>
                 <div class="reel-card-body">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -7577,8 +7586,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     ${rejectNoticeHtml}
                     
                     <div class="reel-card-meta">
-                        <span>❤️ ${vid.likes || 0} Suka</span>
-                        <span>💬 ${(vid.comments || []).length} Komentar</span>
+                        <span>â¤ï¸ ${vid.likes || 0} Suka</span>
+                        <span>ðŸ’¬ ${(vid.comments || []).length} Komentar</span>
                     </div>
 
                     <!-- Tombol Aksi Moderasi & Manajemen -->
@@ -7586,14 +7595,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <div class="reel-card-actions">
                         <button type="button" class="btn-action-sm" onclick="openPreviewVideoPage('${vid.id}')" style="flex:1; background:#09090b; color:#ffffff; font-weight:800; border-radius:8px; border:none; padding:8px 10px; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; gap:4px;">
-                            <span>▶</span>
+                            <span>â–¶</span>
                             <span>Preview</span>
                         </button>
                         <button type="button" class="btn-action-sm" onclick="openAdminEditVideoModal('${vid.id}')" style="background:var(--primary-soft); color:var(--primary); font-weight:800; border-radius:8px; border:none; padding:8px 12px; cursor:pointer; font-size:11px;">
-                            ✏️ Edit
+                            âœï¸ Edit
                         </button>
                         <button type="button" class="btn-action-sm" onclick="promptDeleteReel('${vid.id}')" style="background:#fee2e2; color:#ef4444; font-weight:800; border-radius:8px; border:none; padding:8px 12px; cursor:pointer; font-size:11px;">
-                            🗑️
+                            ðŸ—‘ï¸
                         </button>
                     </div>
                 </div>
@@ -7822,10 +7831,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Sinkronisasi status play & pause icon
         tikTokPreviewVideo.addEventListener("play", () => {
-            if (ctrlPlayIcon) ctrlPlayIcon.textContent = "⏸";
+            if (ctrlPlayIcon) ctrlPlayIcon.textContent = "â¸";
         });
         tikTokPreviewVideo.addEventListener("pause", () => {
-            if (ctrlPlayIcon) ctrlPlayIcon.textContent = "▶";
+            if (ctrlPlayIcon) ctrlPlayIcon.textContent = "â–¶";
         });
 
         // Saat video selesai, putar ulang atau lanjut
@@ -7859,10 +7868,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!tikTokPreviewVideo) return;
         if (tikTokPreviewVideo.paused) {
             tikTokPreviewVideo.play().catch(() => { });
-            showCenterPlayIndicator("▶");
+            showCenterPlayIndicator("â–¶");
         } else {
             tikTokPreviewVideo.pause();
-            showCenterPlayIndicator("⏸");
+            showCenterPlayIndicator("â¸");
         }
     };
 
@@ -7889,7 +7898,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.toggleTikTokMute = function () {
         if (!tikTokPreviewVideo) return;
         tikTokPreviewVideo.muted = !tikTokPreviewVideo.muted;
-        if (ctrlVolIcon) ctrlVolIcon.textContent = tikTokPreviewVideo.muted ? "🔇" : "🔊";
+        if (ctrlVolIcon) ctrlVolIcon.textContent = tikTokPreviewVideo.muted ? "ðŸ”‡" : "ðŸ”Š";
     };
 
     if (tikTokVolumeRange) {
@@ -7898,7 +7907,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const vol = parseFloat(e.target.value);
             tikTokPreviewVideo.volume = vol;
             tikTokPreviewVideo.muted = (vol === 0);
-            if (ctrlVolIcon) ctrlVolIcon.textContent = (vol === 0) ? "🔇" : "🔊";
+            if (ctrlVolIcon) ctrlVolIcon.textContent = (vol === 0) ? "ðŸ”‡" : "ðŸ”Š";
         });
     }
 
@@ -8076,7 +8085,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const row = document.createElement("div");
             row.className = "tiktok-comment-row";
             row.innerHTML = `
-                <div class="tiktok-comment-avatar">👤</div>
+                <div class="tiktok-comment-avatar">ðŸ‘¤</div>
                 <div style="flex:1;">
                     <div style="font-weight:800; font-size:12px; color:#ffffff;">${escapeHtml(c.user)}</div>
                     <div style="font-size:12px; color:#d4d4d8; margin-top:3px; line-height:1.4;">${escapeHtml(c.text)}</div>
@@ -8097,7 +8106,7 @@ document.addEventListener("DOMContentLoaded", () => {
         saveVideosDB(reels);
         if (tikTokLikesCount) tikTokLikesCount.textContent = vid.likes;
         renderExploreModerationGrid();
-        showAdminToast("Menyukai Video", "Anda menyukai video microlearning ini ❤️", "success");
+        showAdminToast("Menyukai Video", "Anda menyukai video microlearning ini â¤ï¸", "success");
     };
 
     window.copyTikTokVideoLink = function () {
@@ -8195,7 +8204,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             btnAdminSubmitUploadVideo.disabled = true;
-            btnAdminSubmitUploadVideo.textContent = "⏳ Memproses...";
+            btnAdminSubmitUploadVideo.textContent = "â³ Memproses...";
 
             let finalVideoUrl = directUrl;
 
@@ -8214,7 +8223,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 } catch (err) {
                     console.error("Gagal upload Cloudinary:", err);
                     btnAdminSubmitUploadVideo.disabled = false;
-                    btnAdminSubmitUploadVideo.textContent = "☁️ Unggah & Simpan";
+                    btnAdminSubmitUploadVideo.textContent = "â˜ï¸ Unggah & Simpan";
                     if (uploadReelProgressWrap) uploadReelProgressWrap.style.display = "none";
                     showAdminToast("Gagal Upload ke Cloudinary", err.message || "Periksa koneksi internet Anda lalu coba lagi.", "error");
                     return;
@@ -8247,7 +8256,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             btnAdminSubmitUploadVideo.disabled = false;
-            btnAdminSubmitUploadVideo.textContent = "☁️ Unggah & Simpan";
+            btnAdminSubmitUploadVideo.textContent = "â˜ï¸ Unggah & Simpan";
 
             closeAdminUploadVideoModal();
             renderExploreModerationGrid();
@@ -8285,7 +8294,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 if (editReelUrlInput) editReelUrlInput.value = "";
                 if (editReelVideoBadge) {
-                    editReelVideoBadge.innerHTML = '<span style="font-size:8px;">●</span> Video Baru Terpilih';
+                    editReelVideoBadge.innerHTML = '<span style="font-size:8px;">â—</span> Video Baru Terpilih';
                     editReelVideoBadge.style.color = "#f59e0b";
                 }
             }
@@ -8303,7 +8312,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 if (editReelFileInput) editReelFileInput.value = "";
                 if (editReelVideoBadge) {
-                    editReelVideoBadge.innerHTML = '<span style="font-size:8px;">●</span> URL Baru Terpasang';
+                    editReelVideoBadge.innerHTML = '<span style="font-size:8px;">â—</span> URL Baru Terpasang';
                     editReelVideoBadge.style.color = "#3b82f6";
                 }
             }
@@ -8329,7 +8338,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (editReelVideoBadge) {
-            editReelVideoBadge.innerHTML = '<span style="font-size:8px;">●</span> Video Aktif';
+            editReelVideoBadge.innerHTML = '<span style="font-size:8px;">â—</span> Video Aktif';
             editReelVideoBadge.style.color = "#10b981";
         }
 
@@ -8339,7 +8348,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (btnAdminSaveEditVideo) {
             btnAdminSaveEditVideo.disabled = false;
-            btnAdminSaveEditVideo.innerHTML = '<span>💾</span><span>Simpan Perubahan</span>';
+            btnAdminSaveEditVideo.innerHTML = '<span>ðŸ’¾</span><span>Simpan Perubahan</span>';
         }
 
         modalAdminEditVideo.style.display = "flex";
@@ -8378,7 +8387,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // Jika ada berkas video baru yang diunggah
             if (newFile) {
                 btnAdminSaveEditVideo.disabled = true;
-                btnAdminSaveEditVideo.innerHTML = '<span>⏳</span><span>Mengunggah Video ke CDN...</span>';
+                btnAdminSaveEditVideo.innerHTML = '<span>â³</span><span>Mengunggah Video ke CDN...</span>';
                 if (editReelProgressWrap) editReelProgressWrap.style.display = "block";
 
                 try {
@@ -8393,13 +8402,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 } catch (err) {
                     console.error("Upload Cloudinary gagal:", err);
                     btnAdminSaveEditVideo.disabled = false;
-                    btnAdminSaveEditVideo.innerHTML = '<span>💾</span><span>Simpan Perubahan</span>';
+                    btnAdminSaveEditVideo.innerHTML = '<span>ðŸ’¾</span><span>Simpan Perubahan</span>';
                     if (editReelProgressWrap) editReelProgressWrap.style.display = "none";
                     showAdminToast("Gagal Upload Cloudinary", err.message || "Gagal mengganti video ke Cloudinary CDN.", "error");
                     return;
                 }
                 btnAdminSaveEditVideo.disabled = false;
-                btnAdminSaveEditVideo.innerHTML = '<span>💾</span><span>Simpan Perubahan</span>';
+                btnAdminSaveEditVideo.innerHTML = '<span>ðŸ’¾</span><span>Simpan Perubahan</span>';
             } else if (newDirectUrl && newDirectUrl !== vid.videoUrl) {
                 // Jika admin mengganti URL video secara manual
                 finalVideoUrl = newDirectUrl;
@@ -8561,7 +8570,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentKeywords.forEach(kw => {
             const pill = document.createElement("span");
             pill.className = "cfg-tag-pill";
-            pill.innerHTML = `${escapeHtml(kw)} <button type="button" class="btn-tag-remove" data-tag="${escapeHtml(kw)}">×</button>`;
+            pill.innerHTML = `${escapeHtml(kw)} <button type="button" class="btn-tag-remove" data-tag="${escapeHtml(kw)}">Ã—</button>`;
 
             const btnRemove = pill.querySelector(".btn-tag-remove");
             btnRemove.addEventListener("click", () => {
@@ -8585,10 +8594,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (badgeMaintTopStatus) {
             if (isActive) {
                 badgeMaintTopStatus.className = "cfg-status-pill active";
-                badgeMaintTopStatus.innerHTML = '<span class="cfg-dot">●</span> Aktif';
+                badgeMaintTopStatus.innerHTML = '<span class="cfg-dot">â—</span> Aktif';
             } else {
                 badgeMaintTopStatus.className = "cfg-status-pill";
-                badgeMaintTopStatus.innerHTML = '<span class="cfg-dot">○</span> Nonaktif';
+                badgeMaintTopStatus.innerHTML = '<span class="cfg-dot">â—‹</span> Nonaktif';
             }
         }
     }
@@ -8596,14 +8605,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getPlatformIcon(plat) {
         const p = (plat || "").toLowerCase();
-        if (p.includes("yt") || p.includes("youtube")) return "🎬";
-        if (p.includes("ig") || p.includes("instagram")) return "📸";
-        if (p.includes("fb") || p.includes("facebook")) return "👥";
-        if (p.includes("x") || p.includes("twitter")) return "🐦";
-        if (p.includes("tiktok")) return "🎵";
-        if (p.includes("linkedin")) return "💼";
-        if (p.includes("wa") || p.includes("whatsapp")) return "💬";
-        return "🌐";
+        if (p.includes("yt") || p.includes("youtube")) return "ðŸŽ¬";
+        if (p.includes("ig") || p.includes("instagram")) return "ðŸ“¸";
+        if (p.includes("fb") || p.includes("facebook")) return "ðŸ‘¥";
+        if (p.includes("x") || p.includes("twitter")) return "ðŸ¦";
+        if (p.includes("tiktok")) return "ðŸŽµ";
+        if (p.includes("linkedin")) return "ðŸ’¼";
+        if (p.includes("wa") || p.includes("whatsapp")) return "ðŸ’¬";
+        return "ðŸŒ";
     }
 
     function renderActiveSocialPills() {
@@ -8625,7 +8634,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="font-size:11px; color:#2563eb; text-decoration:none; max-width:280px; overflow:hidden; text-overflow:ellipsis; display:block;">${escapeHtml(url)}</a>
                     </div>
                 </div>
-                <span style="font-size:10px; font-weight:800; color:#10b981; background:rgba(16,185,129,0.12); padding:3px 8px; border-radius:999px; white-space:nowrap;">● Tersambung</span>
+                <span style="font-size:10px; font-weight:800; color:#10b981; background:rgba(16,185,129,0.12); padding:3px 8px; border-radius:999px; white-space:nowrap;">â— Tersambung</span>
             </div>
         `).join("");
     }
@@ -9124,18 +9133,18 @@ document.addEventListener("DOMContentLoaded", () => {
             const statusLabel = item.status ? '<span style="color:#10b981; font-weight:800; font-size:11px;">Aktif</span>' : '<span style="color:var(--text-muted); font-weight:700; font-size:11px;">Nonaktif</span>';
 
             // Provider Icon emoji/graphic
-            let providerIcon = "☁️";
+            let providerIcon = "â˜ï¸";
             const pLower = (item.provider || "").toLowerCase();
-            if (pLower.includes("supabase")) providerIcon = "⚡";
-            else if (pLower.includes("cloudinary")) providerIcon = "☁️";
-            else if (pLower.includes("google")) providerIcon = "📊";
-            else if (pLower.includes("meta") || pLower.includes("facebook")) providerIcon = "♾️";
-            else if (pLower.includes("midtrans") || pLower.includes("pay")) providerIcon = "💳";
-            else if (pLower.includes("mail") || pLower.includes("email")) providerIcon = "✉️";
+            if (pLower.includes("supabase")) providerIcon = "âš¡";
+            else if (pLower.includes("cloudinary")) providerIcon = "â˜ï¸";
+            else if (pLower.includes("google")) providerIcon = "ðŸ“Š";
+            else if (pLower.includes("meta") || pLower.includes("facebook")) providerIcon = "â™¾ï¸";
+            else if (pLower.includes("midtrans") || pLower.includes("pay")) providerIcon = "ðŸ’³";
+            else if (pLower.includes("mail") || pLower.includes("email")) providerIcon = "âœ‰ï¸";
 
             // Masked API Key (Display first 6 chars, rest masked)
             const rawKey = item.apiKey || "";
-            const maskedKey = rawKey.length > 8 ? rawKey.substring(0, 6) + "••••••••" : (rawKey || "—");
+            const maskedKey = rawKey.length > 8 ? rawKey.substring(0, 6) + "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" : (rawKey || "â€”");
 
             return `
                 <tr data-service-id="${escapeHtml(item.id)}">
@@ -9154,18 +9163,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td>
                         <div style="display:flex; align-items:center; gap:6px;">
                             <span style="font-size:11.5px; font-weight:600; color:var(--text-main); max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(item.endpoint)}">
-                                ${escapeHtml(item.endpoint || '—')}
+                                ${escapeHtml(item.endpoint || 'â€”')}
                             </span>
                             <button type="button" class="btn-crud-action" onclick="copyServiceEndpoint('${escapeHtml(item.endpoint)}')" title="Salin Endpoint" style="padding:2px 6px; font-size:10px;">
-                                📋
+                                ðŸ“‹
                             </button>
                         </div>
                     </td>
                     <td>
                         <div class="key-mask-box">
                             <span id="keyText_${escapeHtml(item.id)}" data-raw="${escapeHtml(rawKey)}">${escapeHtml(maskedKey)}</span>
-                            <button type="button" onclick="togglePeekApiKey('${escapeHtml(item.id)}')" title="Tampilkan/Sembunyikan Key">👁️</button>
-                            <button type="button" onclick="copyApiKey('${escapeHtml(rawKey)}')" title="Salin Key">📋</button>
+                            <button type="button" onclick="togglePeekApiKey('${escapeHtml(item.id)}')" title="Tampilkan/Sembunyikan Key">ðŸ‘ï¸</button>
+                            <button type="button" onclick="copyApiKey('${escapeHtml(rawKey)}')" title="Salin Key">ðŸ“‹</button>
                         </div>
                     </td>
                     <td>
@@ -9180,10 +9189,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td style="text-align:center;">
                         <div style="display:inline-flex; gap:6px;">
                             <button type="button" class="btn-crud-action edit" onclick="openCrudEditServiceModal('${escapeHtml(item.id)}')" title="Edit Data Layanan">
-                                <span>✏️</span> Edit
+                                <span>âœï¸</span> Edit
                             </button>
                             <button type="button" class="btn-crud-action delete" onclick="promptDeleteCrudService('${escapeHtml(item.id)}')" title="Hapus Layanan">
-                                <span>🗑️</span> Hapus
+                                <span>ðŸ—‘ï¸</span> Hapus
                             </button>
                         </div>
                     </td>
@@ -9197,10 +9206,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const el = document.getElementById(`keyText_${srvId}`);
         if (!el) return;
         const raw = el.getAttribute("data-raw") || "";
-        if (el.textContent.includes("••••")) {
+        if (el.textContent.includes("â€¢â€¢â€¢â€¢")) {
             el.textContent = raw;
         } else {
-            el.textContent = raw.length > 8 ? raw.substring(0, 6) + "••••••••" : raw;
+            el.textContent = raw.length > 8 ? raw.substring(0, 6) + "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" : raw;
         }
     };
 
@@ -9839,7 +9848,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const fileInput = document.getElementById("inputAdminAvatarUpload");
         if (fileInput) fileInput.value = "";
 
-        showAdminToast("Foto Profil Direset", "Foto profil kembali ke lambang mahkota resmi 👑.", "success");
+        showAdminToast("Foto Profil Direset", "Foto profil kembali ke lambang mahkota resmi ðŸ‘‘.", "success");
     };
 
     // Simpan Data Bio / Informasi Pribadi
@@ -9933,7 +9942,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             fill.style.width = "100%";
             fill.style.background = "#10b981";
-            label.textContent = "Sangat Kuat ✔";
+            label.textContent = "Sangat Kuat âœ”";
             label.style.color = "#10b981";
         }
     };
@@ -10016,7 +10025,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Sinkronisasi ikon tema navbar
         const themeIconDesk = document.getElementById("themeToggleIcon");
         const themeIconMob = document.getElementById("themeToggleIconMobile");
-        const iconSymbol = (themeName === "dark" || themeName === "classic-dark") ? "☀️" : "🌙";
+        const iconSymbol = (themeName === "dark" || themeName === "classic-dark") ? "â˜€ï¸" : "ðŸŒ™";
         if (themeIconDesk) themeIconDesk.textContent = iconSymbol;
         if (themeIconMob) themeIconMob.textContent = iconSymbol;
 
@@ -10158,7 +10167,7 @@ document.addEventListener("DOMContentLoaded", () => {
             id: "bc-1",
             title: "Webinar Pembekalan Advokasi Publik Batch 2",
             target: "Semua Pengguna",
-            type: "Event 📅",
+            type: "Event ðŸ“…",
             message: "Webinar interaktif bersama Mentor Badra akan diadakan hari Sabtu pukul 19.30 WIB via Zoom. Harap persiapkan modul Bab 1.",
             banner: true,
             time: "Hari ini, 09:15 WIB",
@@ -10168,7 +10177,7 @@ document.addEventListener("DOMContentLoaded", () => {
             id: "bc-2",
             title: "Batas Akhir Evaluasi Pemahaman Bab 1",
             target: "Kelas Advokasi",
-            type: "Tugas Baru 📋",
+            type: "Tugas Baru ðŸ“‹",
             message: "Pengumpulan kuis checkpoint dan tugas mandiri Bab 1 paling lambat hari Minggu pukul 23:59 WIB.",
             banner: false,
             time: "Kemarin, 14:00 WIB",
@@ -10178,7 +10187,7 @@ document.addEventListener("DOMContentLoaded", () => {
             id: "bc-3",
             title: "Pemeliharaan Server Database Terjadwal",
             target: "Seluruh Mentor",
-            type: "Penting ⚠️",
+            type: "Penting âš ï¸",
             message: "Akan ada maintenance server Cloudinary & Supabase pada Minggu dini hari pukul 01.00 - 03.00 WIB.",
             banner: false,
             time: "2 hari lalu",
@@ -10381,7 +10390,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (totalItems === 0) {
             container.innerHTML = `
                 <div style="background:var(--bg-card); border:1.5px dashed var(--border-color); border-radius:16px; padding:40px 20px; text-align:center;">
-                    <div style="font-size:36px; margin-bottom:8px;">📭</div>
+                    <div style="font-size:36px; margin-bottom:8px;">ðŸ“­</div>
                     <div style="font-size:14px; font-weight:800; color:var(--text-main);">Tidak Ada Notifikasi</div>
                     <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0 0;">Semua notifikasi dalam kategori ini telah dibersihkan atau belum tersedia.</p>
                 </div>
@@ -10408,7 +10417,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 <span style="display:inline-block; font-size:10.5px; font-weight:800; color:${item.badgeColor || '#2563eb'}; background:${item.badgeBg || 'rgba(37,99,235,0.1)'}; padding:3px 10px; border-radius:999px;">
                                     ${escapeHtml(item.badgeText || item.type)}
                                 </span>
-                                <span style="font-size:11px; color:var(--text-muted);">• ${escapeHtml(item.time)}</span>
+                                <span style="font-size:11px; color:var(--text-muted);">â€¢ ${escapeHtml(item.time)}</span>
                                 ${isUnread ? '<span style="font-size:9.5px; font-weight:900; color:#ef4444; background:rgba(239,68,68,0.1); padding:2px 7px; border-radius:6px;">BARU</span>' : ''}
                             </div>
                             <h4 style="font-size:13.5px; font-weight:900; color:var(--text-main); margin:0 0 4px 0;">${escapeHtml(item.title)}</h4>
@@ -10417,18 +10426,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
                         <button type="button" onclick="event.stopPropagation(); openModalDetailNotif('${item.id}')" title="Buka rincian lengkap notifikasi" style="padding:6px 12px; border-radius:8px; border:1px solid #2563eb; background:rgba(37,99,235,0.08); color:#2563eb; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
-                            <span>👁️</span> <span>Rincian</span>
+                            <span>ðŸ‘ï¸</span> <span>Rincian</span>
                         </button>
                         <button type="button" onclick="event.stopPropagation(); directJumpFromNotif('${item.type}', '${item.id}')" title="Buka aksi langsung ke modul terkait" style="padding:6px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
-                            <span>⚡</span> <span>Buka Modul</span>
+                            <span>âš¡</span> <span>Buka Modul</span>
                         </button>
                         ${isUnread ? `
                             <button type="button" onclick="event.stopPropagation(); markNotifikasiRead('${item.id}')" title="Tandai telah dibaca" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:11px; font-weight:800; cursor:pointer;">
-                                ✓ Dibaca
+                                âœ“ Dibaca
                             </button>
                         ` : ''}
                         <button type="button" onclick="event.stopPropagation(); deleteNotifikasi('${item.id}')" title="Hapus notifikasi" style="padding:6px 10px; border-radius:8px; border:1px solid rgba(239,68,68,0.25); background:rgba(239,68,68,0.06); color:#ef4444; font-size:11px; font-weight:800; cursor:pointer;">
-                            🗑️
+                            ðŸ—‘ï¸
                         </button>
                     </div>
                 </div>
@@ -10489,31 +10498,31 @@ document.addEventListener("DOMContentLoaded", () => {
         if (descEl) descEl.textContent = item.desc;
 
         if (btnToggleRead) {
-            btnToggleRead.textContent = item.read ? "Tandai Belum Dibaca" : "✓ Tandai Dibaca";
+            btnToggleRead.textContent = item.read ? "Tandai Belum Dibaca" : "âœ“ Tandai Dibaca";
         }
 
         // Tentukan Aktor & Scope berdasarkan judul/tipe
         let actor = "Sistem / Operator";
         let scope = "HHI Academy Global";
-        let iconSymbol = "📬";
+        let iconSymbol = "ðŸ“¬";
 
         if (item.type === "tugas") {
-            iconSymbol = "📋";
+            iconSymbol = "ðŸ“‹";
             scope = "Kelas Advokasi Publik (Bab 1 Checkpoint)";
             if (item.title.toLowerCase().includes("ahmad")) actor = "Ahmad Subari (Siswa)";
             else actor = "Peserta Kursus";
         } else if (item.type === "siswa") {
-            iconSymbol = "👥";
+            iconSymbol = "ðŸ‘¥";
             scope = "Pendaftaran & Verifikasi Siswa";
             if (item.title.toLowerCase().includes("siti")) actor = "Siti Rahma (Siswa)";
             else actor = "Calon Peserta Baru";
         } else if (item.type === "mentor") {
-            iconSymbol = "🎓";
+            iconSymbol = "ðŸŽ“";
             scope = "Kurikulum & Konten Pengajar";
             if (item.title.toLowerCase().includes("badra")) actor = "Ir. H. Badra (Mentor)";
             else actor = "Pengajar / Mentor";
         } else if (item.type === "sistem") {
-            iconSymbol = "⚙️";
+            iconSymbol = "âš™ï¸";
             scope = "Cloudinary CDN & Supabase DB";
             actor = "Antigravity Cloud Synchronizer";
         }
@@ -10527,32 +10536,32 @@ document.addEventListener("DOMContentLoaded", () => {
             if (item.type === "tugas") {
                 actionContainer.innerHTML = `
                     <button type="button" onclick="closeModalDetailNotif(); directJumpFromNotif('tugas', '${item.id}')" style="padding:10px 14px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                        <span>📝 Periksa di Penilaian Kelas &amp; Kuis</span>
+                        <span>ðŸ“ Periksa di Penilaian Kelas &amp; Kuis</span>
                         <span>&rarr;</span>
                     </button>
                     <button type="button" onclick="closeModalDetailNotif(); switchAdminSection('viewKurikulum'); if(typeof openKurikulumDetailClass==='function') openKurikulumDetailClass('kls-advokasi-01');" style="padding:10px 14px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                        <span>📖 Buka Silabus &amp; Materi Kelas</span>
+                        <span>ðŸ“– Buka Silabus &amp; Materi Kelas</span>
                         <span>&rarr;</span>
                     </button>
                 `;
             } else if (item.type === "siswa") {
                 actionContainer.innerHTML = `
                     <button type="button" onclick="closeModalDetailNotif(); directJumpFromNotif('siswa', '${item.id}')" style="padding:10px 14px; border-radius:10px; border:none; background:#10b981; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                        <span>👤 Buka Profil Pengguna di Manajemen User</span>
+                        <span>ðŸ‘¤ Buka Profil Pengguna di Manajemen User</span>
                         <span>&rarr;</span>
                     </button>
                 `;
             } else if (item.type === "mentor") {
                 actionContainer.innerHTML = `
                     <button type="button" onclick="closeModalDetailNotif(); directJumpFromNotif('mentor', '${item.id}')" style="padding:10px 14px; border-radius:10px; border:none; background:#f59e0b; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                        <span>🎓 Periksa Antrean Approval &amp; Mentor</span>
+                        <span>ðŸŽ“ Periksa Antrean Approval &amp; Mentor</span>
                         <span>&rarr;</span>
                     </button>
                 `;
             } else if (item.type === "sistem") {
                 actionContainer.innerHTML = `
                     <button type="button" onclick="closeModalDetailNotif(); directJumpFromNotif('sistem', '${item.id}')" style="padding:10px 14px; border-radius:10px; border:none; background:#64748b; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                        <span>⚙️ Buka Pengaturan Cloud &amp; Realtime</span>
+                        <span>âš™ï¸ Buka Pengaturan Cloud &amp; Realtime</span>
                         <span>&rarr;</span>
                     </button>
                 `;
@@ -10714,7 +10723,7 @@ document.addEventListener("DOMContentLoaded", () => {
             tbody.innerHTML = `
                 <tr>
                     <td colspan="6" style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:12.5px;">
-                        📢 Belum ada pengumuman siaran yang cocok dengan pencarian atau filter.
+                        ðŸ“¢ Belum ada pengumuman siaran yang cocok dengan pencarian atau filter.
                     </td>
                 </tr>
             `;
@@ -10729,7 +10738,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tbody.innerHTML = pageItems.map(item => {
             const isAktif = item.status === "Aktif";
             const statusClass = isAktif ? "status-pill active" : "status-pill default";
-            const bannerBadge = item.banner ? '<span style="font-size:9.5px; font-weight:800; background:rgba(37,99,235,0.12); color:#2563eb; padding:2px 7px; border-radius:6px; margin-left:6px;">🔔 Banner Home</span>' : '';
+            const bannerBadge = item.banner ? '<span style="font-size:9.5px; font-weight:800; background:rgba(37,99,235,0.12); color:#2563eb; padding:2px 7px; border-radius:6px; margin-left:6px;">ðŸ”” Banner Home</span>' : '';
 
             return `
                 <tr onclick="openModalDetailBroadcast('${item.id}')" style="cursor:pointer;" title="Klik untuk pratinjau lengkap">
@@ -10741,7 +10750,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
                     <td>
                         <span style="font-size:11px; font-weight:800; background:var(--bg-page); border:1px solid var(--border-color); padding:3px 9px; border-radius:6px; color:var(--text-main);">
-                            👥 ${escapeHtml(item.target)}
+                            ðŸ‘¥ ${escapeHtml(item.target)}
                         </span>
                     </td>
                     <td>
@@ -10751,21 +10760,21 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(item.time)}</span>
                     </td>
                     <td>
-                        <span class="${statusClass}">${isAktif ? '● Aktif Tayang' : '○ Selesai'}</span>
+                        <span class="${statusClass}">${isAktif ? 'â— Aktif Tayang' : 'â—‹ Selesai'}</span>
                     </td>
                     <td style="text-align:right;">
                         <div style="display:inline-flex; gap:6px; align-items:center;" onclick="event.stopPropagation()">
                             <button type="button" onclick="openModalDetailBroadcast('${item.id}')" title="Lihat pratinjau lengkap" style="padding:5px 9px; border-radius:7px; border:1px solid #2563eb; background:rgba(37,99,235,0.08); color:#2563eb; font-size:11px; font-weight:700; cursor:pointer;">
-                                👁️ Pratinjau
+                                ðŸ‘ï¸ Pratinjau
                             </button>
                             <button type="button" onclick="toggleBroadcastStatus('${item.id}')" title="Ubah status siar" style="padding:5px 9px; border-radius:7px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:11px; font-weight:700; cursor:pointer;">
                                 ${isAktif ? 'Arsipkan' : 'Aktifkan'}
                             </button>
                             <button type="button" onclick="openModalKirimBroadcast('${item.id}')" title="Edit siaran" style="padding:5px 9px; border-radius:7px; border:1px solid var(--border-color); background:var(--bg-page); color:var(--text-main); font-size:11px; font-weight:700; cursor:pointer;">
-                                ✏️
+                                âœï¸
                             </button>
                             <button type="button" onclick="deleteBroadcastPengumuman('${item.id}')" title="Hapus siaran" style="padding:5px 9px; border-radius:7px; border:1px solid rgba(239,68,68,0.3); background:rgba(239,68,68,0.06); color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">
-                                🗑️
+                                ðŸ—‘ï¸
                             </button>
                         </div>
                     </td>
@@ -10827,11 +10836,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (typeBadge) typeBadge.textContent = item.type;
-        if (targetBadge) targetBadge.textContent = `👥 ${item.target}`;
+        if (targetBadge) targetBadge.textContent = `ðŸ‘¥ ${item.target}`;
         if (statusEl) {
             const isAktif = item.status === "Aktif";
             statusEl.className = isAktif ? "status-pill active" : "status-pill default";
-            statusEl.textContent = isAktif ? "● Aktif Tayang" : "○ Selesai";
+            statusEl.textContent = isAktif ? "â— Aktif Tayang" : "â—‹ Selesai";
         }
         if (fullTitle) fullTitle.textContent = item.title;
         if (fullMsg) fullMsg.textContent = item.message;
@@ -11031,7 +11040,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const list = getBroadcastAnnouncements();
             const item = list.find(b => b.id === id);
             if (item) {
-                if (titleModal) titleModal.textContent = "✏️ Edit Pengumuman Siaran";
+                if (titleModal) titleModal.textContent = "âœï¸ Edit Pengumuman Siaran";
                 if (inputId) inputId.value = item.id;
                 if (inputTitle) inputTitle.value = item.title;
                 if (selectTarget) selectTarget.value = item.target;
@@ -11040,11 +11049,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (checkBanner) checkBanner.checked = !!item.banner;
             }
         } else {
-            if (titleModal) titleModal.textContent = "📢 Buat Pengumuman Siaran Baru";
+            if (titleModal) titleModal.textContent = "ðŸ“¢ Buat Pengumuman Siaran Baru";
             if (inputId) inputId.value = "";
             if (inputTitle) inputTitle.value = "";
             if (selectTarget) selectTarget.value = "Semua Pengguna";
-            if (selectType) selectType.value = "Info Umum ℹ️";
+            if (selectType) selectType.value = "Info Umum â„¹ï¸";
             if (inputMsg) inputMsg.value = "";
             if (checkBanner) checkBanner.checked = true;
         }
@@ -11069,7 +11078,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const title = (inputTitle ? inputTitle.value : "").trim();
         const target = selectTarget ? selectTarget.value : "Semua Pengguna";
-        const type = selectType ? selectType.value : "Info Umum ℹ️";
+        const type = selectType ? selectType.value : "Info Umum â„¹ï¸";
         const message = (inputMsg ? inputMsg.value : "").trim();
         const banner = checkBanner ? checkBanner.checked : false;
         const id = inputId ? inputId.value : "";
@@ -11242,21 +11251,21 @@ document.addEventListener("DOMContentLoaded", () => {
             if (currentActiveDetailClassId) ensureChapterAssessments(currentActiveDetailClassId);
         });
         CloudService.subscribeToTable("classes", () => {
-            console.log("⚡ Realtime: Perubahan kelas terdeteksi di Supabase!");
+            console.log("âš¡ Realtime: Perubahan kelas terdeteksi di Supabase!");
             refreshDashboardStats();
             if (document.getElementById("viewKurikulum") && document.getElementById("viewKurikulum").style.display !== "none") {
                 renderKurikulumAdminTable();
             }
         });
         CloudService.subscribeToTable("videos", () => {
-            console.log("⚡ Realtime: Perubahan video reels terdeteksi di Supabase!");
+            console.log("âš¡ Realtime: Perubahan video reels terdeteksi di Supabase!");
             refreshDashboardStats();
             if (document.getElementById("viewExplore") && document.getElementById("viewExplore").style.display !== "none") {
                 renderExploreModerationGrid();
             }
         });
         CloudService.subscribeToTable("users", () => {
-            console.log("⚡ Realtime: Perubahan akun pengguna terdeteksi di Supabase!");
+            console.log("âš¡ Realtime: Perubahan akun pengguna terdeteksi di Supabase!");
             syncUsersFromSupabase();
         });
     }
@@ -11264,7 +11273,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ================= SINKRONISASI REALTIME ANTAR-TAB BROWSER =================
     window.addEventListener("storage", (e) => {
         if (e.key === "hhi_pemahaman_db_v2") {
-            console.log("⚡ Realtime Inter-Tab: Terdeteksi perubahan pada Bank Soal & Evaluasi!");
+            console.log("âš¡ Realtime Inter-Tab: Terdeteksi perubahan pada Bank Soal & Evaluasi!");
             renderPemahamanCards();
             const statDraft = document.getElementById("statPusatDraftMateri");
             if (statDraft) {
@@ -11275,19 +11284,19 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
         if (e.key === "hhi_kurikulum_db_v4") {
-            console.log("⚡ Realtime Inter-Tab: Terdeteksi perubahan pada Kurikulum / Kelas!");
+            console.log("âš¡ Realtime Inter-Tab: Terdeteksi perubahan pada Kurikulum / Kelas!");
             if (typeof renderKelolaKelasCards === "function") renderKelolaKelasCards();
             if (typeof renderKurikulumAdminTable === "function") renderKurikulumAdminTable();
         }
         if (e.key === "hhi_admin_notifications_v1" || e.key === "hhi_broadcast_announcements_v1") {
-            console.log("⚡ Realtime Inter-Tab: Terdeteksi perubahan pada Notifikasi / Siaran!");
+            console.log("âš¡ Realtime Inter-Tab: Terdeteksi perubahan pada Notifikasi / Siaran!");
             if (typeof updateNotificationBadges === "function") updateNotificationBadges();
             if (document.getElementById("viewNotifikasi") && document.getElementById("viewNotifikasi").style.display !== "none") {
                 if (typeof renderPusatNotifikasiView === "function") renderPusatNotifikasiView();
             }
         }
         if (e.key === "hhi_videos_db_v3") {
-            console.log("⚡ Realtime Inter-Tab: Terdeteksi perubahan pada Moderasi Reels!");
+            console.log("âš¡ Realtime Inter-Tab: Terdeteksi perubahan pada Moderasi Reels!");
             if (typeof updateReelsModerationBadges === "function") updateReelsModerationBadges();
             if (typeof refreshDashboardStats === "function") refreshDashboardStats();
             if (document.getElementById("viewExplore") && document.getElementById("viewExplore").style.display !== "none") {
@@ -11295,11 +11304,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
         if (e.key === "hhi_website_config") {
-            console.log("⚡ Realtime Inter-Tab: Terdeteksi perubahan pada Konfigurasi Website!");
+            console.log("âš¡ Realtime Inter-Tab: Terdeteksi perubahan pada Konfigurasi Website!");
             if (typeof loadWebsiteConfig === "function") loadWebsiteConfig();
         }
         if (e.key === "hhi_cloud_services_crud") {
-            console.log("⚡ Realtime Inter-Tab: Terdeteksi perubahan pada Tabel CRUD Layanan Cloud!");
+            console.log("âš¡ Realtime Inter-Tab: Terdeteksi perubahan pada Tabel CRUD Layanan Cloud!");
             if (typeof renderCrudServicesTable === "function") renderCrudServicesTable();
         }
     });
@@ -11309,3 +11318,4 @@ document.addEventListener("DOMContentLoaded", () => {
     syncUsersFromSupabase();
     switchAdminSection("viewDashboard");
 });
+
