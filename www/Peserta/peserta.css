@@ -297,7 +297,8 @@ body {
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    background: #000000;
     display: block;
     z-index: 1;
 }
@@ -419,9 +420,49 @@ body {
     left: 0;
     right: 0;
     height: 3px;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.25);
     z-index: 26;
     cursor: pointer;
+    transition: height 0.2s ease;
+}
+
+.reels-progress-track:hover {
+    height: 6px;
+}
+
+.reels-overlay-info .btn-follow-creator {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* Play/Pause Center Indicator */
+.reels-play-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 40px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 30;
+}
+
+.reels-play-indicator.fade-out {
+    animation: indicatorFadeReels 0.55s ease forwards;
+}
+
+@keyframes indicatorFadeReels {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+    50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
 }
 
 .reels-progress-fill {

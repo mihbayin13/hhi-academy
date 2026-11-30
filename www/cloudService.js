@@ -95,6 +95,19 @@ var CloudService = window.CloudService || (() => {
         return Boolean(cfg.cloudinaryName && cfg.cloudinaryPreset);
     }
 
+    function optimizeCloudinaryUrl(url, resourceType = "video") {
+        if (!url || typeof url !== "string" || !url.includes("res.cloudinary.com/") || !url.includes("/upload/")) return url;
+        const transform = String(resourceType).toLowerCase() === "video" ? "q_auto:good,vc_auto" : "q_auto,f_auto";
+        const marker = "/upload/";
+        const start = url.indexOf(marker) + marker.length;
+        const end = url.indexOf("/", start);
+        const segment = url.slice(start, end < 0 ? url.length : end);
+        if (segment.includes(",") || /^(q_|f_|vc_|w_|h_)/.test(segment)) {
+            return url.slice(0, start) + transform + url.slice(end < 0 ? url.length : end);
+        }
+        return url.slice(0, start) + transform + "/" + url.slice(start);
+    }
+
     function isSupabaseReady() {
         const cfg = getConfig();
         return Boolean(cfg.supabaseUrl && cfg.supabaseKey);
@@ -186,10 +199,7 @@ var CloudService = window.CloudService || (() => {
                 if (xhr.status >= 200 && xhr.status < 300) {
                     try {
                         const res = JSON.parse(xhr.responseText);
-                        let finalUrl = res.secure_url || res.url;
-                        if (finalUrl && finalUrl.includes("res.cloudinary.com/video") && !finalUrl.includes("/q_auto")) {
-                            finalUrl = finalUrl.replace("/video/upload/", "/video/upload/q_auto,vc_auto/");
-                        }
+                        const finalUrl = optimizeCloudinaryUrl(res.secure_url || res.url, file.type && file.type.startsWith("video/") ? "video" : "image");
                         resolve(finalUrl);
                     } catch (err) {
                         reject(err);
@@ -229,6 +239,8 @@ var CloudService = window.CloudService || (() => {
                 description: classData.description || "",
                 code: classData.code || `KLS-${Date.now().toString(36).toUpperCase()}`,
                 category: classData.category || "Umum",
+                thumbnail: classData.thumbnail ? optimizeCloudinaryUrl(classData.thumbnail, "image") : "",
+                instructor_name: classData.mentor || classData.instructor_name || "Mentor",
                 created_at: new Date().toISOString()
             };
             const res = await fetch(`${cfg.supabaseUrl}/rest/v1/classes`, {
@@ -249,7 +261,7 @@ var CloudService = window.CloudService || (() => {
             const res = await fetch(`${cfg.supabaseUrl}/rest/v1/classes?id=eq.${encodeURIComponent(id)}`, {
                 method: "PATCH",
                 headers: getSupabaseHeaders(),
-                body: JSON.stringify(updateData)
+                body: JSON.stringify({ ...updateData, ...(updateData.thumbnail ? { thumbnail: optimizeCloudinaryUrl(updateData.thumbnail, "image") } : {}) })
             });
             return res.ok;
         } catch (e) {
@@ -283,6 +295,34 @@ var CloudService = window.CloudService || (() => {
         } catch (e) {
             return null;
         }
+    }
+
+    async function syncClassModulesToSupabase(classData) {
+        if (!classData || !classData.id || !Array.isArray(classData.chapters)) return false;
+        const existing = await fetchModulesFromSupabase(classData.id) || [];
+        const keepIds = new Set(classData.chapters.map(ch => String(ch.id)));
+        let ok = true;
+        for (let i = 0; i < classData.chapters.length; i++) {
+            const chapter = classData.chapters[i];
+            const videos = (chapter.parts || []).filter(p => p.videoUrl || p.video_url).map(p => ({ ...p, videoUrl: optimizeCloudinaryUrl(p.videoUrl || p.video_url, "video") }));
+            const payload = { id: String(chapter.id), class_id: String(classData.id), title: chapter.title || `Bab ${i + 1}`, part: "Part 1", description: chapter.description || "", video_url: videos[0]?.videoUrl || "", video_title: videos[0]?.title || chapter.title || `Bab ${i + 1}`, videos_json: videos, linked_quiz_id: chapter.linkedQuizId || null, sort_order: i + 1 };
+            const saved = existing.some(row => String(row.id) === String(chapter.id)) ? await updateModuleInSupabase(chapter.id, payload) : await saveModuleToSupabase(payload);
+            if (!saved) ok = false;
+        }
+        for (const row of existing) if (!keepIds.has(String(row.id))) await deleteModuleFromSupabase(row.id);
+        return ok;
+    }
+
+    async function fetchClassDiscussions(classId) {
+        const cfg = getConfig();
+        if (!isSupabaseReady() || !classId) return [];
+        try { const res = await fetch(`${cfg.supabaseUrl}/rest/v1/class_discussions?select=*&class_id=eq.${encodeURIComponent(classId)}&order=created_at.asc`, { headers: getSupabaseHeaders() }); return res.ok ? await res.json() : []; } catch (_) { return []; }
+    }
+
+    async function saveClassDiscussion(item) {
+        const cfg = getConfig();
+        if (!isSupabaseReady() || !item?.class_id || !item?.message) return false;
+        try { const res = await fetch(`${cfg.supabaseUrl}/rest/v1/class_discussions`, { method: "POST", headers: getSupabaseHeaders(), body: JSON.stringify(item) }); return res.ok; } catch (_) { return false; }
     }
 
     // ================= NILAI PER BAB & ENROLLMENT =================
@@ -355,7 +395,7 @@ var CloudService = window.CloudService || (() => {
             const res = await fetch(`${cfg.supabaseUrl}/rest/v1/curriculum_modules`, {
                 method: "POST",
                 headers: { ...getSupabaseHeaders(), "Prefer": "return=representation" },
-                body: JSON.stringify(moduleData)
+                body: JSON.stringify({ ...moduleData, video_url: optimizeCloudinaryUrl(moduleData.video_url, "video"), videos_json: (moduleData.videos_json || []).map(v => ({ ...v, videoUrl: optimizeCloudinaryUrl(v.videoUrl || v.video_url, "video"), video_url: optimizeCloudinaryUrl(v.video_url || v.videoUrl, "video") })) })
             });
             return res.ok;
         } catch (e) {
@@ -370,7 +410,7 @@ var CloudService = window.CloudService || (() => {
             const res = await fetch(`${cfg.supabaseUrl}/rest/v1/curriculum_modules?id=eq.${encodeURIComponent(id)}`, {
                 method: "PATCH",
                 headers: getSupabaseHeaders(),
-                body: JSON.stringify(updateData)
+                body: JSON.stringify({ ...updateData, ...(updateData.video_url ? { video_url: optimizeCloudinaryUrl(updateData.video_url, "video") } : {}), ...(Array.isArray(updateData.videos_json) ? { videos_json: updateData.videos_json.map(v => ({ ...v, videoUrl: optimizeCloudinaryUrl(v.videoUrl || v.video_url, "video"), video_url: optimizeCloudinaryUrl(v.video_url || v.videoUrl, "video") })) } : {}) })
             });
             return res.ok;
         } catch (e) {
@@ -460,7 +500,7 @@ var CloudService = window.CloudService || (() => {
                     id: videoData.id,
                     title: videoData.title,
                     description: videoData.description,
-                    video_url: videoData.videoUrl,
+                    video_url: optimizeCloudinaryUrl(videoData.videoUrl, "video"),
                     likes: videoData.likes || 0
                 })
             });
@@ -666,7 +706,9 @@ var CloudService = window.CloudService || (() => {
             if (raw) localData = JSON.parse(raw);
         } catch (e) {}
 
-        if (!localData || !Array.isArray(localData) || localData.length === 0) {
+        if (window.IS_ZERO_STATE) {
+            localData = Array.isArray(localData) ? localData.filter(n => !/^notif(?:_[mp])?_[1-7]$/.test(String(n.id || ""))) : [];
+        } else if (!localData || !Array.isArray(localData) || localData.length === 0) {
             localData = role === "mentor" ? [...DEFAULT_NOTIFS_MENTOR] : [...DEFAULT_NOTIFS_PESERTA];
             try {
                 localStorage.setItem(key, JSON.stringify(localData));
@@ -677,7 +719,7 @@ var CloudService = window.CloudService || (() => {
             const sbNotifs = await fetchNotifsFromSupabase();
             if (sbNotifs && Array.isArray(sbNotifs) && sbNotifs.length > 0) {
                 const existingIds = new Set(localData.map(n => n.id));
-                sbNotifs.forEach(n => {
+                sbNotifs.filter(n => !window.IS_ZERO_STATE || !/^notif(?:_[mp])?_[1-7]$/.test(String(n.id || ""))).forEach(n => {
                     if (!existingIds.has(n.id)) {
                         localData.unshift({
                             id: n.id,
@@ -781,6 +823,22 @@ var CloudService = window.CloudService || (() => {
             console.warn("[CloudService] Gagal fetch user interactions:", e);
         }
         return result;
+    }
+
+    async function fetchUserFollows(userId) {
+        const cfg = getConfig();
+        if (!isSupabaseReady() || !userId) return [];
+        try { const res = await fetch(`${cfg.supabaseUrl}/rest/v1/user_follows?follower_id=eq.${encodeURIComponent(userId)}&select=followed_id`, { headers: getSupabaseHeaders() }); return res.ok ? (await res.json()).map(r => r.followed_id) : []; } catch (_) { return []; }
+    }
+
+    async function toggleUserFollow(followerId, followedId, isFollowing) {
+        const cfg = getConfig();
+        if (!isSupabaseReady() || !followerId || !followedId || followerId === followedId) return false;
+        try {
+            const query = `follower_id=eq.${encodeURIComponent(followerId)}&followed_id=eq.${encodeURIComponent(followedId)}`;
+            const res = isFollowing ? await fetch(`${cfg.supabaseUrl}/rest/v1/user_follows`, { method: "POST", headers: getSupabaseHeaders(), body: JSON.stringify({ follower_id: followerId, followed_id: followedId }) }) : await fetch(`${cfg.supabaseUrl}/rest/v1/user_follows?${query}`, { method: "DELETE", headers: getSupabaseHeaders() });
+            return res.ok;
+        } catch (_) { return false; }
     }
 
     async function toggleReelLike(reelId, userId, isLiked) {
@@ -1217,8 +1275,10 @@ var CloudService = window.CloudService || (() => {
         const statusInitial = roleClean === "mentor" ? "Pending" : "Aktif";
         const passwordHash = await hashPasswordSHA256(cleanPass);
 
+        const now = new Date();
+        const chronologicalId = `usr_${now.toISOString().replace(/[-:TZ.]/g, "").slice(0, 14)}_${Math.random().toString(36).slice(2, 6).padEnd(4, "0").toUpperCase()}`;
         const newUser = {
-            id: userData.id || `usr_${Date.now()}`,
+            id: chronologicalId,
             full_name: userData.full_name || "Pengguna Baru",
             username: cleanUsername,
             email: cleanEmail,
@@ -1231,7 +1291,8 @@ var CloudService = window.CloudService || (() => {
             bio: userData.bio || `Pengguna HHI Academy Angkatan ${userData.angkatan || '2026'}`,
             status: statusInitial,
             portfolio_url: userData.portfolio_url || "",
-            created_at: new Date().toISOString()
+            created_at: now.toISOString(),
+            updated_at: now.toISOString()
         };
 
         // 1. Registrasi Akun ke Supabase Auth Resmi (Password terenkripsi kriptografis)
@@ -1268,10 +1329,9 @@ var CloudService = window.CloudService || (() => {
                     return { success: false, message: "Email tersebut sudah terdaftar." };
                 }
                 if (regAuth && regAuth.user) {
-                    newUser.id = regAuth.user.id;
                     // Simpan profil ke public.users (password_hash selalu terisi, jangan pernah null)
                     const { error: profileError } = await sb.from("users").upsert({
-                            id: regAuth.user.id,
+                            id: newUser.id,
                             full_name: newUser.full_name,
                             username: cleanUsername,
                             email: cleanEmail,
@@ -1282,7 +1342,9 @@ var CloudService = window.CloudService || (() => {
                             avatar: newUser.avatar,
                             bio: newUser.bio,
                             status: statusInitial,
-                            portfolio_url: newUser.portfolio_url
+                            portfolio_url: optimizeCloudinaryUrl(newUser.portfolio_url, "image"),
+                            created_at: newUser.created_at,
+                            updated_at: newUser.updated_at
                         });
                     if (profileError) {
                         console.warn("[CloudService] Upsert profile error:", profileError);
@@ -1378,12 +1440,16 @@ var CloudService = window.CloudService || (() => {
         getSupabaseClient,
         subscribeToTable,
         uploadToCloudinary,
+        optimizeCloudinaryUrl,
         // Kurikulum & Kelas
         fetchClassesFromSupabase,
         saveClassToSupabase,
         updateClassInSupabase,
         deleteClassFromSupabase,
         fetchModulesFromSupabase,
+        syncClassModulesToSupabase,
+        fetchClassDiscussions,
+        saveClassDiscussion,
         fetchChapterAssessments,
         fetchStudentEnrollments,
         saveChapterAssessment,
@@ -1406,6 +1472,8 @@ var CloudService = window.CloudService || (() => {
         addRoleNotification,
         // Persistensi Interaksi (Like, Save, Follow)
         fetchUserInteractions,
+        fetchUserFollows,
+        toggleUserFollow,
         toggleReelLike,
         toggleReelSave,
         toggleMentorFollow,

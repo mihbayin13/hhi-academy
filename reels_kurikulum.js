@@ -49,9 +49,12 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     function loadActiveCourse() {
+        const isZero = (typeof window.__APP_CONFIG__ !== "undefined" && window.__APP_CONFIG__.ZERO_STATE_MODE === true) || (typeof window.IS_ZERO_STATE !== "undefined" && window.IS_ZERO_STATE === true);
         try {
             const raw = localStorage.getItem(STORAGE_COURSE_KEY) || localStorage.getItem("HHI_ACTIVE_COURSE_REELS");
-            if (!raw) return DEFAULT_COURSE;
+            if (!raw) {
+                return isZero ? { classId: "", className: "Belum Ada Kelas", classCode: "-", startIndex: 0, materi: [] } : DEFAULT_COURSE;
+            }
             const parsed = JSON.parse(raw);
             if ((!parsed.materi || parsed.materi.length === 0) && Array.isArray(parsed.parts) && parsed.parts.length > 0) {
                 parsed.materi = parsed.parts.map((p, idx) => ({
@@ -63,16 +66,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 }));
             }
             if (!parsed.className && parsed.classTitle) parsed.className = parsed.classTitle;
-            if (!parsed.materi || parsed.materi.length === 0) return DEFAULT_COURSE;
+            if (!parsed.materi || parsed.materi.length === 0) {
+                return isZero ? { classId: "", className: "Belum Ada Kelas", classCode: "-", startIndex: 0, materi: [] } : DEFAULT_COURSE;
+            }
             return parsed;
         } catch (e) {
-            return DEFAULT_COURSE;
+            return isZero ? { classId: "", className: "Belum Ada Kelas", classCode: "-", startIndex: 0, materi: [] } : DEFAULT_COURSE;
         }
     }
 
     const courseData = loadActiveCourse();
     let currentSlideIndex = courseData.startIndex || 0;
-    let globalIsMuted = true;
+    let globalIsMuted = false;
     let activeDiscussionMateriId = null;
 
     // Load / Save Komentar Diskusi
@@ -445,6 +450,25 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!reelsCourseFeed) return;
         reelsCourseFeed.innerHTML = "";
 
+        if (!courseData.materi || courseData.materi.length === 0) {
+            reelsCourseFeed.innerHTML = `
+                <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:#94a3b8; text-align:center; padding:24px;">
+                    <span style="font-size:48px; margin-bottom:8px;">📭</span>
+                    <h3 style="font-size:16px; font-weight:800; color:#ffffff; margin:0 0 6px 0;">Belum Ada Materi Reels</h3>
+                    <p style="font-size:12px; margin:0 0 16px 0; max-width:280px; line-height:1.5;">Belum ada video microlearning yang diterbitkan untuk kelas ini.</p>
+                    <button type="button" id="btnEmptyBackKurikulum" style="background:#2563eb; color:#fff; border:none; padding:10px 20px; border-radius:12px; font-weight:700; font-size:13px; cursor:pointer;">◀ Kembali ke Kurikulum</button>
+                </div>
+            `;
+            const btnEmptyBack = document.getElementById("btnEmptyBackKurikulum");
+            if (btnEmptyBack) {
+                btnEmptyBack.addEventListener("click", () => {
+                    if (window.history.length > 1) window.history.back();
+                    else window.location.href = "kurikulum.html";
+                });
+            }
+            return;
+        }
+
         // Siapkan alur pembelajaran berurutan: Multi-video per Bab -> Checkpoint (jika ada) -> Bab berikutnya
         feedItems = [];
         courseData.materi.forEach((m, mIdx) => {
@@ -526,6 +550,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     <!-- Video Player Vertikal -->
                     <video class="reel-course-video" src="${m.videoUrl}" playsinline loop ${globalIsMuted ? "muted" : ""}></video>
 
+                    <!-- Bilah Scrubber Progres Video -->
+                    <div class="reels-course-scrubber-track" title="Ketuk untuk memajukan durasi">
+                        <div class="reels-course-scrubber-fill" style="width: 0%;"></div>
+                    </div>
+
                     <!-- Vignette Shadow -->
                     <div class="reel-course-vignette"></div>
 
@@ -584,6 +613,43 @@ document.addEventListener("DOMContentLoaded", () => {
                     let watchAwarded = isDone;
                     let maxWatchedTime = 0;
 
+                    const scrubTrack = slide.querySelector(".reels-course-scrubber-track");
+                    const scrubFill = slide.querySelector(".reels-course-scrubber-fill");
+
+                    // Tap-to-pause pada video dengan animasi indikator
+                    videoEl.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        let anim = slide.querySelector(".reels-play-indicator");
+                        if (!anim) {
+                            anim = document.createElement("div");
+                            anim.className = "reels-play-indicator";
+                            slide.appendChild(anim);
+                        }
+                        if (videoEl.paused) {
+                            videoEl.play().catch(() => {});
+                            anim.textContent = "▶";
+                        } else {
+                            videoEl.pause();
+                            anim.textContent = "⏸";
+                        }
+                        anim.classList.remove("fade-out");
+                        void anim.offsetWidth;
+                        anim.classList.add("fade-out");
+                    });
+
+                    // Scrubbing via klik pada bilah progres
+                    if (scrubTrack) {
+                        scrubTrack.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            const rect = scrubTrack.getBoundingClientRect();
+                            const clickX = e.clientX - rect.left;
+                            const frac = Math.max(0, Math.min(1, clickX / rect.width));
+                            if (videoEl.duration) {
+                                videoEl.currentTime = frac * videoEl.duration;
+                            }
+                        });
+                    }
+
                     // Anti-Skip: Larang Scrubbing / Seek Maju pada pemutaran pertama (Rewind diizinkan)
                     videoEl.addEventListener("seeking", () => {
                         if (!isDone && videoEl.currentTime > maxWatchedTime + 1.5) {
@@ -593,6 +659,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     });
 
                     videoEl.addEventListener("timeupdate", () => {
+                        if (scrubFill && videoEl.duration) {
+                            const pct = (videoEl.currentTime / videoEl.duration) * 100;
+                            scrubFill.style.width = `${pct}%`;
+                        }
                         if (videoEl.currentTime > maxWatchedTime) {
                             maxWatchedTime = videoEl.currentTime;
                         }

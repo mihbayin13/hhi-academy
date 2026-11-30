@@ -3,9 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.supabase.co; media-src 'self' blob: https://res.cloudinary.com https://commondatastorage.googleapis.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com https://cdn.jsdelivr.net http://localhost:* ws://localhost:*">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.supabase.co; media-src 'self' blob: https://res.cloudinary.com https://commondatastorage.googleapis.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com https://cdn.jsdelivr.net http://localhost:* ws://localhost:*">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal Mentor - Hilal Hilmawan Institute</title>
+    <link rel="icon" type="image/png" href="../logo-hhi.png">
     <link rel="stylesheet" href="mentor.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../env.js"></script>
@@ -129,19 +131,20 @@
                 <line x1="3" y1="18" x2="21" y2="18"></line>
             </svg>
         </button>
-        <div style="font-weight:900; font-size:14px; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+        <div
+            style="font-weight:900; font-size:14px; color:var(--text-main); display:flex; align-items:center; gap:6px;">
             <img src="../logo_hilal_yellow.png" alt="Logo" style="height:24px; width:auto;">
             <span>Hilal Institute (Mentor)</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
-            <button type="button" class="btn-header-notif" id="btnMentorNotifMobile"
-                title="Pusat Notifikasi" onclick="toggleMentorNotifDrawer()"
+            <button type="button" class="btn-header-notif" id="btnMentorNotifMobile" title="Pusat Notifikasi"
+                onclick="toggleMentorNotifDrawer()"
                 style="position:relative; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); cursor:pointer;">
                 <span style="font-size:15px; line-height:1;">🔔</span>
                 <span id="badgeMentorNotifMobile" class="notif-badge-pill" style="display:none;">0</span>
             </button>
-            <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggleMobile"
-                title="Ubah Tema" onclick="document.getElementById('btnMentorThemeToggle')?.click()">
+            <button type="button" class="btn-theme-toggle" id="btnMentorThemeToggleMobile" title="Ubah Tema"
+                onclick="document.getElementById('btnMentorThemeToggle')?.click()">
                 <span>🌙</span>
             </button>
         </div>
@@ -153,7 +156,8 @@
         <!-- VIEW 1: KELAS (MANAJEMEN KELAS & OBE - BIKIN MATERI) -->
         <section id="viewKelas" class="mentor-section-view">
             <!-- SUB-TABS KELOLA KURIKULUM (GABUNGAN KELAS BIMBINGAN & BANK SOAL) -->
-            <div class="kurikulum-tabs-header" style="display:flex; gap:10px; margin-bottom:20px; border-bottom:2px solid var(--border-color); padding-bottom:12px;">
+            <div class="kurikulum-tabs-header"
+                style="display:flex; gap:10px; margin-bottom:20px; border-bottom:2px solid var(--border-color); padding-bottom:12px;">
                 <button type="button" class="btn-kurikulum-sub active" onclick="switchSubKurikulumTab('kelas')">
                     <span>📚</span> <span>Kelas Bimbingan</span>
                 </button>
@@ -178,67 +182,86 @@
             </div>
 
             <!-- Dashboard Ringkas Carousel Horizontal (Swipe / Scroll Sesuai Dokumen MD Poin 2) -->
-            <div class="mentor-carousel-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <div style="font-size:12px; font-weight:800; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+            <div class="mentor-carousel-header"
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <div
+                    style="font-size:12px; font-weight:800; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
                     <span>📊 DASHBOARD RINGKAS &amp; PINTASAN MENTOR</span>
-                    <span style="font-size:10px; padding:2px 8px; border-radius:10px; background:rgba(37,99,235,0.1); color:var(--primary); font-weight:700;">Swipe ↔</span>
+                    <span
+                        style="font-size:10px; padding:2px 8px; border-radius:10px; background:rgba(37,99,235,0.1); color:var(--primary); font-weight:700;">Swipe
+                        ↔</span>
                 </div>
                 <div style="font-size:11px; color:var(--text-muted);">Klik kartu untuk aksi cepat</div>
             </div>
 
             <div class="mentor-carousel-wrap" id="mentorDashboardCarousel">
                 <!-- 1. Jumlah Kelas & Total Siswa -->
-                <div class="mentor-carousel-card" onclick="shortcutMentorKelasDanSiswa()" title="Klik untuk membuka daftar seluruh kelas &amp; rincian mahasiswa">
+                <div class="mentor-carousel-card" onclick="shortcutMentorKelasDanSiswa()"
+                    title="Klik untuk membuka daftar seluruh kelas &amp; rincian mahasiswa">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <span class="mentor-stat-label">JUMLAH KELAS &amp; SISWA</span>
                         <span style="font-size:18px;">📚</span>
                     </div>
                     <div class="mentor-stat-val" style="font-size:22px; margin:6px 0 2px;">
-                        <span id="statMentorKelasCount">0</span> <span style="font-size:13px; font-weight:700; color:var(--text-muted);">Kelas</span> • <span id="statMentorSiswaCount">0</span> <span style="font-size:13px; font-weight:700; color:var(--text-muted);">Siswa</span>
+                        <span id="statMentorKelasCount">0</span> <span
+                            style="font-size:13px; font-weight:700; color:var(--text-muted);">Kelas</span> • <span
+                            id="statMentorSiswaCount">0</span> <span
+                            style="font-size:13px; font-weight:700; color:var(--text-muted);">Siswa</span>
                     </div>
-                    <div style="font-size:11px; color:var(--primary); font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
+                    <div
+                        style="font-size:11px; color:var(--primary); font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
                         <span>Buka Rincian Mahasiswa</span> <span>→</span>
                     </div>
                 </div>
 
                 <!-- 2. Tugas Belum Dinilai -->
-                <div class="mentor-carousel-card" onclick="shortcutMentorAntreanKoreksi()" title="Klik untuk membuka antrean pemeriksaan tugas mandiri, checkpoint &amp; kuis">
+                <div class="mentor-carousel-card" onclick="shortcutMentorAntreanKoreksi()"
+                    title="Klik untuk membuka antrean pemeriksaan tugas mandiri, checkpoint &amp; kuis">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <span class="mentor-stat-label">TUGAS BELUM DINILAI</span>
                         <span style="font-size:18px;">⏳</span>
                     </div>
-                    <div class="mentor-stat-val" style="font-size:22px; color:#f59e0b; margin:6px 0 2px;" id="statMentorTugasBelumDinilai">
+                    <div class="mentor-stat-val" style="font-size:22px; color:#f59e0b; margin:6px 0 2px;"
+                        id="statMentorTugasBelumDinilai">
                         0 Menunggu
                     </div>
-                    <div style="font-size:11px; color:#f59e0b; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
+                    <div
+                        style="font-size:11px; color:#f59e0b; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
                         <span>Koreksi &amp; Nilai Sekarang</span> <span>→</span>
                     </div>
                 </div>
 
                 <!-- 3. Analisa Grafik Pemahaman Peserta -->
-                <div class="mentor-carousel-card" onclick="shortcutMentorAnalisisPemahaman()" title="Klik untuk membuka rincian dasbor analitik pemahaman mahasiswa">
+                <div class="mentor-carousel-card" onclick="shortcutMentorAnalisisPemahaman()"
+                    title="Klik untuk membuka rincian dasbor analitik pemahaman mahasiswa">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <span class="mentor-stat-label">EFEKTIVITAS PEMAHAMAN</span>
                         <span style="font-size:18px;">📈</span>
                     </div>
                     <div class="mentor-stat-val" style="font-size:20px; color:#10b981; margin:6px 0 2px;">
-                        <span id="statMentorTopComponent">-</span> • <span style="font-size:14px; font-weight:700; color:var(--text-muted);">Kuis -</span>
+                        <span id="statMentorTopComponent">-</span> • <span
+                            style="font-size:14px; font-weight:700; color:var(--text-muted);">Kuis -</span>
                     </div>
-                    <div style="font-size:11px; color:#10b981; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
+                    <div
+                        style="font-size:11px; color:#10b981; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;">
                         <span>Buka Analitik Mendalam</span> <span>→</span>
                     </div>
                 </div>
 
                 <!-- 4. Kelas Terfavorit & Rating Tertinggi -->
-                <div class="mentor-carousel-card" data-demo-only="true" onclick="shortcutMentorKelasFavorit()" title="Klik untuk membuka detail kelas dengan rating &amp; ulasan tertinggi">
+                <div class="mentor-carousel-card" data-demo-only="true" onclick="shortcutMentorKelasFavorit()"
+                    title="Klik untuk membuka detail kelas dengan rating &amp; ulasan tertinggi">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <span class="mentor-stat-label">KELAS TERFAVORIT</span>
                         <span style="font-size:18px;">⭐</span>
                     </div>
-                    <div class="mentor-stat-val" style="font-size:16px; font-weight:900; margin:6px 0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="statMentorFavoritTitle">
+                    <div class="mentor-stat-val"
+                        style="font-size:16px; font-weight:900; margin:6px 0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
+                        id="statMentorFavoritTitle">
                         Tata Kelola Negara
                     </div>
-                    <div style="font-size:11px; color:#eab308; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;" id="statMentorFavoritRating">
+                    <div style="font-size:11px; color:#eab308; font-weight:700; display:flex; align-items:center; gap:4px; margin-top:6px;"
+                        id="statMentorFavoritRating">
                         ⭐ 4.9 / 5.0 (42 Feedback)
                     </div>
                 </div>
@@ -247,7 +270,8 @@
             <!-- Toolbar Pencarian & Filter Kelas Bimbingan (Fitur Kurikulum Terpadu) -->
             <div class="mentor-toolbar-card"
                 style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:14px 18px; margin-bottom:20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; box-shadow:var(--shadow-sm);">
-                <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; flex:1; min-width:0; width:100%;">
+                <div
+                    style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; flex:1; min-width:0; width:100%;">
                     <!-- Input Pencarian Kelas -->
                     <div style="position:relative; flex:1; min-width:140px;">
                         <input type="text" id="inputSearchMentorKelas"
@@ -345,6 +369,20 @@
                     </div>
                 </div>
             </div>
+
+            <section class="mentor-class-discussions" aria-labelledby="mentorClassDiscussionsTitle"
+                style="margin:16px 0; padding:18px; border:1px solid var(--border-color); border-radius:16px; background:var(--bg-card);">
+                <h3 id="mentorClassDiscussionsTitle" style="margin:0 0 10px;">Forum Diskusi &amp; Tanya Jawab Kelas</h3>
+                <div id="mentorClassDiscussionList" aria-live="polite"
+                    style="max-height:260px; overflow:auto; margin-bottom:12px;"></div>
+                <form id="mentorClassDiscussionForm" style="display:flex; gap:8px;">
+                    <input id="mentorClassDiscussionInput" type="text" maxlength="2000"
+                        placeholder="Tulis balasan atau jawaban untuk peserta..."
+                        style="flex:1; min-width:0; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main);">
+                    <button type="submit"
+                        style="border:0; border-radius:10px; padding:0 16px; background:var(--primary); color:white; font-weight:700; cursor:pointer;">Kirim</button>
+                </form>
+            </section>
 
             <!-- Subtabs Navigasi Detail Kelas -->
             <div class="curriculum-tabs-wrapper">
@@ -491,52 +529,85 @@
             <!-- Pane 3: Rapor Capaian & Rekap Penilaian Kelas (OBE Murni & 3 Pilar Evaluasi) -->
             <div id="paneRaporOBEContainer" style="display:none;">
                 <!-- KPI Summary Cards Penilaian Kelas (Format Admin Paritas Penuh) -->
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap:14px; margin-bottom:18px;">
-                    <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
-                        <div style="width:40px; height:40px; border-radius:12px; background:rgba(37,99,235,0.1); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:18px;">📊</div>
+                <div
+                    style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap:14px; margin-bottom:18px;">
+                    <div
+                        style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
+                        <div
+                            style="width:40px; height:40px; border-radius:12px; background:rgba(37,99,235,0.1); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:18px;">
+                            📊</div>
                         <div>
-                            <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">RATA-RATA KELAS</div>
-                            <div style="font-size:19px; font-weight:900; color:var(--text-main);" id="statMentorPenilaianRataRata">-</div>
+                            <div
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                                RATA-RATA KELAS</div>
+                            <div style="font-size:19px; font-weight:900; color:var(--text-main);"
+                                id="statMentorPenilaianRataRata">-</div>
                         </div>
                     </div>
-                    <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
-                        <div style="width:40px; height:40px; border-radius:12px; background:rgba(16,185,129,0.1); color:#10b981; display:flex; align-items:center; justify-content:center; font-size:18px;">🎓</div>
+                    <div
+                        style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
+                        <div
+                            style="width:40px; height:40px; border-radius:12px; background:rgba(16,185,129,0.1); color:#10b981; display:flex; align-items:center; justify-content:center; font-size:18px;">
+                            🎓</div>
                         <div>
-                            <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">TINGKAT KELULUSAN</div>
-                            <div style="font-size:19px; font-weight:900; color:#10b981;" id="statMentorPenilaianKelulusan">-</div>
+                            <div
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                                TINGKAT KELULUSAN</div>
+                            <div style="font-size:19px; font-weight:900; color:#10b981;"
+                                id="statMentorPenilaianKelulusan">-</div>
                         </div>
                     </div>
-                    <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
-                        <div style="width:40px; height:40px; border-radius:12px; background:rgba(245,158,11,0.1); color:#f59e0b; display:flex; align-items:center; justify-content:center; font-size:18px;">⏳</div>
+                    <div
+                        style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
+                        <div
+                            style="width:40px; height:40px; border-radius:12px; background:rgba(245,158,11,0.1); color:#f59e0b; display:flex; align-items:center; justify-content:center; font-size:18px;">
+                            ⏳</div>
                         <div>
-                            <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">BUTUH PENILAIAN</div>
-                            <div style="font-size:19px; font-weight:900; color:#f59e0b;" id="statMentorPenilaianPerluKoreksi">0 Belum Lengkap</div>
+                            <div
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                                BUTUH PENILAIAN</div>
+                            <div style="font-size:19px; font-weight:900; color:#f59e0b;"
+                                id="statMentorPenilaianPerluKoreksi">0 Belum Lengkap</div>
                         </div>
                     </div>
-                    <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
-                        <div style="width:40px; height:40px; border-radius:12px; background:rgba(139,92,246,0.1); color:#8b5cf6; display:flex; align-items:center; justify-content:center; font-size:18px;">🎯</div>
+                    <div
+                        style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm);">
+                        <div
+                            style="width:40px; height:40px; border-radius:12px; background:rgba(139,92,246,0.1); color:#8b5cf6; display:flex; align-items:center; justify-content:center; font-size:18px;">
+                            🎯</div>
                         <div>
-                            <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">STANDAR KKM KELAS</div>
-                            <div style="font-size:19px; font-weight:900; color:var(--text-main);">75.0 <span style="font-size:12px; font-weight:700; color:var(--text-muted);">(Passing)</span></div>
+                            <div
+                                style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                                STANDAR KKM KELAS</div>
+                            <div style="font-size:19px; font-weight:900; color:var(--text-main);">75.0 <span
+                                    style="font-size:12px; font-weight:700; color:var(--text-muted);">(Passing)</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:18px; overflow:hidden; padding:20px; box-shadow:var(--shadow-sm);">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div
+                    style="background:var(--bg-card); border:1.5px solid var(--border-color); border-radius:18px; overflow:hidden; padding:20px; box-shadow:var(--shadow-sm);">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
                         <div>
-                            <h3 style="font-size:16px; font-weight:800; margin-bottom:4px; color:var(--text-main);">Rekap Penilaian Kuis &amp; Tugas Peserta</h3>
-                            <p style="font-size:12px; color:var(--text-muted); margin:0;">Rekapitulasi evaluasi OBE: Video &amp; Flashcard (20%), Kuis Bab (25%), Ujian Akhir (25%), dan Tugas Praktik (30%).</p>
+                            <h3 style="font-size:16px; font-weight:800; margin-bottom:4px; color:var(--text-main);">
+                                Rekap Penilaian Kuis &amp; Tugas Peserta</h3>
+                            <p style="font-size:12px; color:var(--text-muted); margin:0;">Rekapitulasi evaluasi OBE:
+                                Video &amp; Flashcard (20%), Kuis Bab (25%), Ujian Akhir (25%), dan Tugas Praktik (30%).
+                            </p>
                         </div>
                     </div>
 
                     <!-- Toolbar Pencarian & Filter & Aksi Export Sesuai Dokumen MD Poin 8 -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                             <div style="position:relative;">
                                 <input type="text" id="inputSearchMentorPenilaian" placeholder="Cari nama peserta..."
                                     style="padding:8px 12px 8px 30px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; outline:none;">
-                                <span style="position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:0.6;">🔍</span>
+                                <span
+                                    style="position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:0.6;">🔍</span>
                             </div>
                             <select id="filterMentorStatusPenilaian"
                                 style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; cursor:pointer; outline:none;">
@@ -573,25 +644,29 @@
                         <div
                             style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; text-align:center;">
                             <span
-                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">VIDEO (≥80%) &amp; FLASHCARD</span>
+                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">VIDEO
+                                (≥80%) &amp; FLASHCARD</span>
                             <span style="font-size:14px; font-weight:900; color:#10b981;">Bobot 20%</span>
                         </div>
                         <div
                             style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; text-align:center;">
                             <span
-                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">RATA-RATA KUIS BAB</span>
+                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">RATA-RATA
+                                KUIS BAB</span>
                             <span style="font-size:14px; font-weight:900; color:#2563eb;">Bobot 25%</span>
                         </div>
                         <div
                             style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; text-align:center;">
                             <span
-                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">UJIAN AKHIR KELAS</span>
+                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">UJIAN
+                                AKHIR KELAS</span>
                             <span style="font-size:14px; font-weight:900; color:#f59e0b;">Bobot 25%</span>
                         </div>
                         <div
                             style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; text-align:center;">
                             <span
-                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">TUGAS PRAKTIK</span>
+                                style="font-size:10px; font-weight:800; color:var(--text-muted); display:block; text-transform:uppercase;">TUGAS
+                                PRAKTIK</span>
                             <span style="font-size:14px; font-weight:900; color:#8b5cf6;">Bobot 30%</span>
                         </div>
                     </div>
@@ -620,7 +695,8 @@
         <!-- VIEW 1C: BANK SOAL & PEMAHAMAN PENGAMPU (BIKIN SOAL) -->
         <section id="viewBankSoal" class="mentor-section-view" style="display:none;">
             <!-- SUB-TABS KELOLA KURIKULUM (GABUNGAN KELAS BIMBINGAN & BANK SOAL) -->
-            <div class="kurikulum-tabs-header" style="display:flex; gap:10px; margin-bottom:20px; border-bottom:2px solid var(--border-color); padding-bottom:12px;">
+            <div class="kurikulum-tabs-header"
+                style="display:flex; gap:10px; margin-bottom:20px; border-bottom:2px solid var(--border-color); padding-bottom:12px;">
                 <button type="button" class="btn-kurikulum-sub" onclick="switchSubKurikulumTab('kelas')">
                     <span>📚</span> <span>Kelas Bimbingan</span>
                 </button>
@@ -1117,7 +1193,8 @@
         </section>
 
         <!-- VIEW 2: EKSPLORASI VIDEO REELS (NATIVE TIKTOK SNAP-SCROLL FEED PERSIS FOTO 2) -->
-        <section id="viewExplore" class="mentor-section-view" style="display:none; padding:0; height:calc(100vh - 130px); overflow:hidden; position:relative;">
+        <section id="viewExplore" class="mentor-section-view"
+            style="display:none; padding:0; height:calc(100vh - 130px); overflow:hidden; position:relative;">
             <!-- Vertical Scroll Snap Container (True TikTok Scrolling) -->
             <div class="tiktok-feed-container" id="mentorTikTokFeed">
                 <!-- Injected dynamically via renderTikTokReelsFeed() -->
@@ -1128,16 +1205,21 @@
                 <div class="reels-comments-header">
                     <div style="display:flex; align-items:center; gap:8px;">
                         <span style="font-weight:900; font-size:14px;">Komentar Pembelajaran</span>
-                        <span style="font-size:12px; color:rgba(255,255,255,0.6);" id="lblReelsCommentsCountHeader">(5.7K)</span>
+                        <span style="font-size:12px; color:rgba(255,255,255,0.6);"
+                            id="lblReelsCommentsCountHeader">(5.7K)</span>
                     </div>
-                    <button type="button" onclick="closeMentorReelComments()" style="background:none; border:none; color:#ffffff; font-size:18px; cursor:pointer; line-height:1;">✕</button>
+                    <button type="button" onclick="closeMentorReelComments()"
+                        style="background:none; border:none; color:#ffffff; font-size:18px; cursor:pointer; line-height:1;">✕</button>
                 </div>
                 <div class="reels-comments-list" id="reelsCommentList">
                     <!-- Populated dynamically via JS -->
                 </div>
                 <div class="reels-comment-input-bar">
-                    <input type="text" id="inputReelsNewComment" class="reels-comment-input" placeholder="Tulis komentar pembelajaran..." onkeydown="if(event.key==='Enter') submitMentorReelComment()">
-                    <button type="button" class="reels-comment-send-btn" onclick="submitMentorReelComment()">Kirim</button>
+                    <input type="text" id="inputReelsNewComment" class="reels-comment-input"
+                        placeholder="Tulis komentar pembelajaran..."
+                        onkeydown="if(event.key==='Enter') submitMentorReelComment()">
+                    <button type="button" class="reels-comment-send-btn"
+                        onclick="submitMentorReelComment()">Kirim</button>
                 </div>
             </div>
         </section>
@@ -1147,87 +1229,129 @@
             <div class="mentor-header" style="margin-bottom:20px;">
                 <div>
                     <h1 class="mentor-header-title">Tambah Konten &amp; Video Baru</h1>
-                    <p class="mentor-header-sub">Unggah video microlearning 9:16 untuk antrean kurasi atau masukkan materi video langsung ke kurikulum kelas.</p>
+                    <p class="mentor-header-sub">Unggah video microlearning 9:16 untuk antrean kurasi atau masukkan
+                        materi video langsung ke kurikulum kelas.</p>
                 </div>
             </div>
 
             <!-- Grid 2-Kolom: Form Unggah Kiri + Pratinjau Kanan (Foto 4) -->
             <div class="tambah-kreasi-grid">
                 <!-- Kolom Kiri: Form Unggah Video -->
-                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:28px; box-shadow:var(--shadow-sm);">
-                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0 0 16px 0;">Form Unggah Video</h3>
-                    
-                    <div style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:12px;">Unggah Video</div>
+                <div
+                    style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:28px; box-shadow:var(--shadow-sm);">
+                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0 0 16px 0;">Form Unggah
+                        Video</h3>
 
-                    <div style="display:grid; grid-template-columns: 180px 1fr; gap:18px; margin-bottom:20px; align-items:start;">
+                    <div
+                        style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:12px;">
+                        Unggah Video</div>
+
+                    <div
+                        style="display:grid; grid-template-columns: 180px 1fr; gap:18px; margin-bottom:20px; align-items:start;">
                         <!-- Dropzone Tambah Video -->
-                        <div class="dropzone-kreasi-box" id="dropzoneKreasiVideo" onclick="document.getElementById('inputKreasiFileVideo').click()">
-                            <div style="width:48px; height:48px; border-radius:12px; border:1.5px solid var(--border-color); background:var(--bg-card); display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:10px; color:var(--primary);">
+                        <div class="dropzone-kreasi-box" id="dropzoneKreasiVideo"
+                            onclick="document.getElementById('inputKreasiFileVideo').click()">
+                            <div
+                                style="width:48px; height:48px; border-radius:12px; border:1.5px solid var(--border-color); background:var(--bg-card); display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:10px; color:var(--primary);">
                                 ➕📁
                             </div>
-                            <div style="font-size:12.5px; font-weight:800; color:var(--text-main);" id="lblKreasiDropzoneText">Tambah Video</div>
-                            <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">MP4 / WebM (9:16)</div>
-                            <input type="file" id="inputKreasiFileVideo" accept="video/*" style="display:none;" onchange="handleKreasiVideoSelected(event)">
+                            <div style="font-size:12.5px; font-weight:800; color:var(--text-main);"
+                                id="lblKreasiDropzoneText">Tambah Video</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">MP4 / WebM (9:16)
+                            </div>
+                            <input type="file" id="inputKreasiFileVideo" accept="video/*" style="display:none;"
+                                onchange="handleKreasiVideoSelected(event)">
                         </div>
 
                         <!-- Form Input Kanan -->
                         <div style="display:flex; flex-direction:column; gap:14px;">
                             <div>
-                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Judul <span style="color:#ef4444;">*</span></label>
-                                <input type="text" id="inputKreasiJudul" placeholder="Tulis judul video kreasi Anda di sini..." oninput="updateKreasiMockupPreview()" style="width:100%; padding:12px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                                <label
+                                    style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Judul
+                                    <span style="color:#ef4444;">*</span></label>
+                                <input type="text" id="inputKreasiJudul"
+                                    placeholder="Tulis judul video kreasi Anda di sini..."
+                                    oninput="updateKreasiMockupPreview()"
+                                    style="width:100%; padding:12px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
                             </div>
                             <div>
-                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Deskripsi <span style="color:#ef4444;">*</span></label>
-                                <textarea id="inputKreasiDeskripsi" rows="5" placeholder="Tulis deskripsi, poin utama, atau hashtag di sini..." oninput="updateKreasiMockupPreview()" style="width:100%; padding:12px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:none; font-family:inherit;"></textarea>
+                                <label
+                                    style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Deskripsi
+                                    <span style="color:#ef4444;">*</span></label>
+                                <textarea id="inputKreasiDeskripsi" rows="5"
+                                    placeholder="Tulis deskripsi, poin utama, atau hashtag di sini..."
+                                    oninput="updateKreasiMockupPreview()"
+                                    style="width:100%; padding:12px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:none; font-family:inherit;"></textarea>
                             </div>
                         </div>
                     </div>
 
-                    <button type="button" onclick="switchMentorView('viewKelas')" style="padding:10px 24px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                    <button type="button" onclick="switchMentorView('viewKelas')"
+                        style="padding:10px 24px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
                         Kembali
                     </button>
                 </div>
 
                 <!-- Kolom Kanan: Pratinjau Tampilan (Mockup Smartphone Foto 4) -->
-                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:28px; box-shadow:var(--shadow-sm); text-align:center;">
+                <div
+                    style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:20px; padding:28px; box-shadow:var(--shadow-sm); text-align:center;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                        <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Pratinjau Tampilan</h3>
-                        <span id="kreasiFormatBadge" style="font-size:11px; font-weight:800; color:var(--primary); background:rgba(37,99,235,0.1); padding:4px 10px; border-radius:12px;">📱 Format Adaptif</span>
+                        <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Pratinjau
+                            Tampilan</h3>
+                        <span id="kreasiFormatBadge"
+                            style="font-size:11px; font-weight:800; color:var(--primary); background:rgba(37,99,235,0.1); padding:4px 10px; border-radius:12px;">📱
+                            Format Adaptif</span>
                     </div>
 
                     <!-- Smartphone Mockup Frame (Adaptif Portrait / Landscape) -->
                     <div class="phone-mockup-frame" id="mockupKreasiFrame">
                         <!-- Top Notch Mockup -->
-                        <div style="position:absolute; top:8px; width:70px; height:14px; background:#1e293b; border-radius:10px; z-index:10;"></div>
+                        <div
+                            style="position:absolute; top:8px; width:70px; height:14px; background:#1e293b; border-radius:10px; z-index:10;">
+                        </div>
 
                         <!-- Video Preview -->
-                        <video id="mockupKreasiVideo" src="https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" playsinline loop muted autoplay style="width:100%; height:100%; object-fit:contain; background:#000000;"></video>
+                        <video id="mockupKreasiVideo"
+                            src="https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4"
+                            playsinline loop autoplay controls
+                            style="width:100%; height:100%; object-fit:contain; background:#000000;"></video>
 
                         <!-- Sisi Kanan: Action Overlay Mockup -->
-                        <div style="position:absolute; right:8px; bottom:60px; display:flex; flex-direction:column; align-items:center; gap:10px; z-index:5;">
-                            <div style="width:26px; height:26px; border-radius:50%; background:#ffffff; overflow:hidden; border:1px solid #ffffff;">
+                        <div
+                            style="position:absolute; right:8px; bottom:60px; display:flex; flex-direction:column; align-items:center; gap:10px; z-index:5;">
+                            <div
+                                style="width:26px; height:26px; border-radius:50%; background:#ffffff; overflow:hidden; border:1px solid #ffffff;">
                                 <img src="../logo_hilal_yellow.png" style="width:100%; height:100%; object-fit:cover;">
                             </div>
                             <div style="color:#ffffff; font-size:14px; text-shadow:0 1px 4px rgba(0,0,0,0.8);">❤️</div>
                             <div style="font-size:8px; font-weight:800; color:#ffffff; margin-top:-6px;">Like</div>
                             <div style="color:#ffffff; font-size:14px; text-shadow:0 1px 4px rgba(0,0,0,0.8);">💬</div>
                             <div style="font-size:8px; font-weight:800; color:#ffffff; margin-top:-6px;">Komen</div>
-                            <div style="width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.3); border:1px solid #ffffff; display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:9px;">↗</div>
+                            <div
+                                style="width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.3); border:1px solid #ffffff; display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:9px;">
+                                ↗</div>
                         </div>
 
                         <!-- Sisi Kiri Bawah: Text Judul & Deskripsi Mockup -->
-                        <div style="position:absolute; bottom:0; left:0; right:40px; padding:12px; background:linear-gradient(transparent, rgba(0,0,0,0.85)); text-align:left; z-index:4;">
-                            <div id="mockupKreasiJudul" style="font-size:11px; font-weight:900; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Judul Video</div>
-                            <div id="mockupKreasiDesc" style="font-size:9.5px; color:rgba(255,255,255,0.85); margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">Deskripsi video kreasi...</div>
+                        <div
+                            style="position:absolute; bottom:44px; left:0; right:0; padding:16px 52px 10px 14px; background:linear-gradient(transparent, rgba(0,0,0,0.82)); text-align:left; z-index:4; pointer-events:none;">
+                            <div id="mockupKreasiJudul"
+                                style="font-size:13px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                Judul Video</div>
+                            <div id="mockupKreasiDesc"
+                                style="font-size:11px; color:rgba(255,255,255,0.88); margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                                Deskripsi video kreasi...</div>
                         </div>
                     </div>
 
                     <!-- Tombol Footer Pratinjau: Kembali & Terbitkan -->
                     <div style="display:flex; justify-content:center; gap:12px; margin-top:14px;">
-                        <button type="button" onclick="switchMentorView('viewKelas')" style="padding:10px 22px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                        <button type="button" onclick="switchMentorView('viewKelas')"
+                            style="padding:10px 22px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
                             Kembali
                         </button>
-                        <button type="button" onclick="submitKreasiVideo()" style="padding:10px 26px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
+                        <button type="button" onclick="submitKreasiVideo()"
+                            style="padding:10px 26px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
                             Terbitkan
                         </button>
                     </div>
@@ -1246,18 +1370,27 @@
 
             <!-- Search Input Pill (Foto 6) -->
             <div style="position:relative; max-width:680px; margin-bottom:18px;">
-                <span style="position:absolute; left:18px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--text-muted);">🔍</span>
-                <input type="text" id="inputSearchTerpadu" value="tema tema website" placeholder="Ketik kata kunci pencarian..." oninput="filterSearchTerpadu(this.value)" style="width:100%; padding:14px 20px 14px 48px; border-radius:999px; border:1.5px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:14px; font-weight:700; outline:none; box-shadow:var(--shadow-sm);">
+                <span
+                    style="position:absolute; left:18px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--text-muted);">🔍</span>
+                <input type="text" id="inputSearchTerpadu" value="tema tema website"
+                    placeholder="Ketik kata kunci pencarian..." oninput="filterSearchTerpadu(this.value)"
+                    style="width:100%; padding:14px 20px 14px 48px; border-radius:999px; border:1.5px solid var(--border-color); background:var(--input-bg); color:var(--text-main); font-size:14px; font-weight:700; outline:none; box-shadow:var(--shadow-sm);">
             </div>
 
             <!-- Horizontal Category Tabs (Foto 6: Teratas, Pengguna, Video, Materi, Soal, Lainnya) -->
             <div class="search-terpadu-tabs" id="containerSearchCategoryTabs">
-                <button type="button" class="search-tab-pill active" onclick="switchSearchCategoryTab('Teratas', this)">Teratas</button>
-                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Pengguna', this)">Pengguna</button>
-                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Video', this)">Video</button>
-                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Materi', this)">Materi</button>
-                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Soal', this)">Soal</button>
-                <button type="button" class="search-tab-pill" onclick="switchSearchCategoryTab('Lainnya', this)">Lainnya</button>
+                <button type="button" class="search-tab-pill active"
+                    onclick="switchSearchCategoryTab('Teratas', this)">Teratas</button>
+                <button type="button" class="search-tab-pill"
+                    onclick="switchSearchCategoryTab('Pengguna', this)">Pengguna</button>
+                <button type="button" class="search-tab-pill"
+                    onclick="switchSearchCategoryTab('Video', this)">Video</button>
+                <button type="button" class="search-tab-pill"
+                    onclick="switchSearchCategoryTab('Materi', this)">Materi</button>
+                <button type="button" class="search-tab-pill"
+                    onclick="switchSearchCategoryTab('Soal', this)">Soal</button>
+                <button type="button" class="search-tab-pill"
+                    onclick="switchSearchCategoryTab('Lainnya', this)">Lainnya</button>
             </div>
 
             <!-- Cards Grid (Foto 6) -->
@@ -1271,7 +1404,8 @@
             <div class="mentor-header" style="margin-bottom:20px;">
                 <div>
                     <h1 class="mentor-header-title">Profil Pengampu (Mentor)</h1>
-                    <p class="mentor-header-sub">Detail data pribadi, performa microlearning, dan laporan aktivitas belajar Anda.</p>
+                    <p class="mentor-header-sub">Detail data pribadi, performa microlearning, dan laporan aktivitas
+                        belajar Anda.</p>
                 </div>
             </div>
 
@@ -1279,10 +1413,11 @@
             <div class="profile-top-card">
                 <div class="profile-top-left">
                     <div class="profile-avatar-box">
-                        <img src="../logo_hilal_yellow.png" alt="Avatar" style="width:100%; height:100%; object-fit:cover;">
+                        <img src="../logo_hilal_yellow.png" alt="Avatar"
+                            style="width:100%; height:100%; object-fit:cover;">
                     </div>
                     <div class="profile-info-wrap">
-                        <h2 id="profMentorName">Ir. H. Badra</h2>
+                        <h2 id="profMentorName">Mentor</h2>
                         <span class="profile-badge-mentor">Mentor Pengampu Resmi</span>
                         <div class="profile-counters-row">
                             <div class="profile-counter-item">
@@ -1310,43 +1445,58 @@
                     </div>
                 </div>
                 <div class="profile-top-actions">
-                    <button type="button" class="btn-profile-settings" onclick="switchProfileTab('pengaturan')" title="Buka Pengaturan Akun">
+                    <button type="button" class="btn-profile-settings" onclick="switchProfileTab('pengaturan')"
+                        title="Buka Pengaturan Akun">
                         <span>⚙️</span> <span>Pengaturan Akun</span>
                     </button>
-                    <button type="button" class="btn-profile-logout" onclick="AuthGuard.logout(false)" title="Keluar Akun">
+                    <button type="button" class="btn-profile-logout" onclick="AuthGuard.logout(false)"
+                        title="Keluar Akun">
                         <span>🚪</span> <span>Keluar Akun (Logout)</span>
                     </button>
                 </div>
             </div>
 
             <!-- KARTU HAK AKSES SISTEM RESMI MENTOR -->
-            <div style="margin-top:16px; margin-bottom:20px; background:var(--bg-card); border:1.5px solid rgba(139,92,246,0.3); border-radius:16px; padding:18px 20px; box-shadow:0 2px 10px rgba(0,0,0,0.02);">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+            <div
+                style="margin-top:16px; margin-bottom:20px; background:var(--bg-card); border:1.5px solid rgba(139,92,246,0.3); border-radius:16px; padding:18px 20px; box-shadow:0 2px 10px rgba(0,0,0,0.02);">
+                <div
+                    style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <div style="width:36px; height:36px; border-radius:10px; background:rgba(139,92,246,0.15); color:#8b5cf6; display:flex; align-items:center; justify-content:center; font-size:18px;">🛡️</div>
+                        <div
+                            style="width:36px; height:36px; border-radius:10px; background:rgba(139,92,246,0.15); color:#8b5cf6; display:flex; align-items:center; justify-content:center; font-size:18px;">
+                            🛡️</div>
                         <div>
-                            <h3 style="margin:0; font-size:14px; font-weight:900; color:var(--text-main);">Hak Akses &amp; Wewenang Akademik (Mentor)</h3>
-                            <p style="margin:0; font-size:11px; color:var(--text-muted);">Tingkat Otoritas: Pengampu Resmi Kurikulum &amp; Penilai Kompetensi</p>
+                            <h3 style="margin:0; font-size:14px; font-weight:900; color:var(--text-main);">Hak Akses
+                                &amp; Wewenang Akademik (Mentor)</h3>
+                            <p style="margin:0; font-size:11px; color:var(--text-muted);">Tingkat Otoritas: Pengampu
+                                Resmi Kurikulum &amp; Penilai Kompetensi</p>
                         </div>
                     </div>
-                    <span style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(139,92,246,0.12); color:#8b5cf6; border:1px solid rgba(139,92,246,0.3);">ROLE: MENTOR</span>
+                    <span
+                        style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(139,92,246,0.12); color:#8b5cf6; border:1px solid rgba(139,92,246,0.3);">ROLE:
+                        MENTOR</span>
                 </div>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; font-size:11.5px; color:var(--text-muted);">
+                <div
+                    style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; font-size:11.5px; color:var(--text-muted);">
                     <div style="display:flex; align-items:flex-start; gap:8px;">
                         <span style="color:#10b981;">✓</span>
-                        <span><b>Kelola Silabus Kelas Binaan:</b> Menyusun bab, mengunggah video reels microlearning, &amp; modul.</span>
+                        <span><b>Kelola Silabus Kelas Binaan:</b> Menyusun bab, mengunggah video reels microlearning,
+                            &amp; modul.</span>
                     </div>
                     <div style="display:flex; align-items:flex-start; gap:8px;">
                         <span style="color:#10b981;">✓</span>
-                        <span><b>Evaluasi OBE &amp; Grading:</b> Menilai kuis checkpoint, tugas studi kasus, &amp; memberikan catatan bimbingan kualitatif.</span>
+                        <span><b>Evaluasi OBE &amp; Grading:</b> Menilai kuis checkpoint, tugas studi kasus, &amp;
+                            memberikan catatan bimbingan kualitatif.</span>
                     </div>
                     <div style="display:flex; align-items:flex-start; gap:8px;">
                         <span style="color:#10b981;">✓</span>
-                        <span><b>Authoring Bank Soal:</b> Membuat instrumen Pilihan Ganda, Flashcard konsep, &amp; refleksi studi kasus.</span>
+                        <span><b>Authoring Bank Soal:</b> Membuat instrumen Pilihan Ganda, Flashcard konsep, &amp;
+                            refleksi studi kasus.</span>
                     </div>
                     <div style="display:flex; align-items:flex-start; gap:8px;">
                         <span style="color:#10b981;">✓</span>
-                        <span><b>Diskusi &amp; Reset Remedial:</b> Membimbing peserta di forum kelas &amp; menyetujui permohonan reset kuis siswa.</span>
+                        <span><b>Diskusi &amp; Reset Remedial:</b> Membimbing peserta di forum kelas &amp; menyetujui
+                            permohonan reset kuis siswa.</span>
                     </div>
                 </div>
             </div>
@@ -1354,16 +1504,20 @@
             <!-- Tab Navigasi Horizontal Profil (Video Saya, Tersimpan, Disukai, Pengaturan) -->
             <div class="profile-tabs-bar">
                 <div class="profile-tabs-left">
-                    <button type="button" class="profile-tab-btn active" id="btnProfTabVideo" onclick="switchProfileTab('video')">
+                    <button type="button" class="profile-tab-btn active" id="btnProfTabVideo"
+                        onclick="switchProfileTab('video')">
                         <span>🎬</span> <span>Video Saya</span>
                     </button>
-                    <button type="button" class="profile-tab-btn" id="btnProfTabSaved" onclick="switchProfileTab('saved')">
+                    <button type="button" class="profile-tab-btn" id="btnProfTabSaved"
+                        onclick="switchProfileTab('saved')">
                         <span>🔖</span> <span>Tersimpan</span>
                     </button>
-                    <button type="button" class="profile-tab-btn" id="btnProfTabLiked" onclick="switchProfileTab('liked')">
+                    <button type="button" class="profile-tab-btn" id="btnProfTabLiked"
+                        onclick="switchProfileTab('liked')">
                         <span>❤️</span> <span>Disukai</span>
                     </button>
-                    <button type="button" class="profile-tab-btn" id="btnProfTabPengaturan" onclick="switchProfileTab('pengaturan')">
+                    <button type="button" class="profile-tab-btn" id="btnProfTabPengaturan"
+                        onclick="switchProfileTab('pengaturan')">
                         <span>⚙️</span> <span>Pengaturan</span>
                     </button>
                 </div>
@@ -1372,8 +1526,11 @@
             <!-- TAB PANE 1: VIDEO SAYA (DEFAULT UTAMA) -->
             <div id="paneProfileVideo" class="profile-tab-pane" style="display:block;">
                 <div class="mentor-header" style="margin-bottom:16px;">
-                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Video Microlearning yang Diterbitkan</h3>
-                    <button type="button" onclick="switchMentorView('viewTambah')" style="background:#2563eb; color:#ffffff; border:none; padding:10px 18px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">➕ Unggah Video Baru</button>
+                    <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Video Microlearning
+                        yang Diterbitkan</h3>
+                    <button type="button" onclick="switchMentorView('viewTambah')"
+                        style="background:#2563eb; color:#ffffff; border:none; padding:10px 18px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">➕
+                        Unggah Video Baru</button>
                 </div>
                 <div class="search-cards-grid" id="profileMyVideosGrid">
                     <!-- Populated dynamically via JS -->
@@ -1382,10 +1539,13 @@
 
             <!-- TAB PANE 3: TERSIMPAN -->
             <div id="paneProfileSaved" class="profile-tab-pane" style="display:none;">
-                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
+                <div
+                    style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:36px; text-align:center; color:var(--text-muted);">
                     <span style="font-size:36px; display:block; margin-bottom:10px;">🔖</span>
-                    <b style="font-size:15px; color:var(--text-main); display:block; margin-bottom:6px;">Belum Ada Video Tersimpan</b>
-                    <span style="font-size:12px;">Tekan tombol bookmark pada video di halaman Eksplorasi untuk menyimpannya di sini.</span>
+                    <b style="font-size:15px; color:var(--text-main); display:block; margin-bottom:6px;">Belum Ada Video
+                        Tersimpan</b>
+                    <span style="font-size:12px;">Tekan tombol bookmark pada video di halaman Eksplorasi untuk
+                        menyimpannya di sini.</span>
                 </div>
             </div>
 
@@ -1398,67 +1558,102 @@
 
             <!-- TAB PANE 5: PENGATURAN AKUN (FITUR PENGATURAN SESUAI REQUEST USER) -->
             <div id="paneProfilePengaturan" class="profile-tab-pane" style="display:none;">
-                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:24px; padding:32px; max-width:840px; box-shadow:var(--shadow-sm);">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:1px solid var(--border-color); padding-bottom:16px;">
+                <div
+                    style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:24px; padding:32px; max-width:840px; box-shadow:var(--shadow-sm);">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:1px solid var(--border-color); padding-bottom:16px;">
                         <div>
-                            <h3 style="font-size:18px; font-weight:900; color:var(--text-main); margin:0;">Pengaturan Profil &amp; Akun Mentor</h3>
-                            <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0 0;">Perbarui informasi pribadi, kualifikasi pengampu, dan preferensi akun Anda.</p>
+                            <h3 style="font-size:18px; font-weight:900; color:var(--text-main); margin:0;">Pengaturan
+                                Profil &amp; Akun Mentor</h3>
+                            <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0 0;">Perbarui informasi
+                                pribadi, kualifikasi pengampu, dan preferensi akun Anda.</p>
                         </div>
-                        <span style="font-size:11px; font-weight:800; color:#10b981; background:rgba(16,185,129,0.12); padding:4px 12px; border-radius:8px;">🟢 Terverifikasi Resmi</span>
+                        <span
+                            style="font-size:11px; font-weight:800; color:#10b981; background:rgba(16,185,129,0.12); padding:4px 12px; border-radius:8px;">🟢
+                            Terverifikasi Resmi</span>
                     </div>
 
-                    <form onsubmit="event.preventDefault(); saveMentorProfileSettings();" style="display:flex; flex-direction:column; gap:18px;">
+                    <form onsubmit="event.preventDefault(); saveMentorProfileSettings();"
+                        style="display:flex; flex-direction:column; gap:18px;">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
-                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Nama Lengkap &amp; Gelar <span style="color:#ef4444;">*</span></label>
-                                <input type="text" id="settingMentorName" value="Ir. H. Badra" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                                <label
+                                    style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Nama
+                                    Lengkap &amp; Gelar <span style="color:#ef4444;">*</span></label>
+                                <input type="text" id="settingMentorName" value=""
+                                    style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
                             </div>
                             <div>
-                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Peran / Spesialisasi Pengampu</label>
-                                <input type="text" id="settingMentorRole" value="Tata Kelola Negara &amp; Advokasi Kebijakan" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                                <label
+                                    style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Peran
+                                    / Spesialisasi Pengampu</label>
+                                <input type="text" id="settingMentorRole"
+                                    value="Tata Kelola Negara &amp; Advokasi Kebijakan"
+                                    style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
                             </div>
                         </div>
 
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
-                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Email Akun <span style="color:#ef4444;">*</span></label>
-                                <input type="email" id="settingMentorEmail" value="mentor@hilal.institute" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                                <label
+                                    style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Email
+                                    Akun <span style="color:#ef4444;">*</span></label>
+                                <input type="email" id="settingMentorEmail" value=""
+                                    style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
                             </div>
                             <div>
-                                <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">No. WhatsApp Resmi</label>
-                                <input type="tel" id="settingMentorPhone" value="08123456789" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
+                                <label
+                                    style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">No.
+                                    WhatsApp Resmi</label>
+                                <input type="tel" id="settingMentorPhone" value="08123456789"
+                                    style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; font-weight:700; outline:none;">
                             </div>
                         </div>
 
                         <div>
-                            <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Alamat Domisili</label>
-                            <input type="text" id="settingMentorAddress" value="Indramayu, Jawa Barat" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none;">
+                            <label
+                                style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Alamat
+                                Domisili</label>
+                            <input type="text" id="settingMentorAddress" value="Indramayu, Jawa Barat"
+                                style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none;">
                         </div>
 
                         <div>
-                            <label style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Biografi Singkat &amp; Pengantar Kelas</label>
-                            <textarea id="settingMentorBio" rows="3" style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:none; font-family:inherit;">Pengampu mata bimbingan Tata Kelola Negara dan Hukum Tata Pemerintahan pada program Hilal Hilmawan Institute.</textarea>
+                            <label
+                                style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Biografi
+                                Singkat &amp; Pengantar Kelas</label>
+                            <textarea id="settingMentorBio" rows="3"
+                                style="width:100%; padding:11px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-main); font-size:13px; outline:none; resize:none; font-family:inherit;">Pengampu mata bimbingan Tata Kelola Negara dan Hukum Tata Pemerintahan pada program Hilal Hilmawan Institute.</textarea>
                         </div>
 
                         <div style="border-top:1px solid var(--border-color); padding-top:16px;">
-                            <label style="font-size:12px; font-weight:800; color:var(--text-main); display:block; margin-bottom:8px;">Preferensi Notifikasi</label>
+                            <label
+                                style="font-size:12px; font-weight:800; color:var(--text-main); display:block; margin-bottom:8px;">Preferensi
+                                Notifikasi</label>
                             <div style="display:flex; flex-direction:column; gap:10px;">
-                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px; color:var(--text-main);">
-                                    <input type="checkbox" id="chkNotifyStudentEnroll" checked style="accent-color:#2563eb; cursor:pointer;">
-                                    <span>Kirim notifikasi email saat ada siswa baru masuk ke kelas bimbingan saya</span>
+                                <label
+                                    style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px; color:var(--text-main);">
+                                    <input type="checkbox" id="chkNotifyStudentEnroll" checked
+                                        style="accent-color:#2563eb; cursor:pointer;">
+                                    <span>Kirim notifikasi email saat ada siswa baru masuk ke kelas bimbingan
+                                        saya</span>
                                 </label>
-                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px; color:var(--text-main);">
-                                    <input type="checkbox" id="chkNotifyDiscussionComment" checked style="accent-color:#2563eb; cursor:pointer;">
+                                <label
+                                    style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px; color:var(--text-main);">
+                                    <input type="checkbox" id="chkNotifyDiscussionComment" checked
+                                        style="accent-color:#2563eb; cursor:pointer;">
                                     <span>Notifikasi komentar &amp; diskusi baru pada video microlearning saya</span>
                                 </label>
                             </div>
                         </div>
 
                         <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:10px;">
-                            <button type="button" onclick="switchProfileTab('dashboard')" style="padding:10px 22px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+                            <button type="button" onclick="switchProfileTab('dashboard')"
+                                style="padding:10px 22px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
                                 Batal
                             </button>
-                            <button type="submit" style="padding:10px 26px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
+                            <button type="submit"
+                                style="padding:10px 26px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
                                 💾 Simpan Pengaturan
                             </button>
                         </div>
@@ -1467,16 +1662,19 @@
             </div>
 
             <!-- Zona Sesi & Keluar Akun Profil Mentor -->
-            <div style="margin-top:24px; padding:18px 22px; border-radius:16px; background:var(--bg-card); border:1px solid #fecdd3; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div
+                style="margin-top:24px; padding:18px 22px; border-radius:16px; background:var(--bg-card); border:1px solid #fecdd3; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
                 <div>
-                    <div style="font-weight:800; font-size:13.5px; color:#e11d48; display:flex; align-items:center; gap:6px;">
+                    <div
+                        style="font-weight:800; font-size:13.5px; color:#e11d48; display:flex; align-items:center; gap:6px;">
                         <span>🚪</span> <span>Sesi &amp; Keamanan Akun</span>
                     </div>
                     <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
                         Keluar dari sesi Mentor di perangkat ini secara aman.
                     </div>
                 </div>
-                <button type="button" onclick="AuthGuard.logout(false)" class="btn-profile-logout" style="padding:10px 20px; border-radius:12px; background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s ease;">
+                <button type="button" onclick="AuthGuard.logout(false)" class="btn-profile-logout"
+                    style="padding:10px 20px; border-radius:12px; background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s ease;">
                     <span>🚪</span> <span>Keluar Akun (Logout)</span>
                 </button>
             </div>
@@ -1494,7 +1692,8 @@
             <span class="mentor-bottom-icon">📹</span>
             <span class="mentor-bottom-label">Eksplorasi</span>
         </button>
-        <button type="button" class="mentor-bottom-tambah-btn" id="btnBottomNavTambah" data-view="viewTambah" title="Tambah Kreasi Baru">
+        <button type="button" class="mentor-bottom-tambah-btn" id="btnBottomNavTambah" data-view="viewTambah"
+            title="Tambah Kreasi Baru">
             <span style="line-height:1;">+</span>
         </button>
         <button type="button" class="mentor-bottom-item" id="btnBottomNavSearch" data-view="viewSearch">
@@ -1860,8 +2059,9 @@
 
                     <div>
                         <label class="mentor-form-label">ANGKATAN (PILIH / KETIK SENDIRI)</label>
-                        <input type="text" id="inputMentorBuatKelasAngkatan" list="listAngkatanMentor" class="mentor-form-control"
-                            value="Angkatan 5" placeholder="Pilih dari daftar atau ketik angkatan baru...">
+                        <input type="text" id="inputMentorBuatKelasAngkatan" list="listAngkatanMentor"
+                            class="mentor-form-control" value="Angkatan 5"
+                            placeholder="Pilih dari daftar atau ketik angkatan baru...">
                     </div>
 
                     <div>
@@ -1892,9 +2092,7 @@
                             </button>
                         </div>
                         <select id="selectMentorBuatKelasPengampu" class="mentor-form-control" style="cursor:pointer;">
-                            <option value="Ir. H. Badra">👤 Ir. H. Badra</option>
-                            <option value="Dr. Siti Aminah">👤 Dr. Siti Aminah</option>
-                            <option value="H. Ahmad Fauzi">👤 H. Ahmad Fauzi</option>
+                            <option value="" selected>Mentor yang sedang login</option>
                         </select>
                     </div>
 
@@ -1995,8 +2193,8 @@
 
                     <div>
                         <label class="mentor-form-label">ANGKATAN (PILIH / KETIK SENDIRI)</label>
-                        <input type="text" id="inputMentorEditKelasAngkatan" list="listAngkatanMentor" class="mentor-form-control"
-                            placeholder="Pilih dari daftar atau ketik angkatan baru...">
+                        <input type="text" id="inputMentorEditKelasAngkatan" list="listAngkatanMentor"
+                            class="mentor-form-control" placeholder="Pilih dari daftar atau ketik angkatan baru...">
                     </div>
 
                     <div>
@@ -2027,9 +2225,7 @@
                             </button>
                         </div>
                         <select id="selectMentorEditKelasPengampu" class="mentor-form-control" style="cursor:pointer;">
-                            <option value="Ir. H. Badra">👤 Ir. H. Badra</option>
-                            <option value="Dr. Siti Aminah">👤 Dr. Siti Aminah</option>
-                            <option value="H. Ahmad Fauzi">👤 H. Ahmad Fauzi</option>
+                            <option value="" selected>Mentor yang sedang login</option>
                         </select>
                     </div>
 
@@ -2251,23 +2447,35 @@
 
     <!-- ================= MODAL SHORTCUT 2: ANTREAN EVALUASI & PEMERIKSAAN JAWABAN SISWA ================= -->
     <div id="modalMentorAntreanKoreksi" class="mentor-modal-backdrop" style="display:none; z-index:10060;">
-        <div class="mentor-modal-content" style="max-width:680px; width:95%; padding:24px; border-radius:24px; max-height:92vh; overflow-y:auto;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+        <div class="mentor-modal-content"
+            style="max-width:680px; width:95%; padding:24px; border-radius:24px; max-height:92vh; overflow-y:auto;">
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <div style="width:38px; height:38px; border-radius:10px; background:rgba(245,158,11,0.12); color:#f59e0b; display:flex; align-items:center; justify-content:center; font-size:18px;">⏳</div>
+                    <div
+                        style="width:38px; height:38px; border-radius:10px; background:rgba(245,158,11,0.12); color:#f59e0b; display:flex; align-items:center; justify-content:center; font-size:18px;">
+                        ⏳</div>
                     <div>
-                        <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Antrean Pemeriksaan Jawaban Siswa</h3>
-                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Daftar evaluasi peserta yang menunggu koreksi dan umpan balik mentor.</p>
+                        <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Antrean
+                            Pemeriksaan Jawaban Siswa</h3>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Daftar evaluasi peserta
+                            yang menunggu koreksi dan umpan balik mentor.</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeModalMentorAntreanKoreksi()" style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">&times;</button>
+                <button type="button" onclick="closeModalMentorAntreanKoreksi()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">&times;</button>
             </div>
 
             <!-- Filter Kategori Evaluasi Tabs Sesuai Dokumen MD Poin 2 -->
             <div style="display:flex; gap:8px; margin-bottom:16px; overflow-x:auto; padding-bottom:4px;">
-                <button type="button" class="pemahaman-filter-tag active" id="tabAntreanKategoriTugas" onclick="filterAntreanKoreksiKategori('tugas')">📁 Tugas Praktik Mandiri (<span id="countAntreanTugas">2</span>)</button>
-                <button type="button" class="pemahaman-filter-tag" id="tabAntreanKategoriCheckpoint" onclick="filterAntreanKoreksiKategori('checkpoint')">📝 Checkpoint / Esai (<span id="countAntreanCheckpoint">1</span>)</button>
-                <button type="button" class="pemahaman-filter-tag" id="tabAntreanKategoriKuis" onclick="filterAntreanKoreksiKategori('kuis')">📋 Kuis Pilihan Ganda (Otomatis)</button>
+                <button type="button" class="pemahaman-filter-tag active" id="tabAntreanKategoriTugas"
+                    onclick="filterAntreanKoreksiKategori('tugas')">📁 Tugas Praktik Mandiri (<span
+                        id="countAntreanTugas">2</span>)</button>
+                <button type="button" class="pemahaman-filter-tag" id="tabAntreanKategoriCheckpoint"
+                    onclick="filterAntreanKoreksiKategori('checkpoint')">📝 Checkpoint / Esai (<span
+                        id="countAntreanCheckpoint">1</span>)</button>
+                <button type="button" class="pemahaman-filter-tag" id="tabAntreanKategoriKuis"
+                    onclick="filterAntreanKoreksiKategori('kuis')">📋 Kuis Pilihan Ganda (Otomatis)</button>
             </div>
 
             <!-- List Jawaban Peserta Container -->
@@ -2279,24 +2487,33 @@
 
     <!-- ================= MODAL SHORTCUT 3: DASBOR ANALITIK PEMAHAMAN SISWA ================= -->
     <div id="modalMentorAnalitikPemahaman" class="mentor-modal-backdrop" style="display:none; z-index:10060;">
-        <div class="mentor-modal-content" style="max-width:680px; width:95%; padding:26px; border-radius:24px; max-height:92vh; overflow-y:auto;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+        <div class="mentor-modal-content"
+            style="max-width:680px; width:95%; padding:26px; border-radius:24px; max-height:92vh; overflow-y:auto;">
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <div style="width:38px; height:38px; border-radius:10px; background:rgba(16,185,129,0.12); color:#10b981; display:flex; align-items:center; justify-content:center; font-size:18px;">📈</div>
+                    <div
+                        style="width:38px; height:38px; border-radius:10px; background:rgba(16,185,129,0.12); color:#10b981; display:flex; align-items:center; justify-content:center; font-size:18px;">
+                        📈</div>
                     <div>
-                        <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Dasbor Analitik Efektivitas Pemahaman Peserta</h3>
-                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Analisis otomatis log aktivitas peserta berdasarkan komponen pembelajaran.</p>
+                        <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin:0;">Dasbor Analitik
+                            Efektivitas Pemahaman Peserta</h3>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin:2px 0 0;">Analisis otomatis log
+                            aktivitas peserta berdasarkan komponen pembelajaran.</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeModalMentorAnalitikPemahaman()" style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">&times;</button>
+                <button type="button" onclick="closeModalMentorAnalitikPemahaman()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">&times;</button>
             </div>
 
             <!-- Metrik Efektivitas 4 Komponen (Bar Progress Sesuai MD Poin 2) -->
             <div style="display:flex; flex-direction:column; gap:14px; margin-bottom:20px;">
                 <!-- 1. Video Materi Microlearning -->
-                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
+                <div
+                    style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                        <span
+                            style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
                             <span>🎬</span> <span>Video Microlearning Vertikal</span>
                         </span>
                         <span style="font-size:13px; font-weight:900; color:#10b981;">92% Sangat Efektif</span>
@@ -2304,13 +2521,16 @@
                     <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
                         <div style="width:92%; height:100%; background:#10b981; border-radius:10px;"></div>
                     </div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Tingkat retensi rata-rata durasi tonton mencapai 94.2% pada materi berdurasi 1-2 menit.</p>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Tingkat retensi rata-rata
+                        durasi tonton mencapai 94.2% pada materi berdurasi 1-2 menit.</p>
                 </div>
 
                 <!-- 2. Kuis Pilihan Ganda -->
-                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
+                <div
+                    style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                        <span
+                            style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
                             <span>📝</span> <span>Kuis Pilihan Ganda Interaktif</span>
                         </span>
                         <span style="font-size:13px; font-weight:900; color:#2563eb;">85% Akurasi Konsep</span>
@@ -2318,13 +2538,16 @@
                     <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
                         <div style="width:85%; height:100%; background:#2563eb; border-radius:10px;"></div>
                     </div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">85% siswa berhasil menjawab dengan tepat pada percobaan pertama kuis pemahaman.</p>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">85% siswa berhasil menjawab
+                        dengan tepat pada percobaan pertama kuis pemahaman.</p>
                 </div>
 
                 <!-- 3. Tugas Praktik Mandiri -->
-                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
+                <div
+                    style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                        <span
+                            style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
                             <span>🎓</span> <span>Tugas Praktik &amp; Studi Kasus</span>
                         </span>
                         <span style="font-size:13px; font-weight:900; color:#8b5cf6;">88% Kompetensi Aplikasi</span>
@@ -2332,13 +2555,16 @@
                     <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
                         <div style="width:88%; height:100%; background:#8b5cf6; border-radius:10px;"></div>
                     </div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Karya video praktik menunjukkan tingkat penerapan teori advokasi yang sangat baik.</p>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Karya video praktik
+                        menunjukkan tingkat penerapan teori advokasi yang sangat baik.</p>
                 </div>
 
                 <!-- 4. Checkpoint Refleksi -->
-                <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
+                <div
+                    style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:14px 16px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                        <span
+                            style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
                             <span>📌</span> <span>Checkpoint Esai Reflektif</span>
                         </span>
                         <span style="font-size:13px; font-weight:900; color:#f59e0b;">78% Kedalaman Argumen</span>
@@ -2346,17 +2572,22 @@
                     <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
                         <div style="width:78%; height:100%; background:#f59e0b; border-radius:10px;"></div>
                     </div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Argumen reflektif cukup memadai, disarankan menambah contoh kasus daerah.</p>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Argumen reflektif cukup
+                        memadai, disarankan menambah contoh kasus daerah.</p>
                 </div>
             </div>
 
             <!-- Insight Cerdas Otomatis -->
-            <div style="padding:14px 18px; border-radius:14px; background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.2); display:flex; align-items:flex-start; gap:10px;">
+            <div
+                style="padding:14px 18px; border-radius:14px; background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.2); display:flex; align-items:flex-start; gap:10px;">
                 <span style="font-size:18px;">💡</span>
                 <div>
-                    <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:2px;">Rekomendasi Pintar Sistem untuk Mentor:</div>
+                    <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:2px;">Rekomendasi
+                        Pintar Sistem untuk Mentor:</div>
                     <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5;">
-                        Kombinasi <b>Video Microlearning Vertikal 9:16</b> yang dipadukan dengan <b>Tugas Praktik Mandiri</b> menghasilkan retensi pemahaman tertinggi. Siswa paling responsif saat diberikan umpan balik video dalam kurun 24 jam.
+                        Kombinasi <b>Video Microlearning Vertikal 9:16</b> yang dipadukan dengan <b>Tugas Praktik
+                            Mandiri</b> menghasilkan retensi pemahaman tertinggi. Siswa paling responsif saat diberikan
+                        umpan balik video dalam kurun 24 jam.
                     </div>
                 </div>
             </div>
@@ -2376,28 +2607,36 @@
 
     <!-- ================= MODAL LAPORAN RESMI OBE MENTOR (SIAP PDF / CETAK) ================= -->
     <div id="modalLaporanMentorPdf" class="mentor-modal-backdrop" style="display:none; z-index:1100;">
-        <div class="mentor-modal-content" style="max-width:760px; padding:32px; border-radius:24px; max-height:92vh; overflow-y:auto; background:var(--bg-card); border:1px solid var(--border-color); box-shadow:0 20px 60px rgba(0,0,0,0.3);">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--border-color); padding-bottom:18px; margin-bottom:20px;">
+        <div class="mentor-modal-content"
+            style="max-width:760px; padding:32px; border-radius:24px; max-height:92vh; overflow-y:auto; background:var(--bg-card); border:1px solid var(--border-color); box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div
+                style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--border-color); padding-bottom:18px; margin-bottom:20px;">
                 <div style="display:flex; align-items:center; gap:16px;">
                     <img src="../logo_hilal_yellow.png" alt="Logo" style="height:48px; width:auto;">
                     <div>
-                        <h2 style="font-size:18px; font-weight:900; color:var(--text-main); margin:0;">HILAL HILMAWAN INSTITUTE</h2>
-                        <div style="font-size:12px; font-weight:700; color:var(--primary);">LAPORAN KINERJA PEMBELAJARAN &amp; EVALUASI OBE (OUTCOME-BASED EDUCATION)</div>
-                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Periode Akademik: Semester Ganjil 2026/2027 • Pengampu Resmi</div>
+                        <h2 style="font-size:18px; font-weight:900; color:var(--text-main); margin:0;">HILAL HILMAWAN
+                            INSTITUTE</h2>
+                        <div style="font-size:12px; font-weight:700; color:var(--primary);">LAPORAN KINERJA PEMBELAJARAN
+                            &amp; EVALUASI OBE (OUTCOME-BASED EDUCATION)</div>
+                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Periode Akademik: Semester
+                            Ganjil 2026/2027 • Pengampu Resmi</div>
                     </div>
                 </div>
-                <button type="button" onclick="closeModalLaporanPdf()" style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">✕</button>
+                <button type="button" onclick="closeModalLaporanPdf()"
+                    style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">✕</button>
             </div>
 
-            <div style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:16px; margin-bottom:20px; display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12px;">
-                <div><b>Nama Pengampu:</b> <span id="pdfRepMentorName">Ir. H. Badra</span></div>
+            <div
+                style="background:var(--bg-page); border:1px solid var(--border-color); border-radius:14px; padding:16px; margin-bottom:20px; display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12px;">
+                <div><b>Nama Pengampu:</b> <span id="pdfRepMentorName">Mentor</span></div>
                 <div><b>Status Akreditasi:</b> <span style="color:#10b981; font-weight:800;">A (Unggul)</span></div>
                 <div><b>Spesialisasi:</b> <span id="pdfRepMentorRole">Tata Kelola Negara &amp; Advokasi</span></div>
                 <div><b>Tanggal Cetak:</b> <span id="pdfRepDate">28 November 2026</span></div>
             </div>
 
             <!-- Tabel Rekapitulasi Capaian OBE -->
-            <h4 style="font-size:14px; font-weight:900; color:var(--text-main); margin:0 0 12px 0;">I. Rangkuman Indikator Capaian Belajar Siswa</h4>
+            <h4 style="font-size:14px; font-weight:900; color:var(--text-main); margin:0 0 12px 0;">I. Rangkuman
+                Indikator Capaian Belajar Siswa</h4>
             <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:20px; text-align:left;">
                 <thead>
                     <tr style="background:var(--primary-soft); color:var(--primary); font-weight:800;">
@@ -2411,35 +2650,52 @@
                     <tr>
                         <td style="padding:10px 12px; border:1px solid var(--border-color);">Total Siswa Terbimbing</td>
                         <td style="padding:10px 12px; border:1px solid var(--border-color);">1,000 Siswa</td>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">1,248 Siswa</td>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">Tercapai (124%)</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">1,248
+                            Siswa</td>
+                        <td
+                            style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">
+                            Tercapai (124%)</td>
                     </tr>
                     <tr>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Jam Tayang Microlearning</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Jam Tayang Microlearning
+                        </td>
                         <td style="padding:10px 12px; border:1px solid var(--border-color);">2,500 Jam</td>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">3,420 Jam</td>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">Tercapai (136%)</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">3,420 Jam
+                        </td>
+                        <td
+                            style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">
+                            Tercapai (136%)</td>
                     </tr>
                     <tr>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Tingkat Kelulusan Evaluasi Bab</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Tingkat Kelulusan Evaluasi
+                            Bab</td>
                         <td style="padding:10px 12px; border:1px solid var(--border-color);">80.0%</td>
                         <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">85.4%</td>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">Sangat Baik</td>
+                        <td
+                            style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">
+                            Sangat Baik</td>
                     </tr>
                     <tr>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Skor Kepuasan Pembelajaran</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color);">Skor Kepuasan Pembelajaran
+                        </td>
                         <td style="padding:10px 12px; border:1px solid var(--border-color);">4.5 / 5.0</td>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">4.8 / 5.0</td>
-                        <td style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">Istimewa</td>
+                        <td style="padding:10px 12px; border:1px solid var(--border-color); font-weight:800;">4.8 / 5.0
+                        </td>
+                        <td
+                            style="padding:10px 12px; border:1px solid var(--border-color); color:#10b981; font-weight:800;">
+                            Istimewa</td>
                     </tr>
                 </tbody>
             </table>
 
-            <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px; border-top:1px solid var(--border-color); padding-top:16px;">
-                <button type="button" onclick="closeModalLaporanPdf()" style="padding:10px 20px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
+            <div
+                style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px; border-top:1px solid var(--border-color); padding-top:16px;">
+                <button type="button" onclick="closeModalLaporanPdf()"
+                    style="padding:10px 20px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-weight:800; font-size:12px; cursor:pointer;">
                     Tutup
                 </button>
-                <button type="button" onclick="window.print()" style="padding:10px 24px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
+                <button type="button" onclick="window.print()"
+                    style="padding:10px 24px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(37,99,235,0.3);">
                     <span>🖨</span> <span>Cetak Laporan / Simpan PDF</span>
                 </button>
             </div>
@@ -2447,41 +2703,55 @@
     </div>
 
     <!-- ================= PUSAT NOTIFIKASI MENTOR (DRAWER PANEL) ================= -->
-    <div id="mentorNotifBackdrop" class="notif-backdrop" style="display:none;" onclick="toggleMentorNotifDrawer(false)"></div>
+    <div id="mentorNotifBackdrop" class="notif-backdrop" style="display:none;" onclick="toggleMentorNotifDrawer(false)">
+    </div>
     <div id="drawerMentorNotifikasi" class="notif-drawer-panel" style="display:none;">
-        <div style="padding:16px 20px; border-bottom:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between; background:var(--bg-card);">
+        <div
+            style="padding:16px 20px; border-bottom:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between; background:var(--bg-card);">
             <div style="display:flex; align-items:center; gap:10px;">
                 <span style="font-size:18px;">🔔</span>
                 <div>
-                    <h3 style="font-size:14px; font-weight:800; color:var(--text-main); margin:0;">Pusat Notifikasi Mentor</h3>
+                    <h3 style="font-size:14px; font-weight:800; color:var(--text-main); margin:0;">Pusat Notifikasi
+                        Mentor</h3>
                     <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
-                        <span id="mentorNotifUnreadCountBadge" style="font-size:10px; font-weight:800; color:#2563eb; background:#eff6ff; padding:2px 8px; border-radius:999px; border:1px solid #bfdbfe;">0 Baru</span>
+                        <span id="mentorNotifUnreadCountBadge"
+                            style="font-size:10px; font-weight:800; color:#2563eb; background:#eff6ff; padding:2px 8px; border-radius:999px; border:1px solid #bfdbfe;">0
+                            Baru</span>
                         <span style="font-size:11px; color:var(--text-muted);">Aktivitas terkini</span>
                     </div>
                 </div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
-                <button type="button" onclick="markAllMentorNotifsRead()" title="Tandai semua dibaca" style="background:#eff6ff; border:1px solid #bfdbfe; color:#2563eb; font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:4px;">
+                <button type="button" onclick="markAllMentorNotifsRead()" title="Tandai semua dibaca"
+                    style="background:#eff6ff; border:1px solid #bfdbfe; color:#2563eb; font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:4px;">
                     <span>✓</span> <span>Baca Semua</span>
                 </button>
-                <button type="button" onclick="toggleMentorNotifDrawer(false)" style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; padding:2px 6px;">&times;</button>
+                <button type="button" onclick="toggleMentorNotifDrawer(false)"
+                    style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; padding:2px 6px;">&times;</button>
             </div>
         </div>
 
         <!-- Filter Notifikasi -->
-        <div style="padding:10px 18px; border-bottom:1px solid var(--border-color); display:flex; gap:6px; overflow-x:auto; background:var(--bg-page);">
-            <button type="button" class="notif-filter-chip active" data-filter="all" onclick="filterMentorNotifs('all', this)">Semua</button>
-            <button type="button" class="notif-filter-chip" data-filter="student" onclick="filterMentorNotifs('student', this)">🎓 Siswa & Tugas</button>
-            <button type="button" class="notif-filter-chip" data-filter="comment" onclick="filterMentorNotifs('comment', this)">💬 Komentar</button>
-            <button type="button" class="notif-filter-chip" data-filter="system" onclick="filterMentorNotifs('system', this)">📢 Sistem</button>
+        <div
+            style="padding:10px 18px; border-bottom:1px solid var(--border-color); display:flex; gap:6px; overflow-x:auto; background:var(--bg-page);">
+            <button type="button" class="notif-filter-chip active" data-filter="all"
+                onclick="filterMentorNotifs('all', this)">Semua</button>
+            <button type="button" class="notif-filter-chip" data-filter="student"
+                onclick="filterMentorNotifs('student', this)">🎓 Siswa & Tugas</button>
+            <button type="button" class="notif-filter-chip" data-filter="comment"
+                onclick="filterMentorNotifs('comment', this)">💬 Komentar</button>
+            <button type="button" class="notif-filter-chip" data-filter="system"
+                onclick="filterMentorNotifs('system', this)">📢 Sistem</button>
         </div>
 
         <!-- Container List Notifikasi -->
-        <div id="mentorNotifListContainer" style="flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:420px; background:var(--bg-page);">
+        <div id="mentorNotifListContainer"
+            style="flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:420px; background:var(--bg-page);">
             <!-- Dinamis via JS -->
         </div>
 
-        <div style="padding:10px 16px; border-top:1px solid var(--border-color); background:var(--bg-card); text-align:center; font-size:11px; color:var(--text-muted);">
+        <div
+            style="padding:10px 16px; border-top:1px solid var(--border-color); background:var(--bg-card); text-align:center; font-size:11px; color:var(--text-muted);">
             Tersinkronisasi otomatis dengan Supabase Realtime
         </div>
     </div>

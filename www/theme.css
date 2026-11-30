@@ -923,4 +923,64 @@ body {
     }
 }
 
+/* ================= PESERTA DARK MODE HARMONY ================= */
+[data-theme="dark"] #pesertaAppContainer,
+.theme-dark #pesertaAppContainer,
+html.dark #pesertaAppContainer {
+    background-color: #090d16 !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] #pesertaMainHeader,
+.theme-dark #pesertaMainHeader {
+    background-color: rgba(15, 23, 42, 0.92) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] #bottomNavBar,
+.theme-dark #bottomNavBar {
+    background-color: rgba(15, 23, 42, 0.94) !important;
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .bg-white,
+.theme-dark .bg-white {
+    background-color: #111827 !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .bg-slate-50,
+.theme-dark .bg-slate-50 {
+    background-color: #0b1120 !important;
+}
+
+[data-theme="dark"] .text-slate-900,
+.theme-dark .text-slate-900 {
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .text-slate-800,
+.theme-dark .text-slate-800 {
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .text-slate-700,
+.theme-dark .text-slate-700 {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-slate-200\/60,
+[data-theme="dark"] .border-slate-200\/80,
+.theme-dark .border-slate-200 {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .bg-slate-100,
+.theme-dark .bg-slate-100 {
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+
 

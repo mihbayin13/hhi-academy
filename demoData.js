@@ -158,7 +158,9 @@
 
     // Ekspos ke global window
     if (typeof window !== "undefined") {
-        window.__DEMO_DATA__ = DEMO_DATA;
+        const EMPTY_DEMO_DATA = Object.fromEntries(Object.keys(DEMO_DATA).map(key => [key, Array.isArray(DEMO_DATA[key]) ? [] : {}]));
+        const zeroState = window.IS_ZERO_STATE === true || (typeof window.IS_ZERO_STATE === "undefined" && (!window.__APP_CONFIG__ || window.__APP_CONFIG__.ZERO_STATE_MODE !== false));
+        window.__DEMO_DATA__ = zeroState ? EMPTY_DEMO_DATA : DEMO_DATA;
 
         window.isZeroStateMode = function () {
             if (window.__APP_CONFIG__ && typeof window.__APP_CONFIG__.ZERO_STATE_MODE !== "undefined") {

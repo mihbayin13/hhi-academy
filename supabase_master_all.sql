@@ -36,6 +36,15 @@ CREATE TABLE IF NOT EXISTS public.users (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Follow generik untuk semua role (Peserta, Mentor, Admin).
+CREATE TABLE IF NOT EXISTS public.user_follows (
+    follower_id TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    followed_id TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (follower_id, followed_id),
+    CHECK (follower_id <> followed_id)
+);
+
 -- ----------------------------------------------------------------------------------------------
 -- 2. TABEL VIDEO REELS & UPLOAD KARYA (VIDEOS)
 -- Mendukung Feed Reels Explorer, Upload Kreator/Mentor & Tugas Video Siswa
@@ -190,6 +199,7 @@ CREATE TABLE IF NOT EXISTS public.class_discussions (
 -- Mengizinkan Operasi CRUD untuk Role Publik (anon) & Pengguna Terautentikasi (authenticated)
 -- ==============================================================================================
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_follows ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.videos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
@@ -203,6 +213,9 @@ ALTER TABLE public.class_discussions ENABLE ROW LEVEL SECURITY;
 -- 1. Policies Users
 DROP POLICY IF EXISTS "Akses Penuh Users" ON public.users;
 CREATE POLICY "Akses Penuh Users" ON public.users FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Akses Penuh User Follows" ON public.user_follows;
+CREATE POLICY "Akses Penuh User Follows" ON public.user_follows FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
 -- 2. Policies Videos
 DROP POLICY IF EXISTS "Akses Penuh Videos" ON public.videos;

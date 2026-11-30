@@ -137,10 +137,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ================= 1.3 SINKRONISASI IDENTITAS MENTOR DINAMIS =================
     let currentMentor = {
-        name: "Ir. H. Badra",
+        name: "Mentor",
         username: "mentor",
         role: "Mentor",
-        email: "mentor@hilal.institute",
+        email: "",
         avatar: "../logo_hilal_yellow.png"
     };
 
@@ -149,13 +149,16 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof AuthGuard !== "undefined" && typeof AuthGuard.getCurrentUser === "function") {
             mentorUser = AuthGuard.getCurrentUser();
         }
+        if (!mentorUser) {
+            try { mentorUser = JSON.parse(localStorage.getItem("hhi_auth_user") || "null"); } catch (_) {}
+        }
 
         if (mentorUser) {
             currentMentor = {
-                name: mentorUser.nama || mentorUser.namaLengkap || mentorUser.name || "Ir. H. Badra",
-                username: mentorUser.username || "mentor",
+                name: mentorUser.full_name || mentorUser.nama || mentorUser.namaLengkap || mentorUser.name || "Mentor",
+                username: mentorUser.username || mentorUser.handle || "mentor",
                 role: mentorUser.role || "Mentor",
-                email: mentorUser.email || "mentor@hilal.institute",
+                email: mentorUser.email || "",
                 avatar: mentorUser.avatar || "../logo_hilal_yellow.png"
             };
         }
@@ -164,6 +167,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const emailEl = document.getElementById("profMentorEmail");
         if (nameEl) nameEl.textContent = currentMentor.name;
         if (emailEl) emailEl.textContent = currentMentor.email;
+        const settingsName = document.getElementById("settingMentorName");
+        const settingsEmail = document.getElementById("settingMentorEmail");
+        if (settingsName) settingsName.value = currentMentor.name;
+        if (settingsEmail) settingsEmail.value = currentMentor.email;
+        const pdfName = document.getElementById("pdfRepMentorName");
+        if (pdfName) pdfName.textContent = currentMentor.name;
 
         return currentMentor.name;
     }
@@ -202,7 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentEditingBabIdx = null;
     };
 
-    window.submitMentorCrudBab = function() {
+    window.submitMentorCrudBab = async function() {
         if (!selectedClass) return;
         const inputTitle = document.getElementById("inputMentorBabTitle");
         const title = (inputTitle?.value || "").trim();
@@ -219,6 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (currentEditingBabIdx !== null && cls.chapters[currentEditingBabIdx]) {
             cls.chapters[currentEditingBabIdx].title = title;
             saveKurikulumData(db);
+            await CloudService?.syncClassModulesToSupabase?.(cls);
             selectedClass = cls;
             renderChaptersListWithLocks(cls);
             closeModalMentorCrudBab();
@@ -227,13 +237,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const newBab = {
                 id: "bab_" + Date.now(),
                 title: title,
-                parts: [
+                parts: window.IS_ZERO_STATE ? [] : [
                     { id: "p_" + Date.now(), type: "video", title: "Part 1: Pengantar Materi", duration: "1:00", videoUrl: "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4" },
                     { id: "p_" + (Date.now() + 1), type: "checkpoint", title: "Checkpoint Pemahaman Kasus", duration: "0:45", linkedQuizId: "pm_1", linkedQuizTitle: "Checkpoint Evaluasi Bab 1: Logika Advokasi" }
                 ]
             };
             cls.chapters.push(newBab);
             saveKurikulumData(db);
+            await CloudService?.syncClassModulesToSupabase?.(cls);
             selectedClass = cls;
             renderChaptersListWithLocks(cls);
             closeModalMentorCrudBab();
@@ -393,7 +404,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 const parsed = JSON.parse(raw);
                 if (parsed && Array.isArray(parsed.classes)) {
                     if (window.IS_ZERO_STATE) {
-                        return parsed;
+                        const seedIds = new Set(defaultSeedClasses.map(c => String(c.id)));
+                        const clean = { ...parsed, classes: parsed.classes.filter(c => !seedIds.has(String(c.id))) };
+                        if (clean.classes.length !== parsed.classes.length) saveKurikulumData(clean);
+                        return clean;
                     }
                     if (parsed.classes.length > 0) {
                         // Smart merge: Pastikan 5 dummy classes resmi dari Admin selalu tersedia
@@ -553,7 +567,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed)) {
-                    if (window.IS_ZERO_STATE) return parsed;
+                    if (window.IS_ZERO_STATE) return parsed.filter(item => !/^pm_\d+$/.test(String(item.id || "")));
                     if (parsed.length > 0) return parsed;
                 }
             }
@@ -644,7 +658,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 localStorage.setItem(VIDEOS_KEY, JSON.stringify(defaultSeedReels));
                 return defaultSeedReels;
             }
-            return parsed;
+            return window.IS_ZERO_STATE ? parsed.filter(item => !/^vid_reels_\d+$/.test(String(item.id || ""))) : parsed;
         } catch (e) {
             return window.IS_ZERO_STATE ? [] : defaultSeedReels;
         }
@@ -837,7 +851,7 @@ document.addEventListener("DOMContentLoaded", () => {
         db = getKurikulumData();
         const allClasses = db.classes || [];
 
-        const currentMentorName = (currentMentor.name || "Ir. H. Badra").toLowerCase().replace(/\./g, "").trim();
+        const currentMentorName = (currentMentor.name || "Mentor").toLowerCase().replace(/\./g, "").trim();
         const scope = filterMentorKelasScope ? filterMentorKelasScope.value : "my";
 
         // Filter Kepemilikan (RBAC): Bimbingan Saya vs Semua Katalog
@@ -1033,7 +1047,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         message: `Apakah Anda yakin ingin menghapus kelas "${cls.name}"? Seluruh data silabus di dalamnya akan dihapus permanen.`,
                         confirmText: "Ya, Hapus Kelas",
                         type: "danger",
-                        onConfirm: () => {
+                        onConfirm: async () => {
                             deleteMentorClass(cls.id);
                         }
                     });
@@ -1230,7 +1244,7 @@ document.addEventListener("DOMContentLoaded", () => {
         selectedClass = cls;
 
         syncCurrentMentorProfile();
-        const currentMentorName = (currentMentor.name || "Ir. H. Badra").toLowerCase().replace(/\./g, "").trim();
+        const currentMentorName = (currentMentor.name || "Mentor").toLowerCase().replace(/\./g, "").trim();
         const clsMentor = (cls.mentor || "").toLowerCase().replace(/\./g, "").trim();
         const isMyClass = !cls.mentor || clsMentor.includes(currentMentorName) || currentMentorName.includes(clsMentor);
 
@@ -1239,6 +1253,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (detailBreadcrumbCode) detailBreadcrumbCode.textContent = cls.code || "KLS-9495";
         renderMentorDetailMetaBadges(cls, isMyClass);
         updateMentorDetailClassProgress(cls);
+        renderMentorClassDiscussions(cls.id);
 
         // RBAC: Sembunyikan tombol edit/hapus/tambah bab jika kelas milik mentor lain
         if (btnTambahBabBaruSilabus) {
@@ -1254,6 +1269,24 @@ document.addEventListener("DOMContentLoaded", () => {
         switchDetailClassTab("silabus");
         switchMentorView("viewDetailKelasSilabus");
     }
+
+    async function renderMentorClassDiscussions(classId) {
+        const list = document.getElementById("mentorClassDiscussionList");
+        if (!list || !classId || !CloudService?.fetchClassDiscussions) return;
+        const rows = await CloudService.fetchClassDiscussions(classId);
+        if (selectedClass?.id !== classId) return;
+        list.innerHTML = rows.length ? rows.map(row => `<article style="padding:9px 0; border-bottom:1px solid var(--border-color);"><strong>${escapeHtml(row.sender_name || "Peserta")} · ${escapeHtml(row.sender_role || "Peserta")}</strong><div style="margin-top:4px; white-space:pre-wrap;">${escapeHtml(row.message || "")}</div></article>`).join("") : '<p style="color:var(--text-muted);">Belum ada diskusi di kelas ini.</p>';
+    }
+
+    document.getElementById("mentorClassDiscussionForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        const input = document.getElementById("mentorClassDiscussionInput");
+        const message = input?.value.trim();
+        if (!message || !selectedClass) return;
+        const saved = await CloudService.saveClassDiscussion({ class_id: selectedClass.id, sender_name: currentMentor.name, sender_role: "mentor", type: "jawaban", message });
+        if (saved) { input.value = ""; await renderMentorClassDiscussions(selectedClass.id); }
+        else showMentorToast("Gagal Mengirim", "Balasan belum dapat disimpan ke forum Supabase.", "error");
+    });
 
     function switchDetailClassTab(activeTab) {
         [tabMentorSilabusBab, tabMentorAktivitasSiswa, tabMentorRaporOBE].forEach(t => t?.classList.remove("active"));
@@ -1872,7 +1905,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateMentorDetailClassProgress(cls);
 
         syncCurrentMentorProfile();
-        const currentMentorName = (currentMentor.name || "Ir. H. Badra").toLowerCase().replace(/\./g, "").trim();
+        const currentMentorName = (currentMentor.name || "Mentor").toLowerCase().replace(/\./g, "").trim();
         const clsMentor = (cls.mentor || "").toLowerCase().replace(/\./g, "").trim();
         const isMyClass = !cls.mentor || clsMentor.includes(currentMentorName) || currentMentorName.includes(clsMentor);
 
@@ -2049,13 +2082,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         message: `Hapus "${bab.title}" beserta seluruh part materi di dalamnya?`,
                         confirmText: "Ya, Hapus Bab",
                         type: "danger",
-                        onConfirm: () => {
+                        onConfirm: async () => {
                             const latestDb = getKurikulumData();
                             const target = (latestDb.classes || []).find(c => c.id === cls.id);
                             if (target && target.chapters) {
                                 target.chapters.splice(bIdx, 1);
                                 saveKurikulumData(latestDb);
                                 selectedClass = target;
+                                if (CloudService?.syncClassModulesToSupabase) await CloudService.syncClassModulesToSupabase(target);
                                 renderChaptersListWithLocks(target);
                             }
                             showMentorToast("Bab Dihapus", `Bab "${bab.title}" berhasil dihapus.`, "warning");
@@ -2103,13 +2137,14 @@ document.addEventListener("DOMContentLoaded", () => {
                             message: "Apakah Anda yakin ingin menghapus part materi ini?",
                             confirmText: "Ya, Hapus",
                             type: "danger",
-                            onConfirm: () => {
+                            onConfirm: async () => {
                                 const latestDb = getKurikulumData();
                                 const target = (latestDb.classes || []).find(c => c.id === cls.id);
                                 if (target && target.chapters && target.chapters[delBIdx]) {
                                     target.chapters[delBIdx].parts.splice(delPIdx, 1);
                                     saveKurikulumData(latestDb);
                                     selectedClass = target;
+                                    if (CloudService?.syncClassModulesToSupabase) await CloudService.syncClassModulesToSupabase(target);
                                     renderChaptersListWithLocks(target);
                                 }
                                 showMentorToast("Part Dihapus", "Part materi berhasil dihapus dari silabus.", "warning");
@@ -2345,7 +2380,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 chapter_id: chapterId,
                 old_score: oldScore,
                 new_score: newScore,
-                mentor_name: currentMentor?.name || "Ir. H. Badra",
+                mentor_name: currentMentor?.name || "Mentor",
                 feedback: feedback || "Penilaian berkala OBE",
                 updated_at: new Date().toISOString()
             });
@@ -2869,7 +2904,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const className = selectedClass?.name || "Kelas Bimbingan Mentor";
         const classCode = selectedClass?.code || "KLS-HHI";
-        const mentorName = currentMentor?.name || "Ir. H. Badra";
+        const mentorName = currentMentor?.name || "Mentor";
 
         printWin.document.write(`
 <!DOCTYPE html>
@@ -3137,7 +3172,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Helper Audit Logger Lintas Role (Poin 8 Dokumen MD)
     function logMentorActivity(action) {
         try {
-            const currentName = currentMentor?.name || "Ir. H. Badra";
+            const currentName = currentMentor?.name || "Mentor";
             const logsKey = "hhi_user_activity_logs";
             let logs = [];
             const raw = localStorage.getItem(logsKey);
@@ -3368,6 +3403,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function ensureMentorSelectOption(selectEl, mentorName) {
         if (!selectEl || !mentorName) return;
+        Array.from(selectEl.options).forEach(opt => { if (opt.value && opt.value !== mentorName) opt.remove(); });
         const exists = Array.from(selectEl.options).some(opt => opt.value === mentorName);
         if (!exists) {
             const opt = document.createElement("option");
@@ -3481,14 +3517,14 @@ document.addEventListener("DOMContentLoaded", () => {
     window.openModalMentorBuatKelas = function() {
         syncCurrentMentorProfile();
         if (selectMentorBuatKelasPengampu) {
-            ensureMentorSelectOption(selectMentorBuatKelasPengampu, currentMentor.name || "Ir. H. Badra");
+            ensureMentorSelectOption(selectMentorBuatKelasPengampu, currentMentor.name || "Mentor");
         }
         if (inputMentorBuatKelasName) inputMentorBuatKelasName.value = "";
         if (inputMentorBuatKelasDesc) inputMentorBuatKelasDesc.value = "";
         generateRandomMentorClassCode("inputMentorBuatKelasCode");
         if (inputMentorBuatKelasAngkatan) inputMentorBuatKelasAngkatan.value = "Angkatan 5";
-        if (inputMentorBuatKelasBabCount) inputMentorBuatKelasBabCount.value = "2 Bab";
-        if (inputMentorBuatKelasMateriCount) inputMentorBuatKelasMateriCount.value = "2 Materi";
+        if (inputMentorBuatKelasBabCount) inputMentorBuatKelasBabCount.value = window.IS_ZERO_STATE ? "0 Bab" : "2 Bab";
+        if (inputMentorBuatKelasMateriCount) inputMentorBuatKelasMateriCount.value = window.IS_ZERO_STATE ? "0 Materi" : "2 Materi";
         if (inputMentorBuatKelasThumbUrl) inputMentorBuatKelasThumbUrl.value = DEFAULT_MENTOR_CLASS_THUMB;
         if (createMentorClassThumbPreview) createMentorClassThumbPreview.src = DEFAULT_MENTOR_CLASS_THUMB;
 
@@ -3521,9 +3557,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const desc = (inputMentorBuatKelasDesc ? inputMentorBuatKelasDesc.value : "").trim();
             const code = (inputMentorBuatKelasCode ? inputMentorBuatKelasCode.value : "").trim() || ("KLS-" + Math.floor(1000 + Math.random() * 9000));
             const angkatan = (inputMentorBuatKelasAngkatan ? inputMentorBuatKelasAngkatan.value : "").trim() || "Angkatan 5";
-            const mentorName = (selectMentorBuatKelasPengampu ? selectMentorBuatKelasPengampu.value : "") || currentMentor.name || "Ir. H. Badra";
-            const parsedBabCount = parseInt((inputMentorBuatKelasBabCount?.value || "2").replace(/[^\d]/g, ""), 10) || 1;
-            const parsedMateriCount = parseInt((inputMentorBuatKelasMateriCount?.value || "2").replace(/[^\d]/g, ""), 10) || 1;
+            const mentorName = currentMentor.name || (selectMentorBuatKelasPengampu ? selectMentorBuatKelasPengampu.value : "") || "Mentor";
+            const parsedBabCount = window.IS_ZERO_STATE ? 0 : (parseInt((inputMentorBuatKelasBabCount?.value || "2").replace(/[^\d]/g, ""), 10) || 1);
+            const parsedMateriCount = window.IS_ZERO_STATE ? 0 : (parseInt((inputMentorBuatKelasMateriCount?.value || "2").replace(/[^\d]/g, ""), 10) || 1);
             const thumbUrl = (inputMentorBuatKelasThumbUrl ? inputMentorBuatKelasThumbUrl.value : "").trim() || DEFAULT_MENTOR_CLASS_THUMB;
             const isPub = toggleMentorBuatKelasPublished ? toggleMentorBuatKelasPublished.checked : true;
             const status = isPub ? "Published" : "Draft";
@@ -3541,7 +3577,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 mentor: mentorName,
                 mentorHandle: "@" + (currentMentor.username || "mentor"),
                 mentorAvatar: currentMentor.avatar || "../logo_hilal_yellow.png",
-                thumbnail: thumbUrl,
+                thumbnail: typeof CloudService !== "undefined" ? CloudService.optimizeCloudinaryUrl(thumbUrl, "image") : thumbUrl,
                 categories: cats,
                 category: cats[0],
                 studentsCount: 0,
@@ -3549,7 +3585,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 status: status,
                 chaptersCount: parsedBabCount,
                 materialsCount: parsedMateriCount,
-                chapters: [
+                chapters: window.IS_ZERO_STATE ? [] : [
                     {
                         id: "bab_" + Date.now(),
                         title: "Pengantar & Dasar Konsep",
@@ -3565,9 +3601,7 @@ document.addEventListener("DOMContentLoaded", () => {
             saveKurikulumData(db);
 
             if (typeof CloudService !== "undefined" && typeof CloudService.isSupabaseReady === "function" && CloudService.isSupabaseReady()) {
-                CloudService.saveClassToSupabase(newClass).catch(err => {
-                    console.warn("Sync cloud class baru:", err);
-                });
+                CloudService.saveClassToSupabase(newClass).then(() => CloudService.syncClassModulesToSupabase?.(newClass)).catch(err => console.warn("Sync cloud class baru:", err));
             }
 
             closeModalMentorBuatKelas();
@@ -3611,7 +3645,7 @@ document.addEventListener("DOMContentLoaded", () => {
         syncCurrentMentorProfile();
         if (inputMentorEditKelasId) inputMentorEditKelasId.value = cls.id;
         if (selectMentorEditKelasPengampu) {
-            ensureMentorSelectOption(selectMentorEditKelasPengampu, cls.mentor || currentMentor.name || "Ir. H. Badra");
+            ensureMentorSelectOption(selectMentorEditKelasPengampu, currentMentor.name || cls.mentor || "Mentor");
         }
         if (inputMentorEditKelasName) inputMentorEditKelasName.value = cls.name || "";
         if (inputMentorEditKelasDesc) inputMentorEditKelasDesc.value = cls.desc || "";
@@ -3680,7 +3714,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const desc = (inputMentorEditKelasDesc ? inputMentorEditKelasDesc.value : "").trim();
             const code = (inputMentorEditKelasCode ? inputMentorEditKelasCode.value : "").trim();
             const angkatan = (inputMentorEditKelasAngkatan ? inputMentorEditKelasAngkatan.value : "").trim() || "Angkatan 5";
-            const mentorName = (selectMentorEditKelasPengampu ? selectMentorEditKelasPengampu.value : "") || currentMentor.name || "Ir. H. Badra";
+            const mentorName = (selectMentorEditKelasPengampu ? selectMentorEditKelasPengampu.value : "") || currentMentor.name || "Mentor";
             const parsedBabCount = parseInt((inputMentorEditKelasBabCount?.value || "1").replace(/[^\d]/g, ""), 10) || 1;
             const parsedMateriCount = parseInt((inputMentorEditKelasMateriCount?.value || "2").replace(/[^\d]/g, ""), 10) || 1;
             const thumbUrl = (inputMentorEditKelasThumbUrl ? inputMentorEditKelasThumbUrl.value : "").trim() || DEFAULT_MENTOR_CLASS_THUMB;
@@ -3973,9 +4007,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            if (!videoUrl && window.IS_ZERO_STATE) {
+                showMentorToast("Video Wajib Diunggah", "Pilih video dari library atau unggah ke Cloudinary terlebih dahulu.", "warning");
+                return;
+            }
             if (!videoUrl) {
                 videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
             }
+            videoUrl = CloudService?.optimizeCloudinaryUrl ? CloudService.optimizeCloudinaryUrl(videoUrl, "video") : videoUrl;
 
             // Linked quiz jika dipilih dari Bank Soal
             let linkedQuizId = "";
@@ -4001,9 +4040,10 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             saveKurikulumData(db);
+            const saved = typeof CloudService !== "undefined" && CloudService.syncClassModulesToSupabase ? await CloudService.syncClassModulesToSupabase(selectedClass) : true;
             closeModalMentorTambahPart();
             renderChaptersListWithLocks(selectedClass);
-            showMentorToast("Materi Part Ditambahkan!", `Video Part "${title}" berhasil ditambahkan ke ${chap.title}!`, "success");
+            showMentorToast(saved ? "Materi Part Ditambahkan!" : "Materi Tersimpan Lokal", saved ? `Video Part "${title}" tersimpan ke Supabase di ${chap.title}.` : "Perubahan tersimpan lokal, tetapi sinkronisasi Supabase gagal.", saved ? "success" : "warning");
         });
     }
 
@@ -5006,7 +5046,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const fileInput = document.getElementById("inputMentorFileVideo");
-            let fileUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            let fileUrl = "";
             if (fileInput && fileInput.files && fileInput.files[0]) {
                 btnMentorUploadVideo.disabled = true;
                 btnMentorUploadVideo.textContent = "⏳ Mengunggah ke Cloudinary...";
@@ -5026,6 +5066,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 btnMentorUploadVideo.textContent = "Unggah & Simpan ke Kelas";
             }
 
+            if (!fileUrl && window.IS_ZERO_STATE) {
+                showMentorToast("Video Wajib Diunggah", "Pilih berkas materi untuk diunggah ke Cloudinary.", "warning");
+                return;
+            }
+            if (!fileUrl) fileUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+            fileUrl = CloudService?.optimizeCloudinaryUrl ? CloudService.optimizeCloudinaryUrl(fileUrl, "video") : fileUrl;
+
             targetClass.chapters[0].parts.push({
                 id: "p_" + Date.now(),
                 type: "video",
@@ -5036,6 +5083,8 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             saveKurikulumData(db);
+            const synced = CloudService?.syncClassModulesToSupabase ? await CloudService.syncClassModulesToSupabase(targetClass) : true;
+            if (!synced) showMentorToast("Sinkronisasi Gagal", "Video tersimpan lokal, tetapi belum berhasil dikirim ke Supabase.", "warning");
             showMentorToast("Video Berhasil Diunggah!", `Video "${title}" berhasil diunggah ke kelas "${targetClass.name}"!`, "success");
             inputMentorVideoTitle.value = "";
             inputMentorVideoDesc.value = "";
@@ -5161,9 +5210,12 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (!videoUrl) {
-            videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        if (!videoUrl && window.IS_ZERO_STATE) {
+            showMentorToast("Video Wajib Diunggah", "Unggah file video ke Cloudinary sebelum menyimpan materi.", "warning");
+            return;
         }
+        if (!videoUrl) videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        videoUrl = CloudService?.optimizeCloudinaryUrl ? CloudService.optimizeCloudinaryUrl(videoUrl, "video") : videoUrl;
 
         const mentorName = syncCurrentMentorProfile();
 
@@ -5298,7 +5350,7 @@ document.addEventListener("DOMContentLoaded", () => {
             following: !!followKeys[v.mentorHandle || "@mentor_hhi"]
         }));
 
-        const seeds = mentorReelsSeedList.map(s => ({
+        const seeds = window.IS_ZERO_STATE ? [] : mentorReelsSeedList.map(s => ({
             ...s,
             liked: !!likedKeys[s.id] || s.liked,
             bookmarked: !!savedKeys[s.id] || s.bookmarked,
@@ -5532,7 +5584,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     const feedContainer = document.getElementById("mentorTikTokFeed");
                     if (feedContainer) {
                         const currentCount = feedContainer.querySelectorAll(".tiktok-slide").length;
-                        newVideos.forEach((r, idx) => {
+                        newVideos.filter(r => !document.getElementById(`slideReel_${r.id}`)).forEach((r, idx) => {
                             const newIdx = currentCount + idx;
                             const slideEl = document.createElement("div");
                             slideEl.className = "tiktok-slide";
@@ -5855,7 +5907,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const text = input ? input.value.trim() : "";
         if (!text) return;
 
-        const mentorName = syncCurrentMentorProfile() || "Ir. H. Badra";
+        const mentorName = syncCurrentMentorProfile() || "Mentor";
         defaultReelsComments.unshift({
             name: mentorName,
             handle: "@" + mentorName.toLowerCase().replace(/[^a-z0-9]/g, "_"),
@@ -5960,7 +6012,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        let videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        let videoUrl = "";
         if (pendingKreasiVideoFile) {
             showMentorToast("Mengunggah...", "Mengirim video kreasi ke Cloudinary CDN...", "info");
             try {
@@ -5972,8 +6024,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             } catch (err) {
                 console.warn("Upload fallback Cloudinary error:", err);
+                showMentorToast("Upload Gagal", err.message || "Video kreasi tidak berhasil diunggah.", "error");
+                return;
             }
         }
+
+        if (!videoUrl && window.IS_ZERO_STATE) {
+            showMentorToast("Video Wajib Diunggah", "Pilih berkas video kreasi untuk diunggah ke Cloudinary.", "warning");
+            return;
+        }
+        if (!videoUrl) videoUrl = "https://res.cloudinary.com/f8yfccb6/video/upload/q_auto,f_auto/v1794139905/osaocjepqyfe5twed8zs.mp4";
+        videoUrl = CloudService?.optimizeCloudinaryUrl ? CloudService.optimizeCloudinaryUrl(videoUrl, "video") : videoUrl;
 
         const mockVid = document.getElementById("mockupKreasiVideo");
         const isLandscape = mockVid && mockVid.videoWidth ? (mockVid.videoWidth > mockVid.videoHeight) : false;
@@ -6008,23 +6069,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof CloudService !== "undefined" && typeof CloudService.saveVideoToSupabase === "function") {
             await CloudService.saveVideoToSupabase(newReel);
         }
-
-        // Insert into mentorReelsSeedList as first item
-        mentorReelsSeedList.unshift({
-            id: newReel.id,
-            title: newReel.title + " " + newReel.hashtag,
-            authorHandle: newReel.mentorHandle,
-            authorName: newReel.mentorName,
-            orientation: orientation,
-            aspectRatio: aspectRatio,
-            likes: "1",
-            likesCount: 1,
-            comments: "0",
-            shares: "0",
-            videoUrl: newReel.videoUrl,
-            liked: false,
-            following: false
-        });
 
         showMentorToast("Kreasi Diterbitkan!", `Video kreasi Anda (${orientation}) berhasil diterbitkan dan siap ditonton di Eksplorasi Video.`, "success");
 
@@ -6583,7 +6627,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const dateEl = document.getElementById("pdfRepDate");
 
         const curProf = JSON.parse(localStorage.getItem("HHI_CURRENT_MENTOR_PROFILE") || "{}");
-        if (nameEl) nameEl.textContent = curProf.name || "Ir. H. Badra";
+        if (nameEl) nameEl.textContent = curProf.name || currentMentor.name;
         if (roleEl) roleEl.textContent = curProf.role || "Tata Kelola Negara & Advokasi";
         if (dateEl) dateEl.textContent = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
@@ -6641,7 +6685,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     window.saveMentorProfileSettings = function() {
-        const name = document.getElementById("settingMentorName")?.value.trim() || "Ir. H. Badra";
+        const name = document.getElementById("settingMentorName")?.value.trim() || currentMentor.name;
         const role = document.getElementById("settingMentorRole")?.value.trim();
         const email = document.getElementById("settingMentorEmail")?.value.trim();
         const phone = document.getElementById("settingMentorPhone")?.value.trim();
@@ -6696,6 +6740,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch(e) {}
     }
     loadStoredMentorProfile();
+    syncCurrentMentorProfile();
 
     function syncMentorZeroStateUI() {
         if (!window.IS_ZERO_STATE) return;
@@ -6740,6 +6785,9 @@ document.addEventListener("DOMContentLoaded", () => {
         CloudService.subscribeToTable("curriculum_modules", () => {
             console.log("⚡ Realtime: Perubahan silabus modul terdeteksi di Supabase!");
             if (selectedClass) renderChaptersListWithLocks(selectedClass);
+        });
+        CloudService.subscribeToTable("class_discussions", (payload) => {
+            if (selectedClass && payload?.new?.class_id === selectedClass.id) renderMentorClassDiscussions(selectedClass.id);
         });
     }
 

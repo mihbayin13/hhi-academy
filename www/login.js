@@ -371,27 +371,27 @@ document.addEventListener("DOMContentLoaded", async () => {
                         // Validasi Target Aplikasi: CLIENT vs ADMIN
                         if (isClient && isRoleAdmin(roleLower)) {
                             btnSubmitLogin.disabled = false;
-                            btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                            btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
                             showError(loginErrorMessage, "❌ Akses Ditolak! Akun Super Admin tidak diizinkan masuk di aplikasi Client / Mobile. Harap gunakan Web Portal Admin khusus.");
                             return;
                         }
 
                         if (isAdmin && !isRoleAdmin(roleLower)) {
                             btnSubmitLogin.disabled = false;
-                            btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                            btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
                             showError(loginErrorMessage, `❌ Akses Ditolak! Portal ini khusus Super Admin. Akun (${roleLower}) tidak memiliki akses di sini.`);
                             return;
                         }
 
                         if (roleLower === "mentor" && (stLower === "pending" || stLower === "pending_approval")) {
                             btnSubmitLogin.disabled = false;
-                            btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                            btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
                             showError(loginErrorMessage, "⏳ Akun Calon Mentor Anda sedang menunggu verifikasi & persetujuan Super Admin di Supabase.");
                             return;
                         }
                         if (roleLower === "mentor" && (stLower === "ditolak" || stLower === "nonaktif")) {
                             btnSubmitLogin.disabled = false;
-                            btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                            btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
                             showError(loginErrorMessage, "❌ Pendaftaran Mentor Anda telah ditolak atau dinonaktifkan oleh Super Admin.");
                             return;
                         }
@@ -427,14 +427,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                 // Validasi Target Aplikasi: CLIENT vs ADMIN
                 if (isClient && isRoleAdmin(roleLower)) {
                     btnSubmitLogin.disabled = false;
-                    btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                    btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
                     showError(loginErrorMessage, "❌ Akses Ditolak! Akun Super Admin tidak diizinkan masuk di aplikasi Client / Mobile. Harap gunakan Web Portal Admin khusus.");
                     return;
                 }
 
                 if (isAdmin && !isRoleAdmin(roleLower)) {
                     btnSubmitLogin.disabled = false;
-                    btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                    btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
                     showError(loginErrorMessage, `❌ Akses Ditolak! Portal ini khusus Super Admin. Akun (${roleLower}) tidak memiliki akses di sini.`);
                     return;
                 }
@@ -443,13 +443,13 @@ document.addEventListener("DOMContentLoaded", async () => {
                     const stLower = (found.status || "").toLowerCase();
                     if (stLower === "pending_approval" || stLower === "pending") {
                         btnSubmitLogin.disabled = false;
-                        btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                        btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
                         showError(loginErrorMessage, "⏳ Akun Calon Mentor Anda sedang menunggu verifikasi & persetujuan Super Admin. Harap tunggu.");
                         return;
                     }
                     if (stLower === "ditolak" || stLower === "nonaktif") {
                         btnSubmitLogin.disabled = false;
-                        btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                        btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
                         showError(loginErrorMessage, "❌ Pendaftaran Mentor Anda telah ditolak oleh Super Admin.");
                         return;
                     }
@@ -479,7 +479,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }, 300);
             } else {
                 btnSubmitLogin.disabled = false;
-                btnSubmitLogin.innerHTML = `<span>Masuk ke Akun 🚀</span>`;
+                btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
                 showError(loginErrorMessage, "Username atau kata sandi tidak cocok. Silakan coba akun demo atau periksa kembali.");
             }
         });

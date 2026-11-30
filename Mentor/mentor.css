@@ -3975,3 +3975,28 @@ body.in-explore-view #viewExplore {
         gap: 14px;
     }
 }
+
+#profileMyVideosGrid .search-explore-card { position: relative; overflow: hidden; }
+#profileMyVideosGrid .search-card-body {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 34px 12px 12px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    color: #fff;
+}
+#profileMyVideosGrid .search-card-title,
+#profileMyVideosGrid .search-card-footer { color: #fff; }
+
+@media (max-width: 600px) {
+    #drawerMentorNotifikasi {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+}
