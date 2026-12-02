@@ -73,39 +73,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     };
 
-    const DEFAULT_VIDEOS = [
-        {
-            id: "vid_1",
-            title: "Desain UI Mobile Reels",
-            description: "Belajar merapikan tampilan video reels fullscreen tanpa menutupi video + scroll ganti video otomatis.",
-            videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
-            likes: 1240,
-            isLiked: false,
-            comments: [
-                { user: "Rian Pratama", text: "Sekarang tampilannya bersih banget!", time: "2 jam lalu" },
-                { user: "Siti Rahma", text: "Scroll langsung otomatis ganti video mantap 👍", time: "5 jam lalu" }
-            ],
-            createdAt: "8 Nov 2026"
-        },
-        {
-            id: "vid_2",
-            title: "Tips Animasi Like & Komentar",
-            description: "Eksplorasi ikon SVG modern, bottom sheet komentar, dan integrasi autoplay video di HTML.",
-            videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-            likes: 856,
-            isLiked: false,
-            comments: [
-                { user: "Budi Santoso", text: "Alur UX-nya enak banget dipake.", time: "1 hari lalu" }
-            ],
-            createdAt: "8 Nov 2026"
-        }
-    ];
+    const DEFAULT_VIDEOS = [];
 
-    const DEFAULT_NOTIFS = [
-        { id: "n1", type: "suka", text: "<b>Rian Pratama</b> menyukai video Anda", time: "10 menit lalu" },
-        { id: "n2", type: "komentar", text: "<b>Siti Rahma</b> mengomentari: <i>'Scroll langsung otomatis ganti video'</i>", time: "1 jam lalu" },
-        { id: "n3", type: "suka", text: "<b>Budi Santoso</b> menyukai video Anda", time: "3 jam lalu" }
-    ];
+    const DEFAULT_NOTIFS = [];
 
     // Ambil data video (Prioritas: Supabase Cloud Database -> Fallback: LocalStorage)
     async function loadVideos() {

@@ -169,7 +169,7 @@
             </div>
 
             <div class="admin-official-footer-text">
-                Hilal Hilmawan Institute - Indramayu, By bpdns ai gabut
+                Hilal Hilmawan Institute — Kabupaten Indramayu
             </div>
         </div>
     </aside>
@@ -205,7 +205,7 @@
                 <div>
                     <h1 class="admin-header-title">Dasbor Operator & Pusat Analisis</h1>
                     <p class="admin-header-sub">Pemantauan real-time, evaluasi, dan kendali ekosistem digital Hilal
-                        Hilmanaw Institute.</p>
+                        Hilmawan Institute — Kabupaten Indramayu.</p>
                 </div>
                 <div style="display:flex; align-items:center; gap:12px;">
                     <!-- Realtime Indicator Badge -->
@@ -682,9 +682,6 @@
                                 <span class="select-icon">👤</span>
                                 <select id="filterKurikulumMentor">
                                     <option value="all">Semua Mentor</option>
-                                    <option value="Ir. H. Badra">Ir. H. Badra</option>
-                                    <option value="Dr. Siti Aminah">Dr. Siti Aminah</option>
-                                    <option value="Dr. Budi Santoso">Dr. Budi Santoso</option>
                                 </select>
                             </div>
                             <div class="pusat-select-wrap">
@@ -705,7 +702,7 @@
                                 <span class="blue-vertical-bar"></span>
                                 <h3 class="table-title-text">Daftar Kelas Pembelajaran</h3>
                             </div>
-                            <span class="pusat-count-badge" id="badgeKurikulumKelasCount">12 Kelas Terdaftar</span>
+                            <span class="pusat-count-badge" id="badgeKurikulumKelasCount">0 Kelas Terdaftar</span>
                         </div>
 
                         <div class="admin-table-container">
@@ -1270,21 +1267,21 @@
                                     </svg>
                                 </div>
 
-                                <div class="donut-legend-list">
+                                <div class="donut-legend-list" id="adminKeaktifanLegendList">
                                     <div class="donut-legend-item">
                                         <span class="legend-dot" style="background:#2563eb;"></span>
                                         <span class="legend-name">Sangat Aktif</span>
-                                        <span class="legend-val">65%</span>
+                                        <span class="legend-val" id="legendValSangatAktif">0%</span>
                                     </div>
                                     <div class="donut-legend-item">
                                         <span class="legend-dot orange"></span>
                                         <span class="legend-name">Cukup Aktif</span>
-                                        <span class="legend-val">25%</span>
+                                        <span class="legend-val" id="legendValCukupAktif">0%</span>
                                     </div>
                                     <div class="donut-legend-item">
                                         <span class="legend-dot" style="background:#ef4444;"></span>
                                         <span class="legend-name">Butuh Perhatian</span>
-                                        <span class="legend-val">10%</span>
+                                        <span class="legend-val" id="legendValButuhPerhatian">0%</span>
                                     </div>
                                 </div>
                             </div>
@@ -1443,9 +1440,9 @@
                                     alt="Avatar" style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
                                 <div>
                                     <div style="font-size:13px; font-weight:800; color:var(--text-main);"
-                                        id="textKoreksiStudentName">Ahmad Subari</div>
+                                        id="textKoreksiStudentName">-</div>
                                     <div style="font-size:11px; color:var(--text-muted);" id="textKoreksiStudentEmail">
-                                        ahmadsubari@email.com</div>
+                                        -</div>
                                 </div>
                             </div>
 
@@ -1586,32 +1583,13 @@
 
                 <!-- TAB PANE 4: FEEDBACK -->
                 <div id="paneFeedbackDetailContainer" class="curriculum-materi-card-container" style="display:none;">
-                    <div data-demo-only="true"
+                    <div
                         style="font-weight:900; font-size:14px; color:var(--text-main); margin-bottom:14px; display:flex; align-items:center; gap:8px;">
-                        <span style="color:#2563eb;">|</span> Ulasan & Feedback Peserta Kelas
+                        <span style="color:#2563eb;">|</span> Ulasan &amp; Feedback Peserta Kelas
                     </div>
-                    <div data-demo-only="true" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
-                        <div class="spotify-now-card">
-                            <div
-                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                <div style="font-weight:800; font-size:13px; color:var(--text-main);">Ahmad Subari</div>
-                                <div style="color:#f59e0b; font-size:12px;">★★★★★ 5.0</div>
-                            </div>
-                            <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">
-                                "Materi advokasi yang disajikan sangat aplikatif dan mudah dimengerti. Pembawaan video
-                                oleh Ir. H. Badra sangat berbobot!"
-                            </div>
-                        </div>
-                        <div class="spotify-now-card">
-                            <div
-                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                <div style="font-weight:800; font-size:13px; color:var(--text-main);">Rian Pratama</div>
-                                <div style="color:#f59e0b; font-size:12px;">★★★★★ 4.8</div>
-                            </div>
-                            <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">
-                                "Kuis evaluasi pemahamannya sangat menguji nalar kritis. Sangat recommended bagi pemuda
-                                yang ingin terjun ke kebijakan publik."
-                            </div>
+                    <div id="adminClassFeedbackList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+                        <div class="spotify-now-card" style="color:var(--text-muted); font-size:12px;">
+                            Belum ada ulasan peserta untuk kelas ini.
                         </div>
                     </div>
                 </div>
@@ -4048,7 +4026,7 @@
             <p id="notifApprovalDesc"
                 style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:24px;">
                 Apakah Anda yakin ingin menyetujui calon mentor <b id="notifApprovalTargetName"
-                    style="color:var(--text-main);">Ahmad Subari</b>? Calon mentor akan langsung mendapatkan akses ke
+                    style="color:var(--text-main);">-</b>? Calon mentor akan langsung mendapatkan akses ke
                 platform.
             </p>
 
@@ -4491,10 +4469,8 @@
                             PENGAMPU</label>
                         <select id="uploadReelMentor"
                             style="width:100%; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
-                            <option value="Hilal Institute">Hilal Institute (@mentor.hhi)</option>
-                            <option value="Ir. H Badra">Ir. H Badra (@badra.dev)</option>
-                            <option value="Ahmad Subari">Ahmad Subari (@ahmadsubari)</option>
-                            <option value="Siti Aminah">Siti Aminah (@sitiaminah)</option>
+                            <option value="Hilal Hilmawan Institute">Hilal Hilmawan Institute</option>
+                            <option value="Super Admin">Super Admin</option>
                         </select>
                     </div>
                 </div>
@@ -4612,10 +4588,8 @@
                                     PENGAMPU</label>
                                 <select id="editReelMentor"
                                     style="width:100%; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
-                                    <option value="Hilal Institute">Hilal Institute (@mentor.hhi)</option>
-                                    <option value="Ir. H Badra">Ir. H Badra (@badra.dev)</option>
-                                    <option value="Ahmad Subari">Ahmad Subari (@ahmadsubari)</option>
-                                    <option value="Siti Aminah">Siti Aminah (@sitiaminah)</option>
+                                    <option value="Hilal Hilmawan Institute">Hilal Hilmawan Institute</option>
+                                    <option value="Super Admin">Super Admin</option>
                                 </select>
                             </div>
                         </div>
@@ -4782,11 +4756,8 @@
                         </div>
                         <select id="selectBuatMentor"
                             style="width:100%; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
-                            <option value="🛡️ Admin Portal (Kelas Admin)">🛡️ Admin Portal (Kelas Admin)</option>
-                            <option value="Ir. H. Badra" selected>👤 Ir. H. Badra</option>
-                            <option value="Dr. Siti Aminah">👤 Dr. Siti Aminah</option>
-                            <option value="Dr. Budi Santoso">👤 Dr. Budi Santoso</option>
-                            <option value="Hilal Institute">👤 Hilal Institute</option>
+                            <option value="Super Admin" selected>Super Admin</option>
+                            <option value="Hilal Hilmawan Institute">Hilal Hilmawan Institute</option>
                         </select>
                     </div>
                 </div>
@@ -4845,7 +4816,7 @@
 
                     <div>
                         <label
-                            style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">SAMBULAN
+                            style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">SAMPUL
                             KELAS / THUMBNAIL</label>
                         <div class="edit-class-thumb-box">
                             <img src="https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=400&q=80"
@@ -4941,11 +4912,8 @@
                         </div>
                         <select id="selectEditKelasMentor"
                             style="width:100%; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
-                            <option value="🛡️ Admin Portal (Kelas Admin)">🛡️ Admin Portal (Kelas Admin)</option>
-                            <option value="Ir. H. Badra">👤 Ir. H. Badra</option>
-                            <option value="Dr. Siti Aminah">👤 Dr. Siti Aminah</option>
-                            <option value="Dr. Budi Santoso">👤 Dr. Budi Santoso</option>
-                            <option value="Hilal Institute">👤 Hilal Institute</option>
+                            <option value="Super Admin">Super Admin</option>
+                            <option value="Hilal Hilmawan Institute">Hilal Hilmawan Institute</option>
                         </select>
                     </div>
                 </div>
@@ -5005,7 +4973,7 @@
 
                     <div>
                         <label
-                            style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">SAMBULAN
+                            style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">SAMPUL
                             KELAS / THUMBNAIL</label>
                         <div class="edit-class-thumb-box">
                             <img src="https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=400&q=80"
@@ -5178,20 +5146,18 @@
             <div
                 style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
                 <h3 style="font-size:16px; font-weight:900; color:var(--text-main);">Detail Log Aktivitas - <span
-                        id="logStudentNameHeader">Siti Aminah</span></h3>
+                        id="logStudentNameHeader">-</span></h3>
                 <button type="button" onclick="closeModalDetailLog()"
                     style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height: 1;">&times;</button>
             </div>
 
             <!-- Student Profile Header Box -->
             <div class="log-student-profile-row">
-                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&q=80" alt="Student"
+                <img src="../logo_hilal_yellow.png" alt="Student"
                     id="imgLogStudentAvatar" class="log-student-avatar">
                 <div>
-                    <div style="font-size:14px; font-weight:800; color:var(--text-main);" id="logStudentName">Siti
-                        Aminah</div>
-                    <span class="badge-log-attention" id="badgeLogStudentStatus">Butuh Perhatian (Tidak aktif 3
-                        hari)</span>
+                    <div style="font-size:14px; font-weight:800; color:var(--text-main);" id="logStudentName">-</div>
+                    <span class="badge-log-attention" id="badgeLogStudentStatus">-</span>
                 </div>
             </div>
 
@@ -5201,13 +5167,11 @@
                     Progres</div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
                     <span style="color:var(--text-muted); font-weight:700;">Kelas</span>
-                    <span style="font-weight:800; color:var(--text-main);" id="logStudentClassName">Advokasi & Kebijakan
-                        Publik</span>
+                    <span style="font-weight:800; color:var(--text-main);" id="logStudentClassName">-</span>
                 </div>
                 <div style="display:flex; justify-content:space-between;">
                     <span style="color:var(--text-muted); font-weight:700;">Progres</span>
-                    <span style="font-weight:800; color:var(--text-main);" id="logStudentProgressText">15% Selesai (3
-                        dari 20 materi)</span>
+                    <span style="font-weight:800; color:var(--text-main);" id="logStudentProgressText">0% Selesai</span>
                 </div>
             </div>
 
@@ -5216,39 +5180,10 @@
                 <div style="font-weight:900; font-size:13px; color:var(--text-main); margin-bottom:12px;">Histori
                     Aktivitas Belajar (Log)</div>
                 <div class="log-timeline-list" id="logTimelineContainer">
-                    <div class="log-timeline-item">
-                        <div class="log-timeline-dot"></div>
-                        <div class="log-timeline-content">
-                            <span class="log-time">15 Okt 2026, 09:12</span>
-                            <span class="log-desc">- Menyelesaikan Video Perdana Cloudinary</span>
-                        </div>
-                    </div>
-                    <div class="log-timeline-item">
-                        <div class="log-timeline-dot"></div>
-                        <div class="log-timeline-content">
-                            <span class="log-time">15 Okt 2026, 09:30</span>
-                            <span class="log-desc">- Membuka Materi Artikel Sejarah</span>
-                        </div>
-                    </div>
-                    <div class="log-timeline-item">
-                        <div class="log-timeline-dot"></div>
-                        <div class="log-timeline-content">
-                            <span class="log-time">15 Okt 2026, 09:45</span>
-                            <span class="log-desc">- Mengerjakan Kuis Logika Demonstrasi (Skor: 80).</span>
-                        </div>
-                    </div>
                     <div class="log-timeline-item muted">
                         <div class="log-timeline-dot muted"></div>
                         <div class="log-timeline-content">
-                            <span class="log-time">16 Okt 2026</span>
-                            <span class="log-desc">- Tidak ada aktivitas yang terekam.</span>
-                        </div>
-                    </div>
-                    <div class="log-timeline-item muted">
-                        <div class="log-timeline-dot muted"></div>
-                        <div class="log-timeline-content">
-                            <span class="log-time">17-18 Okt 2026</span>
-                            <span class="log-desc">- Tidak ada aktivitas yang terekam.</span>
+                            <span class="log-desc">Belum ada aktivitas terekam.</span>
                         </div>
                     </div>
                 </div>
@@ -5282,14 +5217,14 @@
             </div>
 
             <h3 style="font-size:16px; font-weight:900; color:var(--text-main); margin-bottom:16px;">
-                Kirim Pengingat Belajar - <span id="ingatStudentNameHeader">Siti Aminah</span>
+                Kirim Pengingat Belajar - <span id="ingatStudentNameHeader">-</span>
             </h3>
 
             <div style="text-align:left; font-size:12px; display:flex; flex-direction:column; gap:12px;">
                 <div>
                     <label
                         style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">PENERIMA</label>
-                    <input type="text" id="inputIngatPenerima" readonly value="Siti Aminah (+628987654321)"
+                    <input type="text" id="inputIngatPenerima" readonly value="-"
                         style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-page); color:var(--text-main); font-size:12px; font-weight:700; outline:none;">
                 </div>
 
@@ -5298,7 +5233,8 @@
                         style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display:block; margin-bottom:4px;">PESAN
                         OTOMATIS (BISA DIEDIT)</label>
                     <textarea id="inputIngatPesanText" rows="4"
-                        style="width:100%; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:600; outline:none; resize:none;">Halo Siti Aminah, kami melihat Anda sudah 3 hari tidak aktif di kelas 'Advokasi & Kebijakan Publik'. Yuk, lanjutkan belajarmu agar tidak tertinggal! Jika ada kendala, hubungi kami ya.</textarea>
+                        placeholder="Tuliskan pesan pengingat belajar untuk peserta..."
+                        style="width:100%; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--input-bg); color:var(--text-main); font-size:12px; font-weight:600; outline:none; resize:none;"></textarea>
                 </div>
             </div>
 

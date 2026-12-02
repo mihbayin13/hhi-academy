@@ -4,29 +4,11 @@
  */
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const USERS_KEY = "HHI_USERS_DATABASE";
-
     function isRoleAdmin(role) {
         if (!role) return false;
         const r = String(role).toLowerCase().replace(/[\s_-]/g, "");
         return r === "admin" || r === "superadmin" || r === "super_admin";
     }
-
-    // Pastikan database default users siap
-    function ensureDefaultUsers() {
-        try {
-            const raw = localStorage.getItem(USERS_KEY);
-            if (!raw) {
-                const defaultUsers = [
-                    { id: "usr_admin", nama: "Super Admin", username: "admin", password: "admin123", email: "admin@hilal.institute", role: "Admin", status: "Aktif", joinedAt: "2026-01-01", angkatan: "Master" },
-                    { id: "usr_mentor_1", nama: "Ir. H Badra", username: "mentor", password: "mentor123", email: "mentor@hilal.institute", role: "Mentor", status: "Aktif", alamat: "Indramayu, Jawa Barat", noTlp: "0812-3456-7890", cvLink: "https://drive.google.com/portofolio-badra", joinedAt: "2026-02-15", angkatan: "Pengampu" },
-                    { id: "usr_student_1", nama: "Hilal Hilmawan", username: "peserta", password: "peserta123", email: "hilal@student.hilal.institute", role: "Peserta", status: "Aktif", alamat: "Indramayu, Jawa Barat", noTlp: "0813-9876-5432", joinedAt: "2026-03-01", angkatan: "Angkatan 7" }
-                ];
-                localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
-            }
-        } catch (e) {}
-    }
-    ensureDefaultUsers();
 
     // DOM Elements
     const splashLayer = document.getElementById("splashLayer");
@@ -408,87 +390,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             }
 
-            // 2. Fallback Autentikasi Pengguna Lokal
-            let users = [];
-            try {
-                const raw = localStorage.getItem(USERS_KEY);
-                if (raw) users = JSON.parse(raw);
-            } catch (err) {}
-
-            const found = users.find(u => 
-                (u.username.toLowerCase() === uInput || (u.email && u.email.toLowerCase() === uInput)) &&
-                u.password === pInput
-            );
-
-            if (found) {
-                // Periksa Role dan Status Approval Khusus Mentor
-                const roleLower = (found.role || "").toLowerCase();
-
-                // Validasi Target Aplikasi: CLIENT vs ADMIN
-                if (isClient && isRoleAdmin(roleLower)) {
-                    btnSubmitLogin.disabled = false;
-                    btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
-                    showError(loginErrorMessage, "❌ Akses Ditolak! Akun Super Admin tidak diizinkan masuk di aplikasi Client / Mobile. Harap gunakan Web Portal Admin khusus.");
-                    return;
-                }
-
-                if (isAdmin && !isRoleAdmin(roleLower)) {
-                    btnSubmitLogin.disabled = false;
-                    btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
-                    showError(loginErrorMessage, `❌ Akses Ditolak! Portal ini khusus Super Admin. Akun (${roleLower}) tidak memiliki akses di sini.`);
-                    return;
-                }
-
-                if (roleLower === "mentor") {
-                    const stLower = (found.status || "").toLowerCase();
-                    if (stLower === "pending_approval" || stLower === "pending") {
-                        btnSubmitLogin.disabled = false;
-                        btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
-                        showError(loginErrorMessage, "⏳ Akun Calon Mentor Anda sedang menunggu verifikasi & persetujuan Super Admin. Harap tunggu.");
-                        return;
-                    }
-                    if (stLower === "ditolak" || stLower === "nonaktif") {
-                        btnSubmitLogin.disabled = false;
-                        btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
-                        showError(loginErrorMessage, "❌ Pendaftaran Mentor Anda telah ditolak oleh Super Admin.");
-                        return;
-                    }
-                }
-
-                // Set user session
-                const sessionUser = {
-                    id: found.id,
-                    full_name: found.nama || found.name,
-                    username: found.username,
-                    email: found.email,
-                    role: roleLower,
-                    avatar: found.avatar || (isRoleAdmin(roleLower) ? "👑" : (roleLower === "mentor" ? "👨‍🏫" : "👨‍🎓"))
-                };
-                localStorage.setItem("hhi_auth_user", JSON.stringify(sessionUser));
-
-                btnSubmitLogin.innerHTML = `<span>✅ Berhasil Masuk!</span>`;
-
-                setTimeout(() => {
-                    if (isRoleAdmin(roleLower) || isAdmin) {
-                        // Guard: Blokir redirect admin pada mode CLIENT agar tidak terjadi bounce loop
-                        if (isClient) {
-                            btnSubmitLogin.disabled = false;
-                            btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
-                            showError(loginErrorMessage, "⛔ Akses Super Admin hanya tersedia melalui Portal Web Admin resmi. Gunakan akun Mentor atau Peserta untuk masuk di aplikasi ini.");
-                            return;
-                        }
-                        window.location.replace("Admin/admin.html");
-                    } else if (roleLower === "mentor") {
-                        window.location.replace("Mentor/mentor.html");
-                    } else {
-                        window.location.replace("Peserta/peserta.html");
-                    }
-                }, 300);
-            } else {
-                btnSubmitLogin.disabled = false;
-                btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
-                showError(loginErrorMessage, "Username atau kata sandi tidak cocok. Silakan coba akun demo atau periksa kembali.");
-            }
+            btnSubmitLogin.disabled = false;
+            btnSubmitLogin.innerHTML = `<span>Mari berpetualang 🚀</span>`;
+            showError(loginErrorMessage, "Username atau kata sandi tidak cocok, atau koneksi Supabase terputus.");
         });
     }
 
@@ -552,23 +456,23 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             }
 
-            // Cek duplikat sebelum CloudService menyinkronkan akun baru ke database lokal.
-            let users = [];
-            try {
-                const raw = localStorage.getItem(USERS_KEY);
-                if (raw) users = JSON.parse(raw);
-            } catch (err) {
-                console.warn("Gagal membaca database pengguna lokal:", err);
-            }
-            const duplicateUser = users.some(u =>
-                (u.username && u.username.trim().toLowerCase() === username) ||
-                (u.email && u.email.trim().toLowerCase() === email)
-            );
-            if (duplicateUser) {
-                btnSubmitRegister.disabled = false;
-                btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran</span>`;
-                showError(regErrorMessage, `Username @${username} atau email tersebut sudah digunakan.`);
-                return;
+            // Cek duplikat langsung di Supabase public.users
+            if (typeof CloudService !== "undefined" && typeof CloudService.fetchUsersFromSupabase === "function") {
+                try {
+                    const cloudUsers = await CloudService.fetchUsersFromSupabase({ localFallback: false });
+                    if (Array.isArray(cloudUsers)) {
+                        const duplicateUser = cloudUsers.some(u =>
+                            (u.username && u.username.trim().toLowerCase() === username) ||
+                            (u.email && u.email.trim().toLowerCase() === email)
+                        );
+                        if (duplicateUser) {
+                            btnSubmitRegister.disabled = false;
+                            btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran</span>`;
+                            showError(regErrorMessage, `Username @${username} atau email tersebut sudah digunakan.`);
+                            return;
+                        }
+                    }
+                } catch (_) {}
             }
 
             // Kirim ke CloudService (Supabase & Sync)
@@ -613,52 +517,20 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return;
             }
 
-            try {
-                const raw = localStorage.getItem(USERS_KEY);
-                if (raw) users = JSON.parse(raw);
-            } catch (err) {}
-
-            // Cek duplikasi username di lokal
-            if (false && users.some(u => u.username.toLowerCase() === username)) {
-                btnSubmitRegister.disabled = false;
-                btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran ✨</span>`;
-                showError(regErrorMessage, `Username @${username} sudah digunakan, silakan pilih username lain.`);
-                return;
-            }
-
-            const newUser = {
-                id: userPayload.id,
-                nama: fullName,
-                username: username,
-                email: email,
-                password: password,
-                role: isMentor ? "Mentor" : "Peserta",
-                status: isMentor ? "pending_approval" : "Aktif",
-                angkatan: angkatan,
-                noTlp: phone,
-                alamat: alamat,
-                cvLink: finalCv,
-                joinedAt: new Date().toISOString().split("T")[0]
-            };
-
-            if (!users.some(u => u.username && u.username.toLowerCase() === username)) {
-                users.push(newUser);
-            }
-            localStorage.setItem(USERS_KEY, JSON.stringify(users));
-
             btnSubmitRegister.disabled = false;
-            btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran ✨</span>`;
+            btnSubmitRegister.innerHTML = `<span>Kirim Pendaftaran</span>`;
 
             if (isMentor) {
-                alert(`🎉 Pendaftaran Calon Mentor Berhasil!\n\nNama: ${fullName}\nCV/Portofolio: ${finalCv ? 'Tersimpan di Cloudinary' : '-'}\nAkun Anda kini berada di antrean VERIFIKASI Super Admin.`);
+                alert(`Pendaftaran Calon Mentor Berhasil!\n\nNama: ${fullName}\nCV/Portofolio: ${finalCv ? 'Tersimpan' : '-'}\nAkun Anda kini berada di antrean verifikasi Super Admin.`);
                 tabBtnLogin.click();
             } else {
                 localStorage.setItem("hhi_auth_user", JSON.stringify({
-                    id: newUser.id,
-                    full_name: newUser.nama,
-                    username: newUser.username,
-                    email: newUser.email,
+                    id: userPayload.id,
+                    full_name: fullName,
+                    username: username,
+                    email: email,
                     role: "peserta",
+                    angkatan: angkatan,
                     avatar: "👨‍🎓"
                 }));
                 alert(`Selamat Datang, ${fullName}! Pendaftaran berhasil dan akun Anda telah aktif.`);

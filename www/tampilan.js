@@ -73,39 +73,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     };
 
-    const DEFAULT_VIDEOS = [
-        {
-            id: "vid_1",
-            title: "Desain UI Mobile Reels",
-            description: "Belajar merapikan tampilan video reels fullscreen tanpa menutupi video + scroll ganti video otomatis.",
-            videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
-            likes: 1240,
-            isLiked: false,
-            comments: [
-                { user: "Rian Pratama", text: "Sekarang tampilannya bersih banget!", time: "2 jam lalu" },
-                { user: "Siti Rahma", text: "Scroll langsung otomatis ganti video mantap 👍", time: "5 jam lalu" }
-            ],
-            createdAt: "8 Nov 2026"
-        },
-        {
-            id: "vid_2",
-            title: "Tips Animasi Like & Komentar",
-            description: "Eksplorasi ikon SVG modern, bottom sheet komentar, dan integrasi autoplay video di HTML.",
-            videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-            likes: 856,
-            isLiked: false,
-            comments: [
-                { user: "Budi Santoso", text: "Alur UX-nya enak banget dipake.", time: "1 hari lalu" }
-            ],
-            createdAt: "8 Nov 2026"
-        }
-    ];
+    const DEFAULT_VIDEOS = [];
 
-    const DEFAULT_NOTIFS = [
-        { id: "n1", type: "suka", text: "<b>Rian Pratama</b> menyukai video Anda", time: "10 menit lalu" },
-        { id: "n2", type: "komentar", text: "<b>Siti Rahma</b> mengomentari: <i>'Scroll langsung otomatis ganti video'</i>", time: "1 jam lalu" },
-        { id: "n3", type: "suka", text: "<b>Budi Santoso</b> menyukai video Anda", time: "3 jam lalu" }
-    ];
+    const DEFAULT_NOTIFS = [];
 
     // Ambil data video (Prioritas: Supabase Cloud Database -> Fallback: LocalStorage)
     async function loadVideos() {
@@ -1301,138 +1271,36 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btnBatalPopupDetail = document.getElementById("btnBatalPopupDetail");
     const btnSimpanPopupDetail = document.getElementById("btnSimpanPopupDetail");
 
-    const USERS_STORAGE_KEY = "HHI_USERS_DATABASE";
     let activeUserRoleFilter = "all";
+    let cachedMasterUsers = [];
 
     function getMasterUsers() {
-        let users = null;
-        try {
-            const raw = localStorage.getItem(USERS_STORAGE_KEY);
-            if (raw) users = JSON.parse(raw);
-        } catch (e) {}
+        return cachedMasterUsers;
+    }
 
-        if (!users || !Array.isArray(users) || users.length === 0) {
-            users = [
-                {
-                    id: "usr_98a72b-810f-4f2a-8c7e-128a3f59e0a1",
-                    name: "Hilal Hilmawan",
-                    username: "hilal_hilmawan",
-                    email: "hilal@hhiacademy.id",
-                    phone: "0812-9876-5432",
-                    role: "Peserta",
-                    avatar: "👨‍🎓",
-                    status: "Aktif",
-                    angkatan: "2026",
-                    dob: "2002-05-14",
-                    address: "Bandung, Jawa Barat",
-                    bio: "Mahasiswa Semester 7 penggiat advokasi kebijakan publik dan pembuat konten reels edukasi.",
-                    classes: "KLS-ADV-01, KLS-2314",
-                    joinedAt: "2026-10-12",
-                    ipk: "3.85",
-                    completedVideos: 5
-                },
-                {
-                    id: "usr_f1837c-332a-4bc1-9d21-7781bcf02293",
-                    name: "Mentor Advokasi HHI",
-                    username: "mentor_advokasi",
-                    email: "mentor@hhiacademy.id",
-                    phone: "0811-2233-4455",
-                    role: "Mentor",
-                    avatar: "👨‍🏫",
-                    status: "Aktif",
-                    angkatan: "Pengajar Tetap",
-                    dob: "1988-08-20",
-                    address: "Jakarta Selatan, DKI Jakarta",
-                    bio: "Praktisi Hukum Tata Negara & Mentor Kurikulum Advokasi Kebijakan Publik HHI.",
-                    classes: "KLS-ADV-01, KLS-POL-02",
-                    joinedAt: "2026-09-01",
-                    ipk: "-",
-                    completedVideos: 0
-                },
-                {
-                    id: "usr_44b20e-991f-4ef3-b452-901abcf89110",
-                    name: "Rian Pratama",
-                    username: "rian_pratama",
-                    email: "rian@hhiacademy.id",
-                    phone: "0857-1122-3344",
-                    role: "Peserta",
-                    avatar: "🧑‍💻",
-                    status: "Aktif",
-                    angkatan: "2026",
-                    dob: "2003-02-10",
-                    address: "Surabaya, Jawa Timur",
-                    bio: "Peserta pelatihan pemula di bidang komunikasi politik digital.",
-                    classes: "KLS-ADV-01",
-                    joinedAt: "2026-10-15",
-                    ipk: "3.60",
-                    completedVideos: 3
-                },
-                {
-                    id: "usr_77a91c-120d-4089-a51b-bb389a01fd44",
-                    name: "Siti Nurhaliza",
-                    username: "siti_nurhaliza",
-                    email: "siti@hhiacademy.id",
-                    phone: "0878-5544-3322",
-                    role: "Peserta",
-                    avatar: "👩‍🎓",
-                    status: "Aktif",
-                    angkatan: "2025",
-                    dob: "2001-11-28",
-                    address: "Yogyakarta, DIY",
-                    bio: "Peringkat 1 kelas komunikasi media dan diplomasi publik.",
-                    classes: "KLS-ADV-01, KLS-POL-02",
-                    joinedAt: "2026-10-18",
-                    ipk: "3.92",
-                    completedVideos: 6
-                },
-                {
-                    id: "usr_e0129a-554b-44c8-8921-23091bcfe399",
-                    name: "Dr. Budi Santoso",
-                    username: "dr_budi_santoso",
-                    email: "budi.santoso@hhiacademy.id",
-                    phone: "0813-9988-7766",
-                    role: "Mentor",
-                    avatar: "👨‍🏫",
-                    status: "Aktif",
-                    angkatan: "Pengajar Utama",
-                    dob: "1980-03-15",
-                    address: "Depok, Jawa Barat",
-                    bio: "Dosen tamu dan instruktur manajemen konflik & tata kelola publik.",
-                    classes: "KLS-2314",
-                    joinedAt: "2026-08-20",
-                    ipk: "-",
-                    completedVideos: 0
-                }
-            ];
-            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-        } else {
-            // Normalisasi atribut jika data lama belum lengkap
-            users = users.map((u) => ({
-                id: u.id || ("usr_" + Math.random().toString(36).substring(2, 9)),
-                name: u.name || "Pengguna",
-                username: u.username || (u.email ? u.email.split("@")[0] : "user"),
-                email: u.email || "user@hhiacademy.id",
-                phone: u.phone || "0812-3456-7890",
-                role: u.role || "Peserta",
-                avatar: u.avatar || (u.role === "Mentor" ? "👨‍🏫" : "👨‍🎓"),
-                status: u.status || "Aktif",
-                angkatan: u.angkatan || (u.role === "Mentor" ? "Pengajar" : "2026"),
-                dob: u.dob || "2002-01-01",
-                address: u.address || "Indonesia",
-                bio: u.bio || "Anggota HHI Academy",
-                classes: u.classes || "KLS-ADV-01",
-                joinedAt: u.joinedAt || "2026-10-12",
-                ipk: u.ipk || (u.role === "Mentor" ? "-" : "3.75"),
-                completedVideos: u.completedVideos || 0
-            }));
-            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-        }
-
-        return users;
+    function normalizeSupabaseUsersTampilan(rows) {
+        return (rows || []).map((u) => ({
+            id: u.id || ("usr_" + Math.random().toString(36).substring(2, 9)),
+            name: u.full_name || u.name || u.username || "Pengguna",
+            username: u.username || (u.email ? u.email.split("@")[0] : "user"),
+            email: u.email || "",
+            phone: u.phone || "-",
+            role: String(u.role || "peserta").toLowerCase() === "mentor" ? "Mentor" : (String(u.role || "").toLowerCase() === "admin" ? "Admin" : "Peserta"),
+            avatar: String(u.role || "").toLowerCase() === "mentor" ? "👨‍🏫" : "👨‍🎓",
+            status: u.status || "Aktif",
+            angkatan: u.angkatan || "-",
+            dob: u.dob || "-",
+            address: u.address || "-",
+            bio: u.bio || "",
+            classes: u.classes || "",
+            joinedAt: u.created_at ? String(u.created_at).slice(0, 10) : "-",
+            ipk: "-",
+            completedVideos: 0
+        }));
     }
 
     function saveMasterUsers(users) {
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+        cachedMasterUsers = Array.isArray(users) ? users : [];
     }
 
     function renderMasterUsersList() {

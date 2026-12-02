@@ -51,9 +51,7 @@
             audioTitle: "Audio Asli - Desain UI Mobile Reels",
             category: "UI/UX Design",
             source: "Cloudinary CDN",
-            comments: [
-                { user: "Siti Aminah", text: "Sangat inspiratif untuk media ajar siswa.", time: "14.20" }
-            ]
+            comments: []
         }
     ];
 

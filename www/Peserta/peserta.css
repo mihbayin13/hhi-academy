@@ -357,6 +357,14 @@ body {
     box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
 }
 
+.reels-action-btn.saved .reels-icon-circle {
+    color: #f59e0b;
+    background: rgba(254, 243, 199, 0.92);
+    border-color: #f59e0b;
+    transform: scale(1.1);
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+}
+
 /* Overlay Info on Bottom Left */
 .reels-overlay-info {
     position: absolute;

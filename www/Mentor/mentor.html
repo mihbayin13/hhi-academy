@@ -2508,7 +2508,7 @@
                     style="background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1;">&times;</button>
             </div>
 
-            <!-- Metrik Efektivitas 4 Komponen (Bar Progress Sesuai MD Poin 2) -->
+            <!-- Metrik Efektivitas 4 Komponen (Dihitung Dinamis dari Data Supabase) -->
             <div style="display:flex; flex-direction:column; gap:14px; margin-bottom:20px;">
                 <!-- 1. Video Materi Microlearning -->
                 <div
@@ -2518,13 +2518,12 @@
                             style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
                             <span>🎬</span> <span>Video Microlearning Vertikal</span>
                         </span>
-                        <span style="font-size:13px; font-weight:900; color:#10b981;">92% Sangat Efektif</span>
+                        <span id="analitikVideoPctLabel" style="font-size:13px; font-weight:900; color:#10b981;">0%</span>
                     </div>
                     <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
-                        <div style="width:92%; height:100%; background:#10b981; border-radius:10px;"></div>
+                        <div id="analitikVideoPctBar" style="width:0%; height:100%; background:#10b981; border-radius:10px;"></div>
                     </div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Tingkat retensi rata-rata
-                        durasi tonton mencapai 94.2% pada materi berdurasi 1-2 menit.</p>
+                    <p id="analitikVideoDesc" style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Dihitung otomatis dari rata-rata capaian presensi video peserta terdaftar.</p>
                 </div>
 
                 <!-- 2. Kuis Pilihan Ganda -->
@@ -2535,13 +2534,12 @@
                             style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
                             <span>📝</span> <span>Kuis Pilihan Ganda Interaktif</span>
                         </span>
-                        <span style="font-size:13px; font-weight:900; color:#2563eb;">85% Akurasi Konsep</span>
+                        <span id="analitikQuizPctLabel" style="font-size:13px; font-weight:900; color:#2563eb;">0%</span>
                     </div>
                     <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
-                        <div style="width:85%; height:100%; background:#2563eb; border-radius:10px;"></div>
+                        <div id="analitikQuizPctBar" style="width:0%; height:100%; background:#2563eb; border-radius:10px;"></div>
                     </div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">85% siswa berhasil menjawab
-                        dengan tepat pada percobaan pertama kuis pemahaman.</p>
+                    <p id="analitikQuizDesc" style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Dihitung otomatis dari skor kuis pilihan ganda seluruh peserta kelas.</p>
                 </div>
 
                 <!-- 3. Tugas Praktik Mandiri -->
@@ -2552,13 +2550,12 @@
                             style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
                             <span>🎓</span> <span>Tugas Praktik &amp; Studi Kasus</span>
                         </span>
-                        <span style="font-size:13px; font-weight:900; color:#8b5cf6;">88% Kompetensi Aplikasi</span>
+                        <span id="analitikTugasPctLabel" style="font-size:13px; font-weight:900; color:#8b5cf6;">0%</span>
                     </div>
                     <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
-                        <div style="width:88%; height:100%; background:#8b5cf6; border-radius:10px;"></div>
+                        <div id="analitikTugasPctBar" style="width:0%; height:100%; background:#8b5cf6; border-radius:10px;"></div>
                     </div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Karya video praktik
-                        menunjukkan tingkat penerapan teori advokasi yang sangat baik.</p>
+                    <p id="analitikTugasDesc" style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Dihitung otomatis dari skor tugas praktik yang telah dinilai mentor.</p>
                 </div>
 
                 <!-- 4. Checkpoint Refleksi -->
@@ -2569,13 +2566,12 @@
                             style="font-size:12.5px; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
                             <span>📌</span> <span>Checkpoint Esai Reflektif</span>
                         </span>
-                        <span style="font-size:13px; font-weight:900; color:#f59e0b;">78% Kedalaman Argumen</span>
+                        <span id="analitikCheckpointPctLabel" style="font-size:13px; font-weight:900; color:#f59e0b;">0%</span>
                     </div>
                     <div style="height:7px; background:rgba(0,0,0,0.1); border-radius:10px; overflow:hidden;">
-                        <div style="width:78%; height:100%; background:#f59e0b; border-radius:10px;"></div>
+                        <div id="analitikCheckpointPctBar" style="width:0%; height:100%; background:#f59e0b; border-radius:10px;"></div>
                     </div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Argumen reflektif cukup
-                        memadai, disarankan menambah contoh kasus daerah.</p>
+                    <p id="analitikCheckpointDesc" style="font-size:10.5px; color:var(--text-muted); margin:6px 0 0;">Dihitung otomatis dari hasil evaluasi checkpoint peserta.</p>
                 </div>
             </div>
 

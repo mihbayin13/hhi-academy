@@ -214,12 +214,66 @@ var CloudService = window.CloudService || (() => {
         });
     }
 
-    // ================= 3. OPERASI TABEL KELAS & KURIKULUM (SUPABASE) =================
+    // ================= 3. HELPER SCHEMA-SAFE SUPABASE & OPERASI KELAS/KURIKULUM =================
+    const _missingColumnsByTable = {};
+
+    function stripCachedMissingColumns(table, obj) {
+        if (!obj || typeof obj !== "object") return obj;
+        const missing = _missingColumnsByTable[table];
+        if (!missing || missing.size === 0) return { ...obj };
+        const copy = { ...obj };
+        missing.forEach(col => { delete copy[col]; });
+        return copy;
+    }
+
+    async function supabaseWrite(table, method, pathSuffix = "", payload = null, extraHeaders = {}) {
+        const cfg = getConfig();
+        if (!isSupabaseReady()) return { ok: false, status: 0, data: null, error: "Supabase belum terkonfigurasi" };
+
+        let bodyObj = payload ? stripCachedMissingColumns(table, payload) : null;
+        for (let attempt = 0; attempt < 6; attempt++) {
+            try {
+                const url = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/${table}${pathSuffix}`;
+                const headers = { ...getSupabaseHeaders(), ...extraHeaders };
+                const res = await fetch(url, {
+                    method,
+                    headers,
+                    body: bodyObj !== null ? JSON.stringify(bodyObj) : undefined
+                });
+                if (res.ok) {
+                    const text = await res.text();
+                    let parsed = null;
+                    try { parsed = text ? JSON.parse(text) : null; } catch (_) {}
+                    return { ok: true, status: res.status, data: parsed, error: null };
+                }
+                const errText = await res.text();
+                let errJson = null;
+                try { errJson = JSON.parse(errText); } catch (_) {}
+                const msg = (errJson && errJson.message) || errText || res.statusText;
+                // Auto-strip kolom yang belum tersedia pada schema cache (PGRST204)
+                const colMatch = res.status === 400 && msg && msg.match(/Could not find the '([^']+)' column/);
+                if (colMatch && bodyObj && Object.prototype.hasOwnProperty.call(bodyObj, colMatch[1])) {
+                    const missingCol = colMatch[1];
+                    if (!_missingColumnsByTable[table]) _missingColumnsByTable[table] = new Set();
+                    _missingColumnsByTable[table].add(missingCol);
+                    delete bodyObj[missingCol];
+                    continue;
+                }
+                console.warn(`[CloudService] ${method} ${table} gagal (${res.status}):`, msg);
+                return { ok: false, status: res.status, data: null, error: msg };
+            } catch (e) {
+                console.warn(`[CloudService] ${method} ${table} exception:`, e);
+                return { ok: false, status: 0, data: null, error: e.message || "Network error" };
+            }
+        }
+        return { ok: false, status: 400, data: null, error: "Schema mismatch" };
+    }
+
     async function fetchClassesFromSupabase() {
         const cfg = getConfig();
         if (!isSupabaseReady()) return null;
         try {
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/classes?select=*&order=created_at.desc`, {
+            const res = await fetch(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/classes?select=*&order=created_at.desc`, {
                 headers: getSupabaseHeaders()
             });
             if (!res.ok) return null;
@@ -230,64 +284,50 @@ var CloudService = window.CloudService || (() => {
     }
 
     async function saveClassToSupabase(classData) {
-        const cfg = getConfig();
-        if (!isSupabaseReady()) return false;
-        try {
-            const payload = {
-                id: classData.id || `cls_${Date.now()}`,
-                name: classData.name,
-                description: classData.description || "",
-                code: classData.code || `KLS-${Date.now().toString(36).toUpperCase()}`,
-                category: classData.category || "Umum",
-                thumbnail: classData.thumbnail ? optimizeCloudinaryUrl(classData.thumbnail, "image") : "",
-                instructor_name: classData.mentor || classData.instructor_name || "Mentor",
-                created_at: new Date().toISOString()
-            };
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/classes`, {
-                method: "POST",
-                headers: { ...getSupabaseHeaders(), "Prefer": "return=representation" },
-                body: JSON.stringify(payload)
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        if (!isSupabaseReady() || !classData) return false;
+        const payload = {
+            id: String(classData.id || `cls_${Date.now()}`),
+            name: classData.name || "Kelas Tanpa Nama",
+            description: classData.description || classData.desc || "",
+            code: classData.code || `KLS-${Date.now().toString(36).toUpperCase()}`,
+            category: classData.category || (Array.isArray(classData.categories) ? classData.categories[0] : "") || "Umum",
+            thumbnail: classData.thumbnail ? optimizeCloudinaryUrl(classData.thumbnail, "image") : "",
+            instructor_name: classData.mentor || classData.instructor_name || "Mentor",
+            created_at: classData.created_at || new Date().toISOString()
+        };
+        const res = await supabaseWrite("classes", "POST", "?on_conflict=id", payload, {
+            "Prefer": "resolution=merge-duplicates,return=representation"
+        });
+        return res.ok;
     }
 
     async function updateClassInSupabase(id, updateData) {
-        const cfg = getConfig();
-        if (!isSupabaseReady()) return false;
-        try {
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/classes?id=eq.${encodeURIComponent(id)}`, {
-                method: "PATCH",
-                headers: getSupabaseHeaders(),
-                body: JSON.stringify({ ...updateData, ...(updateData.thumbnail ? { thumbnail: optimizeCloudinaryUrl(updateData.thumbnail, "image") } : {}) })
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        if (!isSupabaseReady() || !id) return false;
+        const payload = {
+            ...updateData,
+            ...(updateData.desc !== undefined && updateData.description === undefined ? { description: updateData.desc } : {}),
+            ...(updateData.thumbnail ? { thumbnail: optimizeCloudinaryUrl(updateData.thumbnail, "image") } : {})
+        };
+        delete payload.desc;
+        delete payload.chapters;
+        delete payload.materi;
+        delete payload.students;
+        delete payload.categories;
+        const res = await supabaseWrite("classes", "PATCH", `?id=eq.${encodeURIComponent(id)}`, payload);
+        return res.ok;
     }
 
     async function deleteClassFromSupabase(id) {
-        const cfg = getConfig();
-        if (!isSupabaseReady()) return false;
-        try {
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/classes?id=eq.${encodeURIComponent(id)}`, {
-                method: "DELETE",
-                headers: getSupabaseHeaders()
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        if (!isSupabaseReady() || !id) return false;
+        const res = await supabaseWrite("classes", "DELETE", `?id=eq.${encodeURIComponent(id)}`);
+        return res.ok;
     }
 
     async function fetchModulesFromSupabase(classId = null) {
         const cfg = getConfig();
         if (!isSupabaseReady()) return null;
         try {
-            let url = `${cfg.supabaseUrl}/rest/v1/curriculum_modules?select=*&order=sort_order.asc`;
+            let url = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/curriculum_modules?select=*&order=sort_order.asc`;
             if (classId) url += `&class_id=eq.${encodeURIComponent(classId)}`;
             const res = await fetch(url, { headers: getSupabaseHeaders() });
             if (!res.ok) return null;
@@ -298,31 +338,352 @@ var CloudService = window.CloudService || (() => {
     }
 
     async function syncClassModulesToSupabase(classData) {
-        if (!classData || !classData.id || !Array.isArray(classData.chapters)) return false;
-        const existing = await fetchModulesFromSupabase(classData.id) || [];
-        const keepIds = new Set(classData.chapters.map(ch => String(ch.id)));
+        if (!isSupabaseReady() || !classData || !classData.id) return false;
+        // 1. Pastikan parent class terdaftar di public.classes agar FK curriculum_modules tidak gagal
+        const existingClasses = await fetchClassesFromSupabase();
+        const classExists = Array.isArray(existingClasses) && existingClasses.some(c => String(c.id) === String(classData.id));
+        if (!classExists) {
+            const clsSaved = await saveClassToSupabase(classData);
+            if (!clsSaved) return false;
+        }
+
+        const chapters = Array.isArray(classData.chapters) ? classData.chapters : [];
+        const existing = (await fetchModulesFromSupabase(classData.id)) || [];
+        const keepIds = new Set();
         let ok = true;
-        for (let i = 0; i < classData.chapters.length; i++) {
-            const chapter = classData.chapters[i];
-            const videos = (chapter.parts || []).filter(p => p.videoUrl || p.video_url).map(p => ({ ...p, videoUrl: optimizeCloudinaryUrl(p.videoUrl || p.video_url, "video") }));
-            const payload = { id: String(chapter.id), class_id: String(classData.id), title: chapter.title || `Bab ${i + 1}`, part: "Part 1", description: chapter.description || "", video_url: videos[0]?.videoUrl || "", video_title: videos[0]?.title || chapter.title || `Bab ${i + 1}`, videos_json: videos, linked_quiz_id: chapter.linkedQuizId || null, sort_order: i + 1 };
-            const saved = existing.some(row => String(row.id) === String(chapter.id)) ? await updateModuleInSupabase(chapter.id, payload) : await saveModuleToSupabase(payload);
+
+        for (let i = 0; i < chapters.length; i++) {
+            const chapter = chapters[i];
+            if (!chapter.id || chapter.id === "bab_1") {
+                chapter.id = `bab_${classData.id}_${Date.now()}_${i}`;
+            }
+            keepIds.add(String(chapter.id));
+
+            const parts = Array.isArray(chapter.parts) ? chapter.parts : [];
+            const normalizedParts = parts.map(p => ({
+                ...p,
+                ...(p.videoUrl || p.video_url ? {
+                    videoUrl: optimizeCloudinaryUrl(p.videoUrl || p.video_url, "video"),
+                    video_url: optimizeCloudinaryUrl(p.video_url || p.videoUrl, "video")
+                } : {})
+            }));
+            const firstVideo = normalizedParts.find(p => p.videoUrl || p.video_url);
+            const linkedPart = normalizedParts.find(p => p.linkedQuizId);
+
+            const payload = {
+                id: String(chapter.id),
+                class_id: String(classData.id),
+                title: chapter.title || `Bab ${i + 1}`,
+                part: chapter.part || "Part 1",
+                description: chapter.desc || chapter.description || "",
+                video_url: firstVideo ? (firstVideo.videoUrl || firstVideo.video_url || "") : "",
+                video_title: (firstVideo && firstVideo.title) || chapter.title || `Bab ${i + 1}`,
+                videos_json: normalizedParts,
+                linked_quiz_id: chapter.linkedQuizId || (linkedPart && linkedPart.linkedQuizId) || null,
+                sort_order: i + 1
+            };
+            const saved = existing.some(row => String(row.id) === String(chapter.id))
+                ? await updateModuleInSupabase(chapter.id, payload)
+                : await saveModuleToSupabase(payload);
             if (!saved) ok = false;
         }
-        for (const row of existing) if (!keepIds.has(String(row.id))) await deleteModuleFromSupabase(row.id);
+
+        for (const row of existing) {
+            if (!keepIds.has(String(row.id))) {
+                await deleteModuleFromSupabase(row.id);
+            }
+        }
         return ok;
+    }
+
+    async function fetchAllEnrollmentsFromSupabase(classId = null) {
+        const cfg = getConfig();
+        if (!isSupabaseReady()) return [];
+        try {
+            let url = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/student_enrollments?select=*&order=enrolled_at.desc`;
+            if (classId) url += `&class_id=eq.${encodeURIComponent(classId)}`;
+            const res = await fetch(url, { headers: getSupabaseHeaders() });
+            return res.ok ? await res.json() : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    async function enrollStudentInSupabase(classId, student) {
+        if (!isSupabaseReady() || !classId || !student?.name) return false;
+        const payload = {
+            class_id: String(classId),
+            student_name: String(student.name),
+            student_email: String(student.email || ""),
+            video_score: Number(student.videoPresensiScore || student.video_score || 0),
+            quiz_score: Number(student.quizScore || student.quiz_score || 0),
+            checkpoint_score: Number(student.checkpointScore || student.checkpoint_score || 0),
+            tugas_score: Number(student.tugasScore || student.tugas_score || 0),
+            final_score: Number(student.avgScore || student.final_score || 0),
+            progress_percent: parseInt(String(student.progress_percent ?? student.progress ?? 0).replace(/[^\d]/g, ""), 10) || 0,
+            status: student.status || "Aktif",
+            mentoring_status: student.mentoringStatus || student.mentoring_status || "",
+            mentoring_notes: student.mentoringNotes || student.mentoring_notes || ""
+        };
+        const res = await supabaseWrite("student_enrollments", "POST", "?on_conflict=class_id,student_name", payload, {
+            "Prefer": "resolution=merge-duplicates,return=representation"
+        });
+        return res.ok;
+    }
+
+    async function updateEnrollmentInSupabase(classId, studentName, patch) {
+        if (!isSupabaseReady() || !classId || !studentName) return false;
+        const res = await supabaseWrite(
+            "student_enrollments",
+            "PATCH",
+            `?class_id=eq.${encodeURIComponent(classId)}&student_name=eq.${encodeURIComponent(studentName)}`,
+            patch
+        );
+        return res.ok;
+    }
+
+    async function fetchStudentSubmissions(classId = null, studentName = null) {
+        const cfg = getConfig();
+        if (!isSupabaseReady()) return [];
+        try {
+            let url = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/student_submissions?select=*&order=created_at.desc`;
+            if (classId) url += `&class_id=eq.${encodeURIComponent(classId)}`;
+            if (studentName) url += `&student_name=eq.${encodeURIComponent(studentName)}`;
+            const res = await fetch(url, { headers: getSupabaseHeaders() });
+            return res.ok ? await res.json() : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    async function saveStudentSubmission(sub) {
+        if (!isSupabaseReady() || !sub?.class_id || !sub?.student_name || !sub?.item_id) return false;
+        const payload = {
+            class_id: String(sub.class_id),
+            student_name: String(sub.student_name),
+            item_id: String(sub.item_id),
+            item_type: String(sub.item_type || "checkpoint"),
+            item_title: String(sub.item_title || ""),
+            score: sub.score === null || sub.score === undefined ? 0 : Number(sub.score),
+            submission_data: sub.submission_data || {},
+            mentor_feedback: sub.mentor_feedback || ""
+        };
+        const res = await supabaseWrite("student_submissions", "POST", "", payload);
+        return res.ok;
+    }
+
+    async function fetchComprehensionsFromSupabase() {
+        const cfg = getConfig();
+        if (!isSupabaseReady()) return [];
+        try {
+            const res = await fetch(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/comprehensions?select=*&order=created_at.desc`, {
+                headers: getSupabaseHeaders()
+            });
+            if (!res.ok) return [];
+            const rows = await res.json();
+            return rows.map(r => {
+                const cj = r.content_json || {};
+                return {
+                    id: r.id,
+                    type: r.type,
+                    typeLabel: r.type_label || r.type,
+                    title: r.title,
+                    desc: r.description || "",
+                    question: cj.question || (cj.questions && cj.questions[0] && cj.questions[0].text) || r.description || "",
+                    options: cj.options || (cj.questions && cj.questions[0] && cj.questions[0].options) || undefined,
+                    correctIndex: cj.correctIndex ?? (cj.questions && cj.questions[0] && cj.questions[0].correctIndex) ?? 0,
+                    questions: cj.questions || undefined,
+                    cards: cj.cards || undefined,
+                    flashcardBack: cj.flashcardBack || (cj.cards && cj.cards[0] && cj.cards[0].back) || "",
+                    rubrik: cj.rubrik || "",
+                    deadline: cj.deadline || "",
+                    format: cj.format || "",
+                    linkedBab: cj.linkedBab || "",
+                    submissions: cj.submissions || [],
+                    created_at: r.created_at
+                };
+            });
+        } catch (_) {
+            return [];
+        }
+    }
+
+    async function saveComprehensionToSupabase(item) {
+        if (!isSupabaseReady() || !item?.id) return false;
+        const contentJson = {
+            question: item.question || item.desc || "",
+            options: item.options || undefined,
+            correctIndex: item.correctIndex ?? 0,
+            questions: item.questions || undefined,
+            cards: item.cards || undefined,
+            flashcardBack: item.flashcardBack || undefined,
+            rubrik: item.rubrik || undefined,
+            deadline: item.deadline || undefined,
+            format: item.format || undefined,
+            linkedBab: item.linkedBab || undefined,
+            submissions: item.submissions || []
+        };
+        const payload = {
+            id: String(item.id),
+            type: String(item.type || "Checkpoint"),
+            type_label: String(item.typeLabel || item.type || "Checkpoint"),
+            title: String(item.title || "Evaluasi"),
+            description: String(item.desc || item.description || ""),
+            content_json: contentJson
+        };
+        const res = await supabaseWrite("comprehensions", "POST", "?on_conflict=id", payload, {
+            "Prefer": "resolution=merge-duplicates,return=representation"
+        });
+        return res.ok;
+    }
+
+    async function deleteComprehensionFromSupabase(id) {
+        if (!isSupabaseReady() || !id) return false;
+        const res = await supabaseWrite("comprehensions", "DELETE", `?id=eq.${encodeURIComponent(id)}`);
+        return res.ok;
+    }
+
+    async function fetchClassesWithModulesFromSupabase() {
+        const [rawClasses, rawModules, rawEnrollments, rawComprehensions, rawSubmissions] = await Promise.all([
+            fetchClassesFromSupabase(),
+            fetchModulesFromSupabase(),
+            fetchAllEnrollmentsFromSupabase(),
+            fetchComprehensionsFromSupabase(),
+            fetchStudentSubmissions()
+        ]);
+        const classesList = Array.isArray(rawClasses) ? rawClasses : [];
+        const modulesList = Array.isArray(rawModules) ? rawModules : [];
+        const enrollList = Array.isArray(rawEnrollments) ? rawEnrollments : [];
+        const compList = Array.isArray(rawComprehensions) ? rawComprehensions : [];
+        const subsList = Array.isArray(rawSubmissions) ? rawSubmissions : [];
+        const compMap = new Map(compList.map(c => [String(c.id), c]));
+
+        const assembled = classesList.map(c => {
+            const clsModules = modulesList
+                .filter(m => String(m.class_id) === String(c.id))
+                .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+
+            const chapters = clsModules.map((m, idx) => {
+                let parts = Array.isArray(m.videos_json) ? m.videos_json : [];
+                if (parts.length === 0 && m.video_url) {
+                    parts = [{
+                        id: `${m.id}_v1`,
+                        type: "video",
+                        title: m.video_title || m.title || `Bab ${idx + 1}`,
+                        videoUrl: m.video_url,
+                        duration: "1:15",
+                        part: m.part || "Part 1",
+                        linkedQuizId: m.linked_quiz_id || "",
+                        linkedQuizTitle: (m.linked_quiz_id && compMap.get(String(m.linked_quiz_id))?.title) || ""
+                    }];
+                }
+                const linkedPart = parts.find(p => p.linkedQuizId);
+                const resolvedQuizId = m.linked_quiz_id || (linkedPart && linkedPart.linkedQuizId) || "";
+                const resolvedQuizTitle = (resolvedQuizId && compMap.get(String(resolvedQuizId))?.title) || (linkedPart && linkedPart.linkedQuizTitle) || "";
+
+                return {
+                    id: m.id,
+                    title: m.title || `Bab ${idx + 1}`,
+                    desc: m.description || "",
+                    part: m.part || "Part 1",
+                    linkedQuizId: resolvedQuizId,
+                    linkedQuizTitle: resolvedQuizTitle,
+                    parts: parts.map((p, pIdx) => ({
+                        id: p.id || `${m.id}_p${pIdx + 1}`,
+                        type: p.type || (p.videoUrl || p.video_url ? "video" : "checkpoint"),
+                        title: p.title || `${m.title} (Part ${pIdx + 1})`,
+                        desc: p.desc || "",
+                        videoUrl: p.videoUrl || p.video_url || "",
+                        duration: p.duration || "1:15",
+                        part: p.part || `Part ${pIdx + 1}`,
+                        linkedQuizId: p.linkedQuizId || (pIdx === 0 ? resolvedQuizId : ""),
+                        linkedQuizTitle: p.linkedQuizTitle || (pIdx === 0 ? resolvedQuizTitle : "")
+                    }))
+                };
+            });
+
+            const clsEnrolls = enrollList.filter(e => String(e.class_id) === String(c.id));
+            const students = clsEnrolls.map(e => {
+                const stdSubs = subsList.filter(s => String(s.class_id) === String(c.id) && (s.student_name || "").toLowerCase() === (e.student_name || "").toLowerCase());
+                const completedVideos = stdSubs.filter(s => s.item_type === "video_watch").map(s => ({
+                    videoId: s.item_id,
+                    videoTitle: s.item_title,
+                    watchedAt: s.created_at
+                }));
+                const completedEvaluations = stdSubs.filter(s => s.item_type !== "video_watch").map(s => ({
+                    quizId: s.item_id,
+                    title: s.item_title,
+                    type: s.item_type,
+                    score: s.score,
+                    submittedAt: s.created_at
+                }));
+                return {
+                    id: e.id,
+                    name: e.student_name,
+                    email: e.student_email || "",
+                    videoPresensiScore: Number(e.video_score || 0),
+                    quizScore: Number(e.quiz_score || 0),
+                    checkpointScore: Number(e.checkpoint_score || 0),
+                    tugasScore: Number(e.tugas_score || 0),
+                    avgScore: Number(e.final_score || 0),
+                    progress: `${e.progress_percent || 0}%`,
+                    progress_percent: Number(e.progress_percent || 0),
+                    status: e.status || "Aktif",
+                    mentoringStatus: e.mentoring_status || "",
+                    mentoringNotes: e.mentoring_notes || "",
+                    completedVideos,
+                    completedEvaluations
+                };
+            });
+
+            const totalPartsCount = chapters.reduce((acc, ch) => acc + (ch.parts ? ch.parts.length : 0), 0);
+            return {
+                id: c.id,
+                name: c.name,
+                desc: c.description || "",
+                description: c.description || "",
+                code: c.code || "KLS",
+                category: c.category || "Umum",
+                categories: c.category ? [c.category] : ["Umum"],
+                thumbnail: c.thumbnail || "",
+                mentor: c.instructor_name || "Mentor HHI",
+                status: "Published",
+                chaptersCount: chapters.length,
+                materialsCount: totalPartsCount,
+                studentsCount: students.length,
+                chapters,
+                students,
+                created_at: c.created_at
+            };
+        });
+
+        return { classes: assembled, pemahaman: compList };
     }
 
     async function fetchClassDiscussions(classId) {
         const cfg = getConfig();
         if (!isSupabaseReady() || !classId) return [];
-        try { const res = await fetch(`${cfg.supabaseUrl}/rest/v1/class_discussions?select=*&class_id=eq.${encodeURIComponent(classId)}&order=created_at.asc`, { headers: getSupabaseHeaders() }); return res.ok ? await res.json() : []; } catch (_) { return []; }
+        try {
+            const res = await fetch(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/class_discussions?select=*&class_id=eq.${encodeURIComponent(classId)}&order=created_at.asc`, {
+                headers: getSupabaseHeaders()
+            });
+            return res.ok ? await res.json() : [];
+        } catch (_) {
+            return [];
+        }
     }
 
     async function saveClassDiscussion(item) {
-        const cfg = getConfig();
         if (!isSupabaseReady() || !item?.class_id || !item?.message) return false;
-        try { const res = await fetch(`${cfg.supabaseUrl}/rest/v1/class_discussions`, { method: "POST", headers: getSupabaseHeaders(), body: JSON.stringify(item) }); return res.ok; } catch (_) { return false; }
+        const payload = {
+            class_id: String(item.class_id),
+            sender_name: String(item.sender_name || "Pengguna"),
+            sender_role: String(item.sender_role || "siswa"),
+            type: String(item.type || "biasa"),
+            message: String(item.message)
+        };
+        const res = await supabaseWrite("class_discussions", "POST", "", payload);
+        return res.ok;
     }
 
     // ================= NILAI PER BAB & ENROLLMENT =================
@@ -330,7 +691,7 @@ var CloudService = window.CloudService || (() => {
         const cfg = getConfig();
         if (!isSupabaseReady() || !classId) return null;
         try {
-            const url = `${cfg.supabaseUrl}/rest/v1/chapter_assessments?select=*&class_id=eq.${encodeURIComponent(classId)}&order=updated_at.desc`;
+            const url = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/chapter_assessments?select=*&class_id=eq.${encodeURIComponent(classId)}&order=updated_at.desc`;
             const res = await fetch(url, { headers: getSupabaseHeaders() });
             if (!res.ok) return null;
             return await res.json();
@@ -343,7 +704,7 @@ var CloudService = window.CloudService || (() => {
         const cfg = getConfig();
         if (!isSupabaseReady() || !classId) return null;
         try {
-            const url = `${cfg.supabaseUrl}/rest/v1/student_enrollments?select=student_name,student_email&class_id=eq.${encodeURIComponent(classId)}&order=student_name.asc`;
+            const url = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/student_enrollments?select=student_name,student_email&class_id=eq.${encodeURIComponent(classId)}&order=student_name.asc`;
             const res = await fetch(url, { headers: getSupabaseHeaders() });
             if (!res.ok) return null;
             return await res.json();
@@ -353,121 +714,160 @@ var CloudService = window.CloudService || (() => {
     }
 
     async function saveChapterAssessment(assessment) {
-        const cfg = getConfig();
         if (!isSupabaseReady()) return false;
-        try {
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/chapter_assessments?on_conflict=class_id,student_name,student_email,chapter_id`, {
-                method: "POST",
-                headers: { ...getSupabaseHeaders(), "Prefer": "resolution=merge-duplicates,return=representation" },
-                body: JSON.stringify({
-                    class_id: assessment.class_id,
-                    student_name: assessment.student_name,
-                    student_email: assessment.student_email || "",
-                    chapter_id: assessment.chapter_id,
-                    chapter_title: assessment.chapter_title || "",
-                    score: assessment.score === "" || assessment.score === null ? null : Number(assessment.score),
-                    feedback: assessment.feedback || "",
-                    updated_at: new Date().toISOString()
-                })
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        const payload = {
+            class_id: assessment.class_id,
+            student_name: assessment.student_name,
+            student_email: assessment.student_email || "",
+            chapter_id: assessment.chapter_id,
+            chapter_title: assessment.chapter_title || "",
+            score: assessment.score === "" || assessment.score === null ? null : Number(assessment.score),
+            feedback: assessment.feedback || "",
+            updated_at: new Date().toISOString()
+        };
+        const res = await supabaseWrite("chapter_assessments", "POST", "?on_conflict=class_id,student_name,student_email,chapter_id", payload, {
+            "Prefer": "resolution=merge-duplicates,return=representation"
+        });
+        return res.ok;
     }
 
     async function deleteChapterAssessment(classId, studentEmail, chapterId) {
-        const cfg = getConfig();
         if (!isSupabaseReady()) return false;
-        try {
-            const query = `class_id=eq.${encodeURIComponent(classId)}&student_email=eq.${encodeURIComponent(studentEmail || "")}&chapter_id=eq.${encodeURIComponent(chapterId)}`;
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/chapter_assessments?${query}`, { method: "DELETE", headers: getSupabaseHeaders() });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        const query = `?class_id=eq.${encodeURIComponent(classId)}&student_email=eq.${encodeURIComponent(studentEmail || "")}&chapter_id=eq.${encodeURIComponent(chapterId)}`;
+        const res = await supabaseWrite("chapter_assessments", "DELETE", query);
+        return res.ok;
     }
 
     async function saveModuleToSupabase(moduleData) {
-        const cfg = getConfig();
         if (!isSupabaseReady()) return false;
-        try {
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/curriculum_modules`, {
-                method: "POST",
-                headers: { ...getSupabaseHeaders(), "Prefer": "return=representation" },
-                body: JSON.stringify({ ...moduleData, video_url: optimizeCloudinaryUrl(moduleData.video_url, "video"), videos_json: (moduleData.videos_json || []).map(v => ({ ...v, videoUrl: optimizeCloudinaryUrl(v.videoUrl || v.video_url, "video"), video_url: optimizeCloudinaryUrl(v.video_url || v.videoUrl, "video") })) })
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        const payload = {
+            ...moduleData,
+            video_url: moduleData.video_url ? optimizeCloudinaryUrl(moduleData.video_url, "video") : "",
+            videos_json: (moduleData.videos_json || []).map(v => ({
+                ...v,
+                ...(v.videoUrl || v.video_url ? {
+                    videoUrl: optimizeCloudinaryUrl(v.videoUrl || v.video_url, "video"),
+                    video_url: optimizeCloudinaryUrl(v.video_url || v.videoUrl, "video")
+                } : {})
+            }))
+        };
+        const res = await supabaseWrite("curriculum_modules", "POST", "?on_conflict=id", payload, {
+            "Prefer": "resolution=merge-duplicates,return=representation"
+        });
+        return res.ok;
     }
 
     async function updateModuleInSupabase(id, updateData) {
-        const cfg = getConfig();
         if (!isSupabaseReady()) return false;
-        try {
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/curriculum_modules?id=eq.${encodeURIComponent(id)}`, {
-                method: "PATCH",
-                headers: getSupabaseHeaders(),
-                body: JSON.stringify({ ...updateData, ...(updateData.video_url ? { video_url: optimizeCloudinaryUrl(updateData.video_url, "video") } : {}), ...(Array.isArray(updateData.videos_json) ? { videos_json: updateData.videos_json.map(v => ({ ...v, videoUrl: optimizeCloudinaryUrl(v.videoUrl || v.video_url, "video"), video_url: optimizeCloudinaryUrl(v.video_url || v.videoUrl, "video") })) } : {}) })
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        const payload = {
+            ...updateData,
+            ...(updateData.video_url !== undefined ? { video_url: updateData.video_url ? optimizeCloudinaryUrl(updateData.video_url, "video") : "" } : {}),
+            ...(Array.isArray(updateData.videos_json) ? {
+                videos_json: updateData.videos_json.map(v => ({
+                    ...v,
+                    ...(v.videoUrl || v.video_url ? {
+                        videoUrl: optimizeCloudinaryUrl(v.videoUrl || v.video_url, "video"),
+                        video_url: optimizeCloudinaryUrl(v.video_url || v.videoUrl, "video")
+                    } : {})
+                }))
+            } : {})
+        };
+        const res = await supabaseWrite("curriculum_modules", "PATCH", `?id=eq.${encodeURIComponent(id)}`, payload);
+        return res.ok;
     }
 
     async function deleteModuleFromSupabase(id) {
-        const cfg = getConfig();
         if (!isSupabaseReady()) return false;
-        try {
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/curriculum_modules?id=eq.${encodeURIComponent(id)}`, {
-                method: "DELETE",
-                headers: getSupabaseHeaders()
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        const res = await supabaseWrite("curriculum_modules", "DELETE", `?id=eq.${encodeURIComponent(id)}`);
+        return res.ok;
     }
 
     // ================= 4. OPERASI TABEL VIDEO REELS & KOMENTAR (SUPABASE) =================
-    async function fetchVideosFromSupabase(limit = 8, offset = 0) {
+    function extractUserIdFromVideoId(vidId) {
+        const str = String(vidId || "");
+        const m = str.match(/^vid_u_([^_]+)_/);
+        return m ? m[1] : "";
+    }
+
+    async function fetchCommentCountsMap() {
+        const cfg = getConfig();
+        if (!isSupabaseReady()) return {};
+        try {
+            const res = await fetch(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/comments?select=video_id`, {
+                headers: getSupabaseHeaders()
+            });
+            if (!res.ok) return {};
+            const rows = await res.json();
+            const map = {};
+            rows.forEach(r => {
+                const k = String(r.video_id || "");
+                if (k) map[k] = (map[k] || 0) + 1;
+            });
+            return map;
+        } catch (_) {
+            return {};
+        }
+    }
+
+    async function fetchVideosFromSupabase(limit = 50, offset = 0, options = {}) {
         const cfg = getConfig();
         if (!isSupabaseReady()) return null;
         try {
-            // Pagination limit & offset query untuk memuat video secara bertahap tanpa memory spike
-            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/videos?select=id,title,description,video_url,author,author_role,likes,views,status,category,hashtag,orientation,created_at&order=created_at.desc&limit=${limit}&offset=${offset}`;
-            const res = await fetch(endpoint, {
-                method: "GET",
-                headers: getSupabaseHeaders()
-            });
+            let filterStr = "";
+            if (options.publicOnly) {
+                filterStr = "&or=(status.eq.approved,status.eq.published,status.is.null)";
+            }
+            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/videos?select=*${filterStr}&order=created_at.desc&limit=${limit}&offset=${offset}`;
+            const [res, commentCounts, usersRows] = await Promise.all([
+                fetch(endpoint, { method: "GET", headers: getSupabaseHeaders() }),
+                options.withCommentCounts ? fetchCommentCountsMap() : Promise.resolve({}),
+                options.resolveAuthors ? fetchUsersFromSupabase({ localFallback: false }) : Promise.resolve(null)
+            ]);
             if (!res.ok) return null;
             const data = await res.json();
-            return data.map((v) => ({
-                id: v.id,
-                title: v.title,
-                description: v.description || "",
-                videoUrl: v.video_url,
-                author: v.author || "",
-                authorRole: v.author_role || "mentor",
-                status: v.status || "approved",
-                category: v.category || "Umum",
-                hashtag: v.hashtag || "#hhiacademy",
-                orientation: v.orientation || "portrait",
-                likes: v.likes || 0,
-                views: v.views || 0,
-                isLiked: false,
-                comments: [], // Komentar dimuat on-demand saat dibuka agar payload hemat bandwidth
-                createdAt: new Date(v.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
-            }));
+            const usersById = new Map();
+            if (Array.isArray(usersRows)) {
+                usersRows.forEach(u => usersById.set(String(u.id), u));
+            }
+            return data.map((v) => {
+                const embeddedUid = v.user_id || extractUserIdFromVideoId(v.id);
+                const owner = embeddedUid ? usersById.get(String(embeddedUid)) : null;
+                const fallbackRole = v.author_role || (owner && owner.role) || (String(v.id || "").includes("_std_") ? "peserta" : "mentor");
+                const rawAuthor = v.author || (owner && (owner.full_name || owner.username)) || (fallbackRole === "peserta" ? "Peserta HHI" : "Mentor HHI");
+                const rawHandle = (owner && owner.username)
+                    ? `@${owner.username}`
+                    : (rawAuthor.startsWith("@") ? rawAuthor : `@${rawAuthor.toLowerCase().replace(/[^a-z0-9]/g, "_")}`);
+
+                return {
+                    id: v.id,
+                    title: v.title || "Video Pembelajaran",
+                    description: v.description || "",
+                    videoUrl: v.video_url,
+                    user_id: embeddedUid || "",
+                    author: rawAuthor,
+                    authorHandle: rawHandle,
+                    authorRole: String(fallbackRole).toLowerCase(),
+                    isStudentUpload: Boolean(v.is_student_upload || String(fallbackRole).toLowerCase() === "peserta" || String(v.id || "").includes("_std_")),
+                    status: v.status || "approved",
+                    takedown_expires_at: v.takedown_expires_at || null,
+                    category: v.category || "Umum",
+                    hashtag: v.hashtag || "#hhiacademy",
+                    orientation: v.orientation || "portrait",
+                    likes: Number(v.likes || 0),
+                    views: Number(v.views || 0),
+                    commentsCount: commentCounts[String(v.id)] || 0,
+                    isLiked: false,
+                    comments: [],
+                    created_at: v.created_at,
+                    createdAt: v.created_at ? new Date(v.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "Baru saja"
+                };
+            });
         } catch (e) {
             return null;
         }
     }
 
-    async function fetchCommentsForVideo(videoId, limit = 30) {
+    async function fetchCommentsForVideo(videoId, limit = 50) {
         const cfg = getConfig();
         if (!isSupabaseReady() || !videoId) return [];
         try {
@@ -479,7 +879,8 @@ var CloudService = window.CloudService || (() => {
             if (!res.ok) return [];
             const data = await res.json();
             return data.map((c) => ({
-                user: c.user_name || "Peserta",
+                id: c.id,
+                user: c.user_name || "Pengguna",
                 text: c.comment_text,
                 time: new Date(c.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
             }));
@@ -489,96 +890,169 @@ var CloudService = window.CloudService || (() => {
     }
 
     async function saveVideoToSupabase(videoData) {
-        const cfg = getConfig();
-        if (!isSupabaseReady()) return false;
-        try {
-            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/videos`;
-            const res = await fetch(endpoint, {
-                method: "POST",
-                headers: getSupabaseHeaders(),
-                body: JSON.stringify({
-                    id: videoData.id,
-                    title: videoData.title,
-                    description: videoData.description,
-                    video_url: optimizeCloudinaryUrl(videoData.videoUrl, "video"),
-                    likes: videoData.likes || 0
-                })
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        if (!isSupabaseReady() || !videoData) return false;
+        const payload = {
+            id: String(videoData.id),
+            title: String(videoData.title || "Video Pembelajaran"),
+            description: String(videoData.description || ""),
+            video_url: optimizeCloudinaryUrl(videoData.videoUrl || videoData.video_url, "video"),
+            user_id: String(videoData.user_id || ""),
+            author: String(videoData.author || ""),
+            author_role: String(videoData.author_role || videoData.authorRole || "peserta"),
+            is_student_upload: Boolean(videoData.is_student_upload ?? videoData.isStudentUpload),
+            status: String(videoData.status || "approved"),
+            category: String(videoData.category || "Umum"),
+            hashtag: String(videoData.hashtag || "#hhiacademy"),
+            orientation: String(videoData.orientation || "portrait"),
+            likes: Number(videoData.likes || 0),
+            views: Number(videoData.views || 0)
+        };
+        const res = await supabaseWrite("videos", "POST", "?on_conflict=id", payload, {
+            "Prefer": "resolution=merge-duplicates,return=representation"
+        });
+        return res.ok;
     }
 
-    async function updateVideoInSupabase(id, title, description, videoUrl = null) {
-        const cfg = getConfig();
-        if (!isSupabaseReady()) return false;
-        try {
-            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/videos?id=eq.${id}`;
-            const payload = { title, description };
-            if (videoUrl) {
-                payload.video_url = videoUrl;
+    async function updateVideoInSupabase(id, titleOrPatch, description = null, videoUrl = null) {
+        if (!isSupabaseReady() || !id) return false;
+        let payload = {};
+        if (titleOrPatch && typeof titleOrPatch === "object") {
+            payload = { ...titleOrPatch };
+            if (payload.videoUrl && !payload.video_url) {
+                payload.video_url = optimizeCloudinaryUrl(payload.videoUrl, "video");
+                delete payload.videoUrl;
             }
-            const res = await fetch(endpoint, {
-                method: "PATCH",
-                headers: getSupabaseHeaders(),
-                body: JSON.stringify(payload)
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
+        } else {
+            if (titleOrPatch !== null && titleOrPatch !== undefined) payload.title = titleOrPatch;
+            if (description !== null && description !== undefined) payload.description = description;
+            if (videoUrl) payload.video_url = optimizeCloudinaryUrl(videoUrl, "video");
         }
+        const res = await supabaseWrite("videos", "PATCH", `?id=eq.${encodeURIComponent(id)}`, payload);
+        return res.ok;
     }
 
     async function deleteVideoFromSupabase(id) {
-        const cfg = getConfig();
-        if (!isSupabaseReady()) return false;
-        try {
-            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/videos?id=eq.${id}`;
-            const res = await fetch(endpoint, {
-                method: "DELETE",
-                headers: getSupabaseHeaders()
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        if (!isSupabaseReady() || !id) return false;
+        const res = await supabaseWrite("videos", "DELETE", `?id=eq.${encodeURIComponent(id)}`);
+        return res.ok;
     }
 
     async function updateLikesInSupabase(id, likesCount) {
-        const cfg = getConfig();
-        if (!isSupabaseReady()) return false;
-        try {
-            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/videos?id=eq.${id}`;
-            const res = await fetch(endpoint, {
-                method: "PATCH",
-                headers: getSupabaseHeaders(),
-                body: JSON.stringify({ likes: likesCount })
-            });
-            return res.ok;
-        } catch (e) {
-            return false;
-        }
+        if (!isSupabaseReady() || !id) return false;
+        const res = await supabaseWrite("videos", "PATCH", `?id=eq.${encodeURIComponent(id)}`, { likes: Number(likesCount || 0) });
+        return res.ok;
+    }
+
+    async function incrementVideoViewsInSupabase(id, nextViews) {
+        if (!isSupabaseReady() || !id) return false;
+        const res = await supabaseWrite("videos", "PATCH", `?id=eq.${encodeURIComponent(id)}`, { views: Number(nextViews || 1) });
+        return res.ok;
     }
 
     async function addCommentToSupabase(videoId, userName, commentText) {
+        if (!isSupabaseReady() || !videoId || !commentText) return false;
+        const res = await supabaseWrite("comments", "POST", "", {
+            video_id: String(videoId),
+            user_name: String(userName || "Pengguna"),
+            comment_text: String(commentText)
+        });
+        return res.ok;
+    }
+
+    // ================= PENGUMUMAN REALTIME (ANNOUNCEMENTS + NOTIFICATIONS FALLBACK) =================
+    async function fetchAnnouncementsFromSupabase() {
         const cfg = getConfig();
-        if (!isSupabaseReady()) return false;
+        if (!isSupabaseReady()) return [];
         try {
-            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/comments`;
-            const res = await fetch(endpoint, {
-                method: "POST",
-                headers: getSupabaseHeaders(),
-                body: JSON.stringify({
-                    video_id: videoId,
-                    user_name: userName,
-                    comment_text: commentText
-                })
+            const res = await fetch(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/announcements?select=*&order=created_at.desc`, {
+                headers: getSupabaseHeaders()
             });
-            return res.ok;
-        } catch (e) {
-            return false;
+            if (res.ok) {
+                const rows = await res.json();
+                return rows.map(r => ({
+                    id: r.id,
+                    title: r.title,
+                    message: r.message,
+                    target: r.target || "Semua Pengguna",
+                    type: r.category || "Info Umum",
+                    banner: Boolean(r.banner),
+                    status: r.status || "Aktif",
+                    author: r.author || "Super Admin",
+                    time: r.created_at ? new Date(r.created_at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Baru saja",
+                    created_at: r.created_at
+                }));
+            }
+        } catch (_) {}
+
+        // Fallback ke public.notifications (type = 'announcement') bila tabel announcements belum dibuat
+        try {
+            const res2 = await fetch(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/notifications?type=eq.announcement&order=created_at.desc`, {
+                headers: getSupabaseHeaders()
+            });
+            if (!res2.ok) return [];
+            const rows2 = await res2.json();
+            return rows2.map(n => {
+                let parsed = null;
+                try { parsed = JSON.parse(n.text); } catch (_) {}
+                return {
+                    id: n.id,
+                    title: parsed?.title || "Pengumuman Sistem",
+                    message: parsed?.message || n.text || "",
+                    target: parsed?.target || "Semua Pengguna",
+                    type: parsed?.category || "Info Umum",
+                    banner: Boolean(parsed?.banner),
+                    status: parsed?.status || "Aktif",
+                    author: parsed?.author || "Super Admin",
+                    time: n.created_at ? new Date(n.created_at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Baru saja",
+                    created_at: n.created_at
+                };
+            });
+        } catch (_) {
+            return [];
         }
+    }
+
+    async function saveAnnouncementToSupabase(ann) {
+        if (!isSupabaseReady() || !ann?.title || !ann?.message) return false;
+        const id = String(ann.id || `ann_${Date.now()}`);
+        const annPayload = {
+            id,
+            title: String(ann.title),
+            message: String(ann.message),
+            target: String(ann.target || "Semua Pengguna"),
+            category: String(ann.type || ann.category || "Info Umum"),
+            banner: Boolean(ann.banner),
+            status: String(ann.status || "Aktif"),
+            author: String(ann.author || "Super Admin")
+        };
+        const res = await supabaseWrite("announcements", "POST", "?on_conflict=id", annPayload, {
+            "Prefer": "resolution=merge-duplicates,return=representation"
+        });
+        // Selalu siarkan ke tabel public.notifications juga agar realtime listener di semua portal langsung menerima!
+        const notifPayload = {
+            id: id,
+            type: "announcement",
+            text: JSON.stringify({
+                title: annPayload.title,
+                message: annPayload.message,
+                target: annPayload.target,
+                category: annPayload.category,
+                banner: annPayload.banner,
+                status: annPayload.status,
+                author: annPayload.author
+            })
+        };
+        const resNotif = await supabaseWrite("notifications", "POST", "?on_conflict=id", notifPayload, {
+            "Prefer": "resolution=merge-duplicates,return=representation"
+        });
+        return res.ok || resNotif.ok;
+    }
+
+    async function deleteAnnouncementFromSupabase(id) {
+        if (!isSupabaseReady() || !id) return false;
+        const r1 = await supabaseWrite("announcements", "DELETE", `?id=eq.${encodeURIComponent(id)}`);
+        const r2 = await supabaseWrite("notifications", "DELETE", `?id=eq.${encodeURIComponent(id)}`);
+        return r1.ok || r2.ok;
     }
 
     async function fetchNotifsFromSupabase() {
@@ -592,142 +1066,55 @@ var CloudService = window.CloudService || (() => {
             });
             if (!res.ok) return null;
             const data = await res.json();
-            return data.map((n) => ({
-                id: n.id,
-                type: n.type,
-                text: n.text,
-                time: new Date(n.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-            }));
+            return data.map((n) => {
+                let parsed = null;
+                if (n.type === "announcement") {
+                    try { parsed = JSON.parse(n.text); } catch (_) {}
+                }
+                return {
+                    id: n.id,
+                    type: n.type,
+                    title: parsed?.title || (n.type === "announcement" ? "Pengumuman Super Admin" : undefined),
+                    text: parsed?.message || n.text,
+                    target: parsed?.target || "Semua Pengguna",
+                    banner: Boolean(parsed?.banner),
+                    status: parsed?.status || "Aktif",
+                    time: new Date(n.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+                };
+            });
         } catch (e) {
             return null;
         }
     }
 
     // ================= PUSAT NOTIFIKASI TERPADU (MENTOR & PESERTA) =================
-    const DEFAULT_NOTIFS_MENTOR = [
-        {
-            id: "notif_m_1",
-            role: "mentor",
-            type: "student",
-            icon: "🎓",
-            title: "Siswa Baru Terdaftar",
-            message: "Hilal Hilmawan (Siswa) baru saja bergabung ke kelas bimbingan Advokasi Kebijakan Publik.",
-            time: "5 menit lalu",
-            timestamp: Date.now() - 5 * 60 * 1000,
-            isRead: false
-        },
-        {
-            id: "notif_m_2",
-            role: "mentor",
-            type: "task",
-            icon: "📑",
-            title: "Tugas Siap Dikoreksi",
-            message: "Tugas Praktik Bab 1 dari Hilal Hilmawan siap dinilai pada modul Rapor OBE.",
-            time: "45 menit lalu",
-            timestamp: Date.now() - 45 * 60 * 1000,
-            isRead: false
-        },
-        {
-            id: "notif_m_3",
-            role: "mentor",
-            type: "comment",
-            icon: "💬",
-            title: "Komentar Baru pada Video",
-            message: "Rifqy Yusuf mengomentari video 'Tips Animasi Like & Komentar': 'Penjelasannya sangat jelas mentor!'",
-            time: "2 jam lalu",
-            timestamp: Date.now() - 2 * 3600 * 1000,
-            isRead: false
-        },
-        {
-            id: "notif_m_4",
-            role: "mentor",
-            type: "system",
-            icon: "📢",
-            title: "Pengumuman Super Admin",
-            message: "Periode kurasi materi & unggah kurikulum baru semester ini resmi dibuka.",
-            time: "Kemarin",
-            timestamp: Date.now() - 24 * 3600 * 1000,
-            isRead: true
-        }
-    ];
-
-    const DEFAULT_NOTIFS_PESERTA = [
-        {
-            id: "notif_p_1",
-            role: "peserta",
-            type: "course",
-            icon: "🎓",
-            title: "Materi Baru dari Mentor",
-            message: "Mentor Ir. H. Badra baru saja menambahkan video: '01 Pengantar Konstitusi Dasar'.",
-            time: "10 menit lalu",
-            timestamp: Date.now() - 10 * 60 * 1000,
-            isRead: false
-        },
-        {
-            id: "notif_p_2",
-            role: "peserta",
-            type: "approval",
-            icon: "🛡️",
-            title: "Video Disetujui & Tayang",
-            message: "Video kreasi Anda 'Praktik Advokasi Lingkungan' telah disetujui Super Admin & tayang publik!",
-            time: "1 jam lalu",
-            timestamp: Date.now() - 60 * 60 * 1000,
-            isRead: false
-        },
-        {
-            id: "notif_p_3",
-            role: "peserta",
-            type: "grade",
-            icon: "📝",
-            title: "Nilai Evaluasi Rilis",
-            message: "Nilai Checkpoint Bab 1 telah dinilai oleh Mentor: 90/100 (A).",
-            time: "3 jam lalu",
-            timestamp: Date.now() - 3 * 3600 * 1000,
-            isRead: false
-        },
-        {
-            id: "notif_p_4",
-            role: "peserta",
-            type: "like",
-            icon: "❤️",
-            title: "Interaksi Video Baru",
-            message: "15 pengguna baru menyukai video microlearning yang Anda unggah.",
-            time: "Kemarin",
-            timestamp: Date.now() - 24 * 3600 * 1000,
-            isRead: true
-        }
-    ];
-
     async function getRoleNotifications(role) {
         const key = `hhi_notifs_${role}`;
-        let localData = null;
+        let localData = [];
         try {
             const raw = localStorage.getItem(key);
             if (raw) localData = JSON.parse(raw);
-        } catch (e) {}
-
-        if (window.IS_ZERO_STATE) {
-            localData = Array.isArray(localData) ? localData.filter(n => !/^notif(?:_[mp])?_[1-7]$/.test(String(n.id || ""))) : [];
-        } else if (!localData || !Array.isArray(localData) || localData.length === 0) {
-            localData = role === "mentor" ? [...DEFAULT_NOTIFS_MENTOR] : [...DEFAULT_NOTIFS_PESERTA];
-            try {
-                localStorage.setItem(key, JSON.stringify(localData));
-            } catch (e) {}
+            if (!Array.isArray(localData)) localData = [];
+        } catch (e) {
+            localData = [];
         }
+
+        // Bersihkan seed notif lama yang statis
+        localData = localData.filter(n => !/^notif(?:_[mp])?_[1-7]$/.test(String(n.id || "")));
 
         try {
             const sbNotifs = await fetchNotifsFromSupabase();
             if (sbNotifs && Array.isArray(sbNotifs) && sbNotifs.length > 0) {
                 const existingIds = new Set(localData.map(n => n.id));
-                sbNotifs.filter(n => !window.IS_ZERO_STATE || !/^notif(?:_[mp])?_[1-7]$/.test(String(n.id || ""))).forEach(n => {
+                sbNotifs.filter(n => !/^notif(?:_[mp])?_[1-7]$/.test(String(n.id || ""))).forEach(n => {
                     if (!existingIds.has(n.id)) {
                         localData.unshift({
                             id: n.id,
                             role: role,
                             type: n.type || "system",
-                            icon: n.type === "comment" ? "💬" : (n.type === "task" ? "📑" : "🔔"),
-                            title: n.title || "Notifikasi Baru",
-                            message: n.text || n.message,
+                            icon: n.type === "comment" ? "💬" : (n.type === "task" ? "📑" : (n.type === "announcement" ? "📢" : "🔔")),
+                            title: n.title || (n.type === "announcement" ? "Pengumuman Resmi" : "Notifikasi Baru"),
+                            message: n.text || n.message || "",
                             time: n.time || "Baru saja",
                             timestamp: Date.now(),
                             isRead: false
@@ -735,7 +1122,7 @@ var CloudService = window.CloudService || (() => {
                         existingIds.add(n.id);
                     }
                 });
-                localStorage.setItem(key, JSON.stringify(localData));
+                try { localStorage.setItem(key, JSON.stringify(localData.slice(0, 60))); } catch (e) {}
             }
         } catch (e) {}
 
@@ -920,6 +1307,27 @@ var CloudService = window.CloudService || (() => {
     }
 
     // ================= REALTIME NOTIFICATION & LIVE INTERACTION LISTENER =================
+    function subscribeToTables(tableHandlersMap) {
+        const sb = getSupabaseClient();
+        if (!sb || !tableHandlersMap || typeof tableHandlersMap !== "object") return null;
+        try {
+            const channelName = `realtime_multi_${Math.random().toString(36).substring(2, 8)}`;
+            let ch = sb.channel(channelName);
+            Object.entries(tableHandlersMap).forEach(([table, cb]) => {
+                if (typeof cb === "function") {
+                    ch = ch.on("postgres_changes", { event: "*", schema: "public", table }, (payload) => {
+                        cb(payload);
+                    });
+                }
+            });
+            ch.subscribe();
+            return ch;
+        } catch (err) {
+            console.warn("[CloudService] subscribeToTables error:", err);
+            return null;
+        }
+    }
+
     function initRealtimeNotificationListener(onNotifCallback) {
         const sb = getSupabaseClient();
         if (!sb) {
@@ -931,16 +1339,28 @@ var CloudService = window.CloudService || (() => {
             const channelName = `realtime_hhi_${Math.random().toString(36).substring(2, 7)}`;
             const channel = sb.channel(channelName)
                 .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, (payload) => {
-                    const notif = payload.new;
+                    const notif = payload.new || {};
+                    let parsedTitle = notif.title || "Notifikasi Baru";
+                    let parsedMsg = notif.text || notif.message || "Aktivitas baru tercatat di platform.";
+                    if (notif.type === "announcement" && notif.text) {
+                        try {
+                            const parsed = JSON.parse(notif.text);
+                            parsedTitle = parsed.title || "Pengumuman Super Admin";
+                            parsedMsg = parsed.message || parsedMsg;
+                        } catch (_) {}
+                    }
                     if (typeof onNotifCallback === "function") {
                         onNotifCallback({
+                            id: notif.id,
                             type: notif.type || "info",
-                            title: notif.title || "Notifikasi Baru",
-                            message: notif.text || notif.message || "Aktivitas baru tercatat di platform.",
+                            title: parsedTitle,
+                            message: parsedMsg,
                             timestamp: new Date()
                         });
                     }
-                    window.dispatchEvent(new CustomEvent("hhi_realtime_notif", { detail: notif }));
+                    window.dispatchEvent(new CustomEvent("hhi_realtime_notif", {
+                        detail: { ...notif, title: parsedTitle, message: parsedMsg }
+                    }));
                 })
                 .on("postgres_changes", { event: "INSERT", schema: "public", table: "reel_likes" }, (payload) => {
                     window.dispatchEvent(new CustomEvent("hhi_realtime_like", { detail: payload.new }));
@@ -1026,18 +1446,9 @@ var CloudService = window.CloudService || (() => {
     function setCurrentUser(user) {
         if (!user) {
             localStorage.removeItem(AUTH_SESSION_KEY);
+            localStorage.removeItem("hhi_student_profile");
         } else {
             localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
-            if (user.role === "peserta") {
-                localStorage.setItem("hhi_student_profile", JSON.stringify({
-                    id: user.id,
-                    name: user.full_name,
-                    email: user.email,
-                    bio: user.bio || `${user.email} • Angkatan ${user.angkatan || '2026'}`,
-                    avatar: user.avatar || "👨‍🎓",
-                    role: "siswa"
-                }));
-            }
         }
     }
 
@@ -1365,34 +1776,34 @@ var CloudService = window.CloudService || (() => {
             return { success: false, message: "Layanan Supabase tidak tersedia. Periksa koneksi dan konfigurasi." };
         }
 
-        // 2. Simpan ke Local State agar tetap sinkron offline
-        const localUsers = getLocalUsers();
-        if (!localUsers.some(u => u.username === cleanUsername || u.email === cleanEmail)) {
-            localUsers.push(newUser);
-            saveLocalUsers(localUsers);
-        }
-
-        // 3. Sinkronkan ke HHI_USERS_DATABASE untuk admin portal
-        try {
-            const hhiRaw = localStorage.getItem("HHI_USERS_DATABASE");
-            const hhiUsers = hhiRaw ? JSON.parse(hhiRaw) : [];
-            if (!hhiUsers.some(u => u.username === cleanUsername)) {
-                hhiUsers.push({
-                    id: newUser.id,
-                    nama: newUser.full_name,
-                    username: newUser.username,
-                    email: newUser.email,
-                    role: newUser.role === "admin" ? "Admin" : (newUser.role === "mentor" ? "Mentor" : "Peserta"),
-                    status: newUser.status,
-                    phone: newUser.phone,
-                    portfolio_url: newUser.portfolio_url,
-                    joinedAt: new Date().toISOString().split("T")[0]
-                });
-                localStorage.setItem("HHI_USERS_DATABASE", JSON.stringify(hhiUsers));
-            }
-        } catch (e) {}
-
         return { success: true, user: newUser };
+    }
+
+    async function createUserInSupabase(userData) {
+        if (!isSupabaseReady() || !userData) return false;
+        const cleanPass = String(userData.password || "123456").trim();
+        const passwordHash = await hashPasswordSHA256(cleanPass);
+        const now = new Date().toISOString();
+        const payload = {
+            id: String(userData.id || `usr_${Date.now()}`),
+            full_name: String(userData.full_name || userData.nama || "Pengguna"),
+            username: String(userData.username || "").trim().toLowerCase(),
+            email: String(userData.email || "").trim().toLowerCase(),
+            password_hash: passwordHash,
+            phone: String(userData.phone || userData.noTlp || ""),
+            role: String(userData.role || "peserta").toLowerCase(),
+            angkatan: String(userData.angkatan || "2026"),
+            avatar: String(userData.avatar || "👤"),
+            bio: String(userData.bio || ""),
+            status: String(userData.status || "Aktif"),
+            portfolio_url: String(userData.portfolio_url || userData.cvLink || ""),
+            created_at: now,
+            updated_at: now
+        };
+        const res = await supabaseWrite("users", "POST", "?on_conflict=id", payload, {
+            "Prefer": "resolution=merge-duplicates,return=representation"
+        });
+        return res.ok;
     }
 
     async function updateUserInSupabase(id, updateData) {
@@ -1422,14 +1833,11 @@ var CloudService = window.CloudService || (() => {
             console.warn("[CloudService] Gagal memperbarui pengguna Supabase:", e);
             return false;
         }
-        // Sinkronisasi lokal
-        const local = getLocalUsers();
-        const idx = local.findIndex(u => u.id === id);
-        if (idx !== -1) {
-            local[idx] = { ...local[idx], ...updateData };
-            saveLocalUsers(local);
-        }
         return true;
+    }
+
+    async function updateUserProfile(id, updateData) {
+        return updateUserInSupabase(id, updateData);
     }
 
     return {
@@ -1439,10 +1847,12 @@ var CloudService = window.CloudService || (() => {
         isSupabaseReady,
         getSupabaseClient,
         subscribeToTable,
+        subscribeToTables,
         uploadToCloudinary,
         optimizeCloudinaryUrl,
         // Kurikulum & Kelas
         fetchClassesFromSupabase,
+        fetchClassesWithModulesFromSupabase,
         saveClassToSupabase,
         updateClassInSupabase,
         deleteClassFromSupabase,
@@ -1452,18 +1862,32 @@ var CloudService = window.CloudService || (() => {
         saveClassDiscussion,
         fetchChapterAssessments,
         fetchStudentEnrollments,
+        fetchAllEnrollmentsFromSupabase,
+        enrollStudentInSupabase,
+        updateEnrollmentInSupabase,
+        fetchStudentSubmissions,
+        saveStudentSubmission,
+        fetchComprehensionsFromSupabase,
+        saveComprehensionToSupabase,
+        deleteComprehensionFromSupabase,
         saveChapterAssessment,
         deleteChapterAssessment,
         saveModuleToSupabase,
         updateModuleInSupabase,
         deleteModuleFromSupabase,
+        // Pengumuman Realtime
+        fetchAnnouncementsFromSupabase,
+        saveAnnouncementToSupabase,
+        deleteAnnouncementFromSupabase,
         // Reels & Komentar
         fetchVideosFromSupabase,
+        fetchCommentCountsMap,
         fetchCommentsForVideo,
         saveVideoToSupabase,
         updateVideoInSupabase,
         deleteVideoFromSupabase,
         updateLikesInSupabase,
+        incrementVideoViewsInSupabase,
         addCommentToSupabase,
         fetchNotifsFromSupabase,
         initRealtimeNotificationListener,
@@ -1486,7 +1910,9 @@ var CloudService = window.CloudService || (() => {
         registerUser,
         verifyCurrentSession,
         fetchUsersFromSupabase,
+        createUserInSupabase,
         updateUserInSupabase,
+        updateUserProfile,
         isZeroState: () => Boolean(window.IS_ZERO_STATE),
         getAppTarget: () => window.APP_TARGET || "CLIENT"
     };

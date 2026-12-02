@@ -62,98 +62,13 @@
             kelasFavoritRating: "⭐ 4.9 / 5.0 (42 Feedback)"
         },
 
-        reviews: [
-            {
-                id: "rev_1",
-                author: "Ahmad Subari",
-                role: "Siswa Angkatan 7",
-                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80",
-                rating: 5.0,
-                text: "Format video reel 60 detik sangat to-the-point dan tidak bertele-tele. Checkpoint kuis interaktifnya bikin cepat paham!",
-                time: "10 menit yang lalu",
-                classTitle: "Tata Kelola & Advokasi Kebijakan Publik"
-            },
-            {
-                id: "rev_2",
-                author: "Siti Aminah",
-                role: "Siswa Angkatan 7",
-                avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80",
-                rating: 4.8,
-                text: "Materi advokasi yang rumit jadi terasa ringan berkat infografis vertikal dan studi kasus nyata.",
-                time: "25 menit yang lalu",
-                classTitle: "Tata Kelola & Advokasi Kebijakan Publik"
-            },
-            {
-                id: "rev_3",
-                author: "Rian Pratama",
-                role: "Siswa Angkatan 6",
-                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80",
-                rating: 4.9,
-                text: "Struktur bab ini sangat sistematis dan materi video durasi 1 menit pas di HP.",
-                time: "1 jam yang lalu",
-                classTitle: "Komunikasi Publik Strategis"
-            }
-        ],
+        reviews: [],
 
-        studentsAktivitas: [
-            {
-                id: "std_1",
-                name: "Ahmad Subari",
-                email: "ahmadsubari@email.com",
-                phone: "+628123456789",
-                status: "Sangat Aktif",
-                progress: 85,
-                lastSeen: "5 menit lalu",
-                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80"
-            },
-            {
-                id: "std_2",
-                name: "Siti Aminah",
-                email: "sitiaminah@email.com",
-                phone: "+628987654321",
-                status: "Cukup Aktif",
-                progress: 60,
-                lastSeen: "15 menit lalu",
-                avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80"
-            },
-            {
-                id: "std_3",
-                name: "Budi Santoso",
-                email: "budisantoso@email.com",
-                phone: "+628771122334",
-                status: "Perlu Perhatian",
-                progress: 25,
-                lastSeen: "3 hari lalu",
-                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80"
-            }
-        ],
+        studentsAktivitas: [],
 
-        announcements: [
-            {
-                id: "ann_1",
-                title: "Pembukaan Batch 7 Bimbingan Advokasi",
-                content: "Seluruh materi Part 1 & Part 2 telah dibuka resmi. Silakan selesaikan checkpoint sebelum hari Jumat.",
-                date: "2026-11-20",
-                author: "Super Admin HHI"
-            }
-        ],
+        announcements: [],
 
-        notifications: [
-            {
-                id: "notif_1",
-                title: "Ahmad Subari mengumpulkan Evaluasi Checkpoint",
-                desc: "Siswa telah menyelesaikan kuis pemahaman & tugas checkpoint Bab 1 Part 2.",
-                time: "10 menit yang lalu",
-                type: "checkpoint"
-            },
-            {
-                id: "notif_2",
-                title: "Video Reels Baru Disetujui",
-                desc: "Video 'Strategi Advokasi Digital' telah tayang di kurikulum siswa.",
-                time: "1 jam yang lalu",
-                type: "video"
-            }
-        ]
+        notifications: []
     };
 
     // Ekspos ke global window
