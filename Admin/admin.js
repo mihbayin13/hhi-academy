@@ -231,6 +231,66 @@ document.addEventListener("DOMContentLoaded", async () => {
         return adminBroadcastsState;
     }
 
+    async function syncAdminDemoWidgetsAndNotifs() {
+        const isDemo = typeof CloudService !== "undefined" && typeof CloudService.isDemoMode === "function" && CloudService.isDemoMode();
+        if (isDemo) {
+            try {
+                const notifs = await CloudService.fetchNotifsFromSupabase();
+                if (Array.isArray(notifs)) {
+                    adminNotifsState = notifs;
+                }
+            } catch (_) {}
+            saveAdminActivities([
+                {
+                    icon: "🧪",
+                    colorClass: "blue",
+                    title: "<b>Mode Simulasi Akademik</b> aktif menggunakan data seeder lokal.",
+                    time: "Baru saja"
+                },
+                {
+                    icon: "🎓",
+                    colorClass: "green",
+                    title: "<b>Hilal Hilmawan</b> menuntaskan 100% Kelas Advokasi &amp; Kebijakan Publik.",
+                    time: "15 menit lalu"
+                },
+                {
+                    icon: "📝",
+                    colorClass: "orange",
+                    title: "<b>Ustadz Ahmad Fauzan, M.Pd</b> mengajukan verifikasi akun Calon Mentor.",
+                    time: "1 jam lalu"
+                },
+                {
+                    icon: "🎬",
+                    colorClass: "purple",
+                    title: "<b>Ir. H. Badra</b> mengunggah video microlearning baru ke antrean kurasi.",
+                    time: "2 jam lalu"
+                }
+            ]);
+            saveAdminFeedbacks([
+                {
+                    nama: "Hilal Hilmawan",
+                    role: "Peserta",
+                    rating: "⭐ 5.0",
+                    waktu: "Hari ini",
+                    komentar: "Alur belajar microlearning 9:16 dan kuis pemahaman sangat interaktif untuk persiapan audiensi publik."
+                },
+                {
+                    nama: "Ir. H. Badra",
+                    role: "Mentor",
+                    rating: "⭐ 4.9",
+                    waktu: "Kemarin",
+                    komentar: "Matriks OBE per bab memudahkan pemantauan progres peserta secara real-time."
+                }
+            ]);
+        } else {
+            adminNotifsState = [];
+            saveAdminActivities([]);
+            saveAdminFeedbacks([]);
+        }
+        renderAdminLiveActivities();
+        renderAdminLiveFeedback();
+    }
+
     function refreshDashboardStats() {
         const users = getUsersDB();
         const isMentorPending = (u) => (u.role || "").toLowerCase() === "mentor" && ["pending_approval", "pending"].includes((u.status || "").toLowerCase());
@@ -774,6 +834,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else if (type === "warning") {
                 icon.className = "toast-icon-circle warning";
                 icon.textContent = "⚠️";
+            } else if (type === "info") {
+                icon.className = "toast-icon-circle info";
+                icon.textContent = "ℹ";
             } else {
                 icon.className = "toast-icon-circle error";
                 icon.textContent = "✖";
@@ -7769,6 +7832,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const toggleEmailNotifCard = document.getElementById("toggleEmailNotifCard");
     const toggleDiscussionSite = document.getElementById("toggleDiscussionSite");
     const toggleDiscussionCard = document.getElementById("toggleDiscussionCard");
+    const toggleDemoModeSite = document.getElementById("toggleDemoModeSite");
     const toggleGoogleAnalytics = document.getElementById("toggleGoogleAnalytics");
     const toggleMetaPixel = document.getElementById("toggleMetaPixel");
 
@@ -7959,6 +8023,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (toggleEmailNotifCard) toggleEmailNotifCard.checked = Boolean(cfg.emailNotification);
         if (toggleDiscussionSite) toggleDiscussionSite.checked = Boolean(cfg.allowDiscussion);
         if (toggleDiscussionCard) toggleDiscussionCard.checked = Boolean(cfg.allowDiscussion);
+        if (toggleDemoModeSite) {
+            toggleDemoModeSite.checked = (typeof CloudService !== "undefined" && typeof CloudService.isDemoMode === "function")
+                ? CloudService.isDemoMode()
+                : (localStorage.getItem("hhi_demo_mode") === "true");
+        }
 
         // 4. Integrasi Layanan Toggles & IDs
         if (toggleGoogleAnalytics) toggleGoogleAnalytics.checked = Boolean(cfg.googleAnalytics);
@@ -8084,6 +8153,191 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (toggleDiscussionSite && toggleDiscussionCard) {
         toggleDiscussionSite.addEventListener("change", (e) => toggleDiscussionCard.checked = e.target.checked);
         toggleDiscussionCard.addEventListener("change", (e) => toggleDiscussionSite.checked = e.target.checked);
+    }
+
+    // ================= SAKLAR MODE SIMULASI / SEEDER DATA AKADEMIK (CUSTOM MODAL - ZERO NATIVE CONFIRM) =================
+    let pendingDemoModeTarget = null;
+
+    function syncSandboxBadgeHeaders() {
+        const isDemo = (typeof CloudService !== "undefined" && typeof CloudService.isDemoMode === "function")
+            ? CloudService.isDemoMode()
+            : (localStorage.getItem("hhi_demo_mode") === "true");
+        if (typeof CloudService !== "undefined" && typeof CloudService.syncSandboxModeBadges === "function") {
+            CloudService.syncSandboxModeBadges();
+        }
+        if (isDemo) {
+            document.querySelectorAll(".admin-view-section .admin-header").forEach((hdr, idx) => {
+                if (hdr.querySelector(".sandbox-mode-badge")) return;
+                const titleEl = hdr.querySelector(".admin-header-title");
+                if (titleEl && titleEl.parentElement) {
+                    const b = document.createElement("span");
+                    b.id = `adminAutoSandboxBadge_${idx}`;
+                    b.className = "sandbox-mode-badge";
+                    b.textContent = "Sandbox Mode";
+                    b.title = "Mode Simulasi / Seeder Data Akademik Aktif";
+                    b.style.marginLeft = "8px";
+                    b.style.verticalAlign = "middle";
+                    titleEl.appendChild(b);
+                }
+            });
+        }
+        document.querySelectorAll(".sandbox-mode-badge").forEach((el) => {
+            el.style.display = isDemo ? "inline-flex" : "none";
+        });
+    }
+
+    function openModalConfirmDemoMode(targetState) {
+        const modal = document.getElementById("modalConfirmDemoMode");
+        const iconEl = document.getElementById("demoConfirmIcon");
+        const titleEl = document.getElementById("demoConfirmTitle");
+        const descEl = document.getElementById("demoConfirmDesc");
+        const btnExec = document.getElementById("btnExecuteDemoModeToggle");
+        if (!modal) return;
+
+        pendingDemoModeTarget = Boolean(targetState);
+
+        if (pendingDemoModeTarget) {
+            if (iconEl) {
+                iconEl.className = "confirm-icon-circle blue";
+                iconEl.textContent = "🧪";
+            }
+            if (titleEl) titleEl.textContent = "Aktifkan Mode Simulasi / Seeder Data Akademik?";
+            if (descEl) descEl.textContent = "Sistem akan menyuntikkan data sampel lengkap (pengguna, kurikulum, pemahaman, video reels, nilai bab, dan notifikasi) ke localStorage. Seluruh permintaan tulis (POST/PATCH/DELETE) ke Supabase ditahan agar database cloud asli tetap bersih.";
+            if (btnExec) {
+                btnExec.textContent = "Ya, Aktifkan Simulasi";
+                btnExec.style.background = "#2563eb";
+            }
+        } else {
+            if (iconEl) {
+                iconEl.className = "confirm-icon-circle red";
+                iconEl.textContent = "🧹";
+            }
+            if (titleEl) titleEl.textContent = "Matikan Mode Simulasi & Sapu Data Dummy?";
+            if (descEl) descEl.textContent = "Seluruh data dummy simulasi di localStorage akan dibersihkan dan aplikasi dikembalikan ke Zero State untuk menarik data asli secara langsung dari Supabase.";
+            if (btnExec) {
+                btnExec.textContent = "Ya, Kembali ke Live Cloud";
+                btnExec.style.background = "#ef4444";
+            }
+        }
+
+        modal.style.display = "flex";
+    }
+
+    function closeModalConfirmDemoMode() {
+        const modal = document.getElementById("modalConfirmDemoMode");
+        if (modal) modal.style.display = "none";
+        pendingDemoModeTarget = null;
+        if (toggleDemoModeSite) {
+            const currentActive = (typeof CloudService !== "undefined" && typeof CloudService.isDemoMode === "function")
+                ? CloudService.isDemoMode()
+                : (localStorage.getItem("hhi_demo_mode") === "true");
+            toggleDemoModeSite.checked = currentActive;
+        }
+    }
+
+    async function executeDemoModeToggle() {
+        if (pendingDemoModeTarget === null) {
+            closeModalConfirmDemoMode();
+            return;
+        }
+        const enableDemo = Boolean(pendingDemoModeTarget);
+        const modal = document.getElementById("modalConfirmDemoMode");
+        if (modal) modal.style.display = "none";
+        pendingDemoModeTarget = null;
+
+        // Reset cache state memori sebelum memuat sumber baru
+        adminUsersState = [];
+        adminKurikulumState = { classes: [], pemahaman: [] };
+        adminVideosState = [];
+        adminBroadcastsState = [];
+        chapterAssessmentCache = [];
+        chapterAssessmentRoster = null;
+        chapterAssessmentLoadedClass = "";
+        chapterAssessmentLoadingClass = "";
+
+        if (typeof CloudService !== "undefined" && typeof CloudService.setDemoMode === "function") {
+            CloudService.setDemoMode(enableDemo);
+        } else {
+            localStorage.setItem("hhi_demo_mode", enableDemo ? "true" : "false");
+        }
+
+        if (toggleDemoModeSite) toggleDemoModeSite.checked = enableDemo;
+        syncSandboxBadgeHeaders();
+
+        if (enableDemo) {
+            await Promise.all([
+                syncUsersFromSupabase(),
+                syncAdminKurikulumFromSupabase(),
+                syncSupabaseVideos(),
+                syncAdminAnnouncementsFromSupabase(),
+                syncAdminDemoWidgetsAndNotifs()
+            ]);
+            refreshDashboardStats();
+            updateNotificationBadges();
+            updateReelsModerationBadges();
+            renderApprovalQueue?.();
+            renderMasterUsersTable?.();
+            renderKelolaKelasCards?.();
+            renderKurikulumAdminTable?.();
+            renderPemahamanCards?.();
+            renderExploreModerationGrid?.();
+            showAdminToast(
+                "Mode Simulasi Aktif (Sandbox Mode)",
+                "Data sampel akademik disuntikkan ke localStorage. Semua aksi berjalan offline-first tanpa mengubah Supabase.",
+                "success"
+            );
+        } else {
+            await syncAdminDemoWidgetsAndNotifs();
+            await Promise.all([
+                syncUsersFromSupabase(),
+                syncAdminKurikulumFromSupabase(),
+                syncSupabaseVideos(),
+                syncAdminAnnouncementsFromSupabase()
+            ]);
+            refreshDashboardStats();
+            updateNotificationBadges();
+            updateReelsModerationBadges();
+            renderApprovalQueue?.();
+            renderMasterUsersTable?.();
+            renderKelolaKelasCards?.();
+            renderKurikulumAdminTable?.();
+            renderPemahamanCards?.();
+            renderExploreModerationGrid?.();
+            showAdminToast(
+                "Mode Simulasi Dimatikan",
+                "Data dummy lokal dibersihkan. Aplikasi kembali ke Zero State dan menarik data asli dari Supabase.",
+                "info"
+            );
+        }
+    }
+
+    if (toggleDemoModeSite) {
+        toggleDemoModeSite.addEventListener("change", (e) => {
+            const desiredState = e.target.checked;
+            const currentActive = (typeof CloudService !== "undefined" && typeof CloudService.isDemoMode === "function")
+                ? CloudService.isDemoMode()
+                : (localStorage.getItem("hhi_demo_mode") === "true");
+            // Kembalikan visual saklar ke posisi sebenarnya sampai dikonfirmasi di modal kustom
+            e.target.checked = currentActive;
+            openModalConfirmDemoMode(desiredState);
+        });
+    }
+
+    const btnCancelDemoModeToggle = document.getElementById("btnCancelDemoModeToggle");
+    if (btnCancelDemoModeToggle) {
+        btnCancelDemoModeToggle.addEventListener("click", closeModalConfirmDemoMode);
+    }
+
+    const btnExecuteDemoModeToggle = document.getElementById("btnExecuteDemoModeToggle");
+    if (btnExecuteDemoModeToggle) {
+        btnExecuteDemoModeToggle.addEventListener("click", executeDemoModeToggle);
+    }
+
+    const modalConfirmDemoMode = document.getElementById("modalConfirmDemoMode");
+    if (modalConfirmDemoMode) {
+        modalConfirmDemoMode.addEventListener("click", (e) => {
+            if (e.target === modalConfirmDemoMode) closeModalConfirmDemoMode();
+        });
     }
 
     // Event Listener: Karakter Counter Dinamis
@@ -10484,17 +10738,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // Boot awal: Muat seluruh data utama dari Supabase sebelum merender Dashboard
+    // Boot awal: Muat seluruh data utama dari Supabase (atau Seeder Demo Lokal bila hhi_demo_mode === 'true') sebelum merender Dashboard
+    syncSandboxBadgeHeaders();
     initAdminRealtimeSubscriptions();
     await Promise.all([
         syncUsersFromSupabase(),
         syncAdminKurikulumFromSupabase(),
         syncSupabaseVideos(),
-        syncAdminAnnouncementsFromSupabase()
+        syncAdminAnnouncementsFromSupabase(),
+        syncAdminDemoWidgetsAndNotifs()
     ]);
     refreshDashboardStats();
     updateNotificationBadges();
     updateReelsModerationBadges();
+    syncSandboxBadgeHeaders();
     switchAdminSection("viewDashboard");
 });
 

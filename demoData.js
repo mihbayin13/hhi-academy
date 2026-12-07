@@ -74,10 +74,15 @@
     // Ekspos ke global window
     if (typeof window !== "undefined") {
         const EMPTY_DEMO_DATA = Object.fromEntries(Object.keys(DEMO_DATA).map(key => [key, Array.isArray(DEMO_DATA[key]) ? [] : {}]));
-        const zeroState = window.IS_ZERO_STATE === true || (typeof window.IS_ZERO_STATE === "undefined" && (!window.__APP_CONFIG__ || window.__APP_CONFIG__.ZERO_STATE_MODE !== false));
+        let demoSwitchOn = false;
+        try { demoSwitchOn = localStorage.getItem("hhi_demo_mode") === "true"; } catch (_) {}
+        const zeroState = !demoSwitchOn && (window.IS_ZERO_STATE === true || (typeof window.IS_ZERO_STATE === "undefined" && (!window.__APP_CONFIG__ || window.__APP_CONFIG__.ZERO_STATE_MODE !== false)));
         window.__DEMO_DATA__ = zeroState ? EMPTY_DEMO_DATA : DEMO_DATA;
 
         window.isZeroStateMode = function () {
+            try {
+                if (localStorage.getItem("hhi_demo_mode") === "true") return false;
+            } catch (_) {}
             if (window.__APP_CONFIG__ && typeof window.__APP_CONFIG__.ZERO_STATE_MODE !== "undefined") {
                 return Boolean(window.__APP_CONFIG__.ZERO_STATE_MODE);
             }
