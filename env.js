@@ -4,5 +4,5 @@ window.__ENV__ = {
   "VITE_CLOUDINARY_CLOUD_NAME": "f8yfccb6",
   "VITE_CLOUDINARY_UPLOAD_PRESET": "hhi_academy_imy",
   "VITE_ZERO_STATE_MODE": "true",
-  "VITE_APP_TARGET": "CLIENT"
+  "VITE_APP_TARGET": "WEB"
 };

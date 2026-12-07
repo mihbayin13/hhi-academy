@@ -1158,6 +1158,10 @@ body.modal-open-locked {
     background: #fef3c7;
     color: #d97706;
 }
+.toast-icon-circle.info {
+    background: #dbeafe;
+    color: #2563eb;
+}
 
 .toast-title {
     font-size: 13px;
@@ -7680,6 +7684,38 @@ body.dark-mode .class-hero-progress-wrap {
     margin-top: 24px;
     padding-top: 18px;
     border-top: 1.5px solid var(--border-color);
+}
+
+/* Sandbox Mode Header Badge */
+.sandbox-mode-badge {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1.25;
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    white-space: nowrap;
+}
+
+.sandbox-mode-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f59e0b;
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .sandbox-mode-badge {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(251, 191, 36, 0.35);
 }
 
 

@@ -110,9 +110,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (existingUser) {
             const role = (existingUser.role || "").toLowerCase();
-            const appTarget = (window.__APP_CONFIG__?.APP_TARGET || window.APP_TARGET || (typeof AuthGuard !== "undefined" && AuthGuard.isAdminTarget?.() ? "ADMIN" : "CLIENT")).toUpperCase();
+            const appTarget = (window.__APP_CONFIG__?.APP_TARGET || window.APP_TARGET || (typeof AuthGuard !== "undefined" && AuthGuard.isAdminTarget?.() ? "ADMIN" : "WEB")).toUpperCase();
+            const isNativeApk = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
             const isTargetAdmin = appTarget === "ADMIN";
-            const isTargetClient = !isTargetAdmin;
+            const isTargetClient = isNativeApk || appTarget === "CLIENT";
             const isUserAdmin = isRoleAdmin(existingUser.role);
 
             if (isTargetClient && isUserAdmin) {
@@ -180,10 +181,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const appTarget = (
         window.__APP_CONFIG__?.APP_TARGET ||
         window.APP_TARGET ||
-        (typeof AuthGuard !== "undefined" && typeof AuthGuard.isAdminTarget === "function" && AuthGuard.isAdminTarget() ? "ADMIN" : "CLIENT")
+        (typeof AuthGuard !== "undefined" && typeof AuthGuard.isAdminTarget === "function" && AuthGuard.isAdminTarget() ? "ADMIN" : "WEB")
     ).toUpperCase();
+    const isNativeApk = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
     const isAdmin = appTarget === "ADMIN";
-    const isClient = !isAdmin;
+    const isClient = isNativeApk || appTarget === "CLIENT";
 
     // Terapkan penyesuaian UI jika portal adalah ADMIN
     if (isAdmin) {

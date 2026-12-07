@@ -35,12 +35,13 @@ if (typeof window !== "undefined") {
         window.IS_ZERO_STATE = _defaultZeroState;
     }
 
-    // Flag APP_TARGET (Default: 'CLIENT', opsi: 'CLIENT' | 'ADMIN')
+    // Flag APP_TARGET (Default: 'WEB', opsi: 'WEB' | 'CLIENT' | 'ADMIN')
     if (typeof window.APP_TARGET === "undefined") {
         const targetVal = _appConfig.APP_TARGET || _envSource.VITE_APP_TARGET;
-        window.APP_TARGET = (targetVal && String(targetVal).toUpperCase() === "ADMIN")
-            ? "ADMIN"
-            : "CLIENT";
+        const upperTarget = targetVal ? String(targetVal).toUpperCase() : "WEB";
+        window.APP_TARGET = (upperTarget === "ADMIN" || upperTarget === "CLIENT" || upperTarget === "WEB")
+            ? upperTarget
+            : "WEB";
     }
 }
 
@@ -4005,7 +4006,7 @@ var CloudService = window.CloudService || (() => {
         syncSandboxModeBadges,
         DEMO_STORAGE_KEYS,
         isZeroState: () => isDemoMode() ? false : Boolean(window.IS_ZERO_STATE),
-        getAppTarget: () => window.APP_TARGET || "CLIENT"
+        getAppTarget: () => window.APP_TARGET || "WEB"
     };
 })();
 

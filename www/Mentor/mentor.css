@@ -59,7 +59,8 @@ body {
 @media (max-width: 1024px) {
     body {
         flex-direction: column;
-        padding-bottom: 74px; /* Space for fixed bottom navbar on mobile */
+        padding-bottom: 74px;
+        /* Space for fixed bottom navbar on mobile */
     }
 }
 
@@ -139,7 +140,8 @@ body {
     height: 66px;
     background: var(--bg-card);
     border-top: 1px solid var(--border-color);
-    display: none; /* Tersembunyi di Desktop >= 1025px, Tampil di Mobile */
+    display: none;
+    /* Tersembunyi di Desktop >= 1025px, Tampil di Mobile */
     align-items: center;
     justify-content: space-around;
     z-index: 1000;
@@ -413,10 +415,12 @@ body {
 .mentor-carousel-wrap::-webkit-scrollbar {
     height: 6px;
 }
+
 .mentor-carousel-wrap::-webkit-scrollbar-track {
     background: rgba(0, 0, 0, 0.05);
     border-radius: 10px;
 }
+
 .mentor-carousel-wrap::-webkit-scrollbar-thumb {
     background: rgba(59, 130, 246, 0.4);
     border-radius: 10px;
@@ -685,8 +689,13 @@ body {
 }
 
 @keyframes mentorFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 .mentor-modal-content {
@@ -699,8 +708,15 @@ body {
 }
 
 @keyframes mentorSlideUp {
-    from { transform: translateY(18px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+    from {
+        transform: translateY(18px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
 /* ================= BANK SOAL & PEMAHAMAN (4 METRIC PILLS) ================= */
@@ -1290,7 +1306,8 @@ body {
     margin-bottom: 12px;
 }
 
-.builder-breadcrumb a, .builder-breadcrumb span.clickable {
+.builder-breadcrumb a,
+.builder-breadcrumb span.clickable {
     color: var(--primary);
     text-decoration: none;
     cursor: pointer;
@@ -1907,7 +1924,8 @@ body {
         padding-bottom: 10px !important;
         scrollbar-width: thin !important;
     }
-    .mentor-stats-grid > * {
+
+    .mentor-stats-grid>* {
         flex: 0 0 82% !important;
         min-width: 240px !important;
         scroll-snap-align: start !important;
@@ -1934,7 +1952,7 @@ body {
         align-items: stretch;
     }
 
-    .mentor-toolbar-card > div:first-child {
+    .mentor-toolbar-card>div:first-child {
         flex-direction: column;
         align-items: stretch;
     }
@@ -1971,6 +1989,7 @@ body {
     max-width: 400px;
     pointer-events: auto;
 }
+
 .mentor-toast-icon {
     width: 36px;
     height: 36px;
@@ -1982,23 +2001,28 @@ body {
     font-weight: 900;
     flex-shrink: 0;
 }
+
 .mentor-toast-icon.success {
     background: #dcfce7;
     color: #16a34a;
 }
+
 .mentor-toast-icon.warning {
     background: #fef3c7;
     color: #d97706;
 }
+
 .mentor-toast-icon.error {
     background: #fee2e2;
     color: #dc2626;
 }
+
 .mentor-toast-title {
     font-size: 13px;
     font-weight: 800;
     color: var(--text-main);
 }
+
 .mentor-toast-desc {
     font-size: 11.5px;
     color: var(--text-muted);
@@ -2016,16 +2040,19 @@ body {
     align-items: center;
     gap: 4px;
 }
+
 .reels-status-badge.approved {
     background: rgba(16, 185, 129, 0.15);
     color: #10b981;
     border: 1px solid rgba(16, 185, 129, 0.3);
 }
+
 .reels-status-badge.pending {
     background: rgba(245, 158, 11, 0.15);
     color: #d97706;
     border: 1px solid rgba(245, 158, 11, 0.3);
 }
+
 .reels-status-badge.rejected {
     background: rgba(239, 68, 68, 0.15);
     color: #dc2626;
@@ -2042,6 +2069,7 @@ body {
     flex-direction: column;
     transition: all 0.2s ease;
 }
+
 .mentor-reel-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
@@ -2746,11 +2774,11 @@ body {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 
-.switch-toggle input:checked + .slider-round {
+.switch-toggle input:checked+.slider-round {
     background-color: #10b981;
 }
 
-.switch-toggle input:checked + .slider-round:before {
+.switch-toggle input:checked+.slider-round:before {
     transform: translateX(21px);
 }
 
@@ -3105,6 +3133,7 @@ body {
     gap: 8px;
     transition: all 0.15s ease;
 }
+
 .btn-kurikulum-sub.active {
     background: var(--primary);
     color: #ffffff;
@@ -3143,9 +3172,11 @@ body.in-explore-view #viewExplore {
     -ms-overflow-style: none;
     background: #000000;
 }
+
 .tiktok-feed-container::-webkit-scrollbar {
     display: none;
 }
+
 .tiktok-slide {
     height: 100vh;
     min-height: 100vh;
@@ -3170,6 +3201,7 @@ body.in-explore-view #viewExplore {
     align-items: center;
     justify-content: center;
 }
+
 .reels-viewport-box {
     position: relative;
     width: 100% !important;
@@ -3207,6 +3239,7 @@ body.in-explore-view #viewExplore {
     background: #000000;
     cursor: pointer;
 }
+
 .reels-pov-badge {
     position: absolute;
     top: 24px;
@@ -3221,6 +3254,7 @@ body.in-explore-view #viewExplore {
     pointer-events: none;
     line-height: 1.3;
 }
+
 .reels-floating-actions {
     position: absolute;
     right: 14px;
@@ -3231,6 +3265,7 @@ body.in-explore-view #viewExplore {
     gap: 16px;
     z-index: 10;
 }
+
 .reels-action-circle {
     width: 44px;
     height: 44px;
@@ -3248,16 +3283,19 @@ body.in-explore-view #viewExplore {
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
     transition: transform 0.18s ease, background 0.18s ease;
 }
+
 .reels-action-circle:hover {
     transform: scale(1.1);
     background: rgba(255, 255, 255, 0.98);
 }
+
 .reels-action-circle.liked {
     color: #ef4444;
     background: rgba(254, 226, 226, 0.9);
     border-color: #ef4444;
     box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
 }
+
 .reels-action-label {
     font-size: 10px;
     font-weight: 800;
@@ -3265,6 +3303,7 @@ body.in-explore-view #viewExplore {
     text-shadow: 0 1px 3px rgba(255, 255, 255, 0.8);
     margin-top: 2px;
 }
+
 .reels-bottom-info {
     position: absolute;
     left: 16px;
@@ -3281,17 +3320,20 @@ body.in-explore-view #viewExplore {
     z-index: 9;
     text-align: left;
 }
+
 .reels-author-row {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-bottom: 6px;
 }
+
 .reels-author-handle {
     font-size: 13px;
     font-weight: 800;
     color: #0f172a;
 }
+
 .btn-reels-follow {
     background: #2563eb;
     color: #ffffff;
@@ -3304,12 +3346,14 @@ body.in-explore-view #viewExplore {
     box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
     transition: background 0.15s;
 }
+
 .reels-caption-text {
     font-size: 12px;
     color: rgba(255, 255, 255, 0.95);
     line-height: 1.4;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
+
 .reels-timeline-bar-wrap {
     position: absolute;
     bottom: 0;
@@ -3322,6 +3366,7 @@ body.in-explore-view #viewExplore {
     flex-direction: column;
     gap: 6px;
 }
+
 .reels-scrub-input {
     width: 100%;
     -webkit-appearance: none;
@@ -3332,6 +3377,7 @@ body.in-explore-view #viewExplore {
     cursor: pointer;
     outline: none;
 }
+
 .reels-scrub-input::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -3342,6 +3388,7 @@ body.in-explore-view #viewExplore {
     cursor: pointer;
     box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
+
 .reels-controls-row {
     display: flex;
     align-items: center;
@@ -3357,11 +3404,13 @@ body.in-explore-view #viewExplore {
     gap: 24px;
     align-items: start;
 }
+
 @media (max-width: 900px) {
     .tambah-kreasi-grid {
         grid-template-columns: 1fr;
     }
 }
+
 .dropzone-kreasi-box {
     border: 2px dashed var(--border-color);
     background: var(--input-bg);
@@ -3376,10 +3425,12 @@ body.in-explore-view #viewExplore {
     cursor: pointer;
     transition: all 0.2s ease;
 }
+
 .dropzone-kreasi-box:hover {
     border-color: var(--primary);
     background: var(--primary-soft);
 }
+
 .phone-mockup-frame {
     width: 240px;
     height: 440px;
@@ -3395,6 +3446,7 @@ body.in-explore-view #viewExplore {
     justify-content: center;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
 .phone-mockup-frame.is-landscape {
     width: min(380px, 95vw);
     max-width: 100%;
@@ -3411,6 +3463,7 @@ body.in-explore-view #viewExplore {
     padding-bottom: 2px;
     overflow-x: auto;
 }
+
 .search-tab-pill {
     padding: 8px 4px;
     font-size: 13.5px;
@@ -3423,15 +3476,18 @@ body.in-explore-view #viewExplore {
     transition: all 0.15s ease;
     white-space: nowrap;
 }
+
 .search-tab-pill.active {
     color: var(--primary);
     border-bottom-color: var(--primary);
 }
+
 .search-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 18px;
 }
+
 .search-explore-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -3443,10 +3499,12 @@ body.in-explore-view #viewExplore {
     display: flex;
     flex-direction: column;
 }
+
 .search-explore-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
 }
+
 .search-card-thumb-wrap {
     position: relative;
     width: 100%;
@@ -3457,17 +3515,20 @@ body.in-explore-view #viewExplore {
     align-items: center;
     justify-content: center;
 }
+
 .search-card-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
+
 .search-card-body {
     padding: 12px;
     display: flex;
     flex-direction: column;
     flex: 1;
 }
+
 .search-card-title {
     font-size: 12.5px;
     font-weight: 800;
@@ -3479,6 +3540,7 @@ body.in-explore-view #viewExplore {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
 .search-card-footer {
     display: flex;
     justify-content: space-between;
@@ -3631,9 +3693,20 @@ body.in-explore-view #viewExplore {
 }
 
 @keyframes popHeartAnim {
-    0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
-    45% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
-    100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0; }
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+    }
+
+    45% {
+        transform: translate(-50%, -50%) scale(1.3);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1.15);
+        opacity: 0;
+    }
 }
 
 /* ================= PROFIL PENGAMPU SESUAI FOTO 2 ================= */
@@ -3960,24 +4033,32 @@ body.in-explore-view #viewExplore {
         flex-direction: column;
         align-items: flex-start;
     }
+
     .profile-metrics-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
     .profile-split-row {
         grid-template-columns: 1fr;
     }
 }
+
 @media (max-width: 580px) {
     .profile-metrics-grid {
         grid-template-columns: 1fr;
     }
+
     .profile-counters-row {
         flex-wrap: wrap;
         gap: 14px;
     }
 }
 
-#profileMyVideosGrid .search-explore-card { position: relative; overflow: hidden; }
+#profileMyVideosGrid .search-explore-card {
+    position: relative;
+    overflow: hidden;
+}
+
 #profileMyVideosGrid .search-card-body {
     position: absolute;
     z-index: 2;
@@ -3985,11 +4066,14 @@ body.in-explore-view #viewExplore {
     right: 0;
     bottom: 0;
     padding: 34px 12px 12px;
-    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
     color: #fff;
 }
+
 #profileMyVideosGrid .search-card-title,
-#profileMyVideosGrid .search-card-footer { color: #fff; }
+#profileMyVideosGrid .search-card-footer {
+    color: #fff;
+}
 
 @media (max-width: 600px) {
     #drawerMentorNotifikasi {
@@ -4003,6 +4087,7 @@ body.in-explore-view #viewExplore {
 }
 
 @media (max-width: 768px) {
+
     body,
     .main-content,
     .mentor-main {
@@ -4016,7 +4101,7 @@ body.in-explore-view #viewExplore {
 
     #viewTambah,
     #viewTambah .tambah-kreasi-grid,
-    #viewTambah .tambah-kreasi-grid > div {
+    #viewTambah .tambah-kreasi-grid>div {
         width: 100%;
         max-width: 100%;
         min-width: 0;

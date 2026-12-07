@@ -9,8 +9,8 @@
     "preview:react": "vite preview",
     "start": "npx serve www",
     "build": "node build.js",
-    "cap:android": "npm run build && npx cap add android",
-    "cap:sync": "npm run build && npx cap sync",
+    "cap:android": "node build.js --apk && npx cap add android",
+    "cap:sync": "node build.js --apk && npx cap sync",
     "cap:open": "npx cap open android"
   },
   "keywords": [
